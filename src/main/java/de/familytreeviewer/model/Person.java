@@ -137,16 +137,46 @@ public final class Person {
     }
 
     /**
-     * Erstgeborenes Kind nach Geburtsdatum. Kinder ohne lesbares Geburtsdatum zählen
-     * erst, wenn kein Kind eines hat; dann gilt die Reihenfolge der Datei.
-     * {@code null}, wenn es keine Kinder gibt.
+     * Erstgeborenes Kind (siehe {@link #sortByBirth(List)}), oder {@code null},
+     * wenn es keine Kinder gibt.
      */
     public Person getEldestChild() {
-        List<Person> children = getChildren();
-        return children.stream()
-                .filter(c -> c.getBirthSortKey() != null)
-                .min(Comparator.comparing(Person::getBirthSortKey))
-                .orElse(children.isEmpty() ? null : children.get(0));
+        List<Person> children = sortByBirth(getChildren());
+        return children.isEmpty() ? null : children.get(0);
+    }
+
+    /**
+     * Alle Kinder der Elternfamilien in Geburtsreihenfolge, einschließlich dieser Person.
+     * Leer, wenn keine Eltern erfasst sind.
+     */
+    public List<Person> getSiblingsInBirthOrder() {
+        return sortByBirth(parentFamilies.stream()
+                .flatMap(f -> f.getChildren().stream()).distinct().toList());
+    }
+
+    /** Nächstälteres Geschwister, oder {@code null}. */
+    public Person getOlderSibling() {
+        List<Person> siblings = getSiblingsInBirthOrder();
+        int index = siblings.indexOf(this);
+        return index > 0 ? siblings.get(index - 1) : null;
+    }
+
+    /** Nächstjüngeres Geschwister, oder {@code null}. */
+    public Person getYoungerSibling() {
+        List<Person> siblings = getSiblingsInBirthOrder();
+        int index = siblings.indexOf(this);
+        return index >= 0 && index < siblings.size() - 1 ? siblings.get(index + 1) : null;
+    }
+
+    /**
+     * Sortiert nach Geburtsdatum. Personen ohne lesbares Geburtsdatum kommen ans Ende;
+     * untereinander (und bei gleichem Datum) bleibt die Reihenfolge der Datei erhalten.
+     */
+    public static List<Person> sortByBirth(List<Person> persons) {
+        return persons.stream()
+                .sorted(Comparator.comparing(Person::getBirthSortKey,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
     }
 
     /** Sortierschlüssel des Geburtsdatums (JJJJMMTT), oder {@code null}. */

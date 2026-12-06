@@ -5,36 +5,40 @@ import de.familytreeviewer.model.Family;
 import de.familytreeviewer.model.Person;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.function.Consumer;
 
 /**
  * Zeigt die Daten einer Person und ihre direkte Familie an.
  * <p>
  * Oben springen „Mutter“ und „Vater“ zum jeweiligen Elternteil, unten „Kinder“ zum
- * erstgeborenen Kind, oben rechts öffnet „Bearbeiten“ den Bearbeitungsdialog.
+ * erstgeborenen Kind, links zum nächstälteren und rechts zum nächstjüngeren Geschwister.
+ * Oben rechts öffnet „Bearbeiten“ den Bearbeitungsdialog.
  * Angehörige im Text sind zusätzlich als Links dargestellt.
  */
 public class PersonView extends BorderPane {
 
     private static final double NAV_BUTTON_WIDTH = 110;
+    /** Breite der seitlichen Leisten; bleibt auch bei ausgeblendetem Button erhalten. */
+    private static final double SIDE_BAR_WIDTH = 40;
 
     private final Consumer<Person> navigator;
     private final VBox content = new VBox(16);
@@ -43,6 +47,8 @@ public class PersonView extends BorderPane {
     private final Button fatherButton = navButton("Vater");
     private final Button childrenButton = navButton("Kinder");
     private final Button editButton = navButton("Bearbeiten");
+    private final Button olderSiblingButton = navButton("Geschwister");
+    private final Button youngerSiblingButton = navButton("Geschwister");
 
     private Person person;
 
@@ -62,11 +68,15 @@ public class PersonView extends BorderPane {
         fatherButton.setOnAction(e -> navigateTo(person.getFather()));
         childrenButton.setOnAction(e -> navigateTo(person.getEldestChild()));
         editButton.setOnAction(e -> onEdit.accept(person));
+        olderSiblingButton.setOnAction(e -> navigateTo(person.getOlderSibling()));
+        youngerSiblingButton.setOnAction(e -> navigateTo(person.getYoungerSibling()));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         setTop(navBar(motherButton, fatherButton, spacer, editButton));
         setBottom(navBar(childrenButton));
+        setLeft(sideBar(olderSiblingButton, -90));
+        setRight(sideBar(youngerSiblingButton, 90));
 
         showEmpty();
     }
@@ -109,7 +119,36 @@ public class PersonView extends BorderPane {
         editButton.setDisable(person == null);
         motherButton.setDisable(person == null || person.getMother() == null);
         fatherButton.setDisable(person == null || person.getFather() == null);
-        childrenButton.setDisable(person == null || person.getEldestChild() == null);
+        showIfPresent(childrenButton, person == null ? null : person.getEldestChild(), "Kinder");
+        showIfPresent(olderSiblingButton, person == null ? null : person.getOlderSibling(), null);
+        showIfPresent(youngerSiblingButton, person == null ? null : person.getYoungerSibling(), null);
+        motherButton.setTooltip(tooltip(person == null ? null : person.getMother()));
+        fatherButton.setTooltip(tooltip(person == null ? null : person.getFather()));
+    }
+
+    /**
+     * Blendet den Button aus, wenn es kein Ziel gibt; der Platz bleibt dabei frei.
+     *
+     * @param text Beschriftung, oder {@code null} für „Bruder“/„Schwester“ je nach Ziel
+     */
+    private static void showIfPresent(Button button, Person target, String text) {
+        button.setVisible(target != null);
+        button.setTooltip(tooltip(target));
+        if (target != null) {
+            button.setText(text != null ? text : siblingLabel(target));
+        }
+    }
+
+    private static String siblingLabel(Person sibling) {
+        return switch (sibling.getSex()) {
+            case MALE -> "Bruder";
+            case FEMALE -> "Schwester";
+            case UNKNOWN -> "Geschwister";
+        };
+    }
+
+    private static Tooltip tooltip(Person target) {
+        return target == null ? null : new Tooltip(PersonFormat.nameWithLifespan(target));
     }
 
     private void navigateTo(Person target) {
@@ -122,6 +161,16 @@ public class PersonView extends BorderPane {
         Button button = new Button(text);
         button.setMinWidth(NAV_BUTTON_WIDTH);
         return button;
+    }
+
+    /** Seitliche Leiste mit einem um {@code angle} Grad gedrehten Button, vertikal zentriert. */
+    private static StackPane sideBar(Button button, double angle) {
+        button.setRotate(angle);
+        StackPane bar = new StackPane(new Group(button));
+        bar.setMinWidth(SIDE_BAR_WIDTH);
+        bar.setPrefWidth(SIDE_BAR_WIDTH);
+        bar.setStyle("-fx-background-color: -fx-background;");
+        return bar;
     }
 
     private static HBox navBar(Node... nodes) {
@@ -160,10 +209,7 @@ public class PersonView extends BorderPane {
     }
 
     private Node siblings(Person person) {
-        Set<Person> siblings = new LinkedHashSet<>();
-        for (Family family : person.getParentFamilies()) {
-            siblings.addAll(family.getChildren());
-        }
+        List<Person> siblings = new ArrayList<>(person.getSiblingsInBirthOrder());
         siblings.remove(person);
         if (siblings.isEmpty()) {
             return placeholder("Keine Geschwister erfasst.");

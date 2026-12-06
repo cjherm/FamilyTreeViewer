@@ -109,4 +109,48 @@ class FamilyTreeTest {
         assertSame(tree.getPerson("@I3@"), tree.getPerson("@I1@").getEldestChild());
         assertNull(tree.getPerson("@I8@").getEldestChild());
     }
+
+    @Test
+    void navigatesSiblingsInBirthOrder() {
+        Person karl = tree.getPerson("@I3@");
+        Person gertrud = tree.getPerson("@I5@");
+        assertNull(karl.getOlderSibling());
+        assertSame(gertrud, karl.getYoungerSibling());
+        assertSame(karl, gertrud.getOlderSibling());
+        assertNull(gertrud.getYoungerSibling());
+
+        Person heinrich = tree.getPerson("@I1@");
+        assertTrue(heinrich.getSiblingsInBirthOrder().isEmpty());
+        assertNull(heinrich.getOlderSibling());
+        assertNull(heinrich.getYoungerSibling());
+    }
+
+    @Test
+    void siblingsWithoutBirthDateComeLast() throws Exception {
+        FamilyTree t = FamilyTree.of(new de.familytreeviewer.gedcom.GedcomParser().parse("""
+                0 HEAD
+                0 @I1@ INDI
+                1 NAME Ohne /Datum/
+                0 @I2@ INDI
+                1 NAME Jung /Kind/
+                1 BIRT
+                2 DATE 1990
+                0 @I3@ INDI
+                1 NAME Alt /Kind/
+                1 BIRT
+                2 DATE 1985
+                0 @F1@ FAM
+                1 CHIL @I1@
+                1 CHIL @I2@
+                1 CHIL @I3@
+                0 TRLR
+                """));
+        Person ohne = t.getPerson("@I1@");
+        Person jung = t.getPerson("@I2@");
+        Person alt = t.getPerson("@I3@");
+        assertEquals(List.of(alt, jung, ohne), ohne.getSiblingsInBirthOrder());
+        assertSame(jung, ohne.getOlderSibling());
+        assertNull(ohne.getYoungerSibling());
+        assertNull(alt.getOlderSibling());
+    }
 }
