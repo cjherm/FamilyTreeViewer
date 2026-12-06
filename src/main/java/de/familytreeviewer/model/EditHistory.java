@@ -15,7 +15,7 @@ import java.util.List;
  */
 public final class EditHistory {
 
-    /** Maximale Anzahl an Schritten, die rückgängig gemacht werden können. */
+    /** Standardwert für die maximale Anzahl an Schritten, die rückgängig gemacht werden können. */
     public static final int MAX_UNDO_STEPS = 20;
 
     /** Zustand eines Knotens vor und nach einer Änderung. */
@@ -34,6 +34,7 @@ public final class EditHistory {
 
     private final Deque<Change> undoStack = new ArrayDeque<>();
     private final Deque<Change> redoStack = new ArrayDeque<>();
+    private int maxSteps = MAX_UNDO_STEPS;
     private long nextId = 1;
     /** Zustand, der vor der ältesten noch gespeicherten Änderung bestand. */
     private long baseState = 0;
@@ -44,10 +45,30 @@ public final class EditHistory {
 
     void record(Change change) {
         undoStack.push(change);
-        if (undoStack.size() > MAX_UNDO_STEPS) {
+        redoStack.clear();
+        trim();
+    }
+
+    int getMaxSteps() {
+        return maxSteps;
+    }
+
+    /** Ändert die maximale Schrittzahl; überzählige älteste Schritte werden verworfen. */
+    void setMaxSteps(int maxSteps) {
+        if (maxSteps < 1) {
+            throw new IllegalArgumentException("Mindestens ein Schritt erforderlich: " + maxSteps);
+        }
+        this.maxSteps = maxSteps;
+        trim();
+    }
+
+    private void trim() {
+        while (undoStack.size() > maxSteps) {
             baseState = undoStack.removeLast().id();
         }
-        redoStack.clear();
+        while (redoStack.size() > maxSteps) {
+            redoStack.removeLast();
+        }
     }
 
     /** Kennung des aktuellen Zustands; gleich bleibende Kennung = gleicher Inhalt. */

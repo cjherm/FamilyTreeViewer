@@ -110,6 +110,15 @@ public final class FamilyTree {
         return history.canUndo();
     }
 
+    public int getMaxUndoSteps() {
+        return history.getMaxSteps();
+    }
+
+    /** Ändert die maximale Anzahl Rückgängig-Schritte; überzählige älteste werden verworfen. */
+    public void setMaxUndoSteps(int maxSteps) {
+        history.setMaxSteps(maxSteps);
+    }
+
     public boolean canRedo() {
         return history.canRedo();
     }

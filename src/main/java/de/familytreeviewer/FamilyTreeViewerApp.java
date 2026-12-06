@@ -20,6 +20,10 @@ public class FamilyTreeViewerApp extends Application {
 
     @Override
     public void start(Stage stage) {
+        File lastFile = AppSettings.getLastFile();
+        if (AppSettings.isOpenLastFileOnStartup() && lastFile != null && openFile(lastFile, null)) {
+            return;
+        }
         new StartWindow(stage, this::openFile).show();
     }
 
@@ -29,7 +33,9 @@ public class FamilyTreeViewerApp extends Application {
             file = GedcomFile.open(gedFile.toPath());
         } catch (IOException | GedcomParseException e) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.initOwner(owner);
+            if (owner != null) {
+                alert.initOwner(owner);
+            }
             alert.setTitle("Datei konnte nicht geöffnet werden");
             alert.setHeaderText(gedFile.getName());
             alert.setContentText(ErrorText.of(e));

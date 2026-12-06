@@ -77,6 +77,7 @@ public class MainWindow {
     }
 
     public void show() {
+        tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
         personView = new PersonView(this::select, this::edit);
 
         sortPersons();
@@ -147,15 +148,19 @@ public class MainWindow {
         MenuItem exitItem = new MenuItem("Beenden");
         exitItem.setOnAction(e -> exit());
 
+        MenuItem settingsItem = new MenuItem("Einstellungen …");
+        settingsItem.setOnAction(e -> openSettings());
+
         Menu chronik = new Menu("Chronik");
-        chronik.getItems().addAll(newItem, openItem, saveItem, new SeparatorMenuItem(), exitItem);
+        chronik.getItems().addAll(newItem, openItem, saveItem, new SeparatorMenuItem(),
+                settingsItem, new SeparatorMenuItem(), exitItem);
 
         CheckMenuItem personListItem = new CheckMenuItem("Personenliste");
         personListItem.setSelected(true);
         personListItem.setOnAction(e -> setPersonListVisible(personListItem.isSelected()));
 
-        Menu options = new Menu("Optionen");
-        options.getItems().add(personListItem);
+        Menu view = new Menu("Ansicht");
+        view.getItems().add(personListItem);
 
         undoItem = new MenuItem("Rückgängig");
         undoItem.setAccelerator(GermanShortcut.of(KeyCode.Z));
@@ -168,7 +173,7 @@ public class MainWindow {
         Menu editMenu = new Menu("Bearbeiten");
         editMenu.getItems().addAll(undoItem, redoItem);
 
-        return new MenuBar(chronik, editMenu, options);
+        return new MenuBar(chronik, editMenu, view);
     }
 
     private void openFile() {
@@ -306,6 +311,13 @@ public class MainWindow {
                 afterChange(person);
             }
         });
+    }
+
+    private void openSettings() {
+        if (new SettingsDialog(stage).showAndWait().orElse(false)) {
+            tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
+            updateTitle();
+        }
     }
 
     private void undo() {

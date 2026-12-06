@@ -1,5 +1,7 @@
 package de.familytreeviewer;
 
+import de.familytreeviewer.model.EditHistory;
+
 import java.io.File;
 import java.util.prefs.Preferences;
 
@@ -11,6 +13,12 @@ public final class AppSettings {
 
     private static final String LAST_DIRECTORY = "lastDirectory";
     private static final String LAST_FILE = "lastFile";
+    private static final String OPEN_LAST_FILE_ON_STARTUP = "openLastFileOnStartup";
+    private static final String MAX_UNDO_STEPS = "maxUndoSteps";
+
+    /** Erlaubter Bereich für die Anzahl der Rückgängig-Schritte. */
+    public static final int MIN_UNDO_STEPS_SETTING = 1;
+    public static final int MAX_UNDO_STEPS_SETTING = 500;
 
     private static final Preferences PREFS = Preferences.userNodeForPackage(AppSettings.class);
 
@@ -47,5 +55,26 @@ public final class AppSettings {
         if (file != null) {
             PREFS.put(LAST_FILE, file.getAbsolutePath());
         }
+    }
+
+    // --- Einstellungen-Dialog ---------------------------------------------
+
+    /** Beim Programmstart die zuletzt geöffnete Chronik direkt öffnen (Standard: nein). */
+    public static boolean isOpenLastFileOnStartup() {
+        return PREFS.getBoolean(OPEN_LAST_FILE_ON_STARTUP, false);
+    }
+
+    public static void setOpenLastFileOnStartup(boolean value) {
+        PREFS.putBoolean(OPEN_LAST_FILE_ON_STARTUP, value);
+    }
+
+    /** Maximale Anzahl Rückgängig-Schritte (Standard: {@link EditHistory#MAX_UNDO_STEPS}). */
+    public static int getMaxUndoSteps() {
+        int value = PREFS.getInt(MAX_UNDO_STEPS, EditHistory.MAX_UNDO_STEPS);
+        return Math.max(MIN_UNDO_STEPS_SETTING, Math.min(MAX_UNDO_STEPS_SETTING, value));
+    }
+
+    public static void setMaxUndoSteps(int value) {
+        PREFS.putInt(MAX_UNDO_STEPS, value);
     }
 }

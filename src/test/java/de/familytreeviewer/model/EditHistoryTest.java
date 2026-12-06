@@ -135,6 +135,35 @@ class EditHistoryTest {
     }
 
     @Test
+    void maxUndoStepsCanBeChanged() {
+        assertEquals(EditHistory.MAX_UNDO_STEPS, tree.getMaxUndoSteps());
+        tree.setMaxUndoSteps(3);
+        for (int i = 1; i <= 5; i++) {
+            tree.updatePerson(karl, renamed(karl, "Karl " + i));
+        }
+        int undone = 0;
+        while (tree.canUndo()) {
+            tree.undo();
+            undone++;
+        }
+        assertEquals(3, undone);
+        assertEquals("Karl 2", karl.getGivenName());
+    }
+
+    @Test
+    void loweringMaxUndoStepsDropsOldestSteps() {
+        for (int i = 1; i <= 5; i++) {
+            tree.updatePerson(karl, renamed(karl, "Karl " + i));
+        }
+        tree.setMaxUndoSteps(2);
+        tree.undo();
+        tree.undo();
+        assertFalse(tree.canUndo());
+        assertEquals("Karl 3", karl.getGivenName());
+        assertTrue(tree.isModified());
+    }
+
+    @Test
     void undoingBackToSavedStateClearsModified(@TempDir Path dir) throws Exception {
         Path copy = dir.resolve("familie.ged");
         Files.copy(Path.of("samples/familie-mueller.ged"), copy);
