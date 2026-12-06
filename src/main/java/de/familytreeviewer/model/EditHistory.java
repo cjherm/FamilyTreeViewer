@@ -44,11 +44,13 @@ public final class EditHistory {
     /** Zustand, der vor der ältesten noch gespeicherten Änderung bestand. */
     private long baseState = 0;
 
-    long nextId() {
-        return nextId++;
-    }
-
-    void record(Change change) {
+    /**
+     * Speichert eine durchgeführte Änderung als neuen Rückgängig-Schritt
+     * (Parameter siehe {@link Change}); verwirft alle Wiederholen-Schritte.
+     */
+    void record(String description, List<NodeChange> nodes, Person person, List<Person> affected,
+                ChronikData dataBefore, ChronikData dataAfter) {
+        Change change = new Change(nextId++, description, nodes, person, affected, dataBefore, dataAfter);
         undoStack.push(change);
         redoStack.clear();
         trim();

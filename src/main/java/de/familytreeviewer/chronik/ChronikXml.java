@@ -171,7 +171,7 @@ public final class ChronikXml {
 
     private static List<Element> children(Element parent, String name) {
         NodeList nodes = parent.getChildNodes();
-        java.util.ArrayList<Element> result = new java.util.ArrayList<>();
+        List<Element> result = new ArrayList<>();
         for (int i = 0; i < nodes.getLength(); i++) {
             Node node = nodes.item(i);
             if (node instanceof Element e && e.getTagName().equals(name)) {

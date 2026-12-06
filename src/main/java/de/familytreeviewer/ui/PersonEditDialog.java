@@ -128,20 +128,15 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.add(deceased, 1, row++);
         grid.add(deathDate, 1, row);
         grid.add(deathPlace, 2, row++);
-        Label hint = new Label("Datum z. B.: 14.03.1920 · März 1920 · 1920 · ca. 1980 · vor 1900 · zwischen 1900 und 1910");
-        hint.setStyle("-fx-text-fill: #888; -fx-font-size: 11px;");
-        hint.setWrapText(true);
-        grid.add(hint, 1, row++, 2, 1);
+        grid.add(Styles.hint("Datum z. B.: 14.03.1920 · März 1920 · 1920 · ca. 1980 · vor 1900 · "
+                + "zwischen 1900 und 1910"), 1, row++, 2, 1);
         grid.add(label("Beruf"), 0, row);
         grid.add(occupation, 1, row++, 2, 1);
         grid.add(label("Familie"), 0, row);
         grid.add(noChildren, 1, row);
         grid.add(noSiblings, 2, row++);
-        Label familyHint = new Label("Ankreuzen, wenn sicher bekannt ist, dass es keine gibt "
-                + "(statt „nicht erfasst“).");
-        familyHint.setStyle("-fx-text-fill: #888; -fx-font-size: 11px;");
-        familyHint.setWrapText(true);
-        grid.add(familyHint, 1, row++, 2, 1);
+        grid.add(Styles.hint("Ankreuzen, wenn sicher bekannt ist, dass es keine gibt "
+                + "(statt „nicht erfasst“)."), 1, row++, 2, 1);
         Button addImages = new Button("Bild/er hinzufügen …");
         addImages.setOnAction(e -> {
             newImages.addAll(ChronikFileChooser.showImagesDialog(getDialogPane().getScene().getWindow()));
@@ -196,14 +191,14 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
 
     private void updateNewImagesLabel(int existing) {
         String text = existing == 0 ? "Noch keine Bilder verknüpft."
-                : existing == 1 ? "1 Bild verknüpft." : existing + " Bilder verknüpft.";
+                : Styles.count(existing, "Bild", "Bilder") + " verknüpft.";
         if (!newImages.isEmpty()) {
             text += " Neu hinzugefügt (" + newImages.size() + "): "
                     + String.join(", ", newImages.stream().map(File::getName).toList())
                     + "\nNach „OK“ können die Personen im Bild markiert werden.";
         }
         newImagesLabel.setText(text);
-        newImagesLabel.setStyle("-fx-text-fill: #666;");
+        newImagesLabel.setStyle(Styles.SECONDARY);
     }
 
     private TextArea addNoteArea(String text) {
@@ -217,9 +212,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     }
 
     private static Label label(String text) {
-        Label label = new Label(text + ":");
-        label.setStyle("-fx-text-fill: #666;");
-        return label;
+        return Styles.label(text + ":", Styles.SECONDARY);
     }
 
     private static ColumnConstraints grow() {

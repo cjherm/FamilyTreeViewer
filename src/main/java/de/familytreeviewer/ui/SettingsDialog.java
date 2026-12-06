@@ -65,9 +65,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         if (row > 0) {
             grid.add(new Separator(), 0, row++, 2, 1);
         }
-        Label heading = new Label(title);
-        heading.setStyle("-fx-font-weight: bold;");
-        grid.add(heading, 0, row++, 2, 1);
+        grid.add(Styles.bold(title), 0, row++, 2, 1);
     }
 
     private void save() {

@@ -2,11 +2,10 @@ package de.familytreeviewer;
 
 import de.familytreeviewer.gedcom.GedcomParseException;
 import de.familytreeviewer.model.ChronikDocument;
-import de.familytreeviewer.ui.ErrorText;
+import de.familytreeviewer.ui.Dialogs;
 import de.familytreeviewer.ui.MainWindow;
 import de.familytreeviewer.ui.StartWindow;
 import javafx.application.Application;
-import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -32,14 +31,7 @@ public class FamilyTreeViewerApp extends Application {
         try {
             file = ChronikDocument.open(gedFile.toPath());
         } catch (IOException | GedcomParseException e) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            if (owner != null) {
-                alert.initOwner(owner);
-            }
-            alert.setTitle("Datei konnte nicht geöffnet werden");
-            alert.setHeaderText(gedFile.getName());
-            alert.setContentText(ErrorText.of(e));
-            alert.showAndWait();
+            Dialogs.error(owner, "Datei konnte nicht geöffnet werden", gedFile.getName(), e);
             return false;
         }
         AppSettings.setLastFile(gedFile);

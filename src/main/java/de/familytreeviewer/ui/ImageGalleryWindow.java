@@ -23,7 +23,7 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.util.List;
-import java.util.function.BiFunction;
+import java.util.stream.Collectors;
 import java.util.function.Function;
 
 /**
@@ -32,13 +32,18 @@ import java.util.function.Function;
  */
 public class ImageGalleryWindow {
 
+    /** Öffnet Bilder zum Markieren; liefert ggf. eine Person, zu der gesprungen werden soll. */
+    @FunctionalInterface
+    interface ImageOpener {
+        Person open(Window owner, List<ChronikImage> images, int index);
+    }
+
     private static final double THUMB_SIZE = 150;
 
     private final Stage stage = new Stage();
     private final FamilyTree tree;
     private final ImageCache cache;
-    private final BiFunction<List<ChronikImage>, Integer, Person> openImages;
-    private final Function<Window, Person> addImages;
+    private final ImageOpener openImages;
     private final FlowPane tiles = new FlowPane(12, 12);
     private final Label countLabel = new Label();
     private Person jumpTarget;
@@ -49,12 +54,10 @@ public class ImageGalleryWindow {
      * @param addImages  fügt Bilder hinzu (Besitzerfenster) und liefert ggf. eine Sprung-Person
      */
     ImageGalleryWindow(Window owner, FamilyTree tree, ImageCache cache,
-                       BiFunction<List<ChronikImage>, Integer, Person> openImages,
-                       Function<Window, Person> addImages) {
+                       ImageOpener openImages, Function<Window, Person> addImages) {
         this.tree = tree;
         this.cache = cache;
         this.openImages = openImages;
-        this.addImages = addImages;
 
         stage.initOwner(owner);
         stage.initModality(Modality.WINDOW_MODAL);
@@ -92,12 +95,10 @@ public class ImageGalleryWindow {
 
     private void refresh() {
         List<ChronikImage> images = tree.getChronikData().getImages();
-        countLabel.setText(images.size() == 1 ? "1 Bild" : images.size() + " Bilder");
+        countLabel.setText(Styles.count(images.size(), "Bild", "Bilder"));
         tiles.getChildren().clear();
         if (images.isEmpty()) {
-            Label none = new Label("Noch keine Bilder in dieser Chronik.");
-            none.setStyle("-fx-text-fill: #999; -fx-font-style: italic;");
-            tiles.getChildren().add(none);
+            tiles.getChildren().add(Styles.placeholder("Noch keine Bilder in dieser Chronik."));
         }
         for (int i = 0; i < images.size(); i++) {
             tiles.getChildren().add(tile(images, i));
@@ -116,17 +117,16 @@ public class ImageGalleryWindow {
         Label title = new Label(image.title() != null ? image.title() : "ohne Titel");
         title.setMaxWidth(THUMB_SIZE);
         int count = image.tags().size();
-        Label tags = new Label(count == 0 ? "keine Person markiert"
-                : count == 1 ? "1 Person" : count + " Personen");
-        tags.setStyle(count == 0 ? "-fx-text-fill: #c62828; -fx-font-size: 11px;"
-                : "-fx-text-fill: #666; -fx-font-size: 11px;");
+        Label tags = count == 0
+                ? Styles.label("keine Person markiert", Styles.WARNING_SMALL)
+                : Styles.label(Styles.count(count, "Person", "Personen"), Styles.SECONDARY_SMALL);
 
         VBox tile = new VBox(4, frame, title, tags);
         tile.setPadding(new Insets(6));
         tile.setCursor(Cursor.HAND);
         tile.setStyle("-fx-border-color: #ccc; -fx-border-radius: 4;");
         Tooltip.install(tile, new Tooltip(tagNames(image)));
-        tile.setOnMouseClicked(e -> handleJump(openImages.apply(images, index)));
+        tile.setOnMouseClicked(e -> handleJump(openImages.open(stage, images, index)));
         return tile;
     }
 
@@ -134,12 +134,9 @@ public class ImageGalleryWindow {
         if (image.tags().isEmpty()) {
             return "Klicken, um Personen zu markieren";
         }
-        StringBuilder sb = new StringBuilder();
-        image.tags().forEach(t -> {
-            Person p = tree.getPerson(t.personId());
-            sb.append(p != null ? p.getFullName() : t.personId()).append('\n');
-        });
-        return sb.toString().trim();
+        return image.tags().stream()
+                .map(t -> PersonFormat.name(tree, t.personId()))
+                .collect(Collectors.joining("\n"));
     }
 
     private void handleJump(Person person) {

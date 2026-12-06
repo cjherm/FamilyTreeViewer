@@ -6,6 +6,7 @@ import de.familytreeviewer.model.Family;
 import de.familytreeviewer.model.Person;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -15,7 +16,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -51,8 +51,6 @@ public class PersonView extends BorderPane {
         void open(List<ChronikImage> images, int index);
     }
 
-    private static final double THUMB_HEIGHT = 72;
-
     private static final double NAV_BUTTON_WIDTH = 110;
     /** Breite der seitlichen Leisten; bleibt auch bei ausgeblendetem Button erhalten. */
     private static final double SIDE_BAR_WIDTH = 40;
@@ -67,17 +65,17 @@ public class PersonView extends BorderPane {
     private final Button olderSiblingButton = navButton("Geschwister");
     private final Button youngerSiblingButton = navButton("Geschwister");
 
+    private final ThumbnailStrip imageStrip;
     private Person person;
-    private final ImageSupport images;
-    private final VBox imageStrip = new VBox(4);
 
     /**
      * @param navigator wird aufgerufen, wenn zu einem Angehörigen gesprungen werden soll
      * @param onEdit    wird mit der angezeigten Person aufgerufen, wenn „Bearbeiten“ geklickt wird
+     * @param images    Bilder für die Vorschauleiste unten
      */
     public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, ImageSupport images) {
         this.navigator = navigator;
-        this.images = images;
+        this.imageStrip = new ThumbnailStrip(images);
 
         content.setPadding(new Insets(24));
         ScrollPane scroll = new ScrollPane(content);
@@ -94,8 +92,6 @@ public class PersonView extends BorderPane {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         setTop(navBar(motherButton, fatherButton, spacer, editButton));
-        imageStrip.setPadding(new Insets(6, 12, 2, 12));
-        imageStrip.setStyle("-fx-background-color: -fx-background; -fx-border-color: #ddd transparent transparent transparent;");
         setBottom(new VBox(imageStrip, navBar(childrenButton)));
         setLeft(sideBar(olderSiblingButton, -90));
         setRight(sideBar(youngerSiblingButton, 90));
@@ -111,7 +107,7 @@ public class PersonView extends BorderPane {
     public void showEmpty() {
         person = null;
         updateNavButtons();
-        updateImageStrip();
+        imageStrip.show(null);
         content.getChildren().setAll(new Label("Keine Person ausgewählt."));
     }
 
@@ -122,13 +118,12 @@ public class PersonView extends BorderPane {
         }
         this.person = person;
         updateNavButtons();
-        updateImageStrip();
+        imageStrip.show(person);
         List<Node> items = new ArrayList<>();
 
         Label name = new Label(person.getFullName());
         name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
-        Label lifespan = new Label(PersonFormat.lifespan(person));
-        lifespan.setStyle("-fx-text-fill: #666;");
+        Label lifespan = Styles.label(PersonFormat.lifespan(person), Styles.SECONDARY);
         items.add(new VBox(2, name, lifespan));
 
         items.add(section("Lebensdaten", personalData(person)));
@@ -140,48 +135,6 @@ public class PersonView extends BorderPane {
         }
 
         content.getChildren().setAll(items);
-    }
-
-    // --- Bilder --------------------------------------------------------------
-
-    /** Waagerechte Leiste mit Vorschaubildern aller Bilder, auf denen die Person markiert ist. */
-    private void updateImageStrip() {
-        imageStrip.getChildren().clear();
-        if (person == null) {
-            return;
-        }
-        List<ChronikImage> list = images.imagesOf(person);
-        Label heading = new Label(list.isEmpty() ? "Bilder" : "Bilder (" + list.size() + ")");
-        heading.setStyle("-fx-font-weight: bold;");
-        imageStrip.getChildren().add(heading);
-        if (list.isEmpty()) {
-            imageStrip.getChildren().add(placeholder("Keine Bilder verknüpft. "
-                    + "Bilder lassen sich über „Bearbeiten“ hinzufügen."));
-            return;
-        }
-        HBox thumbs = new HBox(8);
-        thumbs.setAlignment(Pos.CENTER_LEFT);
-        for (int i = 0; i < list.size(); i++) {
-            ChronikImage image = list.get(i);
-            int index = i;
-            ImageView view = new ImageView(images.thumbnail(image, THUMB_HEIGHT));
-            view.setFitHeight(THUMB_HEIGHT);
-            view.setPreserveRatio(true);
-            StackPane frame = new StackPane(view);
-            frame.setMinHeight(THUMB_HEIGHT);
-            frame.setStyle("-fx-border-color: #bbb;");
-            frame.setCursor(javafx.scene.Cursor.HAND);
-            Tooltip.install(frame, new Tooltip((image.title() != null ? image.title() : "ohne Titel")
-                    + "\nKlicken zum Ansehen und Markieren"));
-            frame.setOnMouseClicked(e -> images.open(list, index));
-            thumbs.getChildren().add(frame);
-        }
-        ScrollPane scroll = new ScrollPane(thumbs);
-        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        scroll.setPrefViewportHeight(THUMB_HEIGHT + 4);
-        scroll.setStyle("-fx-background-color: transparent;");
-        imageStrip.getChildren().add(scroll);
     }
 
     // --- Navigation --------------------------------------------------------
@@ -374,23 +327,19 @@ public class PersonView extends BorderPane {
 
     // --- Konflikte und „bekannt: keine“ -------------------------------------
 
-    private static final String CONFLICT_STYLE = "-fx-text-fill: #c62828; -fx-font-weight: bold;";
-
     /** Bestätigte „keine“-Angabe – normal dargestellt, im Gegensatz zu „nicht erfasst“. */
     private static Label known(String text) {
         return new Label(text);
     }
 
     private static Label conflictLabel(String text) {
-        Label label = new Label(text);
-        label.setStyle(CONFLICT_STYLE);
-        return label;
+        return Styles.label(text, Styles.CONFLICT);
     }
 
     /** Person als roter Link (Eintrag ist Teil eines Konflikts). */
     private Node conflictPersonLink(Person person) {
         Hyperlink link = (Hyperlink) personLink(person);
-        link.setStyle(CONFLICT_STYLE);
+        link.setStyle(Styles.CONFLICT);
         return link;
     }
 
@@ -398,7 +347,7 @@ public class PersonView extends BorderPane {
     private Node conflictLink(Person other, String detail) {
         Hyperlink link = new Hyperlink("⚠ Konflikt: " + detail);
         link.setPadding(Insets.EMPTY);
-        link.setStyle(CONFLICT_STYLE);
+        link.setStyle(Styles.CONFLICT);
         link.setTooltip(new Tooltip("Zu " + PersonFormat.nameWithLifespan(other) + " springen"));
         link.setOnAction(e -> navigator.accept(other));
         return link;
@@ -431,10 +380,9 @@ public class PersonView extends BorderPane {
     }
 
     private static int addRow(GridPane grid, int row, String label, Node value) {
-        Label key = new Label(label + ":");
-        key.setStyle("-fx-text-fill: #666;");
+        Label key = Styles.label(label + ":", Styles.SECONDARY);
         grid.addRow(row, key, value);
-        GridPane.setValignment(key, javafx.geometry.VPos.TOP);
+        GridPane.setValignment(key, VPos.TOP);
         return row + 1;
     }
 
@@ -445,8 +393,6 @@ public class PersonView extends BorderPane {
     }
 
     private static Label placeholder(String value) {
-        Label label = new Label(value);
-        label.setStyle("-fx-text-fill: #999; -fx-font-style: italic;");
-        return label;
+        return Styles.placeholder(value);
     }
 }

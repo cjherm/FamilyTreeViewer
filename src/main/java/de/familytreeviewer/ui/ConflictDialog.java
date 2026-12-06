@@ -31,7 +31,8 @@ final class ConflictDialog {
                 .collect(Collectors.joining("\n"));
 
         String situation = children
-                ? "Für " + person.getFullName() + " sind in der Chronik " + count(conflict) + " eingetragen:"
+                ? "Für " + person.getFullName() + " sind in der Chronik "
+                  + Styles.count(conflict.others().size(), "Kind", "Kinder") + " eingetragen:"
                 : "Die Eltern von " + person.getFullName() + " haben laut Chronik weitere Kinder:";
 
         String flagRight = children
@@ -43,7 +44,7 @@ final class ConflictDialog {
         ButtonType flagRightButton = new ButtonType("„" + flag + "“ stimmt", ButtonBar.ButtonData.LEFT);
         ButtonType entriesRightButton = new ButtonType("Die " + entries + " stimmen", ButtonBar.ButtonData.LEFT);
         ButtonType keepBothButton = new ButtonType("Beides behalten", ButtonBar.ButtonData.LEFT);
-        ButtonType cancelButton = new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType cancelButton = Dialogs.cancelButton();
 
         Label text = new Label(situation + "\n" + list + "\n\nWas ist richtig?\n\n"
                 + "„" + flag + "“ stimmt:\n    " + flagRight + "\n\n"
@@ -71,10 +72,5 @@ final class ConflictDialog {
             return Optional.of(Conflict.Resolution.KEEP_BOTH);
         }
         return Optional.empty();
-    }
-
-    private static String count(Conflict conflict) {
-        int n = conflict.others().size();
-        return n == 1 ? "1 Kind" : n + " Kinder";
     }
 }

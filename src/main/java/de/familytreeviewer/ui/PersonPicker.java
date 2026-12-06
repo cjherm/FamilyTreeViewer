@@ -5,7 +5,6 @@ import javafx.collections.FXCollections;
 import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
-import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
@@ -15,7 +14,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Popup;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
@@ -36,12 +34,8 @@ final class PersonPicker {
         FilteredList<Person> filtered = new FilteredList<>(FXCollections.observableArrayList(persons));
         TextField search = new TextField();
         search.setPromptText("Person suchen …");
-        search.textProperty().addListener((obs, old, text) -> {
-            String query = text.trim().toLowerCase(Locale.ROOT);
-            filtered.setPredicate(p -> query.isEmpty()
-                    || PersonFormat.listEntry(p).toLowerCase(Locale.ROOT).contains(query)
-                    || p.getFullName().toLowerCase(Locale.ROOT).contains(query));
-        });
+        search.textProperty().addListener((obs, old, text) ->
+                filtered.setPredicate(p -> PersonFormat.matches(p, text)));
 
         ListView<Person> list = new ListView<>(filtered);
         list.setPrefSize(280, 260);
@@ -81,9 +75,7 @@ final class PersonPicker {
             }
         });
 
-        Label heading = new Label(title);
-        heading.setStyle("-fx-font-weight: bold;");
-        VBox box = new VBox(6, heading, search, list);
+        VBox box = new VBox(6, Styles.bold(title), search, list);
         box.setPadding(new Insets(8));
         box.setStyle("-fx-background-color: -fx-background; -fx-border-color: #888; "
                 + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 10, 0, 0, 3);");

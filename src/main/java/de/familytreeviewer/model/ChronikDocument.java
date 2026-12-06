@@ -34,6 +34,8 @@ public final class ChronikDocument implements AutoCloseable {
     /** Dateiendung des eigenen Formats. */
     public static final String CHRONIK_EXTENSION = ".chronik";
     public static final String GEDCOM_EXTENSION = ".ged";
+    /** Erlaubte Bildformate (Dateiendungen in Kleinbuchstaben). */
+    public static final List<String> IMAGE_EXTENSIONS = List.of(".jpg", ".jpeg", ".png", ".gif", ".bmp");
 
     public enum Format {
         /** Reine GEDCOM-Datei: nur der Stammbaum. */
@@ -99,9 +101,6 @@ public final class ChronikDocument implements AutoCloseable {
     }
 
     // --- Bilder -------------------------------------------------------------
-
-    /** Erlaubte Bildformate (Dateiendungen in Kleinbuchstaben). */
-    public static final List<String> IMAGE_EXTENSIONS = List.of(".jpg", ".jpeg", ".png", ".gif", ".bmp");
 
     /**
      * Kopiert ein Bild in die Chronik (Arbeitsverzeichnis, Ordner {@code media/}).

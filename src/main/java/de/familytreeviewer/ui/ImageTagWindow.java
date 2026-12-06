@@ -32,8 +32,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -53,7 +51,6 @@ import java.util.function.Supplier;
  */
 public class ImageTagWindow {
 
-    private static final double MARKER_RADIUS = 16;
     private static final double MAX_UPSCALE = 3;
 
     private final Stage stage = new Stage();
@@ -154,14 +151,10 @@ public class ImageTagWindow {
                     });
         });
 
-        Label hint = new Label("Ins Bild klicken, um eine Stelle (z. B. ein Gesicht) mit einer Person "
+        Label hint = Styles.hint("Ins Bild klicken, um eine Stelle (z. B. ein Gesicht) mit einer Person "
                 + "zu verknüpfen. Markierungen lassen sich mit der Maus verschieben; ein Klick darauf "
                 + "öffnet weitere Möglichkeiten.");
-        hint.setWrapText(true);
-        hint.setStyle("-fx-text-fill: #666; -fx-font-size: 11px;");
 
-        Label tagsHeading = new Label("Personen auf diesem Bild");
-        tagsHeading.setStyle("-fx-font-weight: bold;");
 
         ScrollPane tagScroll = new ScrollPane(tagList);
         tagScroll.setFitToWidth(true);
@@ -169,9 +162,9 @@ public class ImageTagWindow {
         VBox.setVgrow(tagScroll, Priority.ALWAYS);
 
         VBox panel = new VBox(10,
-                bold("Titel"), titleField,
+                Styles.bold("Titel"), titleField,
                 new Separator(),
-                tagsHeading, tagScroll, addWithoutPosition,
+                Styles.bold("Personen auf diesem Bild"), tagScroll, addWithoutPosition,
                 new Separator(), hint);
         panel.setPadding(new Insets(12));
         panel.setPrefWidth(290);
@@ -247,67 +240,11 @@ public class ImageTagWindow {
         canvas.getChildren().setAll(imageView);
         for (ImageTag tag : current().tags()) {
             if (tag.isPositioned()) {
-                canvas.getChildren().add(marker(tag, w, h));
+                canvas.getChildren().add(new TagMarker(tag, personName(tag.personId()), w, h,
+                        moved -> setTag(moved, tag),
+                        e -> tagMenu(tag).show((Node) e.getSource(), e.getScreenX(), e.getScreenY())));
             }
         }
-    }
-
-    /** Markierung: Kreis um die Stelle mit dem Namen darunter; ziehbar und anklickbar. */
-    private Node marker(ImageTag tag, double w, double h) {
-        Circle ring = new Circle(MARKER_RADIUS, Color.TRANSPARENT);
-        ring.setStroke(Color.WHITE);
-        ring.setStrokeWidth(3);
-        Circle inner = new Circle(MARKER_RADIUS - 2.5, Color.TRANSPARENT);
-        inner.setStroke(Color.web("#c62828"));
-        inner.setStrokeWidth(1.5);
-        StackPane circle = new StackPane(ring, inner);
-
-        Label name = new Label(personName(tag.personId()));
-        name.setStyle("-fx-background-color: rgba(0,0,0,0.7); -fx-text-fill: white; "
-                + "-fx-padding: 1 6 1 6; -fx-background-radius: 3;");
-
-        VBox marker = new VBox(2, circle, name);
-        marker.setAlignment(Pos.TOP_CENTER);
-        marker.setCursor(Cursor.HAND);
-        double px = tag.x() * w;
-        double py = tag.y() * h;
-        marker.layoutXProperty().bind(marker.widthProperty().divide(-2).add(px));
-        marker.setLayoutY(py - MARKER_RADIUS);
-        Tooltip.install(marker, new Tooltip(personName(tag.personId())
-                + "\nZiehen zum Verschieben, Klicken für weitere Möglichkeiten"));
-
-        double[] start = new double[2];
-        boolean[] dragged = {false};
-        marker.setOnMousePressed(e -> {
-            start[0] = e.getSceneX();
-            start[1] = e.getSceneY();
-            dragged[0] = false;
-            e.consume();
-        });
-        marker.setOnMouseDragged(e -> {
-            double dx = e.getSceneX() - start[0];
-            double dy = e.getSceneY() - start[1];
-            if (Math.hypot(dx, dy) > 4) {
-                dragged[0] = true;
-            }
-            marker.setTranslateX(dx);
-            marker.setTranslateY(dy);
-            e.consume();
-        });
-        marker.setOnMouseReleased(e -> {
-            e.consume();
-            if (dragged[0]) {
-                double x = (px + marker.getTranslateX()) / w;
-                double y = (py + marker.getTranslateY()) / h;
-                setTag(new ImageTag(tag.personId(), x, y), tag);
-            } else {
-                marker.setTranslateX(0);
-                marker.setTranslateY(0);
-                tagMenu(tag).show(marker, e.getScreenX(), e.getScreenY());
-            }
-        });
-        marker.setOnMouseClicked(javafx.event.Event::consume);
-        return marker;
     }
 
     /** Menü einer Markierung: andere Person wählen, entfernen, zur Person springen. */
@@ -331,9 +268,7 @@ public class ImageTagWindow {
         tagList.getChildren().clear();
         List<ImageTag> tags = current().tags();
         if (tags.isEmpty()) {
-            Label none = new Label("Noch keine Person markiert.");
-            none.setStyle("-fx-text-fill: #999; -fx-font-style: italic;");
-            tagList.getChildren().add(none);
+            tagList.getChildren().add(Styles.placeholder("Noch keine Person markiert."));
             return;
         }
         for (ImageTag tag : tags) {
@@ -346,9 +281,7 @@ public class ImageTagWindow {
             link.setOnAction(e -> jumpTo(person));
             VBox text = new VBox(link);
             if (!tag.isPositioned()) {
-                Label noSpot = new Label("ohne markierte Stelle");
-                noSpot.setStyle("-fx-text-fill: #999; -fx-font-size: 11px;");
-                text.getChildren().add(noSpot);
+                text.getChildren().add(Styles.hint("ohne markierte Stelle"));
             }
             Button remove = new Button("✕");
             remove.setTooltip(new Tooltip("Markierung entfernen"));
@@ -408,16 +341,13 @@ public class ImageTagWindow {
     }
 
     private void removeImage() {
-        ButtonType removeButton = new ButtonType("Entfernen", ButtonBar.ButtonData.YES);
-        ButtonType cancelButton = new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+        ButtonType removeButton = Dialogs.button("Entfernen", ButtonBar.ButtonData.YES);
+        ButtonType result = Dialogs.ask(stage, Alert.AlertType.CONFIRMATION, "Bild entfernen",
+                "Bild aus der Chronik entfernen?",
                 "Das Bild und alle seine Markierungen werden aus der Chronik entfernt. "
                         + "Das lässt sich mit „Rückgängig“ wieder herstellen.",
-                removeButton, cancelButton);
-        alert.initOwner(stage);
-        alert.setTitle("Bild entfernen");
-        alert.setHeaderText("Bild aus der Chronik entfernen?");
-        if (alert.showAndWait().orElse(cancelButton) != removeButton) {
+                removeButton, Dialogs.cancelButton());
+        if (result != removeButton) {
             return;
         }
         String file = files.get(index);
@@ -441,13 +371,6 @@ public class ImageTagWindow {
     }
 
     private String personName(String personId) {
-        Person person = tree.getPerson(personId);
-        return person != null ? person.getFullName() : "Unbekannte Person (" + personId + ")";
-    }
-
-    private static Label bold(String text) {
-        Label label = new Label(text);
-        label.setStyle("-fx-font-weight: bold;");
-        return label;
+        return PersonFormat.name(tree, personId);
     }
 }

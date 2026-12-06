@@ -1,7 +1,10 @@
 package de.familytreeviewer.ui;
 
+import de.familytreeviewer.model.FamilyTree;
 import de.familytreeviewer.model.Person;
 import de.familytreeviewer.model.Sex;
+
+import java.util.Locale;
 
 /** Einheitliche Textdarstellung von Personen in der Oberfläche. */
 final class PersonFormat {
@@ -51,5 +54,19 @@ final class PersonFormat {
             case FEMALE -> "weiblich";
             case UNKNOWN -> "unbekannt";
         };
+    }
+
+    /** Name der Person mit dieser Kennung; auch für Kennungen ohne Person (z. B. gelöscht). */
+    static String name(FamilyTree tree, String personId) {
+        Person person = tree.getPerson(personId);
+        return person != null ? person.getFullName() : "Unbekannte Person (" + personId + ")";
+    }
+
+    /** Suche in Personenlisten: Name oder Listeneintrag enthält den Suchtext (ohne Groß/klein). */
+    static boolean matches(Person person, String query) {
+        String q = query.trim().toLowerCase(Locale.ROOT);
+        return q.isEmpty()
+                || listEntry(person).toLowerCase(Locale.ROOT).contains(q)
+                || person.getFullName().toLowerCase(Locale.ROOT).contains(q);
     }
 }
