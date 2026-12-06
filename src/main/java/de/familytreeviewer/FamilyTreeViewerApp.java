@@ -36,7 +36,7 @@ public class FamilyTreeViewerApp extends Application {
             return false;
         }
         AppSettings.setLastFile(gedFile);
-        new MainWindow(new Stage(), gedFile, tree).show();
+        new MainWindow(new Stage(), gedFile, tree, this::openFile).show();
         return true;
     }
 }

@@ -9,7 +9,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.VBox;
-import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -76,19 +75,10 @@ public class StartWindow {
     }
 
     private void openGedFile() {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("GEDCOM-Datei öffnen");
-        chooser.getExtensionFilters().addAll(
-                new FileChooser.ExtensionFilter("GEDCOM-Dateien (*.ged)", "*.ged", "*.GED"),
-                new FileChooser.ExtensionFilter("Alle Dateien", "*.*"));
-        chooser.setInitialDirectory(AppSettings.getLastDirectory());
-
-        File file = chooser.showOpenDialog(stage);
-        if (file == null) {
-            return;
+        File file = GedFileChooser.showOpenDialog(stage);
+        if (file != null) {
+            open(file);
         }
-        AppSettings.setLastDirectory(file.getParentFile());
-        open(file);
     }
 
     private void open(File file) {

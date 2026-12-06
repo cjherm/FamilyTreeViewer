@@ -2,6 +2,7 @@ package de.familytreeviewer.ui;
 
 import de.familytreeviewer.model.FamilyTree;
 import de.familytreeviewer.model.Person;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
@@ -9,8 +10,14 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCombination;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
@@ -20,23 +27,32 @@ import java.text.Collator;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.BiPredicate;
 
 /**
- * Hauptfenster: links die Personenliste mit Suche, rechts die Details der gewählten Person.
+ * Hauptfenster: Menüleiste, links die Personenliste mit Suche,
+ * rechts die Details der gewählten Person.
  */
 public class MainWindow {
 
     private final Stage stage;
     private final File gedFile;
     private final FamilyTree tree;
+    private final BiPredicate<File, Stage> onOpenFile;
 
     private ListView<Person> personList;
     private TextField searchField;
 
-    public MainWindow(Stage stage, File gedFile, FamilyTree tree) {
+    /**
+     * @param onOpenFile öffnet eine weitere .ged-Datei (zweites Argument: dieses Fenster
+     *                   als Besitzer für Fehlermeldungen); liefert {@code true} bei Erfolg,
+     *                   dann schließt sich dieses Fenster
+     */
+    public MainWindow(Stage stage, File gedFile, FamilyTree tree, BiPredicate<File, Stage> onOpenFile) {
         this.stage = stage;
         this.gedFile = gedFile;
         this.tree = tree;
+        this.onOpenFile = onOpenFile;
     }
 
     public void show() {
@@ -82,11 +98,44 @@ public class MainWindow {
         SplitPane.setResizableWithParent(left, false);
 
         stage.setTitle("FamilyTreeViewer - " + gedFile.getName());
-        stage.setScene(new Scene(split, 1000, 680));
+        BorderPane root = new BorderPane(split);
+        root.setTop(createMenuBar());
+        stage.setScene(new Scene(root, 1000, 680));
         stage.show();
 
         if (!filtered.isEmpty()) {
             personList.getSelectionModel().selectFirst();
+        }
+    }
+
+    private MenuBar createMenuBar() {
+        MenuItem newItem = new MenuItem("Neu");
+        newItem.setAccelerator(KeyCombination.keyCombination("Shortcut+N"));
+        newItem.setDisable(true); // noch nicht implementiert
+
+        MenuItem openItem = new MenuItem("Öffnen …");
+        openItem.setAccelerator(KeyCombination.keyCombination("Shortcut+O"));
+        openItem.setOnAction(e -> openFile());
+
+        MenuItem saveItem = new MenuItem("Speichern");
+        saveItem.setAccelerator(KeyCombination.keyCombination("Shortcut+S"));
+        saveItem.setDisable(true); // noch nicht implementiert
+
+        MenuItem exitItem = new MenuItem("Beenden");
+        exitItem.setOnAction(e -> Platform.exit());
+
+        Menu chronik = new Menu("Chronik");
+        chronik.getItems().addAll(newItem, openItem, saveItem, new SeparatorMenuItem(), exitItem);
+
+        Menu options = new Menu("Options");
+
+        return new MenuBar(chronik, options);
+    }
+
+    private void openFile() {
+        File file = GedFileChooser.showOpenDialog(stage);
+        if (file != null && onOpenFile.test(file, stage)) {
+            stage.close();
         }
     }
 
