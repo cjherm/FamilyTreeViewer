@@ -43,8 +43,8 @@ public final class GedcomNode {
         return value;
     }
 
-    void setValue(String value) {
-        this.value = value;
+    public void setValue(String value) {
+        this.value = value == null ? "" : value;
     }
 
     public List<GedcomNode> getChildren() {
@@ -53,6 +53,39 @@ public final class GedcomNode {
 
     void addChild(GedcomNode child) {
         children.add(child);
+    }
+
+    /** Hängt eine neue Unterzeile an und gibt sie zurück. */
+    public GedcomNode addChild(String tag, String value) {
+        return insertChild(children.size(), tag, value);
+    }
+
+    /** Fügt eine neue Unterzeile an der angegebenen Position ein und gibt sie zurück. */
+    public GedcomNode insertChild(int index, String tag, String value) {
+        GedcomNode child = new GedcomNode(level + 1, null, tag, value);
+        children.add(Math.min(index, children.size()), child);
+        return child;
+    }
+
+    public void removeChild(GedcomNode child) {
+        children.remove(child);
+    }
+
+    /** Erste Unterzeile mit dem Tag; wird angehängt, falls sie fehlt. */
+    public GedcomNode getOrCreateChild(String tag) {
+        return child(tag).orElseGet(() -> addChild(tag, ""));
+    }
+
+    /**
+     * Setzt den Wert der ersten Unterzeile mit dem Tag (legt sie bei Bedarf an).
+     * Ein leerer Wert entfernt die Unterzeile, sofern sie keine eigenen Unterzeilen hat.
+     */
+    public void setChildValue(String tag, String value) {
+        if (value == null || value.isBlank()) {
+            child(tag).filter(c -> c.children.isEmpty()).ifPresent(children::remove);
+        } else {
+            getOrCreateChild(tag).setValue(value.trim());
+        }
     }
 
     /** Erste Unterzeile mit dem angegebenen Tag. */

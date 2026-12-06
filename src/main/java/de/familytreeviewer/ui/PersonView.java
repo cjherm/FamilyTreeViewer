@@ -15,6 +15,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
@@ -27,7 +29,8 @@ import java.util.function.Consumer;
  * Zeigt die Daten einer Person und ihre direkte Familie an.
  * <p>
  * Oben springen „Mutter“ und „Vater“ zum jeweiligen Elternteil, unten „Kinder“ zum
- * erstgeborenen Kind. Angehörige im Text sind zusätzlich als Links dargestellt.
+ * erstgeborenen Kind, oben rechts öffnet „Bearbeiten“ den Bearbeitungsdialog.
+ * Angehörige im Text sind zusätzlich als Links dargestellt.
  */
 public class PersonView extends BorderPane {
 
@@ -39,11 +42,15 @@ public class PersonView extends BorderPane {
     private final Button motherButton = navButton("Mutter");
     private final Button fatherButton = navButton("Vater");
     private final Button childrenButton = navButton("Kinder");
+    private final Button editButton = navButton("Bearbeiten");
 
     private Person person;
 
-    /** @param navigator wird aufgerufen, wenn zu einem Angehörigen gesprungen werden soll */
-    public PersonView(Consumer<Person> navigator) {
+    /**
+     * @param navigator wird aufgerufen, wenn zu einem Angehörigen gesprungen werden soll
+     * @param onEdit    wird mit der angezeigten Person aufgerufen, wenn „Bearbeiten“ geklickt wird
+     */
+    public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit) {
         this.navigator = navigator;
 
         content.setPadding(new Insets(24));
@@ -54,8 +61,11 @@ public class PersonView extends BorderPane {
         motherButton.setOnAction(e -> navigateTo(person.getMother()));
         fatherButton.setOnAction(e -> navigateTo(person.getFather()));
         childrenButton.setOnAction(e -> navigateTo(person.getEldestChild()));
+        editButton.setOnAction(e -> onEdit.accept(person));
 
-        setTop(navBar(motherButton, fatherButton));
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        setTop(navBar(motherButton, fatherButton, spacer, editButton));
         setBottom(navBar(childrenButton));
 
         showEmpty();
@@ -96,6 +106,7 @@ public class PersonView extends BorderPane {
     // --- Navigation --------------------------------------------------------
 
     private void updateNavButtons() {
+        editButton.setDisable(person == null);
         motherButton.setDisable(person == null || person.getMother() == null);
         fatherButton.setDisable(person == null || person.getFather() == null);
         childrenButton.setDisable(person == null || person.getEldestChild() == null);
@@ -113,8 +124,8 @@ public class PersonView extends BorderPane {
         return button;
     }
 
-    private static HBox navBar(Button... buttons) {
-        HBox bar = new HBox(8, buttons);
+    private static HBox navBar(Node... nodes) {
+        HBox bar = new HBox(8, nodes);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(8, 12, 8, 12));
         bar.setStyle("-fx-background-color: -fx-background;");

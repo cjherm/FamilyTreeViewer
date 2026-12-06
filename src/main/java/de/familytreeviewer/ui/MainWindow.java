@@ -4,9 +4,11 @@ import de.familytreeviewer.model.FamilyTree;
 import de.familytreeviewer.model.Person;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -25,7 +27,6 @@ import javafx.stage.Stage;
 import java.io.File;
 import java.text.Collator;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Locale;
 import java.util.function.BiPredicate;
 
@@ -40,8 +41,13 @@ public class MainWindow {
     private final FamilyTree tree;
     private final BiPredicate<File, Stage> onOpenFile;
 
+    private final ObservableList<Person> persons = FXCollections.observableArrayList();
     private ListView<Person> personList;
     private TextField searchField;
+    private PersonView personView;
+    private SplitPane split;
+    private VBox personListPane;
+    private double dividerPosition = 0.3;
 
     /**
      * @param onOpenFile öffnet eine weitere .ged-Datei (zweites Argument: dieses Fenster
@@ -56,15 +62,10 @@ public class MainWindow {
     }
 
     public void show() {
-        PersonView personView = new PersonView(this::select);
+        personView = new PersonView(this::select, this::edit);
 
-        Collator collator = Collator.getInstance(Locale.GERMAN);
-        List<Person> sorted = tree.getPersons().stream()
-                .sorted(Comparator.comparing(Person::getSurname, collator)
-                        .thenComparing(Person::getGivenName, collator)
-                        .thenComparing(p -> p.getBirthYear() == null ? "" : p.getBirthYear()))
-                .toList();
-        FilteredList<Person> filtered = new FilteredList<>(FXCollections.observableArrayList(sorted));
+        sortPersons();
+        FilteredList<Person> filtered = new FilteredList<>(persons);
 
         searchField = new TextField();
         searchField.setPromptText("Person suchen …");
@@ -89,15 +90,15 @@ public class MainWindow {
         Label count = new Label(tree.getPersons().size() + " Personen, " + tree.getFamilies().size() + " Familien");
         count.setStyle("-fx-text-fill: #666;");
 
-        VBox left = new VBox(8, searchField, personList, count);
-        left.setPadding(new Insets(8));
+        personListPane = new VBox(8, searchField, personList, count);
+        personListPane.setPadding(new Insets(8));
         VBox.setVgrow(personList, Priority.ALWAYS);
 
-        SplitPane split = new SplitPane(left, personView);
-        split.setDividerPositions(0.3);
-        SplitPane.setResizableWithParent(left, false);
+        split = new SplitPane(personListPane, personView);
+        split.setDividerPositions(dividerPosition);
+        SplitPane.setResizableWithParent(personListPane, false);
 
-        stage.setTitle("FamilyTreeViewer - " + gedFile.getName());
+        updateTitle();
         BorderPane root = new BorderPane(split);
         root.setTop(createMenuBar());
         stage.setScene(new Scene(root, 1000, 680));
@@ -127,7 +128,12 @@ public class MainWindow {
         Menu chronik = new Menu("Chronik");
         chronik.getItems().addAll(newItem, openItem, saveItem, new SeparatorMenuItem(), exitItem);
 
+        CheckMenuItem personListItem = new CheckMenuItem("Personenliste");
+        personListItem.setSelected(true);
+        personListItem.setOnAction(e -> setPersonListVisible(personListItem.isSelected()));
+
         Menu options = new Menu("Options");
+        options.getItems().add(personListItem);
 
         return new MenuBar(chronik, options);
     }
@@ -137,6 +143,43 @@ public class MainWindow {
         if (file != null && onOpenFile.test(file, stage)) {
             stage.close();
         }
+    }
+
+    private void setPersonListVisible(boolean visible) {
+        boolean shown = split.getItems().contains(personListPane);
+        if (visible && !shown) {
+            split.getItems().add(0, personListPane);
+            split.setDividerPositions(dividerPosition);
+        } else if (!visible && shown) {
+            dividerPosition = split.getDividerPositions()[0];
+            split.getItems().remove(personListPane);
+        }
+    }
+
+    private void edit(Person person) {
+        new PersonEditDialog(stage, person).showAndWait().ifPresent(data -> {
+            tree.updatePerson(person, data);
+            sortPersons();
+            personList.refresh();
+            select(person);
+            personView.show(person);
+            updateTitle();
+        });
+    }
+
+    /** Sortiert die Personenliste nach Nachname, Vorname und Geburtsjahr. */
+    private void sortPersons() {
+        Collator collator = Collator.getInstance(Locale.GERMAN);
+        persons.setAll(tree.getPersons().stream()
+                .sorted(Comparator.comparing(Person::getSurname, collator)
+                        .thenComparing(Person::getGivenName, collator)
+                        .thenComparing(p -> p.getBirthYear() == null ? "" : p.getBirthYear()))
+                .toList());
+    }
+
+    /** Titel mit Dateiname; ein „*“ zeigt ungespeicherte Änderungen an. */
+    private void updateTitle() {
+        stage.setTitle("FamilyTreeViewer - " + (tree.isModified() ? "*" : "") + gedFile.getName());
     }
 
     /** Wählt eine Person in der Liste aus (setzt die Suche zurück, falls sie verborgen ist). */

@@ -16,20 +16,25 @@ public final class Person {
 
     private final GedcomNode node;
     private final String id;
-    private final String givenName;
-    private final String surname;
-    private final Sex sex;
-    private final Event birth;
-    private final Event death;
-    private final String occupation;
-    private final List<String> notes;
+    private String givenName;
+    private String surname;
+    private Sex sex;
+    private Event birth;
+    private Event death;
+    private String occupation;
+    private List<Note> notes;
 
     private final List<Family> parentFamilies = new ArrayList<>();
     private final List<Family> spouseFamilies = new ArrayList<>();
 
-    Person(GedcomNode node, List<String> notes) {
+    Person(GedcomNode node, List<Note> notes) {
         this.node = node;
         this.id = node.getXref();
+        load(notes);
+    }
+
+    /** Liest alle Angaben (erneut) aus dem GEDCOM-Knoten. */
+    void load(List<Note> notes) {
         this.notes = List.copyOf(notes);
 
         GedcomNode name = node.child("NAME").orElse(null);
@@ -97,6 +102,10 @@ public final class Person {
     }
 
     public List<String> getNotes() {
+        return notes.stream().map(n -> n.text().getValue()).toList();
+    }
+
+    List<Note> getNoteEntries() {
         return notes;
     }
 

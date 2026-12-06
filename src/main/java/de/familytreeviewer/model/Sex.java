@@ -13,4 +13,12 @@ public enum Sex {
             default -> UNKNOWN;
         };
     }
+
+    String toGedcom() {
+        return switch (this) {
+            case MALE -> "M";
+            case FEMALE -> "F";
+            case UNKNOWN -> "U";
+        };
+    }
 }

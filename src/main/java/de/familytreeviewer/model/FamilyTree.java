@@ -22,6 +22,8 @@ public final class FamilyTree {
     private final List<GedcomNode> records;
     private final Map<String, Person> persons = new LinkedHashMap<>();
     private final Map<String, Family> families = new LinkedHashMap<>();
+    private final Map<String, GedcomNode> noteRecords = new HashMap<>();
+    private boolean modified;
 
     private FamilyTree(List<GedcomNode> records) {
         this.records = records;
@@ -37,7 +39,6 @@ public final class FamilyTree {
     }
 
     private void build() {
-        Map<String, GedcomNode> noteRecords = new HashMap<>();
         for (GedcomNode record : records) {
             if (record.getTag().equals("NOTE") && record.getXref() != null) {
                 noteRecords.put(record.getXref(), record);
@@ -46,7 +47,7 @@ public final class FamilyTree {
 
         for (GedcomNode record : records) {
             if (record.getTag().equals("INDI") && record.getXref() != null) {
-                persons.put(record.getXref(), new Person(record, resolveNotes(record, noteRecords)));
+                persons.put(record.getXref(), new Person(record, resolveNotes(record)));
             }
         }
 
@@ -77,16 +78,99 @@ public final class FamilyTree {
         }
     }
 
-    private static List<String> resolveNotes(GedcomNode record, Map<String, GedcomNode> noteRecords) {
-        List<String> notes = new ArrayList<>();
+    private List<Note> resolveNotes(GedcomNode record) {
+        List<Note> notes = new ArrayList<>();
         for (GedcomNode note : record.children("NOTE")) {
             GedcomNode referenced = noteRecords.get(note.getValue());
-            String text = referenced != null ? referenced.getValue() : note.getValue();
-            if (!text.isBlank()) {
-                notes.add(text);
+            GedcomNode text = referenced != null ? referenced : note;
+            if (!text.getValue().isBlank()) {
+                notes.add(new Note(note, text));
             }
         }
         return notes;
+    }
+
+    // --- Bearbeiten --------------------------------------------------------
+
+    /** {@code true}, wenn seit dem Laden etwas geändert wurde. */
+    public boolean isModified() {
+        return modified;
+    }
+
+    /** Schreibt die Angaben in die GEDCOM-Daten der Person und liest sie neu ein. */
+    public void updatePerson(Person person, PersonData data) {
+        GedcomNode node = person.getNode();
+
+        String given = trim(data.givenName());
+        String surname = trim(data.surname());
+        GedcomNode name = node.child("NAME").orElseGet(() -> node.insertChild(0, "NAME", ""));
+        name.setValue(surname.isEmpty() ? given : (given + " /" + surname + "/").trim());
+        name.setChildValue("GIVN", given);
+        name.setChildValue("SURN", surname);
+
+        node.setChildValue("SEX", data.sex().toGedcom());
+        updateEvent(node, "BIRT", data.birthDate(), data.birthPlace(), false);
+        if (data.deceased()) {
+            updateEvent(node, "DEAT", data.deathDate(), data.deathPlace(), true);
+        } else {
+            node.child("DEAT").ifPresent(node::removeChild);
+        }
+        node.setChildValue("OCCU", data.occupation());
+        updateNotes(person, data.notes());
+
+        person.load(resolveNotes(node));
+        modified = true;
+    }
+
+    /**
+     * @param keepIfEmpty Ereignis auch ohne Datum und Ort behalten (GEDCOM: {@code 1 DEAT Y})
+     */
+    private static void updateEvent(GedcomNode node, String tag, String date, String place, boolean keepIfEmpty) {
+        boolean empty = isBlank(date) && isBlank(place);
+        GedcomNode event = node.child(tag).orElse(null);
+        if (event == null) {
+            if (empty && !keepIfEmpty) {
+                return;
+            }
+            event = node.addChild(tag, "");
+        }
+        event.setChildValue("DATE", date);
+        event.setChildValue("PLAC", place);
+        if (event.getChildren().isEmpty()) {
+            if (keepIfEmpty) {
+                event.setValue("Y");
+            } else {
+                node.removeChild(event);
+            }
+        } else {
+            event.setValue("");
+        }
+    }
+
+    private static void updateNotes(Person person, List<String> texts) {
+        GedcomNode node = person.getNode();
+        List<Note> existing = person.getNoteEntries();
+        for (int i = 0; i < Math.max(existing.size(), texts.size()); i++) {
+            String text = i < texts.size() ? trim(texts.get(i)) : "";
+            if (i < existing.size()) {
+                Note note = existing.get(i);
+                if (text.isEmpty()) {
+                    node.removeChild(note.reference());
+                } else {
+                    note.text().setValue(text);
+                }
+            } else if (!text.isEmpty()) {
+                node.addChild("NOTE", text);
+            }
+        }
+    }
+
+    private static String trim(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     /** Alle Datensätze der Datei in Originalreihenfolge. */

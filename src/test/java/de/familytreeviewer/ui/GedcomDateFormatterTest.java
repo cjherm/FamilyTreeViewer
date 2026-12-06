@@ -23,4 +23,33 @@ class GedcomDateFormatterTest {
     void formatsDates(String gedcom, String expected) {
         assertEquals(expected, GedcomDateFormatter.format(gedcom));
     }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "14.03.1920              | 14 MAR 1920",
+            "3.12.1977               | 3 DEC 1977",
+            "03.1920                 | MAR 1920",
+            "März 1950               | MAR 1950",
+            "14. März 1950           | 14 MAR 1950",
+            "1978                    | 1978",
+            "ca. 1980                | ABT 1980",
+            "vor 02.11.1995          | BEF 2 NOV 1995",
+            "nach 1900               | AFT 1900",
+            "zwischen 1900 und 1910  | BET 1900 AND 1910",
+            "von März 1950 bis 1960  | FROM MAR 1950 TO 1960",
+            "14 mar 1920             | 14 MAR 1920",
+            "irgendwann im Sommer    | irgendwann im Sommer",
+    })
+    void parsesInput(String input, String expected) {
+        assertEquals(expected, GedcomDateFormatter.toGedcom(input));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "14 MAR 1920", "JUN 1946", "1978", "ABT 1980", "BEF 2 NOV 1995",
+            "BET 1900 AND 1910", "FROM MAR 1950 TO 1960", "EST 1850", "CAL 1700",
+    })
+    void formatAndParseRoundTrip(String gedcom) {
+        assertEquals(gedcom, GedcomDateFormatter.toGedcom(GedcomDateFormatter.format(gedcom)));
+    }
 }
