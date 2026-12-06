@@ -1,0 +1,141 @@
+package de.familytreeviewer.model;
+
+import de.familytreeviewer.gedcom.GedcomNode;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public final class Person {
+
+    private static final Pattern YEAR = Pattern.compile("(\\d{3,4})(?!.*\\d{3,4})");
+
+    private final GedcomNode node;
+    private final String id;
+    private final String givenName;
+    private final String surname;
+    private final Sex sex;
+    private final Event birth;
+    private final Event death;
+    private final String occupation;
+    private final List<String> notes;
+
+    private final List<Family> parentFamilies = new ArrayList<>();
+    private final List<Family> spouseFamilies = new ArrayList<>();
+
+    Person(GedcomNode node, List<String> notes) {
+        this.node = node;
+        this.id = node.getXref();
+        this.notes = List.copyOf(notes);
+
+        GedcomNode name = node.child("NAME").orElse(null);
+        String raw = name == null ? "" : name.getValue();
+        String given = name == null ? null : name.childValue("GIVN");
+        String sur = name == null ? null : name.childValue("SURN");
+
+        int slash = raw.indexOf('/');
+        if (given == null) {
+            given = (slash >= 0 ? raw.substring(0, slash) : raw).trim();
+        }
+        if (sur == null && slash >= 0) {
+            int end = raw.indexOf('/', slash + 1);
+            sur = (end > slash ? raw.substring(slash + 1, end) : raw.substring(slash + 1)).trim();
+        }
+        this.givenName = given;
+        this.surname = sur == null ? "" : sur;
+
+        this.sex = Sex.fromGedcom(node.childValue("SEX"));
+        this.birth = Event.from(node.child("BIRT").orElse(null));
+        this.death = Event.from(node.child("DEAT").orElse(null));
+        this.occupation = node.childValue("OCCU");
+    }
+
+    public GedcomNode getNode() {
+        return node;
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getGivenName() {
+        return givenName;
+    }
+
+    public String getSurname() {
+        return surname;
+    }
+
+    public String getFullName() {
+        String full = (givenName + " " + surname).trim();
+        return full.isEmpty() ? "(ohne Namen)" : full;
+    }
+
+    public Sex getSex() {
+        return sex;
+    }
+
+    public Event getBirth() {
+        return birth;
+    }
+
+    public Event getDeath() {
+        return death;
+    }
+
+    /** {@code true}, wenn ein Sterbeereignis vorhanden ist (auch ohne Datum). */
+    public boolean isDeceased() {
+        return death != null;
+    }
+
+    public String getOccupation() {
+        return occupation;
+    }
+
+    public List<String> getNotes() {
+        return notes;
+    }
+
+    /** Familien, in denen die Person Kind ist. */
+    public List<Family> getParentFamilies() {
+        return Collections.unmodifiableList(parentFamilies);
+    }
+
+    /** Familien, in denen die Person Ehepartner bzw. Elternteil ist. */
+    public List<Family> getSpouseFamilies() {
+        return Collections.unmodifiableList(spouseFamilies);
+    }
+
+    void addParentFamily(Family family) {
+        parentFamilies.add(family);
+    }
+
+    void addSpouseFamily(Family family) {
+        spouseFamilies.add(family);
+    }
+
+    /** Geburtsjahr, falls aus dem Datum ablesbar. */
+    public String getBirthYear() {
+        return year(birth);
+    }
+
+    /** Sterbejahr, falls aus dem Datum ablesbar. */
+    public String getDeathYear() {
+        return year(death);
+    }
+
+    private static String year(Event event) {
+        if (event == null || event.date() == null) {
+            return null;
+        }
+        Matcher m = YEAR.matcher(event.date());
+        return m.find() ? m.group(1) : null;
+    }
+
+    @Override
+    public String toString() {
+        return getFullName();
+    }
+}

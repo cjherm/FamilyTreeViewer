@@ -1,0 +1,16 @@
+package de.familytreeviewer.model;
+
+public enum Sex {
+    MALE, FEMALE, UNKNOWN;
+
+    static Sex fromGedcom(String value) {
+        if (value == null) {
+            return UNKNOWN;
+        }
+        return switch (value.trim().toUpperCase()) {
+            case "M" -> MALE;
+            case "F" -> FEMALE;
+            default -> UNKNOWN;
+        };
+    }
+}
