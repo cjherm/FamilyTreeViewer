@@ -2,6 +2,7 @@ package de.familytreeviewer;
 
 import de.familytreeviewer.gedcom.GedcomParseException;
 import de.familytreeviewer.model.GedcomFile;
+import de.familytreeviewer.ui.ErrorText;
 import de.familytreeviewer.ui.MainWindow;
 import de.familytreeviewer.ui.StartWindow;
 import javafx.application.Application;
@@ -31,7 +32,7 @@ public class FamilyTreeViewerApp extends Application {
             alert.initOwner(owner);
             alert.setTitle("Datei konnte nicht geöffnet werden");
             alert.setHeaderText(gedFile.getName());
-            alert.setContentText(e.getClass().getSimpleName() + ": " + e.getMessage());
+            alert.setContentText(ErrorText.of(e));
             alert.showAndWait();
             return false;
         }

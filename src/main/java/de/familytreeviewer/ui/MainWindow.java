@@ -23,7 +23,7 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextField;
-import javafx.scene.input.KeyCombination;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -100,7 +100,8 @@ public class MainWindow {
         personList.getSelectionModel().selectedItemProperty()
                 .addListener((obs, old, person) -> personView.show(person));
 
-        Label count = new Label(tree.getPersons().size() + " Personen, " + tree.getFamilies().size() + " Familien");
+        Label count = new Label(count(tree.getPersons().size(), "Person", "Personen") + ", "
+                + count(tree.getFamilies().size(), "Familie", "Familien"));
         count.setStyle("-fx-text-fill: #666;");
 
         personListPane = new VBox(8, searchField, personList, count);
@@ -130,15 +131,15 @@ public class MainWindow {
 
     private MenuBar createMenuBar() {
         MenuItem newItem = new MenuItem("Neu");
-        newItem.setAccelerator(KeyCombination.keyCombination("Shortcut+N"));
+        newItem.setAccelerator(GermanShortcut.of(KeyCode.N));
         newItem.setDisable(true); // noch nicht implementiert
 
         MenuItem openItem = new MenuItem("Öffnen …");
-        openItem.setAccelerator(KeyCombination.keyCombination("Shortcut+O"));
+        openItem.setAccelerator(GermanShortcut.of(KeyCode.O));
         openItem.setOnAction(e -> openFile());
 
         saveItem = new MenuItem("Speichern");
-        saveItem.setAccelerator(KeyCombination.keyCombination("Shortcut+S"));
+        saveItem.setAccelerator(GermanShortcut.of(KeyCode.S));
         saveItem.setOnAction(e -> save());
 
         MenuItem exitItem = new MenuItem("Beenden");
@@ -151,7 +152,7 @@ public class MainWindow {
         personListItem.setSelected(true);
         personListItem.setOnAction(e -> setPersonListVisible(personListItem.isSelected()));
 
-        Menu options = new Menu("Options");
+        Menu options = new Menu("Optionen");
         options.getItems().add(personListItem);
 
         return new MenuBar(chronik, options);
@@ -331,8 +332,12 @@ public class MainWindow {
         alert.initOwner(stage);
         alert.setTitle(title);
         alert.setHeaderText(message);
-        alert.setContentText(e.getClass().getSimpleName() + ": " + e.getMessage());
+        alert.setContentText(ErrorText.of(e));
         alert.showAndWait();
+    }
+
+    private static String count(int n, String singular, String plural) {
+        return n + " " + (n == 1 ? singular : plural);
     }
 
     /** Wählt eine Person in der Liste aus (setzt die Suche zurück, falls sie verborgen ist). */

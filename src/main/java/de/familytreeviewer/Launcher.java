@@ -1,5 +1,7 @@
 package de.familytreeviewer;
 
+import java.util.Locale;
+
 /**
  * Einstiegspunkt der Anwendung.
  * <p>
@@ -13,6 +15,9 @@ public final class Launcher {
     }
 
     public static void main(String[] args) {
+        // Oberfläche immer auf Deutsch, auch auf englischem Windows: betrifft u. a.
+        // Standard-Dialogbuttons („Abbrechen“) und das Rechtsklickmenü in Textfeldern.
+        Locale.setDefault(Locale.GERMANY);
         FamilyTreeViewerApp.main(args);
     }
 }
