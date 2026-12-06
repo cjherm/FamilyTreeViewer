@@ -1,7 +1,7 @@
 package de.familytreeviewer;
 
 import de.familytreeviewer.gedcom.GedcomParseException;
-import de.familytreeviewer.model.GedcomFile;
+import de.familytreeviewer.model.ChronikDocument;
 import de.familytreeviewer.ui.ErrorText;
 import de.familytreeviewer.ui.MainWindow;
 import de.familytreeviewer.ui.StartWindow;
@@ -28,9 +28,9 @@ public class FamilyTreeViewerApp extends Application {
     }
 
     private boolean openFile(File gedFile, Stage owner) {
-        GedcomFile file;
+        ChronikDocument file;
         try {
-            file = GedcomFile.open(gedFile.toPath());
+            file = ChronikDocument.open(gedFile.toPath());
         } catch (IOException | GedcomParseException e) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             if (owner != null) {

@@ -21,6 +21,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,7 +29,19 @@ import java.util.List;
  * Dialog zum Bearbeiten aller Angaben einer Person.
  * Liefert die geänderten Angaben, oder nichts bei „Abbrechen“.
  */
-public class PersonEditDialog extends Dialog<PersonData> {
+public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
+
+    /**
+     * Ergebnis des Dialogs.
+     *
+     * @param data      die geänderten Angaben
+     * @param newImages neu ausgewählte Bilder, die mit der Person verknüpft werden sollen
+     */
+    public record Result(PersonData data, List<File> newImages) {
+    }
+
+    private final List<File> newImages = new ArrayList<>();
+    private final Label newImagesLabel = new Label();
 
     private final TextField givenName = new TextField();
     private final TextField surname = new TextField();
@@ -45,7 +58,8 @@ public class PersonEditDialog extends Dialog<PersonData> {
     private final List<TextArea> noteAreas = new ArrayList<>();
     private final PersonData original;
 
-    public PersonEditDialog(Window owner, Person person) {
+    /** @param imageCount Anzahl der Bilder, mit denen die Person bereits verknüpft ist */
+    public PersonEditDialog(Window owner, Person person, int imageCount) {
         initOwner(owner);
         setTitle("Person bearbeiten");
         setHeaderText(person.getFullName());
@@ -128,6 +142,15 @@ public class PersonEditDialog extends Dialog<PersonData> {
         familyHint.setStyle("-fx-text-fill: #888; -fx-font-size: 11px;");
         familyHint.setWrapText(true);
         grid.add(familyHint, 1, row++, 2, 1);
+        Button addImages = new Button("Bild/er hinzufügen …");
+        addImages.setOnAction(e -> {
+            newImages.addAll(ChronikFileChooser.showImagesDialog(getDialogPane().getScene().getWindow()));
+            updateNewImagesLabel(imageCount);
+        });
+        updateNewImagesLabel(imageCount);
+        newImagesLabel.setWrapText(true);
+        grid.add(label("Bilder"), 0, row);
+        grid.add(new VBox(4, addImages, newImagesLabel), 1, row++, 2, 1);
         Label notesLabel = label("Notizen");
         GridPane.setValignment(notesLabel, VPos.TOP);
         grid.add(notesLabel, 0, row);
@@ -141,7 +164,7 @@ public class PersonEditDialog extends Dialog<PersonData> {
         getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         setOnShown(e -> givenName.requestFocus());
-        setResultConverter(button -> button == ButtonType.OK ? collect() : null);
+        setResultConverter(button -> button == ButtonType.OK ? new Result(collect(), List.copyOf(newImages)) : null);
     }
 
     private PersonData collect() {
@@ -169,6 +192,18 @@ public class PersonEditDialog extends Dialog<PersonData> {
             return originalDate;
         }
         return GedcomDateFormatter.toGedcom(field.getText());
+    }
+
+    private void updateNewImagesLabel(int existing) {
+        String text = existing == 0 ? "Noch keine Bilder verknüpft."
+                : existing == 1 ? "1 Bild verknüpft." : existing + " Bilder verknüpft.";
+        if (!newImages.isEmpty()) {
+            text += " Neu hinzugefügt (" + newImages.size() + "): "
+                    + String.join(", ", newImages.stream().map(File::getName).toList())
+                    + "\nNach „OK“ können die Personen im Bild markiert werden.";
+        }
+        newImagesLabel.setText(text);
+        newImagesLabel.setStyle("-fx-text-fill: #666;");
     }
 
     private TextArea addNoteArea(String text) {

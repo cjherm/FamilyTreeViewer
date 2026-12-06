@@ -167,7 +167,7 @@ class EditHistoryTest {
     void undoingBackToSavedStateClearsModified(@TempDir Path dir) throws Exception {
         Path copy = dir.resolve("familie.ged");
         Files.copy(Path.of("samples/familie-mueller.ged"), copy);
-        try (GedcomFile file = GedcomFile.open(copy)) {
+        try (ChronikDocument file = ChronikDocument.open(copy)) {
             FamilyTree t = file.getTree();
             Person k = t.getPerson("@I3@");
 

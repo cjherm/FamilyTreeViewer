@@ -75,7 +75,7 @@ public class StartWindow {
     }
 
     private void openGedFile() {
-        File file = GedFileChooser.showOpenDialog(stage);
+        File file = ChronikFileChooser.showOpenDialog(stage);
         if (file != null) {
             open(file);
         }

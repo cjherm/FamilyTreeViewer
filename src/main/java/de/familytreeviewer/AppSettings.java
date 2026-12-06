@@ -13,6 +13,7 @@ public final class AppSettings {
 
     private static final String LAST_DIRECTORY = "lastDirectory";
     private static final String LAST_FILE = "lastFile";
+    private static final String LAST_IMAGE_DIRECTORY = "lastImageDirectory";
     private static final String OPEN_LAST_FILE_ON_STARTUP = "openLastFileOnStartup";
     private static final String MAX_UNDO_STEPS = "maxUndoSteps";
 
@@ -54,6 +55,19 @@ public final class AppSettings {
     public static void setLastFile(File file) {
         if (file != null) {
             PREFS.put(LAST_FILE, file.getAbsolutePath());
+        }
+    }
+
+    /** Zuletzt beim Hinzufügen von Bildern verwendetes Verzeichnis, falls es noch existiert. */
+    public static File getLastImageDirectory() {
+        String path = PREFS.get(LAST_IMAGE_DIRECTORY, null);
+        File dir = path == null ? null : new File(path);
+        return dir != null && dir.isDirectory() ? dir : null;
+    }
+
+    public static void setLastImageDirectory(File directory) {
+        if (directory != null) {
+            PREFS.put(LAST_IMAGE_DIRECTORY, directory.getAbsolutePath());
         }
     }
 

@@ -5,20 +5,28 @@ import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 
 /**
- * Tastenkürzel Strg + Taste. JavaFX zeigt Kürzel in Menüs immer als „Ctrl+…“ an;
- * diese Variante zeigt stattdessen die deutsche Beschriftung „Strg+…“.
+ * Tastenkürzel Strg (+ Umschalt) + Taste. JavaFX zeigt Kürzel in Menüs immer englisch
+ * („Ctrl+Shift+…“) an; diese Variante zeigt „Strg+Umschalt+…“.
  */
 final class GermanShortcut extends KeyCombination {
 
     private final KeyCode code;
+    private final boolean shift;
 
-    private GermanShortcut(KeyCode code) {
-        super(SHORTCUT_DOWN);
+    private GermanShortcut(KeyCode code, boolean shift) {
+        super(shift ? new Modifier[]{SHORTCUT_DOWN, SHIFT_DOWN} : new Modifier[]{SHORTCUT_DOWN});
         this.code = code;
+        this.shift = shift;
     }
 
+    /** Strg + Taste. */
     static GermanShortcut of(KeyCode code) {
-        return new GermanShortcut(code);
+        return new GermanShortcut(code, false);
+    }
+
+    /** Strg + Umschalt + Taste. */
+    static GermanShortcut withShift(KeyCode code) {
+        return new GermanShortcut(code, true);
     }
 
     @Override
@@ -28,7 +36,7 @@ final class GermanShortcut extends KeyCombination {
 
     @Override
     public String getDisplayText() {
-        return "Strg+" + code.getName();
+        return "Strg+" + (shift ? "Umschalt+" : "") + code.getName();
     }
 
     // Kürzel werden in einer Map der Szene abgelegt: die Taste muss in equals/hashCode eingehen.

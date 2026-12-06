@@ -1,6 +1,7 @@
 package de.familytreeviewer.ui;
 
 import de.familytreeviewer.model.Event;
+import de.familytreeviewer.model.ChronikImage;
 import de.familytreeviewer.model.Family;
 import de.familytreeviewer.model.Person;
 import javafx.geometry.Insets;
@@ -13,6 +14,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -36,6 +39,20 @@ import java.util.function.Consumer;
  */
 public class PersonView extends BorderPane {
 
+    /** Zugriff auf die Bilder der Chronik für die Vorschauleiste. */
+    public interface ImageSupport {
+        /** Alle Bilder, auf denen die Person markiert bzw. mit denen sie verknüpft ist. */
+        List<ChronikImage> imagesOf(Person person);
+
+        /** Vorschaubild in der angegebenen Höhe. */
+        Image thumbnail(ChronikImage image, double height);
+
+        /** Öffnet die Bilder zum Ansehen und Markieren, beginnend bei {@code index}. */
+        void open(List<ChronikImage> images, int index);
+    }
+
+    private static final double THUMB_HEIGHT = 72;
+
     private static final double NAV_BUTTON_WIDTH = 110;
     /** Breite der seitlichen Leisten; bleibt auch bei ausgeblendetem Button erhalten. */
     private static final double SIDE_BAR_WIDTH = 40;
@@ -51,13 +68,16 @@ public class PersonView extends BorderPane {
     private final Button youngerSiblingButton = navButton("Geschwister");
 
     private Person person;
+    private final ImageSupport images;
+    private final VBox imageStrip = new VBox(4);
 
     /**
      * @param navigator wird aufgerufen, wenn zu einem Angehörigen gesprungen werden soll
      * @param onEdit    wird mit der angezeigten Person aufgerufen, wenn „Bearbeiten“ geklickt wird
      */
-    public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit) {
+    public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, ImageSupport images) {
         this.navigator = navigator;
+        this.images = images;
 
         content.setPadding(new Insets(24));
         ScrollPane scroll = new ScrollPane(content);
@@ -74,16 +94,24 @@ public class PersonView extends BorderPane {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         setTop(navBar(motherButton, fatherButton, spacer, editButton));
-        setBottom(navBar(childrenButton));
+        imageStrip.setPadding(new Insets(6, 12, 2, 12));
+        imageStrip.setStyle("-fx-background-color: -fx-background; -fx-border-color: #ddd transparent transparent transparent;");
+        setBottom(new VBox(imageStrip, navBar(childrenButton)));
         setLeft(sideBar(olderSiblingButton, -90));
         setRight(sideBar(youngerSiblingButton, 90));
 
         showEmpty();
     }
 
+    /** Zeigt die aktuelle Person erneut an (z. B. nach Änderungen an Bildern). */
+    public void refresh() {
+        show(person);
+    }
+
     public void showEmpty() {
         person = null;
         updateNavButtons();
+        updateImageStrip();
         content.getChildren().setAll(new Label("Keine Person ausgewählt."));
     }
 
@@ -94,6 +122,7 @@ public class PersonView extends BorderPane {
         }
         this.person = person;
         updateNavButtons();
+        updateImageStrip();
         List<Node> items = new ArrayList<>();
 
         Label name = new Label(person.getFullName());
@@ -111,6 +140,48 @@ public class PersonView extends BorderPane {
         }
 
         content.getChildren().setAll(items);
+    }
+
+    // --- Bilder --------------------------------------------------------------
+
+    /** Waagerechte Leiste mit Vorschaubildern aller Bilder, auf denen die Person markiert ist. */
+    private void updateImageStrip() {
+        imageStrip.getChildren().clear();
+        if (person == null) {
+            return;
+        }
+        List<ChronikImage> list = images.imagesOf(person);
+        Label heading = new Label(list.isEmpty() ? "Bilder" : "Bilder (" + list.size() + ")");
+        heading.setStyle("-fx-font-weight: bold;");
+        imageStrip.getChildren().add(heading);
+        if (list.isEmpty()) {
+            imageStrip.getChildren().add(placeholder("Keine Bilder verknüpft. "
+                    + "Bilder lassen sich über „Bearbeiten“ hinzufügen."));
+            return;
+        }
+        HBox thumbs = new HBox(8);
+        thumbs.setAlignment(Pos.CENTER_LEFT);
+        for (int i = 0; i < list.size(); i++) {
+            ChronikImage image = list.get(i);
+            int index = i;
+            ImageView view = new ImageView(images.thumbnail(image, THUMB_HEIGHT));
+            view.setFitHeight(THUMB_HEIGHT);
+            view.setPreserveRatio(true);
+            StackPane frame = new StackPane(view);
+            frame.setMinHeight(THUMB_HEIGHT);
+            frame.setStyle("-fx-border-color: #bbb;");
+            frame.setCursor(javafx.scene.Cursor.HAND);
+            Tooltip.install(frame, new Tooltip((image.title() != null ? image.title() : "ohne Titel")
+                    + "\nKlicken zum Ansehen und Markieren"));
+            frame.setOnMouseClicked(e -> images.open(list, index));
+            thumbs.getChildren().add(frame);
+        }
+        ScrollPane scroll = new ScrollPane(thumbs);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scroll.setPrefViewportHeight(THUMB_HEIGHT + 4);
+        scroll.setStyle("-fx-background-color: transparent;");
+        imageStrip.getChildren().add(scroll);
     }
 
     // --- Navigation --------------------------------------------------------

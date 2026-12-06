@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * Personen und Familien einer GEDCOM-Datei, untereinander verknüpft.
@@ -25,6 +26,8 @@ public final class FamilyTree {
     private final Map<String, Family> families = new LinkedHashMap<>();
     private final Map<String, GedcomNode> noteRecords = new HashMap<>();
     private final EditHistory history = new EditHistory();
+    /** Zusatzangaben der Chronik (Bilder); gehören zum Verlauf für Rückgängig. */
+    private final ChronikData chronikData = new ChronikData();
     /** Zustand (siehe {@link EditHistory#currentState()}) der zuletzt gespeicherten Fassung. */
     private long savedState = 0;
 
@@ -141,18 +144,48 @@ public final class FamilyTree {
         return history.redoDescription();
     }
 
-    /** Nimmt die letzte Änderung zurück. @return die bearbeitete Person */
+    /** Nimmt die letzte Änderung zurück. @return die bearbeitete Person, oder {@code null} */
     public Person undo() {
         EditHistory.Change change = history.undo();
+        if (change.dataBefore() != null) {
+            chronikData.restoreFrom(change.dataBefore());
+        }
         reload(change.affected());
         return change.person();
     }
 
-    /** Wiederholt die zuletzt zurückgenommene Änderung. @return die bearbeitete Person */
+    /** Wiederholt die zuletzt zurückgenommene Änderung. @return die bearbeitete Person, oder {@code null} */
     public Person redo() {
         EditHistory.Change change = history.redo();
+        if (change.dataAfter() != null) {
+            chronikData.restoreFrom(change.dataAfter());
+        }
         reload(change.affected());
         return change.person();
+    }
+
+    // --- Bilder -------------------------------------------------------------
+
+    /** Zusatzangaben der Chronik (Bilder mit Markierungen). Nur über {@link #editImages} ändern. */
+    public ChronikData getChronikData() {
+        return chronikData;
+    }
+
+    /**
+     * Ändert Bilder bzw. Markierungen als ein Rückgängig-Schritt.
+     *
+     * @param description Beschreibung für das Menü, z. B. „Markierung entfernen“
+     * @return {@code false}, wenn sich nichts geändert hat
+     */
+    public boolean editImages(String description, Consumer<ChronikData> edit) {
+        ChronikData before = chronikData.copy();
+        edit.accept(chronikData);
+        if (chronikData.equals(before)) {
+            return false;
+        }
+        history.record(new EditHistory.Change(history.nextId(), description, List.of(), null, List.of(),
+                before, chronikData.copy()));
+        return true;
     }
 
     private void reload(List<Person> affected) {
@@ -220,9 +253,21 @@ public final class FamilyTree {
      * Alles zusammen ist ein einziger Rückgängig-Schritt.
      */
     public boolean updatePerson(Person person, PersonData data, Set<Conflict.Type> removeConflictingLinks) {
-        if (PersonData.of(person).equals(data) && removeConflictingLinks.isEmpty()) {
+        return updatePerson(person, data, removeConflictingLinks, null);
+    }
+
+    /**
+     * Wie {@link #updatePerson(Person, PersonData, Set)}; zusätzlich werden im selben
+     * Rückgängig-Schritt die Bilder geändert (z. B. neue Bilder der Person hinzugefügt).
+     *
+     * @param imageEdit Änderung an den Bildern, oder {@code null}
+     */
+    public boolean updatePerson(Person person, PersonData data, Set<Conflict.Type> removeConflictingLinks,
+                                Consumer<ChronikData> imageEdit) {
+        if (PersonData.of(person).equals(data) && removeConflictingLinks.isEmpty() && imageEdit == null) {
             return false;
         }
+        ChronikData dataBefore = imageEdit != null ? chronikData.copy() : null;
         List<LinkRemoval> removals = linkRemovals(person, removeConflictingLinks);
 
         List<GedcomNode> touched = nodesOf(person);
@@ -267,6 +312,9 @@ public final class FamilyTree {
             removeLink(r.family().getNode(), "CHIL", r.child().getId());
             removeLink(r.child().getNode(), "FAMC", r.family().getId());
         }
+        if (imageEdit != null) {
+            imageEdit.accept(chronikData);
+        }
 
         reload(affected);
 
@@ -275,7 +323,8 @@ public final class FamilyTree {
             changes.add(new EditHistory.NodeChange(touched.get(i), before.get(i), touched.get(i).deepCopy()));
         }
         history.record(new EditHistory.Change(history.nextId(),
-                "„" + person.getFullName() + "“ bearbeiten", changes, person, List.copyOf(affected)));
+                "„" + person.getFullName() + "“ bearbeiten", changes, person, List.copyOf(affected),
+                dataBefore, dataBefore != null ? chronikData.copy() : null));
         return true;
     }
 

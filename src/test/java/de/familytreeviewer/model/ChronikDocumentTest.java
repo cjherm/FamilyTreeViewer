@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class GedcomFileTest {
+class ChronikDocumentTest {
 
     @TempDir
     Path dir;
@@ -33,7 +33,7 @@ class GedcomFileTest {
         Path original = copySample();
         String originalContent = Files.readString(original);
 
-        try (GedcomFile file = GedcomFile.open(original)) {
+        try (ChronikDocument file = ChronikDocument.open(original)) {
             assertNotEquals(original, file.getWorkingCopy());
             assertTrue(Files.exists(file.getWorkingCopy()));
             assertFalse(file.isModified());
@@ -57,12 +57,12 @@ class GedcomFileTest {
     @Test
     void savedFileCanBeReopened() throws Exception {
         Path original = copySample();
-        try (GedcomFile file = GedcomFile.open(original)) {
+        try (ChronikDocument file = ChronikDocument.open(original)) {
             Person lena = file.getTree().getPerson("@I11@");
             file.getTree().updatePerson(lena, renamed(lena, "Lena Sophie"));
             file.save();
         }
-        try (GedcomFile reopened = GedcomFile.open(original)) {
+        try (ChronikDocument reopened = ChronikDocument.open(original)) {
             assertEquals("Lena Sophie", reopened.getTree().getPerson("@I11@").getGivenName());
             assertEquals(11, reopened.getTree().getPersons().size());
         }
@@ -70,7 +70,7 @@ class GedcomFileTest {
 
     @Test
     void closeRemovesWorkingCopy() throws Exception {
-        GedcomFile file = GedcomFile.open(copySample());
+        ChronikDocument file = ChronikDocument.open(copySample());
         Path workingDir = file.getWorkingCopy().getParent();
         file.close();
         assertFalse(Files.exists(workingDir));
@@ -82,13 +82,13 @@ class GedcomFileTest {
         String originalContent = Files.readString(original);
         Path newFile = dir.resolve("neu.ged");
 
-        try (GedcomFile file = GedcomFile.open(original)) {
+        try (ChronikDocument file = ChronikDocument.open(original)) {
             Person anna = file.getTree().getPerson("@I2@");
             file.getTree().updatePerson(anna, renamed(anna, "Anna Maria"));
-            file.saveAs(newFile);
+            file.saveAs(newFile, ChronikDocument.Format.GEDCOM);
 
             assertFalse(file.isModified());
-            assertEquals(newFile.toAbsolutePath(), file.getOriginal());
+            assertEquals(newFile.toAbsolutePath(), file.getFile());
             assertEquals(originalContent, Files.readString(original));
             assertTrue(Files.readString(newFile).contains("Anna Maria /Schmidt/"));
 

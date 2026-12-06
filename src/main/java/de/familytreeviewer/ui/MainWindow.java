@@ -1,9 +1,12 @@
 package de.familytreeviewer.ui;
 
 import de.familytreeviewer.AppSettings;
+import de.familytreeviewer.model.ChronikImage;
 import de.familytreeviewer.model.Conflict;
+import de.familytreeviewer.model.ImageTag;
+import de.familytreeviewer.model.PersonData;
 import de.familytreeviewer.model.FamilyTree;
-import de.familytreeviewer.model.GedcomFile;
+import de.familytreeviewer.model.ChronikDocument;
 import de.familytreeviewer.model.Person;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -28,13 +31,17 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import java.io.File;
 import java.io.IOException;
 import java.text.Collator;
 import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -51,10 +58,11 @@ import java.util.function.BiPredicate;
 public class MainWindow {
 
     private final Stage stage;
-    private final GedcomFile file;
+    private final ChronikDocument file;
     private final FamilyTree tree;
     private final BiPredicate<File, Stage> onOpenFile;
     private MenuItem saveItem;
+    private ImageCache imageCache;
     private MenuItem undoItem;
     private MenuItem redoItem;
     /** Ob das Überschreiben der Datei in dieser Sitzung schon bestätigt wurde. */
@@ -73,7 +81,7 @@ public class MainWindow {
      *                   als Besitzer für Fehlermeldungen); liefert {@code true} bei Erfolg,
      *                   dann schließt sich dieses Fenster
      */
-    public MainWindow(Stage stage, GedcomFile file, BiPredicate<File, Stage> onOpenFile) {
+    public MainWindow(Stage stage, ChronikDocument file, BiPredicate<File, Stage> onOpenFile) {
         this.stage = stage;
         this.file = file;
         this.tree = file.getTree();
@@ -82,7 +90,23 @@ public class MainWindow {
 
     public void show() {
         tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
-        personView = new PersonView(this::select, this::edit);
+        imageCache = new ImageCache(file);
+        personView = new PersonView(this::select, this::edit, new PersonView.ImageSupport() {
+            @Override
+            public List<ChronikImage> imagesOf(Person person) {
+                return tree.getChronikData().getImagesOf(person.getId());
+            }
+
+            @Override
+            public Image thumbnail(ChronikImage image, double height) {
+                return imageCache.thumbnail(image, height);
+            }
+
+            @Override
+            public void open(List<ChronikImage> images, int index) {
+                jumpTo(openImages(stage, images, index));
+            }
+        });
 
         sortPersons();
         FilteredList<Person> filtered = new FilteredList<>(persons);
@@ -151,6 +175,10 @@ public class MainWindow {
         saveItem.setAccelerator(GermanShortcut.of(KeyCode.S));
         saveItem.setOnAction(e -> save());
 
+        MenuItem saveAsItem = new MenuItem("Speichern unter …");
+        saveAsItem.setAccelerator(GermanShortcut.withShift(KeyCode.S));
+        saveAsItem.setOnAction(e -> saveAs());
+
         MenuItem exitItem = new MenuItem("Beenden");
         exitItem.setOnAction(e -> exit());
 
@@ -158,7 +186,7 @@ public class MainWindow {
         settingsItem.setOnAction(e -> openSettings());
 
         Menu chronik = new Menu("Chronik");
-        chronik.getItems().addAll(newItem, openItem, saveItem, new SeparatorMenuItem(),
+        chronik.getItems().addAll(newItem, openItem, saveItem, saveAsItem, new SeparatorMenuItem(),
                 settingsItem, new SeparatorMenuItem(), exitItem);
 
         CheckMenuItem personListItem = new CheckMenuItem("Personenliste");
@@ -166,7 +194,10 @@ public class MainWindow {
         personListItem.setOnAction(e -> setPersonListVisible(personListItem.isSelected()));
 
         Menu view = new Menu("Ansicht");
-        view.getItems().add(personListItem);
+        MenuItem galleryItem = new MenuItem("Alle Bilder …");
+        galleryItem.setOnAction(e -> jumpTo(new ImageGalleryWindow(stage, tree, imageCache,
+                (images, index) -> openImages(stage, images, index), this::addImages).showAndWait()));
+        view.getItems().addAll(personListItem, new SeparatorMenuItem(), galleryItem);
 
         undoItem = new MenuItem("Rückgängig");
         undoItem.setAccelerator(GermanShortcut.of(KeyCode.Z));
@@ -176,14 +207,17 @@ public class MainWindow {
         redoItem.setAccelerator(GermanShortcut.of(KeyCode.Y));
         redoItem.setOnAction(e -> redo());
 
+        MenuItem addImagesItem = new MenuItem("Bild/er hinzufügen …");
+        addImagesItem.setOnAction(e -> jumpTo(addImages(stage)));
+
         Menu editMenu = new Menu("Bearbeiten");
-        editMenu.getItems().addAll(undoItem, redoItem);
+        editMenu.getItems().addAll(undoItem, redoItem, new SeparatorMenuItem(), addImagesItem);
 
         return new MenuBar(chronik, editMenu, view);
     }
 
     private void openFile() {
-        File selected = GedFileChooser.showOpenDialog(stage);
+        File selected = ChronikFileChooser.showOpenDialog(stage);
         if (selected != null && confirmUnsavedChanges() && onOpenFile.test(selected, stage)) {
             stage.close();
         }
@@ -207,6 +241,15 @@ public class MainWindow {
                 return saveAs();
             }
         }
+        if (file.getFormat() == ChronikDocument.Format.GEDCOM && file.hasChronikContent()) {
+            GedcomChoice choice = confirmGedcomLoss();
+            if (choice == GedcomChoice.CHRONIK) {
+                return saveAs();
+            }
+            if (choice == GedcomChoice.CANCEL) {
+                return false;
+            }
+        }
         try {
             file.save();
             overwriteConfirmed = true;
@@ -214,7 +257,7 @@ public class MainWindow {
             return true;
         } catch (IOException e) {
             showError("Speichern fehlgeschlagen",
-                    "Die Datei " + file.getOriginal() + " konnte nicht gespeichert werden.", e);
+                    "Die Datei " + file.getFile() + " konnte nicht gespeichert werden.", e);
             return false;
         }
     }
@@ -231,7 +274,7 @@ public class MainWindow {
         ButtonType cancelButton = new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
 
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
-                "Soll die Datei mit den Änderungen überschrieben werden?\n" + file.getOriginal(),
+                "Soll die Datei mit den Änderungen überschrieben werden?\n" + file.getFile(),
                 overwriteButton, newFileButton, cancelButton);
         alert.initOwner(stage);
         alert.setTitle("Datei überschreiben?");
@@ -244,32 +287,75 @@ public class MainWindow {
         return result == newFileButton ? Boolean.FALSE : null;
     }
 
-    /** Speichert in eine neue Datei, die ab dann die geöffnete Datei ist. */
+    /**
+     * Speichert in eine neue Datei (Chronik oder GEDCOM), die ab dann die geöffnete Datei ist.
+     * Vorgeschlagen wird immer eine Chronik.
+     */
     private boolean saveAs() {
-        File target = GedFileChooser.showSaveDialog(stage, suggestedNewFile());
+        ChronikFileChooser.Target target =
+                ChronikFileChooser.showSaveDialog(stage, suggestedNewFile(), ChronikDocument.Format.CHRONIK);
         if (target == null) {
             return false;
         }
+        if (target.format() == ChronikDocument.Format.GEDCOM && file.hasChronikContent()) {
+            GedcomChoice choice = confirmGedcomLoss();
+            if (choice == GedcomChoice.CHRONIK) {
+                return saveAs();
+            }
+            if (choice == GedcomChoice.CANCEL) {
+                return false;
+            }
+        }
         try {
-            file.saveAs(target.toPath());
+            file.saveAs(target.file().toPath(), target.format());
         } catch (IOException e) {
             showError("Speichern fehlgeschlagen",
-                    "Die Datei " + target + " konnte nicht gespeichert werden.", e);
+                    "Die Datei " + target.file() + " konnte nicht gespeichert werden.", e);
             return false;
         }
         // Die neue Datei wurde selbst gewählt; weiteres Speichern ohne Rückfrage.
         overwriteConfirmed = true;
-        AppSettings.setLastFile(target);
+        AppSettings.setLastFile(target.file());
         updateTitle();
         return true;
     }
 
-    /** z. B. „familie-mueller_bearbeitet.ged“ im selben Verzeichnis. */
+    private enum GedcomChoice { GEDCOM, CHRONIK, CANCEL }
+
+    /** Warnt, dass beim Speichern als GEDCOM die Zusatzangaben der Chronik verloren gehen. */
+    private GedcomChoice confirmGedcomLoss() {
+        ButtonType gedcomButton = new ButtonType("Trotzdem als GEDCOM speichern", ButtonBar.ButtonData.LEFT);
+        ButtonType chronikButton = new ButtonType("Als Chronik speichern …", ButtonBar.ButtonData.YES);
+        ButtonType cancelButton = new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        int imageCount = file.getData().getImages().size();
+        String images = imageCount == 0 ? "" : imageCount == 1
+                ? " (diese Chronik enthält 1 Bild)" : " (diese Chronik enthält " + imageCount + " Bilder)";
+        Alert alert = new Alert(Alert.AlertType.WARNING,
+                "Eine GEDCOM-Datei enthält nur den Stammbaum. Zusätzliche Informationen der "
+                        + "Chronik, z. B. Bilder und Markierungen" + images + ", gehen dabei verloren.\n\n"
+                        + "Um alles zu behalten, als Chronik (*.chronik) speichern.",
+                gedcomButton, chronikButton, cancelButton);
+        alert.initOwner(stage);
+        alert.setTitle("Zusätzliche Informationen gehen verloren");
+        alert.setHeaderText("Als GEDCOM speichern?");
+        ButtonType result = alert.showAndWait().orElse(cancelButton);
+        if (result == gedcomButton) {
+            return GedcomChoice.GEDCOM;
+        }
+        return result == chronikButton ? GedcomChoice.CHRONIK : GedcomChoice.CANCEL;
+    }
+
+    /**
+     * Vorschlag für „Speichern unter“: bei einer GEDCOM-Datei gleicher Name als Chronik,
+     * bei einer Chronik „…_bearbeitet.chronik“, jeweils im selben Verzeichnis.
+     */
     private File suggestedNewFile() {
         String name = fileName();
         int dot = name.lastIndexOf('.');
         String base = dot > 0 ? name.substring(0, dot) : name;
-        return file.getOriginal().resolveSibling(base + "_bearbeitet.ged").toFile();
+        String suffix = file.getFormat() == ChronikDocument.Format.CHRONIK ? "_bearbeitet" : "";
+        return file.getFile().resolveSibling(base + suffix + ChronikDocument.CHRONIK_EXTENSION).toFile();
     }
 
     /**
@@ -312,7 +398,9 @@ public class MainWindow {
     }
 
     private void edit(Person person) {
-        new PersonEditDialog(stage, person).showAndWait().ifPresent(data -> {
+        int imageCount = tree.getChronikData().getImagesOf(person.getId()).size();
+        new PersonEditDialog(stage, person, imageCount).showAndWait().ifPresent(result -> {
+            PersonData data = result.data();
             Set<Conflict.Type> removeLinks = EnumSet.noneOf(Conflict.Type.class);
             for (Conflict conflict : tree.findNewConflicts(person, data)) {
                 Optional<Conflict.Resolution> resolution = ConflictDialog.ask(stage, conflict);
@@ -328,10 +416,90 @@ public class MainWindow {
                     }
                 }
             }
-            if (tree.updatePerson(person, data, removeLinks)) {
+            List<ChronikImage> imported = importImages(result.newImages());
+            if (imported == null) {
+                return; // Fehler beim Kopieren der Bilder: nichts ändern
+            }
+            // Neue Bilder sofort mit der Person verknüpfen (Stelle wird danach markiert)
+            List<ChronikImage> linked = imported.stream()
+                    .map(i -> i.withTag(ImageTag.withoutPosition(person.getId()))).toList();
+            if (tree.updatePerson(person, data, removeLinks,
+                    linked.isEmpty() ? null : d -> linked.forEach(d::addImage))) {
                 afterChange(person);
             }
+            if (!linked.isEmpty()) {
+                jumpTo(openImages(stage, linked, 0));
+            }
         });
+    }
+
+    // --- Bilder ----------------------------------------------------------------
+
+    /**
+     * Kopiert die Dateien in die Chronik.
+     *
+     * @return die neuen Bilder (ohne Markierungen), oder {@code null} bei einem Fehler
+     */
+    private List<ChronikImage> importImages(List<File> files) {
+        List<ChronikImage> imported = new ArrayList<>();
+        for (File f : files) {
+            try {
+                imported.add(file.importImage(f.toPath()));
+            } catch (IOException e) {
+                showError("Bild konnte nicht hinzugefügt werden", f.getAbsolutePath(), e);
+                return null;
+            }
+        }
+        return imported;
+    }
+
+    /**
+     * Fügt Bilder ohne Personenbezug zur Chronik hinzu und öffnet sie danach zum Markieren.
+     *
+     * @return Person, zu der gesprungen werden soll, oder {@code null}
+     */
+    private Person addImages(Window owner) {
+        List<ChronikImage> imported = importImages(ChronikFileChooser.showImagesDialog(owner));
+        if (imported == null || imported.isEmpty()) {
+            return null;
+        }
+        String description = imported.size() == 1 ? "Bild hinzufügen" : imported.size() + " Bilder hinzufügen";
+        tree.editImages(description, d -> imported.forEach(d::addImage));
+        afterImageChange();
+        return openImages(owner, imported, 0);
+    }
+
+    /**
+     * Öffnet Bilder zum Ansehen und Markieren (wartet, bis das Fenster geschlossen ist).
+     *
+     * @return Person, zu der gesprungen werden soll, oder {@code null}
+     */
+    private Person openImages(Window owner, List<ChronikImage> images, int index) {
+        return new ImageTagWindow(owner, tree, imageCache, images, index,
+                () -> List.copyOf(persons), this::afterImageChange).showAndWait();
+    }
+
+    /** Nach Änderungen an Bildern: Arbeitskopie schreiben, Anzeige aktualisieren. */
+    private void afterImageChange() {
+        writeWorkingCopy();
+        personView.refresh();
+        updateTitle();
+    }
+
+    private void jumpTo(Person person) {
+        if (person != null) {
+            select(person);
+        }
+    }
+
+    private void writeWorkingCopy() {
+        try {
+            file.writeWorkingCopy();
+        } catch (IOException e) {
+            showError("Arbeitskopie konnte nicht geschrieben werden",
+                    "Die Änderung ist im Programm vorhanden, aber nicht in der Arbeitskopie "
+                            + file.getWorkingCopy() + ".", e);
+        }
     }
 
     private void openSettings() {
@@ -358,17 +526,16 @@ public class MainWindow {
      * Liste neu sortieren und die betroffene Person anzeigen.
      */
     private void afterChange(Person person) {
-        try {
-            file.writeWorkingCopy();
-        } catch (IOException e) {
-            showError("Arbeitskopie konnte nicht geschrieben werden",
-                    "Die Änderung ist im Programm vorhanden, aber nicht in der Arbeitskopie "
-                            + file.getWorkingCopy() + ".", e);
-        }
+        writeWorkingCopy();
+        Person shown = person != null ? person : personList.getSelectionModel().getSelectedItem();
         sortPersons();
         personList.refresh();
-        select(person);
-        personView.show(person);
+        if (shown != null) {
+            select(shown);
+            personView.show(shown);
+        } else {
+            personView.refresh();
+        }
         updateTitle();
     }
 
@@ -397,7 +564,7 @@ public class MainWindow {
     }
 
     private String fileName() {
-        return file.getOriginal().getFileName().toString();
+        return file.getFile().getFileName().toString();
     }
 
     private void showError(String title, String message, Exception e) {

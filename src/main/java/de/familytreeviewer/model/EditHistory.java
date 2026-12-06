@@ -27,10 +27,14 @@ public final class EditHistory {
      *
      * @param id          eindeutige Nummer des Zustands nach dieser Änderung
      * @param description Beschreibung für das Menü, z. B. „„Karl Müller“ bearbeiten“
-     * @param person      die bearbeitete Person (wird danach angezeigt)
+     * @param person      die bearbeitete Person (wird danach angezeigt), oder {@code null}
+     *                    bei Änderungen, die keine bestimmte Person betreffen
      * @param affected    alle Personen, deren Daten sich geändert haben (werden neu eingelesen)
+     * @param dataBefore  Zusatzangaben (Bilder) vor der Änderung, oder {@code null}, wenn unverändert
+     * @param dataAfter   Zusatzangaben nach der Änderung, oder {@code null}, wenn unverändert
      */
-    record Change(long id, String description, List<NodeChange> nodes, Person person, List<Person> affected) {
+    record Change(long id, String description, List<NodeChange> nodes, Person person, List<Person> affected,
+                  ChronikData dataBefore, ChronikData dataAfter) {
     }
 
     private final Deque<Change> undoStack = new ArrayDeque<>();
