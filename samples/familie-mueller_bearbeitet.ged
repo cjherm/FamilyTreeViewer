@@ -1,0 +1,165 @@
+0 HEAD
+1 SOUR FamilyTreeViewer
+2 NAME FamilyTreeViewer
+2 VERS 0.1.0
+1 DEST ANY
+1 DATE 6 DEC 2026
+1 SUBM @U1@
+1 FILE familie-mueller.ged
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+1 LANG German
+0 @U1@ SUBM
+1 NAME Max Mustermann
+0 @I1@ INDI
+1 NAME Heinrich /Müller/
+2 GIVN Heinrich
+2 SURN Müller
+1 SEX M
+1 BIRT
+2 DATE 14 MAR 1920
+2 PLAC Stuttgart, Baden-Württemberg, Deutschland
+1 DEAT
+2 DATE 2 NOV 1995
+2 PLAC Stuttgart, Baden-Württemberg, Deutschland
+1 OCCU Schreinermeister
+1 FAMS @F1@
+1 NOTE Gründete 1950 die Schreinerei Müller in Stuttgart-Vaihingen.
+0 @I2@ INDI
+1 NAME Anna /Schmidt/
+2 GIVN Anna
+2 SURN Schmidt
+1 SEX F
+1 BIRT
+2 DATE 8 JUL 1923
+2 PLAC Esslingen am Neckar, Baden-Württemberg, Deutschland
+1 DEAT
+2 DATE 19 JAN 2008
+2 PLAC Stuttgart, Baden-Württemberg, Deutschland
+1 OCCU Hausfrau
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Karl /Müller/
+2 GIVN Karl
+2 SURN Müller
+1 SEX M
+1 BIRT
+2 DATE 23 MAY 1948
+2 PLAC Stuttgart, Baden-Württemberg, Deutschland
+1 OCCU Ingenieur
+1 FAMC @F1@
+1 FAMS @F2@
+0 @I4@ INDI
+1 NAME Ingrid /Weber/
+2 GIVN Ingrid
+2 SURN Weber
+1 SEX F
+1 BIRT
+2 DATE 30 SEP 1950
+2 PLAC Ulm, Baden-Württemberg, Deutschland
+1 OCCU Lehrerin
+1 FAMS @F2@
+0 @I5@ INDI
+1 NAME Gertrud /Müller/
+2 GIVN Gertrud
+2 SURN Müller
+1 SEX F
+1 BIRT
+2 DATE 11 FEB 1951
+2 PLAC Stuttgart, Baden-Württemberg, Deutschland
+1 OCCU Krankenschwester
+1 FAMC @F1@
+1 FAMS @F3@
+0 @I6@ INDI
+1 NAME Peter /Schäfer/
+2 GIVN Peter
+2 SURN Schäfer
+1 SEX M
+1 BIRT
+2 DATE 4 AUG 1949
+2 PLAC Heilbronn, Baden-Württemberg, Deutschland
+1 DEAT
+2 DATE 17 APR 2019
+2 PLAC Heilbronn, Baden-Württemberg, Deutschland
+1 FAMS @F3@
+0 @I7@ INDI
+1 NAME Thomas /Müller/
+2 GIVN Thomas
+2 SURN Müller
+1 SEX M
+1 BIRT
+2 DATE 12 JUN 1974
+2 PLAC Stuttgart, Baden-Württemberg, Deutschland
+1 OCCU Softwareentwickler
+1 FAMC @F2@
+1 FAMS @F4@
+0 @I8@ INDI
+1 NAME Sabine /Müller/
+2 GIVN Sabine
+2 SURN Müller
+1 SEX F
+1 BIRT
+2 DATE 3 DEC 1977
+2 PLAC Stuttgart, Baden-Württemberg, Deutschland
+1 FAMC @F2@
+0 @I9@ INDI
+1 NAME Lukas /Schäfer/
+2 GIVN Lukas
+2 SURN Schäfer
+1 SEX M
+1 BIRT
+2 DATE ABT 1980
+2 PLAC Heilbronn, Baden-Württemberg, Deutschland
+1 FAMC @F3@
+0 @I10@ INDI
+1 NAME Julia /Becker/
+2 GIVN Julia
+2 SURN Becker
+1 SEX F
+1 BIRT
+2 DATE 21 OCT 1976
+2 PLAC München, Bayern, Deutschland
+1 FAMS @F4@
+1 OCCU Nüschts
+0 @I11@ INDI
+1 NAME Lena /Müller/
+2 GIVN Lena
+2 SURN Müller
+1 SEX F
+1 BIRT
+2 DATE 9 APR 2006
+2 PLAC Stuttgart, Baden-Württemberg, Deutschland
+1 FAMC @F4@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+1 CHIL @I5@
+1 MARR
+2 DATE 15 JUN 1946
+2 PLAC Stuttgart, Baden-Württemberg, Deutschland
+0 @F2@ FAM
+1 HUSB @I3@
+1 WIFE @I4@
+1 CHIL @I7@
+1 CHIL @I8@
+1 MARR
+2 DATE 26 AUG 1972
+2 PLAC Ulm, Baden-Württemberg, Deutschland
+0 @F3@ FAM
+1 HUSB @I6@
+1 WIFE @I5@
+1 CHIL @I9@
+1 MARR
+2 DATE 1978
+2 PLAC Heilbronn, Baden-Württemberg, Deutschland
+0 @F4@ FAM
+1 HUSB @I7@
+1 WIFE @I10@
+1 CHIL @I11@
+1 MARR
+2 DATE 7 JUN 2003
+2 PLAC München, Bayern, Deutschland
+0 TRLR

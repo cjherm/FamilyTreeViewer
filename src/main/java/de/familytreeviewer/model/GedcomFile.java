@@ -21,7 +21,7 @@ import java.util.stream.Stream;
  */
 public final class GedcomFile implements AutoCloseable {
 
-    private final Path original;
+    private Path original;
     private final Path workingDir;
     private final Path workingCopy;
     private final FamilyTree tree;
@@ -73,17 +73,33 @@ public final class GedcomFile implements AutoCloseable {
      * wenn die neue Fassung vollständig geschrieben ist.
      */
     public void save() throws IOException {
+        writeTo(original);
+        tree.markSaved();
+    }
+
+    /**
+     * Speichert den aktuellen Stand in eine andere Datei. Danach gilt diese als Original,
+     * d. h. weitere {@link #save()}-Aufrufe schreiben dorthin.
+     */
+    public void saveAs(Path target) throws IOException {
+        Path absolute = target.toAbsolutePath();
+        writeTo(absolute);
+        original = absolute;
+        tree.markSaved();
+    }
+
+    /** Ersetzt {@code target} erst, wenn die neue Fassung vollständig geschrieben ist. */
+    private void writeTo(Path target) throws IOException {
         writeWorkingCopy();
-        Path temp = original.resolveSibling(original.getFileName() + ".saving");
+        Path temp = target.resolveSibling(target.getFileName() + ".saving");
         Files.copy(workingCopy, temp, StandardCopyOption.REPLACE_EXISTING);
         try {
-            Files.move(temp, original, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (AtomicMoveNotSupportedException e) {
-            Files.move(temp, original, StandardCopyOption.REPLACE_EXISTING);
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
         } finally {
             Files.deleteIfExists(temp);
         }
-        tree.markSaved();
     }
 
     /** Entfernt die Arbeitskopie. Ungespeicherte Änderungen gehen dabei verloren. */

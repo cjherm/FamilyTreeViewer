@@ -1,5 +1,6 @@
 package de.familytreeviewer.ui;
 
+import de.familytreeviewer.AppSettings;
 import de.familytreeviewer.model.FamilyTree;
 import de.familytreeviewer.model.GedcomFile;
 import de.familytreeviewer.model.Person;
@@ -50,6 +51,8 @@ public class MainWindow {
     private final FamilyTree tree;
     private final BiPredicate<File, Stage> onOpenFile;
     private MenuItem saveItem;
+    /** Ob das Überschreiben der Datei in dieser Sitzung schon bestätigt wurde. */
+    private boolean overwriteConfirmed;
 
     private final ObservableList<Person> persons = FXCollections.observableArrayList();
     private ListView<Person> personList;
@@ -170,8 +173,18 @@ public class MainWindow {
 
     /** @return {@code true}, wenn erfolgreich gespeichert wurde */
     private boolean save() {
+        if (!overwriteConfirmed) {
+            Boolean overwrite = askOverwrite();
+            if (overwrite == null) {
+                return false;
+            }
+            if (!overwrite) {
+                return saveAs();
+            }
+        }
         try {
             file.save();
+            overwriteConfirmed = true;
             updateTitle();
             return true;
         } catch (IOException e) {
@@ -179,6 +192,59 @@ public class MainWindow {
                     "Die Datei " + file.getOriginal() + " konnte nicht gespeichert werden.", e);
             return false;
         }
+    }
+
+    /**
+     * Fragt beim ersten Speichern, ob die geöffnete Datei überschrieben werden soll.
+     *
+     * @return {@code true} = überschreiben, {@code false} = als neue Datei speichern,
+     * {@code null} = abbrechen
+     */
+    private Boolean askOverwrite() {
+        ButtonType overwriteButton = new ButtonType("Überschreiben", ButtonBar.ButtonData.YES);
+        ButtonType newFileButton = new ButtonType("Als neue Datei speichern …", ButtonBar.ButtonData.NO);
+        ButtonType cancelButton = new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                "Soll die Datei mit den Änderungen überschrieben werden?\n" + file.getOriginal(),
+                overwriteButton, newFileButton, cancelButton);
+        alert.initOwner(stage);
+        alert.setTitle("Datei überschreiben?");
+        alert.setHeaderText(fileName() + " überschreiben?");
+
+        ButtonType result = alert.showAndWait().orElse(cancelButton);
+        if (result == overwriteButton) {
+            return true;
+        }
+        return result == newFileButton ? Boolean.FALSE : null;
+    }
+
+    /** Speichert in eine neue Datei, die ab dann die geöffnete Datei ist. */
+    private boolean saveAs() {
+        File target = GedFileChooser.showSaveDialog(stage, suggestedNewFile());
+        if (target == null) {
+            return false;
+        }
+        try {
+            file.saveAs(target.toPath());
+        } catch (IOException e) {
+            showError("Speichern fehlgeschlagen",
+                    "Die Datei " + target + " konnte nicht gespeichert werden.", e);
+            return false;
+        }
+        // Die neue Datei wurde selbst gewählt; weiteres Speichern ohne Rückfrage.
+        overwriteConfirmed = true;
+        AppSettings.setLastFile(target);
+        updateTitle();
+        return true;
+    }
+
+    /** z. B. „familie-mueller_bearbeitet.ged“ im selben Verzeichnis. */
+    private File suggestedNewFile() {
+        String name = fileName();
+        int dot = name.lastIndexOf('.');
+        String base = dot > 0 ? name.substring(0, dot) : name;
+        return file.getOriginal().resolveSibling(base + "_bearbeitet.ged").toFile();
     }
 
     /**

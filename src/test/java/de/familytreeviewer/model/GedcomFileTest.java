@@ -75,4 +75,29 @@ class GedcomFileTest {
         file.close();
         assertFalse(Files.exists(workingDir));
     }
+
+    @Test
+    void saveAsWritesNewFileAndKeepsOriginal() throws Exception {
+        Path original = copySample();
+        String originalContent = Files.readString(original);
+        Path newFile = dir.resolve("neu.ged");
+
+        try (GedcomFile file = GedcomFile.open(original)) {
+            Person anna = file.getTree().getPerson("@I2@");
+            file.getTree().updatePerson(anna, renamed(anna, "Anna Maria"));
+            file.saveAs(newFile);
+
+            assertFalse(file.isModified());
+            assertEquals(newFile.toAbsolutePath(), file.getOriginal());
+            assertEquals(originalContent, Files.readString(original));
+            assertTrue(Files.readString(newFile).contains("Anna Maria /Schmidt/"));
+
+            // Weiteres Speichern geht in die neue Datei
+            Person karl = file.getTree().getPerson("@I3@");
+            file.getTree().updatePerson(karl, renamed(karl, "Carl"));
+            file.save();
+            assertTrue(Files.readString(newFile).contains("Carl /Müller/"));
+            assertEquals(originalContent, Files.readString(original));
+        }
+    }
 }
