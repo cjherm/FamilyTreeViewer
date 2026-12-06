@@ -4,7 +4,9 @@ import de.familytreeviewer.gedcom.GedcomNode;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -106,6 +108,41 @@ public final class Person {
     /** Familien, in denen die Person Ehepartner bzw. Elternteil ist. */
     public List<Family> getSpouseFamilies() {
         return Collections.unmodifiableList(spouseFamilies);
+    }
+
+    /** Vater aus der ersten Elternfamilie, in der einer erfasst ist, oder {@code null}. */
+    public Person getFather() {
+        return parentFamilies.stream().map(Family::getHusband)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** Mutter aus der ersten Elternfamilie, in der eine erfasst ist, oder {@code null}. */
+    public Person getMother() {
+        return parentFamilies.stream().map(Family::getWife)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** Alle Kinder aus allen Partnerschaften, ohne Doppelte. */
+    public List<Person> getChildren() {
+        return spouseFamilies.stream().flatMap(f -> f.getChildren().stream()).distinct().toList();
+    }
+
+    /**
+     * Erstgeborenes Kind nach Geburtsdatum. Kinder ohne lesbares Geburtsdatum zählen
+     * erst, wenn kein Kind eines hat; dann gilt die Reihenfolge der Datei.
+     * {@code null}, wenn es keine Kinder gibt.
+     */
+    public Person getEldestChild() {
+        List<Person> children = getChildren();
+        return children.stream()
+                .filter(c -> c.getBirthSortKey() != null)
+                .min(Comparator.comparing(Person::getBirthSortKey))
+                .orElse(children.isEmpty() ? null : children.get(0));
+    }
+
+    /** Sortierschlüssel des Geburtsdatums (JJJJMMTT), oder {@code null}. */
+    public Integer getBirthSortKey() {
+        return birth == null ? null : GedcomDate.sortKey(birth.date());
     }
 
     void addParentFamily(Family family) {

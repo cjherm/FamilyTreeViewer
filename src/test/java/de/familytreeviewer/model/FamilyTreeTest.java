@@ -66,4 +66,47 @@ class FamilyTreeTest {
         assertEquals("26 AUG 1972", own.getMarriage().date());
         assertEquals(List.of(tree.getPerson("@I7@"), tree.getPerson("@I8@")), own.getChildren());
     }
+
+    @Test
+    void providesFatherMotherAndChildren() {
+        Person thomas = tree.getPerson("@I7@");
+        assertSame(tree.getPerson("@I3@"), thomas.getFather());
+        assertSame(tree.getPerson("@I4@"), thomas.getMother());
+        assertEquals(List.of(tree.getPerson("@I11@")), thomas.getChildren());
+
+        Person heinrich = tree.getPerson("@I1@");
+        assertNull(heinrich.getFather());
+        assertNull(heinrich.getMother());
+        assertEquals(List.of(tree.getPerson("@I3@"), tree.getPerson("@I5@")), heinrich.getChildren());
+
+        assertTrue(tree.getPerson("@I8@").getChildren().isEmpty());
+    }
+
+    @Test
+    void eldestChildIsDeterminedByBirthDateNotFileOrder() throws Exception {
+        FamilyTree t = FamilyTree.of(new de.familytreeviewer.gedcom.GedcomParser().parse("""
+                0 HEAD
+                0 @I1@ INDI
+                1 NAME Vater /Test/
+                0 @I2@ INDI
+                1 NAME Jüngeres /Kind/
+                1 BIRT
+                2 DATE 5 MAY 1990
+                0 @I3@ INDI
+                1 NAME Älteres /Kind/
+                1 BIRT
+                2 DATE ABT 1985
+                0 @I4@ INDI
+                1 NAME Ohne /Datum/
+                0 @F1@ FAM
+                1 HUSB @I1@
+                1 CHIL @I4@
+                1 CHIL @I2@
+                1 CHIL @I3@
+                0 TRLR
+                """));
+        assertSame(t.getPerson("@I3@"), t.getPerson("@I1@").getEldestChild());
+        assertSame(tree.getPerson("@I3@"), tree.getPerson("@I1@").getEldestChild());
+        assertNull(tree.getPerson("@I8@").getEldestChild());
+    }
 }

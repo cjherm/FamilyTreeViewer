@@ -4,12 +4,17 @@ import de.familytreeviewer.model.Event;
 import de.familytreeviewer.model.Family;
 import de.familytreeviewer.model.Person;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
@@ -20,22 +25,46 @@ import java.util.function.Consumer;
 
 /**
  * Zeigt die Daten einer Person und ihre direkte Familie an.
- * Angehörige sind als Links dargestellt und führen zu deren Ansicht.
+ * <p>
+ * Oben springen „Mutter“ und „Vater“ zum jeweiligen Elternteil, unten „Kinder“ zum
+ * erstgeborenen Kind. Angehörige im Text sind zusätzlich als Links dargestellt.
  */
-public class PersonView extends VBox {
+public class PersonView extends BorderPane {
+
+    private static final double NAV_BUTTON_WIDTH = 110;
 
     private final Consumer<Person> navigator;
+    private final VBox content = new VBox(16);
 
-    /** @param navigator wird aufgerufen, wenn ein Angehöriger angeklickt wird */
+    private final Button motherButton = navButton("Mutter");
+    private final Button fatherButton = navButton("Vater");
+    private final Button childrenButton = navButton("Kinder");
+
+    private Person person;
+
+    /** @param navigator wird aufgerufen, wenn zu einem Angehörigen gesprungen werden soll */
     public PersonView(Consumer<Person> navigator) {
-        super(16);
         this.navigator = navigator;
-        setPadding(new Insets(24));
+
+        content.setPadding(new Insets(24));
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setFitToWidth(true);
+        setCenter(scroll);
+
+        motherButton.setOnAction(e -> navigateTo(person.getMother()));
+        fatherButton.setOnAction(e -> navigateTo(person.getFather()));
+        childrenButton.setOnAction(e -> navigateTo(person.getEldestChild()));
+
+        setTop(navBar(motherButton, fatherButton));
+        setBottom(navBar(childrenButton));
+
         showEmpty();
     }
 
     public void showEmpty() {
-        getChildren().setAll(new Label("Keine Person ausgewählt."));
+        person = null;
+        updateNavButtons();
+        content.getChildren().setAll(new Label("Keine Person ausgewählt."));
     }
 
     public void show(Person person) {
@@ -43,23 +72,53 @@ public class PersonView extends VBox {
             showEmpty();
             return;
         }
-        List<Node> content = new ArrayList<>();
+        this.person = person;
+        updateNavButtons();
+        List<Node> items = new ArrayList<>();
 
         Label name = new Label(person.getFullName());
         name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
         Label lifespan = new Label(PersonFormat.lifespan(person));
         lifespan.setStyle("-fx-text-fill: #666;");
-        content.add(new VBox(2, name, lifespan));
+        items.add(new VBox(2, name, lifespan));
 
-        content.add(section("Lebensdaten", personalData(person)));
-        content.add(section("Eltern", parents(person)));
-        content.add(section("Geschwister", siblings(person)));
-        content.add(section("Partner und Kinder", partnersAndChildren(person)));
+        items.add(section("Lebensdaten", personalData(person)));
+        items.add(section("Eltern", parents(person)));
+        items.add(section("Geschwister", siblings(person)));
+        items.add(section("Partner und Kinder", partnersAndChildren(person)));
         if (!person.getNotes().isEmpty()) {
-            content.add(section("Notizen", notes(person)));
+            items.add(section("Notizen", notes(person)));
         }
 
-        getChildren().setAll(content);
+        content.getChildren().setAll(items);
+    }
+
+    // --- Navigation --------------------------------------------------------
+
+    private void updateNavButtons() {
+        motherButton.setDisable(person == null || person.getMother() == null);
+        fatherButton.setDisable(person == null || person.getFather() == null);
+        childrenButton.setDisable(person == null || person.getEldestChild() == null);
+    }
+
+    private void navigateTo(Person target) {
+        if (target != null) {
+            navigator.accept(target);
+        }
+    }
+
+    private static Button navButton(String text) {
+        Button button = new Button(text);
+        button.setMinWidth(NAV_BUTTON_WIDTH);
+        return button;
+    }
+
+    private static HBox navBar(Button... buttons) {
+        HBox bar = new HBox(8, buttons);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        bar.setPadding(new Insets(8, 12, 8, 12));
+        bar.setStyle("-fx-background-color: -fx-background;");
+        return bar;
     }
 
     private Node personalData(Person person) {

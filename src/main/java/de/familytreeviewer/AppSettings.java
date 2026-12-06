@@ -10,6 +10,7 @@ import java.util.prefs.Preferences;
 public final class AppSettings {
 
     private static final String LAST_DIRECTORY = "lastDirectory";
+    private static final String LAST_FILE = "lastFile";
 
     private static final Preferences PREFS = Preferences.userNodeForPackage(AppSettings.class);
 
@@ -29,6 +30,22 @@ public final class AppSettings {
     public static void setLastDirectory(File directory) {
         if (directory != null) {
             PREFS.put(LAST_DIRECTORY, directory.getAbsolutePath());
+        }
+    }
+
+    /** Zuletzt erfolgreich geöffnete GEDCOM-Datei, falls sie noch existiert. */
+    public static File getLastFile() {
+        String path = PREFS.get(LAST_FILE, null);
+        if (path == null) {
+            return null;
+        }
+        File file = new File(path);
+        return file.isFile() ? file : null;
+    }
+
+    public static void setLastFile(File file) {
+        if (file != null) {
+            PREFS.put(LAST_FILE, file.getAbsolutePath());
         }
     }
 }

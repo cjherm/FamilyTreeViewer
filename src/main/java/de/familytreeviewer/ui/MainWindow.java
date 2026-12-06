@@ -9,7 +9,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.Priority;
@@ -78,10 +77,7 @@ public class MainWindow {
         left.setPadding(new Insets(8));
         VBox.setVgrow(personList, Priority.ALWAYS);
 
-        ScrollPane right = new ScrollPane(personView);
-        right.setFitToWidth(true);
-
-        SplitPane split = new SplitPane(left, right);
+        SplitPane split = new SplitPane(left, personView);
         split.setDividerPositions(0.3);
         SplitPane.setResizableWithParent(left, false);
 

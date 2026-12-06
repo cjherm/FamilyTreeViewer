@@ -7,6 +7,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
@@ -40,7 +41,13 @@ public class StartWindow {
         title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
         Button continueButton = createButton("Fortfahren");
-        continueButton.setDisable(true); // noch nicht implementiert
+        File lastFile = AppSettings.getLastFile();
+        if (lastFile != null) {
+            continueButton.setTooltip(new Tooltip(lastFile.getAbsolutePath()));
+            continueButton.setOnAction(e -> open(lastFile));
+        } else {
+            continueButton.setDisable(true);
+        }
 
         Button openButton = createButton("Öffnen");
         openButton.setOnAction(e -> openGedFile());
@@ -81,6 +88,10 @@ public class StartWindow {
             return;
         }
         AppSettings.setLastDirectory(file.getParentFile());
+        open(file);
+    }
+
+    private void open(File file) {
         if (onOpenFile.test(file, stage)) {
             stage.close();
         }
