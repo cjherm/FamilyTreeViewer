@@ -1,0 +1,74 @@
+plugins {
+    application
+    id("org.openjfx.javafxplugin") version "0.1.0"
+}
+
+group = "de.familytreeviewer"
+version = "0.1.0"
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+}
+
+javafx {
+    // JavaFX 21 ist die LTS-Version, die noch mit Java 17 laeuft.
+    version = "21.0.5"
+    modules = listOf("javafx.controls")
+}
+
+application {
+    // Launcher (nicht von Application abgeleitet), damit JavaFX auch vom
+    // Classpath aus startet, wie im jpackage-Build.
+    mainClass = "de.familytreeviewer.Launcher"
+}
+
+// ---------------------------------------------------------------------------
+// jpackage: eigenstaendiges Windows-Programm inkl. Java-Runtime erzeugen.
+// Ergebnis: build/jpackage/FamilyTreeViewer/FamilyTreeViewer.exe
+// ---------------------------------------------------------------------------
+val jpackageLauncher = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(17)
+}
+
+val jpackageInput = layout.buildDirectory.dir("jpackage-input")
+val jpackageOutput = layout.buildDirectory.dir("jpackage")
+
+val prepareJpackageInput by tasks.registering(Sync::class) {
+    from(tasks.jar)
+    from(configurations.runtimeClasspath)
+    into(jpackageInput)
+}
+
+tasks.register<Exec>("jpackage") {
+    group = "distribution"
+    description = "Baut eine ausfuehrbare Windows-.exe (App-Image) mit jpackage."
+    dependsOn(prepareJpackageInput)
+
+    val jdkHome = jpackageLauncher.get().metadata.installationPath.asFile
+    val outputDir = jpackageOutput.get().asFile
+
+    doFirst {
+        delete(outputDir)
+    }
+
+    executable = File(jdkHome, "bin/jpackage.exe").absolutePath
+    args(
+        "--type", "app-image",
+        "--name", "FamilyTreeViewer",
+        "--app-version", project.version.toString(),
+        "--input", jpackageInput.get().asFile.absolutePath,
+        "--main-jar", tasks.jar.get().archiveFileName.get(),
+        "--main-class", application.mainClass.get(),
+        "--dest", outputDir.absolutePath
+    )
+}
