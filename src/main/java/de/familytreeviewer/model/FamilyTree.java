@@ -92,13 +92,25 @@ public final class FamilyTree {
 
     // --- Bearbeiten --------------------------------------------------------
 
-    /** {@code true}, wenn seit dem Laden etwas geändert wurde. */
+    /** {@code true}, wenn seit dem Laden bzw. letzten Speichern etwas geändert wurde. */
     public boolean isModified() {
         return modified;
     }
 
-    /** Schreibt die Angaben in die GEDCOM-Daten der Person und liest sie neu ein. */
-    public void updatePerson(Person person, PersonData data) {
+    /** Markiert den aktuellen Stand als gespeichert. */
+    void markSaved() {
+        modified = false;
+    }
+
+    /**
+     * Schreibt die Angaben in die GEDCOM-Daten der Person und liest sie neu ein.
+     *
+     * @return {@code false}, wenn sich nichts geändert hat (dann bleibt alles unverändert)
+     */
+    public boolean updatePerson(Person person, PersonData data) {
+        if (PersonData.of(person).equals(data)) {
+            return false;
+        }
         GedcomNode node = person.getNode();
 
         String given = trim(data.givenName());
@@ -120,6 +132,7 @@ public final class FamilyTree {
 
         person.load(resolveNotes(node));
         modified = true;
+        return true;
     }
 
     /**

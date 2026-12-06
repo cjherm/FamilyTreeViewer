@@ -41,6 +41,7 @@ public class PersonEditDialog extends Dialog<PersonData> {
     private final TextField occupation = new TextField();
     private final VBox notesBox = new VBox(8);
     private final List<TextArea> noteAreas = new ArrayList<>();
+    private final PersonData original;
 
     public PersonEditDialog(Window owner, Person person) {
         initOwner(owner);
@@ -49,6 +50,7 @@ public class PersonEditDialog extends Dialog<PersonData> {
         setResizable(true);
 
         PersonData data = PersonData.of(person);
+        this.original = data;
         givenName.setText(data.givenName());
         surname.setText(data.surname());
 
@@ -135,13 +137,24 @@ public class PersonEditDialog extends Dialog<PersonData> {
                 givenName.getText(),
                 surname.getText(),
                 sex.getValue(),
-                GedcomDateFormatter.toGedcom(birthDate.getText()),
+                date(birthDate, original.birthDate()),
                 emptyToNull(birthPlace.getText()),
                 deceased.isSelected(),
-                GedcomDateFormatter.toGedcom(deathDate.getText()),
+                date(deathDate, original.deathDate()),
                 emptyToNull(deathPlace.getText()),
                 emptyToNull(occupation.getText()),
                 noteAreas.stream().map(TextArea::getText).toList());
+    }
+
+    /**
+     * Wandelt die Eingabe ins GEDCOM-Format. Wurde das Feld nicht verändert, bleibt die
+     * ursprüngliche Angabe exakt erhalten (auch bei Formaten, die die Anzeige vereinfacht).
+     */
+    private static String date(TextField field, String originalDate) {
+        if (field.getText().equals(GedcomDateFormatter.format(originalDate))) {
+            return originalDate;
+        }
+        return GedcomDateFormatter.toGedcom(field.getText());
     }
 
     private TextArea addNoteArea(String text) {

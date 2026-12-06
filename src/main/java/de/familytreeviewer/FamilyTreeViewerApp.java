@@ -1,7 +1,7 @@
 package de.familytreeviewer;
 
 import de.familytreeviewer.gedcom.GedcomParseException;
-import de.familytreeviewer.model.FamilyTree;
+import de.familytreeviewer.model.GedcomFile;
 import de.familytreeviewer.ui.MainWindow;
 import de.familytreeviewer.ui.StartWindow;
 import javafx.application.Application;
@@ -23,20 +23,20 @@ public class FamilyTreeViewerApp extends Application {
     }
 
     private boolean openFile(File gedFile, Stage owner) {
-        FamilyTree tree;
+        GedcomFile file;
         try {
-            tree = FamilyTree.load(gedFile.toPath());
+            file = GedcomFile.open(gedFile.toPath());
         } catch (IOException | GedcomParseException e) {
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.initOwner(owner);
             alert.setTitle("Datei konnte nicht geöffnet werden");
             alert.setHeaderText(gedFile.getName());
-            alert.setContentText(e.getMessage());
+            alert.setContentText(e.getClass().getSimpleName() + ": " + e.getMessage());
             alert.showAndWait();
             return false;
         }
         AppSettings.setLastFile(gedFile);
-        new MainWindow(new Stage(), gedFile, tree, this::openFile).show();
+        new MainWindow(new Stage(), file, this::openFile).show();
         return true;
     }
 }

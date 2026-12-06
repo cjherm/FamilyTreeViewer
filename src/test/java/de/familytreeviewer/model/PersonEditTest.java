@@ -26,9 +26,9 @@ class PersonEditTest {
     void unchangedDataKeepsGedcomStructure() {
         Person heinrich = tree.getPerson("@I1@");
         String before = dump(heinrich.getNode());
-        tree.updatePerson(heinrich, PersonData.of(heinrich));
+        assertFalse(tree.updatePerson(heinrich, PersonData.of(heinrich)));
         assertEquals(before, dump(heinrich.getNode()));
-        assertTrue(tree.isModified());
+        assertFalse(tree.isModified());
     }
 
     @Test

@@ -1,0 +1,78 @@
+package de.familytreeviewer.model;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class GedcomFileTest {
+
+    @TempDir
+    Path dir;
+
+    private Path copySample() throws Exception {
+        Path file = dir.resolve("familie.ged");
+        Files.copy(Path.of("samples/familie-mueller.ged"), file);
+        return file;
+    }
+
+    private static PersonData renamed(Person person, String givenName) {
+        PersonData d = PersonData.of(person);
+        return new PersonData(givenName, d.surname(), d.sex(), d.birthDate(), d.birthPlace(),
+                d.deceased(), d.deathDate(), d.deathPlace(), d.occupation(), d.notes());
+    }
+
+    @Test
+    void editsGoToWorkingCopyUntilSaved() throws Exception {
+        Path original = copySample();
+        String originalContent = Files.readString(original);
+
+        try (GedcomFile file = GedcomFile.open(original)) {
+            assertNotEquals(original, file.getWorkingCopy());
+            assertTrue(Files.exists(file.getWorkingCopy()));
+            assertFalse(file.isModified());
+
+            Person karl = file.getTree().getPerson("@I3@");
+            file.getTree().updatePerson(karl, renamed(karl, "Karl-Heinz"));
+            file.writeWorkingCopy();
+
+            assertTrue(file.isModified());
+            assertTrue(Files.readString(file.getWorkingCopy()).contains("Karl-Heinz /Müller/"));
+            assertEquals(originalContent, Files.readString(original));
+
+            file.save();
+
+            assertFalse(file.isModified());
+            assertTrue(Files.readString(original).contains("Karl-Heinz /Müller/"));
+            assertFalse(Files.exists(original.resolveSibling("familie.ged.saving")));
+        }
+    }
+
+    @Test
+    void savedFileCanBeReopened() throws Exception {
+        Path original = copySample();
+        try (GedcomFile file = GedcomFile.open(original)) {
+            Person lena = file.getTree().getPerson("@I11@");
+            file.getTree().updatePerson(lena, renamed(lena, "Lena Sophie"));
+            file.save();
+        }
+        try (GedcomFile reopened = GedcomFile.open(original)) {
+            assertEquals("Lena Sophie", reopened.getTree().getPerson("@I11@").getGivenName());
+            assertEquals(11, reopened.getTree().getPersons().size());
+        }
+    }
+
+    @Test
+    void closeRemovesWorkingCopy() throws Exception {
+        GedcomFile file = GedcomFile.open(copySample());
+        Path workingDir = file.getWorkingCopy().getParent();
+        file.close();
+        assertFalse(Files.exists(workingDir));
+    }
+}

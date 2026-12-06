@@ -1,6 +1,7 @@
 package de.familytreeviewer.ui;
 
 import de.familytreeviewer.model.FamilyTree;
+import de.familytreeviewer.model.GedcomFile;
 import de.familytreeviewer.model.Person;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -8,6 +9,9 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
@@ -25,6 +29,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.io.File;
+import java.io.IOException;
 import java.text.Collator;
 import java.util.Comparator;
 import java.util.Locale;
@@ -33,13 +38,18 @@ import java.util.function.BiPredicate;
 /**
  * Hauptfenster: Menüleiste, links die Personenliste mit Suche,
  * rechts die Details der gewählten Person.
+ * <p>
+ * Änderungen landen sofort in der Arbeitskopie der Datei; „Speichern“ überträgt sie ins
+ * Original. Vor dem Schließen und vor dem Öffnen einer anderen Datei wird bei
+ * ungespeicherten Änderungen nachgefragt.
  */
 public class MainWindow {
 
     private final Stage stage;
-    private final File gedFile;
+    private final GedcomFile file;
     private final FamilyTree tree;
     private final BiPredicate<File, Stage> onOpenFile;
+    private MenuItem saveItem;
 
     private final ObservableList<Person> persons = FXCollections.observableArrayList();
     private ListView<Person> personList;
@@ -54,10 +64,10 @@ public class MainWindow {
      *                   als Besitzer für Fehlermeldungen); liefert {@code true} bei Erfolg,
      *                   dann schließt sich dieses Fenster
      */
-    public MainWindow(Stage stage, File gedFile, FamilyTree tree, BiPredicate<File, Stage> onOpenFile) {
+    public MainWindow(Stage stage, GedcomFile file, BiPredicate<File, Stage> onOpenFile) {
         this.stage = stage;
-        this.gedFile = gedFile;
-        this.tree = tree;
+        this.file = file;
+        this.tree = file.getTree();
         this.onOpenFile = onOpenFile;
     }
 
@@ -98,10 +108,16 @@ public class MainWindow {
         split.setDividerPositions(dividerPosition);
         SplitPane.setResizableWithParent(personListPane, false);
 
-        updateTitle();
         BorderPane root = new BorderPane(split);
         root.setTop(createMenuBar());
+        updateTitle();
         stage.setScene(new Scene(root, 1000, 680));
+        stage.setOnCloseRequest(e -> {
+            if (!confirmUnsavedChanges()) {
+                e.consume();
+            }
+        });
+        stage.setOnHidden(e -> file.close());
         stage.show();
 
         if (!filtered.isEmpty()) {
@@ -118,12 +134,12 @@ public class MainWindow {
         openItem.setAccelerator(KeyCombination.keyCombination("Shortcut+O"));
         openItem.setOnAction(e -> openFile());
 
-        MenuItem saveItem = new MenuItem("Speichern");
+        saveItem = new MenuItem("Speichern");
         saveItem.setAccelerator(KeyCombination.keyCombination("Shortcut+S"));
-        saveItem.setDisable(true); // noch nicht implementiert
+        saveItem.setOnAction(e -> save());
 
         MenuItem exitItem = new MenuItem("Beenden");
-        exitItem.setOnAction(e -> Platform.exit());
+        exitItem.setOnAction(e -> exit());
 
         Menu chronik = new Menu("Chronik");
         chronik.getItems().addAll(newItem, openItem, saveItem, new SeparatorMenuItem(), exitItem);
@@ -139,10 +155,58 @@ public class MainWindow {
     }
 
     private void openFile() {
-        File file = GedFileChooser.showOpenDialog(stage);
-        if (file != null && onOpenFile.test(file, stage)) {
+        File selected = GedFileChooser.showOpenDialog(stage);
+        if (selected != null && confirmUnsavedChanges() && onOpenFile.test(selected, stage)) {
             stage.close();
         }
+    }
+
+    private void exit() {
+        if (confirmUnsavedChanges()) {
+            file.close();
+            Platform.exit();
+        }
+    }
+
+    /** @return {@code true}, wenn erfolgreich gespeichert wurde */
+    private boolean save() {
+        try {
+            file.save();
+            updateTitle();
+            return true;
+        } catch (IOException e) {
+            showError("Speichern fehlgeschlagen",
+                    "Die Datei " + file.getOriginal() + " konnte nicht gespeichert werden.", e);
+            return false;
+        }
+    }
+
+    /**
+     * Fragt bei ungespeicherten Änderungen, ob gespeichert werden soll.
+     *
+     * @return {@code true}, wenn fortgefahren werden darf (gespeichert oder verworfen),
+     * {@code false} bei „Abbrechen“ oder wenn das Speichern fehlschlug
+     */
+    private boolean confirmUnsavedChanges() {
+        if (!file.isModified()) {
+            return true;
+        }
+        ButtonType saveButton = new ButtonType("Speichern", ButtonBar.ButtonData.YES);
+        ButtonType discardButton = new ButtonType("Nicht speichern", ButtonBar.ButtonData.NO);
+        ButtonType cancelButton = new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        Alert alert = new Alert(Alert.AlertType.WARNING,
+                "Es gibt ungespeicherte Änderungen. Sollen sie gespeichert werden?",
+                saveButton, discardButton, cancelButton);
+        alert.initOwner(stage);
+        alert.setTitle("Ungespeicherte Änderungen");
+        alert.setHeaderText(fileName());
+
+        ButtonType result = alert.showAndWait().orElse(cancelButton);
+        if (result == saveButton) {
+            return save();
+        }
+        return result == discardButton;
     }
 
     private void setPersonListVisible(boolean visible) {
@@ -158,7 +222,16 @@ public class MainWindow {
 
     private void edit(Person person) {
         new PersonEditDialog(stage, person).showAndWait().ifPresent(data -> {
-            tree.updatePerson(person, data);
+            if (!tree.updatePerson(person, data)) {
+                return;
+            }
+            try {
+                file.writeWorkingCopy();
+            } catch (IOException e) {
+                showError("Arbeitskopie konnte nicht geschrieben werden",
+                        "Die Änderung ist im Programm vorhanden, aber nicht in der Arbeitskopie "
+                                + file.getWorkingCopy() + ".", e);
+            }
             sortPersons();
             personList.refresh();
             select(person);
@@ -177,9 +250,23 @@ public class MainWindow {
                 .toList());
     }
 
-    /** Titel mit Dateiname; ein „*“ zeigt ungespeicherte Änderungen an. */
+    /** Titel mit Dateiname und Hinweis auf ungespeicherte Änderungen. */
     private void updateTitle() {
-        stage.setTitle("FamilyTreeViewer - " + (tree.isModified() ? "*" : "") + gedFile.getName());
+        stage.setTitle("FamilyTreeViewer - " + fileName() + (file.isModified() ? " - UNGESPEICHERT" : ""));
+        saveItem.setDisable(!file.isModified());
+    }
+
+    private String fileName() {
+        return file.getOriginal().getFileName().toString();
+    }
+
+    private void showError(String title, String message, Exception e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.initOwner(stage);
+        alert.setTitle(title);
+        alert.setHeaderText(message);
+        alert.setContentText(e.getClass().getSimpleName() + ": " + e.getMessage());
+        alert.showAndWait();
     }
 
     /** Wählt eine Person in der Liste aus (setzt die Suche zurück, falls sie verborgen ist). */
