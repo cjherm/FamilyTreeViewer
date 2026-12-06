@@ -1,0 +1,87 @@
+package de.familytreeviewer.model;
+
+import de.familytreeviewer.gedcom.GedcomNode;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.List;
+
+/**
+ * Verlauf der Änderungen für Rückgängig/Wiederholen.
+ * <p>
+ * Jede Änderung speichert für alle betroffenen GEDCOM-Knoten eine exakte Kopie vor und
+ * nach der Änderung. Rückgängig/Wiederholen stellt diese Kopien wieder her, sodass auch
+ * Angaben, die die Anwendung nicht anzeigt, unverändert zurückkommen.
+ */
+public final class EditHistory {
+
+    /** Maximale Anzahl an Schritten, die rückgängig gemacht werden können. */
+    public static final int MAX_UNDO_STEPS = 20;
+
+    /** Zustand eines Knotens vor und nach einer Änderung. */
+    record NodeChange(GedcomNode node, GedcomNode before, GedcomNode after) {
+    }
+
+    /**
+     * Eine Änderung.
+     *
+     * @param id          eindeutige Nummer des Zustands nach dieser Änderung
+     * @param description Beschreibung für das Menü, z. B. „„Karl Müller“ bearbeiten“
+     * @param person      die geänderte Person (wird nach dem Wiederherstellen neu eingelesen)
+     */
+    record Change(long id, String description, List<NodeChange> nodes, Person person) {
+    }
+
+    private final Deque<Change> undoStack = new ArrayDeque<>();
+    private final Deque<Change> redoStack = new ArrayDeque<>();
+    private long nextId = 1;
+    /** Zustand, der vor der ältesten noch gespeicherten Änderung bestand. */
+    private long baseState = 0;
+
+    long nextId() {
+        return nextId++;
+    }
+
+    void record(Change change) {
+        undoStack.push(change);
+        if (undoStack.size() > MAX_UNDO_STEPS) {
+            baseState = undoStack.removeLast().id();
+        }
+        redoStack.clear();
+    }
+
+    /** Kennung des aktuellen Zustands; gleich bleibende Kennung = gleicher Inhalt. */
+    long currentState() {
+        return undoStack.isEmpty() ? baseState : undoStack.peek().id();
+    }
+
+    boolean canUndo() {
+        return !undoStack.isEmpty();
+    }
+
+    boolean canRedo() {
+        return !redoStack.isEmpty();
+    }
+
+    String undoDescription() {
+        return canUndo() ? undoStack.peek().description() : null;
+    }
+
+    String redoDescription() {
+        return canRedo() ? redoStack.peek().description() : null;
+    }
+
+    Change undo() {
+        Change change = undoStack.pop();
+        change.nodes().forEach(n -> n.node().restoreFrom(n.before()));
+        redoStack.push(change);
+        return change;
+    }
+
+    Change redo() {
+        Change change = redoStack.pop();
+        change.nodes().forEach(n -> n.node().restoreFrom(n.after()));
+        undoStack.push(change);
+        return change;
+    }
+}

@@ -23,7 +23,9 @@ public final class FamilyTree {
     private final Map<String, Person> persons = new LinkedHashMap<>();
     private final Map<String, Family> families = new LinkedHashMap<>();
     private final Map<String, GedcomNode> noteRecords = new HashMap<>();
-    private boolean modified;
+    private final EditHistory history = new EditHistory();
+    /** Zustand (siehe {@link EditHistory#currentState()}) der zuletzt gespeicherten Fassung. */
+    private long savedState = 0;
 
     private FamilyTree(List<GedcomNode> records) {
         this.records = records;
@@ -94,12 +96,63 @@ public final class FamilyTree {
 
     /** {@code true}, wenn seit dem Laden bzw. letzten Speichern etwas geändert wurde. */
     public boolean isModified() {
-        return modified;
+        return history.currentState() != savedState;
     }
 
     /** Markiert den aktuellen Stand als gespeichert. */
     void markSaved() {
-        modified = false;
+        savedState = history.currentState();
+    }
+
+    // --- Rückgängig / Wiederholen -----------------------------------------
+
+    public boolean canUndo() {
+        return history.canUndo();
+    }
+
+    public boolean canRedo() {
+        return history.canRedo();
+    }
+
+    /** Beschreibung der Änderung, die {@link #undo()} zurücknehmen würde, oder {@code null}. */
+    public String getUndoDescription() {
+        return history.undoDescription();
+    }
+
+    /** Beschreibung der Änderung, die {@link #redo()} wiederholen würde, oder {@code null}. */
+    public String getRedoDescription() {
+        return history.redoDescription();
+    }
+
+    /** Nimmt die letzte Änderung zurück. @return die betroffene Person */
+    public Person undo() {
+        EditHistory.Change change = history.undo();
+        reload(change.person());
+        return change.person();
+    }
+
+    /** Wiederholt die zuletzt zurückgenommene Änderung. @return die betroffene Person */
+    public Person redo() {
+        EditHistory.Change change = history.redo();
+        reload(change.person());
+        return change.person();
+    }
+
+    private void reload(Person person) {
+        person.load(resolveNotes(person.getNode()));
+    }
+
+    /** Knoten, die eine Bearbeitung der Person verändern kann: die Person und verknüpfte Notizen. */
+    private List<GedcomNode> nodesOf(Person person) {
+        List<GedcomNode> nodes = new ArrayList<>();
+        nodes.add(person.getNode());
+        for (GedcomNode note : person.getNode().children("NOTE")) {
+            GedcomNode record = noteRecords.get(note.getValue());
+            if (record != null && !nodes.contains(record)) {
+                nodes.add(record);
+            }
+        }
+        return nodes;
     }
 
     /**
@@ -111,6 +164,8 @@ public final class FamilyTree {
         if (PersonData.of(person).equals(data)) {
             return false;
         }
+        List<GedcomNode> touched = nodesOf(person);
+        List<GedcomNode> before = touched.stream().map(GedcomNode::deepCopy).toList();
         GedcomNode node = person.getNode();
 
         String given = trim(data.givenName());
@@ -131,7 +186,13 @@ public final class FamilyTree {
         updateNotes(person, data.notes());
 
         person.load(resolveNotes(node));
-        modified = true;
+
+        List<EditHistory.NodeChange> changes = new ArrayList<>();
+        for (int i = 0; i < touched.size(); i++) {
+            changes.add(new EditHistory.NodeChange(touched.get(i), before.get(i), touched.get(i).deepCopy()));
+        }
+        history.record(new EditHistory.Change(history.nextId(),
+                "„" + person.getFullName() + "“ bearbeiten", changes, person));
         return true;
     }
 

@@ -51,6 +51,8 @@ public class MainWindow {
     private final FamilyTree tree;
     private final BiPredicate<File, Stage> onOpenFile;
     private MenuItem saveItem;
+    private MenuItem undoItem;
+    private MenuItem redoItem;
     /** Ob das Überschreiben der Datei in dieser Sitzung schon bestätigt wurde. */
     private boolean overwriteConfirmed;
 
@@ -155,7 +157,18 @@ public class MainWindow {
         Menu options = new Menu("Optionen");
         options.getItems().add(personListItem);
 
-        return new MenuBar(chronik, options);
+        undoItem = new MenuItem("Rückgängig");
+        undoItem.setAccelerator(GermanShortcut.of(KeyCode.Z));
+        undoItem.setOnAction(e -> undo());
+
+        redoItem = new MenuItem("Wiederholen");
+        redoItem.setAccelerator(GermanShortcut.of(KeyCode.Y));
+        redoItem.setOnAction(e -> redo());
+
+        Menu editMenu = new Menu("Bearbeiten");
+        editMenu.getItems().addAll(undoItem, redoItem);
+
+        return new MenuBar(chronik, editMenu, options);
     }
 
     private void openFile() {
@@ -289,22 +302,41 @@ public class MainWindow {
 
     private void edit(Person person) {
         new PersonEditDialog(stage, person).showAndWait().ifPresent(data -> {
-            if (!tree.updatePerson(person, data)) {
-                return;
+            if (tree.updatePerson(person, data)) {
+                afterChange(person);
             }
-            try {
-                file.writeWorkingCopy();
-            } catch (IOException e) {
-                showError("Arbeitskopie konnte nicht geschrieben werden",
-                        "Die Änderung ist im Programm vorhanden, aber nicht in der Arbeitskopie "
-                                + file.getWorkingCopy() + ".", e);
-            }
-            sortPersons();
-            personList.refresh();
-            select(person);
-            personView.show(person);
-            updateTitle();
         });
+    }
+
+    private void undo() {
+        if (tree.canUndo()) {
+            afterChange(tree.undo());
+        }
+    }
+
+    private void redo() {
+        if (tree.canRedo()) {
+            afterChange(tree.redo());
+        }
+    }
+
+    /**
+     * Nach einer Änderung (auch Rückgängig/Wiederholen): Arbeitskopie schreiben,
+     * Liste neu sortieren und die betroffene Person anzeigen.
+     */
+    private void afterChange(Person person) {
+        try {
+            file.writeWorkingCopy();
+        } catch (IOException e) {
+            showError("Arbeitskopie konnte nicht geschrieben werden",
+                    "Die Änderung ist im Programm vorhanden, aber nicht in der Arbeitskopie "
+                            + file.getWorkingCopy() + ".", e);
+        }
+        sortPersons();
+        personList.refresh();
+        select(person);
+        personView.show(person);
+        updateTitle();
     }
 
     /** Sortiert die Personenliste nach Nachname, Vorname und Geburtsjahr. */
@@ -317,10 +349,18 @@ public class MainWindow {
                 .toList());
     }
 
-    /** Titel mit Dateiname und Hinweis auf ungespeicherte Änderungen. */
+    /**
+     * Titel mit Dateiname und Hinweis auf ungespeicherte Änderungen; aktualisiert außerdem
+     * „Speichern“, „Rückgängig“ und „Wiederholen“ im Menü.
+     */
     private void updateTitle() {
         stage.setTitle("FamilyTreeViewer - " + fileName() + (file.isModified() ? " - UNGESPEICHERT" : ""));
         saveItem.setDisable(!file.isModified());
+
+        undoItem.setDisable(!tree.canUndo());
+        undoItem.setText(tree.canUndo() ? "Rückgängig: " + tree.getUndoDescription() : "Rückgängig");
+        redoItem.setDisable(!tree.canRedo());
+        redoItem.setText(tree.canRedo() ? "Wiederholen: " + tree.getRedoDescription() : "Wiederholen");
     }
 
     private String fileName() {

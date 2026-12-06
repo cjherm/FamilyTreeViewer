@@ -71,6 +71,30 @@ public final class GedcomNode {
         children.remove(child);
     }
 
+    /** Tiefe Kopie dieses Knotens samt aller Unterzeilen (z. B. für Rückgängig). */
+    public GedcomNode deepCopy() {
+        GedcomNode copy = new GedcomNode(level, xref, tag, value);
+        for (GedcomNode child : children) {
+            copy.children.add(child.deepCopy());
+        }
+        return copy;
+    }
+
+    /**
+     * Setzt Wert und Unterzeilen auf den Stand von {@code snapshot} zurück. Der Knoten
+     * selbst bleibt dasselbe Objekt, damit Verweise darauf gültig bleiben.
+     */
+    public void restoreFrom(GedcomNode snapshot) {
+        if (!tag.equals(snapshot.tag) || level != snapshot.level) {
+            throw new IllegalArgumentException("Snapshot passt nicht zu " + this);
+        }
+        value = snapshot.value;
+        children.clear();
+        for (GedcomNode child : snapshot.children) {
+            children.add(child.deepCopy());
+        }
+    }
+
     /** Erste Unterzeile mit dem Tag; wird angehängt, falls sie fehlt. */
     public GedcomNode getOrCreateChild(String tag) {
         return child(tag).orElseGet(() -> addChild(tag, ""));
