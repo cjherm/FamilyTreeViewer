@@ -39,6 +39,8 @@ public class PersonEditDialog extends Dialog<PersonData> {
     private final TextField deathDate = new TextField();
     private final TextField deathPlace = new TextField();
     private final TextField occupation = new TextField();
+    private final CheckBox noChildren = new CheckBox("Hat keine Kinder");
+    private final CheckBox noSiblings = new CheckBox("Hat keine Geschwister");
     private final VBox notesBox = new VBox(8);
     private final List<TextArea> noteAreas = new ArrayList<>();
     private final PersonData original;
@@ -78,6 +80,8 @@ public class PersonEditDialog extends Dialog<PersonData> {
         deathPlace.disableProperty().bind(deceased.selectedProperty().not());
 
         occupation.setText(nullToEmpty(data.occupation()));
+        noChildren.setSelected(data.noChildren());
+        noSiblings.setSelected(data.noSiblings());
 
         data.notes().forEach(this::addNoteArea);
         Button addNote = new Button("Notiz hinzufügen");
@@ -116,6 +120,14 @@ public class PersonEditDialog extends Dialog<PersonData> {
         grid.add(hint, 1, row++, 2, 1);
         grid.add(label("Beruf"), 0, row);
         grid.add(occupation, 1, row++, 2, 1);
+        grid.add(label("Familie"), 0, row);
+        grid.add(noChildren, 1, row);
+        grid.add(noSiblings, 2, row++);
+        Label familyHint = new Label("Ankreuzen, wenn sicher bekannt ist, dass es keine gibt "
+                + "(statt „nicht erfasst“).");
+        familyHint.setStyle("-fx-text-fill: #888; -fx-font-size: 11px;");
+        familyHint.setWrapText(true);
+        grid.add(familyHint, 1, row++, 2, 1);
         Label notesLabel = label("Notizen");
         GridPane.setValignment(notesLabel, VPos.TOP);
         grid.add(notesLabel, 0, row);
@@ -143,7 +155,9 @@ public class PersonEditDialog extends Dialog<PersonData> {
                 date(deathDate, original.deathDate()),
                 emptyToNull(deathPlace.getText()),
                 emptyToNull(occupation.getText()),
-                noteAreas.stream().map(TextArea::getText).toList());
+                noteAreas.stream().map(TextArea::getText).toList(),
+                noChildren.isSelected(),
+                noSiblings.isSelected());
     }
 
     /**

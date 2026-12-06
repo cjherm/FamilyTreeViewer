@@ -38,7 +38,7 @@ class PersonEditTest {
 
         tree.updatePerson(karl, new PersonData("Karl Heinz", "Müller-Weber", Sex.MALE,
                 "ABT 1948", "Ulm", true, "3 JAN 2025", null, "Rentner",
-                List.of("Erste Notiz", "Zweite Notiz")));
+                List.of("Erste Notiz", "Zweite Notiz"), false, false));
 
         assertEquals("Karl Heinz", karl.getGivenName());
         assertEquals("Müller-Weber", karl.getSurname());
@@ -63,7 +63,7 @@ class PersonEditTest {
     void removingDataRemovesGedcomLines() {
         Person heinrich = tree.getPerson("@I1@");
         tree.updatePerson(heinrich, new PersonData("Heinrich", "Müller", Sex.MALE,
-                null, null, false, null, null, null, List.of("")));
+                null, null, false, null, null, null, List.of(""), false, false));
 
         GedcomNode node = heinrich.getNode();
         assertTrue(node.child("BIRT").isEmpty());
@@ -79,7 +79,7 @@ class PersonEditTest {
         Person karl = tree.getPerson("@I3@");
         PersonData data = PersonData.of(karl);
         tree.updatePerson(karl, new PersonData(data.givenName(), data.surname(), data.sex(),
-                data.birthDate(), data.birthPlace(), true, null, null, data.occupation(), data.notes()));
+                data.birthDate(), data.birthPlace(), true, null, null, data.occupation(), data.notes(), false, false));
 
         assertEquals("Y", karl.getNode().childValue("DEAT"));
         assertTrue(karl.isDeceased());
@@ -98,7 +98,7 @@ class PersonEditTest {
         Person anna = t.getPerson("@I1@");
         PersonData d = PersonData.of(anna);
         t.updatePerson(anna, new PersonData(d.givenName(), d.surname(), d.sex(), null, null,
-                false, null, null, null, List.of("Neuer Text")));
+                false, null, null, null, List.of("Neuer Text"), false, false));
 
         assertEquals("@N1@", anna.getNode().childValue("NOTE"));
         assertEquals("Neuer Text", t.getRecords().get(2).getValue());

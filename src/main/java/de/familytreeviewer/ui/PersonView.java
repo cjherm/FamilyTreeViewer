@@ -202,28 +202,53 @@ public class PersonView extends BorderPane {
         GridPane grid = grid();
         int row = 0;
         for (Family family : person.getParentFamilies()) {
-            row = addRow(grid, row, "Vater", personLink(family.getHusband()));
-            row = addRow(grid, row, "Mutter", personLink(family.getWife()));
+            row = addRow(grid, row, "Vater", parentEntry(family.getHusband()));
+            row = addRow(grid, row, "Mutter", parentEntry(family.getWife()));
         }
         return grid;
     }
 
+    /** Elternteil; rot mit Konflikt-Link, wenn dieser „Hat keine Kinder“ angegeben hat. */
+    private Node parentEntry(Person parent) {
+        if (parent == null || !parent.hasNoChildrenFlag()) {
+            return personLink(parent);
+        }
+        return new VBox(2, conflictPersonLink(parent),
+                conflictLink(parent, "laut " + parent.getFullName() + ": „Hat keine Kinder“"));
+    }
+
     private Node siblings(Person person) {
-        List<Person> siblings = new ArrayList<>(person.getSiblingsInBirthOrder());
-        siblings.remove(person);
+        List<Person> siblings = person.getSiblings();
         if (siblings.isEmpty()) {
-            return placeholder("Keine Geschwister erfasst.");
+            return person.hasNoSiblingsFlag()
+                    ? known("Hat keine Geschwister")
+                    : placeholder("Keine Geschwister erfasst.");
         }
         VBox box = new VBox(2);
         siblings.forEach(s -> box.getChildren().add(personLink(s)));
+        if (person.hasNoSiblingsFlag()) {
+            box.getChildren().add(conflictLabel("Hat keine Geschwister"));
+            for (Person parent : person.getNoSiblingsConflicts()) {
+                box.getChildren().add(conflictLink(parent,
+                        "laut " + parent.getFullName() + " gibt es weitere Kinder"));
+            }
+        }
         return box;
     }
 
     private Node partnersAndChildren(Person person) {
         if (person.getSpouseFamilies().isEmpty()) {
-            return placeholder("Keine Partner oder Kinder erfasst.");
+            return person.hasNoChildrenFlag()
+                    ? known("Hat keine Kinder")
+                    : placeholder("Keine Partner oder Kinder erfasst.");
         }
         VBox box = new VBox(12);
+        List<Person> childConflicts = person.getNoChildrenConflicts();
+        if (person.hasNoChildrenFlag()) {
+            box.getChildren().add(childConflicts.isEmpty()
+                    ? known("Hat keine Kinder")
+                    : conflictLabel("Hat keine Kinder"));
+        }
         for (Family family : person.getSpouseFamilies()) {
             GridPane grid = grid();
             int row = 0;
@@ -232,9 +257,21 @@ public class PersonView extends BorderPane {
                 row = addRow(grid, row, "Heirat", text(event(family.getMarriage())));
             }
             VBox children = new VBox(2);
-            family.getChildren().forEach(c -> children.getChildren().add(personLink(c)));
+            List<Person> siblingConflicts = family.getNoSiblingsConflicts();
+            for (Person child : family.getChildren()) {
+                boolean conflict = childConflicts.contains(child) || siblingConflicts.contains(child);
+                children.getChildren().add(conflict ? conflictPersonLink(child) : personLink(child));
+                if (childConflicts.contains(child)) {
+                    children.getChildren().add(conflictLink(child,
+                            "widerspricht „Hat keine Kinder“"));
+                }
+                if (siblingConflicts.contains(child)) {
+                    children.getChildren().add(conflictLink(child,
+                            "laut " + child.getFullName() + ": „Hat keine Geschwister“"));
+                }
+            }
             if (children.getChildren().isEmpty()) {
-                children.getChildren().add(placeholder("keine"));
+                children.getChildren().add(person.hasNoChildrenFlag() ? known("keine") : placeholder("keine"));
             }
             addRow(grid, row, "Kinder", children);
             box.getChildren().add(grid);
@@ -261,6 +298,38 @@ public class PersonView extends BorderPane {
         Hyperlink link = new Hyperlink(PersonFormat.nameWithLifespan(person));
         link.setPadding(Insets.EMPTY);
         link.setOnAction(e -> navigator.accept(person));
+        return link;
+    }
+
+    // --- Konflikte und „bekannt: keine“ -------------------------------------
+
+    private static final String CONFLICT_STYLE = "-fx-text-fill: #c62828; -fx-font-weight: bold;";
+
+    /** Bestätigte „keine“-Angabe – normal dargestellt, im Gegensatz zu „nicht erfasst“. */
+    private static Label known(String text) {
+        return new Label(text);
+    }
+
+    private static Label conflictLabel(String text) {
+        Label label = new Label(text);
+        label.setStyle(CONFLICT_STYLE);
+        return label;
+    }
+
+    /** Person als roter Link (Eintrag ist Teil eines Konflikts). */
+    private Node conflictPersonLink(Person person) {
+        Hyperlink link = (Hyperlink) personLink(person);
+        link.setStyle(CONFLICT_STYLE);
+        return link;
+    }
+
+    /** Roter Link „⚠ Konflikt: …“, der zum widersprechenden Eintrag springt. */
+    private Node conflictLink(Person other, String detail) {
+        Hyperlink link = new Hyperlink("⚠ Konflikt: " + detail);
+        link.setPadding(Insets.EMPTY);
+        link.setStyle(CONFLICT_STYLE);
+        link.setTooltip(new Tooltip("Zu " + PersonFormat.nameWithLifespan(other) + " springen"));
+        link.setOnAction(e -> navigator.accept(other));
         return link;
     }
 

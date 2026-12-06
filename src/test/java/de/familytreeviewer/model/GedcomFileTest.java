@@ -25,7 +25,7 @@ class GedcomFileTest {
     private static PersonData renamed(Person person, String givenName) {
         PersonData d = PersonData.of(person);
         return new PersonData(givenName, d.surname(), d.sex(), d.birthDate(), d.birthPlace(),
-                d.deceased(), d.deathDate(), d.deathPlace(), d.occupation(), d.notes());
+                d.deceased(), d.deathDate(), d.deathPlace(), d.occupation(), d.notes(), false, false);
     }
 
     @Test

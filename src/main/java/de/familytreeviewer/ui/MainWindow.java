@@ -1,6 +1,7 @@
 package de.familytreeviewer.ui;
 
 import de.familytreeviewer.AppSettings;
+import de.familytreeviewer.model.Conflict;
 import de.familytreeviewer.model.FamilyTree;
 import de.familytreeviewer.model.GedcomFile;
 import de.familytreeviewer.model.Person;
@@ -33,7 +34,10 @@ import java.io.File;
 import java.io.IOException;
 import java.text.Collator;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
 import java.util.function.BiPredicate;
 
 /**
@@ -98,6 +102,8 @@ public class MainWindow {
             protected void updateItem(Person person, boolean empty) {
                 super.updateItem(person, empty);
                 setText(empty || person == null ? null : PersonFormat.listEntry(person));
+                // Personen mit Konflikt in der Liste rot hervorheben
+                setStyle(!empty && person != null && person.hasConflict() ? "-fx-text-fill: #c62828;" : "");
             }
         });
         personList.getSelectionModel().selectedItemProperty()
@@ -307,7 +313,22 @@ public class MainWindow {
 
     private void edit(Person person) {
         new PersonEditDialog(stage, person).showAndWait().ifPresent(data -> {
-            if (tree.updatePerson(person, data)) {
+            Set<Conflict.Type> removeLinks = EnumSet.noneOf(Conflict.Type.class);
+            for (Conflict conflict : tree.findNewConflicts(person, data)) {
+                Optional<Conflict.Resolution> resolution = ConflictDialog.ask(stage, conflict);
+                if (resolution.isEmpty()) {
+                    return; // Abbrechen: gar nichts ändern
+                }
+                switch (resolution.get()) {
+                    case FLAG_IS_RIGHT -> removeLinks.add(conflict.type());
+                    case ENTRIES_ARE_RIGHT -> data = conflict.type() == Conflict.Type.NO_CHILDREN
+                            ? data.withNoChildren(false)
+                            : data.withNoSiblings(false);
+                    case KEEP_BOTH -> {
+                    }
+                }
+            }
+            if (tree.updatePerson(person, data, removeLinks)) {
                 afterChange(person);
             }
         });

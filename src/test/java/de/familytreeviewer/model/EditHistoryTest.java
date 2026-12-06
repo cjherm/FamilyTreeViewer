@@ -30,7 +30,7 @@ class EditHistoryTest {
     private static PersonData renamed(Person person, String givenName) {
         PersonData d = PersonData.of(person);
         return new PersonData(givenName, d.surname(), d.sex(), d.birthDate(), d.birthPlace(),
-                d.deceased(), d.deathDate(), d.deathPlace(), d.occupation(), d.notes());
+                d.deceased(), d.deathDate(), d.deathPlace(), d.occupation(), d.notes(), false, false);
     }
 
     @Test
@@ -77,7 +77,7 @@ class EditHistoryTest {
         String original = dump(otto.getNode());
         PersonData d = PersonData.of(otto);
         t.updatePerson(otto, new PersonData(d.givenName(), d.surname(), d.sex(), null, null,
-                false, null, null, null, d.notes()));
+                false, null, null, null, d.notes(), false, false));
         assertTrue(otto.getNode().child("DEAT").isEmpty());
 
         t.undo();
@@ -99,7 +99,7 @@ class EditHistoryTest {
         Person anna = t.getPerson("@I1@");
         PersonData d = PersonData.of(anna);
         t.updatePerson(anna, new PersonData(d.givenName(), d.surname(), d.sex(), null, null,
-                false, null, null, null, List.of("Neuer Text")));
+                false, null, null, null, List.of("Neuer Text"), false, false));
         assertEquals("Neuer Text", t.getRecords().get(2).getValue());
 
         t.undo();

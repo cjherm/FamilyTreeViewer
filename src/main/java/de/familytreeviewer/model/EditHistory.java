@@ -27,9 +27,10 @@ public final class EditHistory {
      *
      * @param id          eindeutige Nummer des Zustands nach dieser Änderung
      * @param description Beschreibung für das Menü, z. B. „„Karl Müller“ bearbeiten“
-     * @param person      die geänderte Person (wird nach dem Wiederherstellen neu eingelesen)
+     * @param person      die bearbeitete Person (wird danach angezeigt)
+     * @param affected    alle Personen, deren Daten sich geändert haben (werden neu eingelesen)
      */
-    record Change(long id, String description, List<NodeChange> nodes, Person person) {
+    record Change(long id, String description, List<NodeChange> nodes, Person person, List<Person> affected) {
     }
 
     private final Deque<Change> undoStack = new ArrayDeque<>();

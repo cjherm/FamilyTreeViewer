@@ -67,4 +67,22 @@ public final class Family {
     void addChild(Person child) {
         children.add(child);
     }
+
+    void clearMembers() {
+        husband = null;
+        wife = null;
+        children.clear();
+    }
+
+    /** Kinder dieser Familie, die „Keine Geschwister“ angegeben haben, obwohl es weitere gibt. */
+    public List<Person> getNoSiblingsConflicts() {
+        if (children.size() < 2) {
+            return List.of();
+        }
+        return children.stream().filter(Person::hasNoSiblingsFlag).toList();
+    }
+
+    boolean hasNoSiblingsConflict() {
+        return !getNoSiblingsConflicts().isEmpty();
+    }
 }

@@ -23,6 +23,11 @@ public final class Person {
     private Event death;
     private String occupation;
     private List<Note> notes;
+    private boolean noChildren;
+    private boolean noSiblings;
+
+    /** GEDCOM-Tag für „keine Geschwister“ (kein Standard-Tag vorhanden, daher eigenes). */
+    static final String NO_SIBLINGS_TAG = "_NOSIBLINGS";
 
     private final List<Family> parentFamilies = new ArrayList<>();
     private final List<Family> spouseFamilies = new ArrayList<>();
@@ -57,6 +62,9 @@ public final class Person {
         this.birth = Event.from(node.child("BIRT").orElse(null));
         this.death = Event.from(node.child("DEAT").orElse(null));
         this.occupation = node.childValue("OCCU");
+        // GEDCOM-Standard: Anzahl der Kinder (NCHI) = 0
+        this.noChildren = "0".equals(node.childValue("NCHI"));
+        this.noSiblings = node.child(NO_SIBLINGS_TAG).isPresent();
     }
 
     public GedcomNode getNode() {
@@ -182,6 +190,65 @@ public final class Person {
     /** Sortierschlüssel des Geburtsdatums (JJJJMMTT), oder {@code null}. */
     public Integer getBirthSortKey() {
         return birth == null ? null : GedcomDate.sortKey(birth.date());
+    }
+
+    // --- „Bekannt: keine“ und Konflikte -------------------------------------
+
+    /** Bekannt, dass die Person keine Kinder hat. */
+    public boolean hasNoChildrenFlag() {
+        return noChildren;
+    }
+
+    /** Bekannt, dass die Person keine Geschwister hat. */
+    public boolean hasNoSiblingsFlag() {
+        return noSiblings;
+    }
+
+    /** Geschwister ohne die Person selbst, in Geburtsreihenfolge. */
+    public List<Person> getSiblings() {
+        List<Person> siblings = new ArrayList<>(getSiblingsInBirthOrder());
+        siblings.remove(this);
+        return siblings;
+    }
+
+    /** Eingetragene Kinder, die „Keine Kinder“ widersprechen (leer, wenn kein Konflikt). */
+    public List<Person> getNoChildrenConflicts() {
+        return noChildren ? getChildren() : List.of();
+    }
+
+    /**
+     * Eltern, deren weitere Kinder „Keine Geschwister“ widersprechen
+     * (leer, wenn kein Konflikt).
+     */
+    public List<Person> getNoSiblingsConflicts() {
+        if (!noSiblings) {
+            return List.of();
+        }
+        return parentFamilies.stream()
+                .filter(f -> f.getChildren().size() > 1)
+                .flatMap(f -> java.util.stream.Stream.of(f.getHusband(), f.getWife()))
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+    }
+
+    /** {@code true}, wenn die Person an irgendeinem Konflikt beteiligt ist. */
+    public boolean hasConflict() {
+        if (!getNoChildrenConflicts().isEmpty() || !getNoSiblingsConflicts().isEmpty()) {
+            return true;
+        }
+        // Gegenseite: ein Elternteil sagt „keine Kinder“ ...
+        if (parentFamilies.stream().flatMap(f -> java.util.stream.Stream.of(f.getHusband(), f.getWife()))
+                .anyMatch(p -> p != null && p.hasNoChildrenFlag())) {
+            return true;
+        }
+        // ... oder ein eigenes Kind sagt „keine Geschwister“, hat aber welche.
+        return spouseFamilies.stream().anyMatch(Family::hasNoSiblingsConflict);
+    }
+
+    void clearFamilies() {
+        parentFamilies.clear();
+        spouseFamilies.clear();
     }
 
     void addParentFamily(Family family) {

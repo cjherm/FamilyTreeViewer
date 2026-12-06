@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Personen und Familien einer GEDCOM-Datei, untereinander verknüpft.
@@ -54,12 +55,19 @@ public final class FamilyTree {
         }
 
         for (GedcomNode record : records) {
-            if (!record.getTag().equals("FAM") || record.getXref() == null) {
-                continue;
+            if (record.getTag().equals("FAM") && record.getXref() != null) {
+                families.put(record.getXref(), new Family(record));
             }
-            Family family = new Family(record);
-            families.put(record.getXref(), family);
+        }
+        relink();
+    }
 
+    /** Baut alle Verknüpfungen zwischen Personen und Familien neu aus den GEDCOM-Daten auf. */
+    private void relink() {
+        persons.values().forEach(Person::clearFamilies);
+        families.values().forEach(Family::clearMembers);
+        for (Family family : families.values()) {
+            GedcomNode record = family.getNode();
             Person husband = persons.get(record.childValue("HUSB"));
             if (husband != null) {
                 family.setHusband(husband);
@@ -133,22 +141,23 @@ public final class FamilyTree {
         return history.redoDescription();
     }
 
-    /** Nimmt die letzte Änderung zurück. @return die betroffene Person */
+    /** Nimmt die letzte Änderung zurück. @return die bearbeitete Person */
     public Person undo() {
         EditHistory.Change change = history.undo();
-        reload(change.person());
+        reload(change.affected());
         return change.person();
     }
 
-    /** Wiederholt die zuletzt zurückgenommene Änderung. @return die betroffene Person */
+    /** Wiederholt die zuletzt zurückgenommene Änderung. @return die bearbeitete Person */
     public Person redo() {
         EditHistory.Change change = history.redo();
-        reload(change.person());
+        reload(change.affected());
         return change.person();
     }
 
-    private void reload(Person person) {
-        person.load(resolveNotes(person.getNode()));
+    private void reload(List<Person> affected) {
+        affected.forEach(p -> p.load(resolveNotes(p.getNode())));
+        relink();
     }
 
     /** Knoten, die eine Bearbeitung der Person verändern kann: die Person und verknüpfte Notizen. */
@@ -164,16 +173,65 @@ public final class FamilyTree {
         return nodes;
     }
 
+    // --- Konflikte ------------------------------------------------------------
+
+    /**
+     * Konflikte, die durch {@code data} neu entstehen würden: „keine Kinder/Geschwister“
+     * wird neu gesetzt, obwohl solche eingetragen sind. Bereits vorher gesetzte Angaben
+     * werden nicht erneut gemeldet.
+     */
+    public List<Conflict> findNewConflicts(Person person, PersonData data) {
+        List<Conflict> conflicts = new ArrayList<>();
+        if (data.noChildren() && !person.hasNoChildrenFlag() && !person.getChildren().isEmpty()) {
+            conflicts.add(new Conflict(Conflict.Type.NO_CHILDREN, person, person.getChildren()));
+        }
+        if (data.noSiblings() && !person.hasNoSiblingsFlag() && !person.getSiblings().isEmpty()) {
+            conflicts.add(new Conflict(Conflict.Type.NO_SIBLINGS, person, person.getSiblings()));
+        }
+        return conflicts;
+    }
+
+    /** Alle Personen, die an einem Konflikt beteiligt sind. */
+    public List<Person> getPersonsWithConflicts() {
+        return persons.values().stream().filter(Person::hasConflict).toList();
+    }
+
+    // --- Personen bearbeiten ---------------------------------------------------
+
     /**
      * Schreibt die Angaben in die GEDCOM-Daten der Person und liest sie neu ein.
+     * Widersprüche bleiben dabei bestehen (siehe {@link Conflict.Resolution#KEEP_BOTH}).
      *
      * @return {@code false}, wenn sich nichts geändert hat (dann bleibt alles unverändert)
      */
     public boolean updatePerson(Person person, PersonData data) {
-        if (PersonData.of(person).equals(data)) {
+        return updatePerson(person, data, Set.of());
+    }
+
+    /**
+     * Wie {@link #updatePerson(Person, PersonData)}; zusätzlich werden für die angegebenen
+     * Konfliktarten die widersprechenden Verknüpfungen entfernt
+     * ({@link Conflict.Resolution#FLAG_IS_RIGHT}):
+     * <ul>
+     *   <li>{@code NO_CHILDREN}: die Kinder werden aus den Familien der Person entfernt
+     *       (damit auch beim Partner).</li>
+     *   <li>{@code NO_SIBLINGS}: die Geschwister werden aus der Familie der Eltern entfernt.</li>
+     * </ul>
+     * Alles zusammen ist ein einziger Rückgängig-Schritt.
+     */
+    public boolean updatePerson(Person person, PersonData data, Set<Conflict.Type> removeConflictingLinks) {
+        if (PersonData.of(person).equals(data) && removeConflictingLinks.isEmpty()) {
             return false;
         }
+        List<LinkRemoval> removals = linkRemovals(person, removeConflictingLinks);
+
         List<GedcomNode> touched = nodesOf(person);
+        List<Person> affected = new ArrayList<>(List.of(person));
+        for (LinkRemoval r : removals) {
+            addIfAbsent(touched, r.family().getNode());
+            addIfAbsent(touched, r.child().getNode());
+            addIfAbsent(affected, r.child());
+        }
         List<GedcomNode> before = touched.stream().map(GedcomNode::deepCopy).toList();
         GedcomNode node = person.getNode();
 
@@ -194,15 +252,64 @@ public final class FamilyTree {
         node.setChildValue("OCCU", data.occupation());
         updateNotes(person, data.notes());
 
-        person.load(resolveNotes(node));
+        if (data.noChildren()) {
+            node.setChildValue("NCHI", "0");
+        } else {
+            node.child("NCHI").filter(n -> n.getValue().trim().equals("0")).ifPresent(node::removeChild);
+        }
+        if (data.noSiblings()) {
+            node.setChildValue(Person.NO_SIBLINGS_TAG, "Y");
+        } else {
+            node.child(Person.NO_SIBLINGS_TAG).ifPresent(node::removeChild);
+        }
+
+        for (LinkRemoval r : removals) {
+            removeLink(r.family().getNode(), "CHIL", r.child().getId());
+            removeLink(r.child().getNode(), "FAMC", r.family().getId());
+        }
+
+        reload(affected);
 
         List<EditHistory.NodeChange> changes = new ArrayList<>();
         for (int i = 0; i < touched.size(); i++) {
             changes.add(new EditHistory.NodeChange(touched.get(i), before.get(i), touched.get(i).deepCopy()));
         }
         history.record(new EditHistory.Change(history.nextId(),
-                "„" + person.getFullName() + "“ bearbeiten", changes, person));
+                "„" + person.getFullName() + "“ bearbeiten", changes, person, List.copyOf(affected)));
         return true;
+    }
+
+    /** Ein Kind, das aus einer Familie entfernt werden soll. */
+    private record LinkRemoval(Family family, Person child) {
+    }
+
+    private static List<LinkRemoval> linkRemovals(Person person, Set<Conflict.Type> types) {
+        List<LinkRemoval> removals = new ArrayList<>();
+        if (types.contains(Conflict.Type.NO_CHILDREN)) {
+            for (Family family : person.getSpouseFamilies()) {
+                family.getChildren().forEach(c -> removals.add(new LinkRemoval(family, c)));
+            }
+        }
+        if (types.contains(Conflict.Type.NO_SIBLINGS)) {
+            for (Family family : person.getParentFamilies()) {
+                family.getChildren().stream()
+                        .filter(c -> c != person)
+                        .forEach(c -> removals.add(new LinkRemoval(family, c)));
+            }
+        }
+        return removals;
+    }
+
+    private static void removeLink(GedcomNode node, String tag, String target) {
+        node.children(tag).stream()
+                .filter(n -> n.getValue().trim().equals(target))
+                .forEach(node::removeChild);
+    }
+
+    private static <T> void addIfAbsent(List<T> list, T item) {
+        if (!list.contains(item)) {
+            list.add(item);
+        }
     }
 
     /**
