@@ -339,7 +339,7 @@ public class PersonView extends BorderPane {
     /** Person als roter Link (Eintrag ist Teil eines Konflikts). */
     private Node conflictPersonLink(Person person) {
         Hyperlink link = (Hyperlink) personLink(person);
-        link.setStyle(Styles.CONFLICT);
+        Styles.style(link, Styles.CONFLICT);
         return link;
     }
 
@@ -347,7 +347,7 @@ public class PersonView extends BorderPane {
     private Node conflictLink(Person other, String detail) {
         Hyperlink link = new Hyperlink("⚠ Konflikt: " + detail);
         link.setPadding(Insets.EMPTY);
-        link.setStyle(Styles.CONFLICT);
+        Styles.style(link, Styles.CONFLICT);
         link.setTooltip(new Tooltip("Zu " + PersonFormat.nameWithLifespan(other) + " springen"));
         link.setOnAction(e -> navigator.accept(other));
         return link;

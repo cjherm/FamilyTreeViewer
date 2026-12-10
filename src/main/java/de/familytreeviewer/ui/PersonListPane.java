@@ -47,7 +47,10 @@ final class PersonListPane extends VBox {
             protected void updateItem(Person person, boolean empty) {
                 super.updateItem(person, empty);
                 setText(empty || person == null ? null : PersonFormat.listEntry(person));
-                setStyle(!empty && person != null && person.hasConflict() ? Styles.CONFLICT_TEXT : "");
+                getStyleClass().remove(Styles.CONFLICT_TEXT);
+                if (!empty && person != null && person.hasConflict()) {
+                    getStyleClass().add(Styles.CONFLICT_TEXT);
+                }
             }
         });
         list.getSelectionModel().selectedItemProperty().addListener((obs, old, person) -> onSelect.accept(person));

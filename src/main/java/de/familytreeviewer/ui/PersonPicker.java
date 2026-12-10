@@ -77,8 +77,7 @@ final class PersonPicker {
 
         VBox box = new VBox(6, Styles.bold(title), search, list);
         box.setPadding(new Insets(8));
-        box.setStyle("-fx-background-color: -fx-background; -fx-border-color: #888; "
-                + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 10, 0, 0, 3);");
+        Styles.style(box, "person-picker");
         popup.getContent().add(box);
         popup.show(owner, screenX, screenY);
         search.requestFocus();

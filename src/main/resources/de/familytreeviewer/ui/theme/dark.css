@@ -1,0 +1,29 @@
+/*
+ * Dunkles Farbschema: setzt die Grundfarben von Modena um; Textfarben leitet Modena
+ * daraus selbst ab.
+ */
+
+.root {
+    -fx-base: #3c3f41;
+    -fx-background: #2b2b2b;
+    -fx-control-inner-background: #313335;
+    -fx-control-inner-background-alt: #36383a;
+    -fx-accent: #3d6fa3;
+    -fx-focus-color: #5a9bd8;
+    -fx-faint-focus-color: #5a9bd822;
+    -fx-default-button: #365880;
+
+    -ftv-conflict: #ef6461;
+    -ftv-secondary: #a9a9a9;
+    -ftv-hint: #8c8c8c;
+    -ftv-placeholder: #858585;
+    -ftv-separator: #4a4a4a;
+    -ftv-frame: #5c5c5c;
+    -ftv-popup-border: #6e6e6e;
+}
+
+/* Modenas Link-Blau ist auf dunklem Grund zu dunkel. */
+.hyperlink,
+.hyperlink:visited {
+    -fx-text-fill: #6cb0f0;
+}

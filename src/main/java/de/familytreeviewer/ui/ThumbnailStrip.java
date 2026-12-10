@@ -28,8 +28,7 @@ final class ThumbnailStrip extends VBox {
         super(4);
         this.images = images;
         setPadding(new Insets(6, 12, 2, 12));
-        setStyle("-fx-background-color: -fx-background; "
-                + "-fx-border-color: #ddd transparent transparent transparent;");
+        Styles.style(this, "thumbnail-strip");
     }
 
     /** Zeigt die Bilder der Person; bei {@code null} bleibt die Leiste leer. */
@@ -65,7 +64,7 @@ final class ThumbnailStrip extends VBox {
         view.setPreserveRatio(true);
         StackPane frame = new StackPane(view);
         frame.setMinHeight(THUMB_HEIGHT);
-        frame.setStyle("-fx-border-color: #bbb;");
+        Styles.style(frame, "thumbnail-frame");
         frame.setCursor(Cursor.HAND);
         Tooltip.install(frame, new Tooltip((image.title() != null ? image.title() : "ohne Titel")
                 + "\nKlicken zum Ansehen und Markieren"));

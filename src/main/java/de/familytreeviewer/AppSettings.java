@@ -1,6 +1,7 @@
 package de.familytreeviewer;
 
 import de.familytreeviewer.model.EditHistory;
+import de.familytreeviewer.ui.Theme;
 
 import java.io.File;
 import java.util.prefs.Preferences;
@@ -16,6 +17,7 @@ public final class AppSettings {
     private static final String LAST_IMAGE_DIRECTORY = "lastImageDirectory";
     private static final String OPEN_LAST_FILE_ON_STARTUP = "openLastFileOnStartup";
     private static final String MAX_UNDO_STEPS = "maxUndoSteps";
+    private static final String THEME = "theme";
 
     /** Erlaubter Bereich für die Anzahl der Rückgängig-Schritte. */
     public static final int MIN_UNDO_STEPS_SETTING = 1;
@@ -90,5 +92,18 @@ public final class AppSettings {
 
     public static void setMaxUndoSteps(int value) {
         PREFS.putInt(MAX_UNDO_STEPS, value);
+    }
+
+    /** Farbschema der Oberfläche (Standard: hell; unbekannte Werte ebenfalls hell). */
+    public static Theme getTheme() {
+        try {
+            return Theme.valueOf(PREFS.get(THEME, Theme.LIGHT.name()));
+        } catch (IllegalArgumentException e) {
+            return Theme.LIGHT;
+        }
+    }
+
+    public static void setTheme(Theme theme) {
+        PREFS.put(THEME, theme.name());
     }
 }

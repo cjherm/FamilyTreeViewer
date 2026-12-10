@@ -4,6 +4,7 @@ import de.familytreeviewer.AppSettings;
 import javafx.geometry.Insets;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
@@ -23,6 +24,7 @@ public class SettingsDialog extends Dialog<Boolean> {
     private final CheckBox openLastFile =
             new CheckBox("Beim Programmstart die zuletzt geöffnete Chronik direkt öffnen");
     private final Spinner<Integer> maxUndoSteps = new Spinner<>();
+    private final ComboBox<Theme> theme = new ComboBox<>();
 
     private final GridPane grid = new GridPane();
     private int row;
@@ -42,9 +44,15 @@ public class SettingsDialog extends Dialog<Boolean> {
                 AppSettings.getMaxUndoSteps()));
         maxUndoSteps.setEditable(true);
         maxUndoSteps.setPrefWidth(100);
+        theme.getItems().setAll(Theme.values());
+        theme.setValue(AppSettings.getTheme());
 
         section("Allgemein");
         grid.add(openLastFile, 0, row++, 2, 1);
+
+        section("Darstellung");
+        grid.add(new Label("Farbschema:"), 0, row);
+        grid.add(theme, 1, row++);
 
         section("Bearbeiten");
         grid.add(new Label("Maximale Anzahl Rückgängig-Schritte:"), 0, row);
@@ -71,6 +79,8 @@ public class SettingsDialog extends Dialog<Boolean> {
     private void save() {
         AppSettings.setOpenLastFileOnStartup(openLastFile.isSelected());
         AppSettings.setMaxUndoSteps(undoStepsInput());
+        AppSettings.setTheme(theme.getValue());
+        Theme.apply(theme.getValue());
     }
 
     /** Auch eine nur eingetippte (noch nicht mit Enter bestätigte) Zahl übernehmen. */

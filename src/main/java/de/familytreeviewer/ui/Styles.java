@@ -1,33 +1,43 @@
 package de.familytreeviewer.ui;
 
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 
-/** Gemeinsame Darstellung (Farben, Schrift) der Oberfläche. */
+/**
+ * Gemeinsame Darstellung der Oberfläche: Namen der CSS-Klassen aus {@code theme/app.css}.
+ * Farben stehen nur in den Stylesheets, damit das Farbschema ({@link Theme}) überall greift.
+ */
 final class Styles {
 
     /** Rot und fett: Eintrag ist Teil eines Konflikts bzw. braucht Aufmerksamkeit. */
-    static final String CONFLICT = "-fx-text-fill: #c62828; -fx-font-weight: bold;";
+    static final String CONFLICT = "conflict-bold";
     /** Rot: Eintrag in einer Liste ist Teil eines Konflikts. */
-    static final String CONFLICT_TEXT = "-fx-text-fill: #c62828;";
+    static final String CONFLICT_TEXT = "conflict";
     /** Rot, klein: Hinweis auf etwas Fehlendes. */
-    static final String WARNING_SMALL = "-fx-text-fill: #c62828; -fx-font-size: 11px;";
+    static final String WARNING_SMALL = "warning-small";
     /** Grau: Beschriftungen und Nebeninformationen. */
-    static final String SECONDARY = "-fx-text-fill: #666;";
+    static final String SECONDARY = "secondary";
     /** Grau, klein: Nebeninformationen in Listen. */
-    static final String SECONDARY_SMALL = "-fx-text-fill: #666; -fx-font-size: 11px;";
+    static final String SECONDARY_SMALL = "secondary-small";
     /** Hellgrau, klein: Eingabehilfen. */
-    static final String HINT = "-fx-text-fill: #888; -fx-font-size: 11px;";
+    static final String HINT = "hint";
     /** Hellgrau, kursiv: „nicht erfasst“, „keine …“. */
-    static final String PLACEHOLDER = "-fx-text-fill: #999; -fx-font-style: italic;";
-    static final String BOLD = "-fx-font-weight: bold;";
+    static final String PLACEHOLDER = "placeholder";
+    static final String BOLD = "bold";
 
     private Styles() {
     }
 
-    static Label label(String text, String style) {
-        Label label = new Label(text);
-        label.setStyle(style);
-        return label;
+    /** Fügt dem Element die CSS-Klasse hinzu (höchstens einmal). */
+    static <T extends Node> T style(T node, String styleClass) {
+        if (!node.getStyleClass().contains(styleClass)) {
+            node.getStyleClass().add(styleClass);
+        }
+        return node;
+    }
+
+    static Label label(String text, String styleClass) {
+        return style(new Label(text), styleClass);
     }
 
     static Label bold(String text) {

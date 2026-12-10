@@ -198,7 +198,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                     + "\nNach „OK“ können die Personen im Bild markiert werden.";
         }
         newImagesLabel.setText(text);
-        newImagesLabel.setStyle(Styles.SECONDARY);
+        Styles.style(newImagesLabel, Styles.SECONDARY);
     }
 
     private TextArea addNoteArea(String text) {

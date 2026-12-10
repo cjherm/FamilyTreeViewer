@@ -1,0 +1,11 @@
+/* Helles Farbschema: Modena unverändert, nur die Farben der Anwendung. */
+
+.root {
+    -ftv-conflict: #c62828;
+    -ftv-secondary: #666666;
+    -ftv-hint: #888888;
+    -ftv-placeholder: #999999;
+    -ftv-separator: #dddddd;
+    -ftv-frame: #bbbbbb;
+    -ftv-popup-border: #888888;
+}

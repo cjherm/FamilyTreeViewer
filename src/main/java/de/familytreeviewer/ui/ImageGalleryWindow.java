@@ -124,7 +124,7 @@ public class ImageGalleryWindow {
         VBox tile = new VBox(4, frame, title, tags);
         tile.setPadding(new Insets(6));
         tile.setCursor(Cursor.HAND);
-        tile.setStyle("-fx-border-color: #ccc; -fx-border-radius: 4;");
+        Styles.style(tile, "gallery-tile");
         Tooltip.install(tile, new Tooltip(tagNames(image)));
         tile.setOnMouseClicked(e -> handleJump(openImages.open(stage, images, index)));
         return tile;

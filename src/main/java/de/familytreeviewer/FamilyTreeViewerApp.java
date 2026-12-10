@@ -5,6 +5,7 @@ import de.familytreeviewer.model.ChronikDocument;
 import de.familytreeviewer.ui.Dialogs;
 import de.familytreeviewer.ui.MainWindow;
 import de.familytreeviewer.ui.StartWindow;
+import de.familytreeviewer.ui.Theme;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -19,6 +20,7 @@ public class FamilyTreeViewerApp extends Application {
 
     @Override
     public void start(Stage stage) {
+        Theme.apply(AppSettings.getTheme());
         File lastFile = AppSettings.getLastFile();
         if (AppSettings.isOpenLastFileOnStartup() && lastFile != null && openFile(lastFile, null)) {
             return;

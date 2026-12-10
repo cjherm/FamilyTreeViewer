@@ -1,0 +1,76 @@
+/*
+ * Regeln der Anwendung. Farben nur über die Variablen -ftv-* aus light.css / dark.css,
+ * damit beide Farbschemata funktionieren.
+ */
+
+.bold {
+    -fx-font-weight: bold;
+}
+
+/* Rot: Eintrag ist Teil eines Konflikts. */
+.conflict {
+    -fx-text-fill: -ftv-conflict;
+}
+
+/* Rot und fett: Eintrag braucht Aufmerksamkeit. */
+.conflict-bold {
+    -fx-text-fill: -ftv-conflict;
+    -fx-font-weight: bold;
+}
+
+/* Spezifischer als die Link-Farben der Farbschemata, damit Konflikt-Links rot bleiben. */
+.hyperlink.conflict-bold,
+.hyperlink.conflict-bold:visited {
+    -fx-text-fill: -ftv-conflict;
+}
+
+/* Rot, klein: Hinweis auf etwas Fehlendes. */
+.warning-small {
+    -fx-text-fill: -ftv-conflict;
+    -fx-font-size: 11px;
+}
+
+/* Grau: Beschriftungen und Nebeninformationen. */
+.secondary {
+    -fx-text-fill: -ftv-secondary;
+}
+
+.secondary-small {
+    -fx-text-fill: -ftv-secondary;
+    -fx-font-size: 11px;
+}
+
+/* Hellgrau, klein: Eingabehilfen. */
+.hint {
+    -fx-text-fill: -ftv-hint;
+    -fx-font-size: 11px;
+}
+
+/* Hellgrau, kursiv: „nicht erfasst“, „keine …“. */
+.placeholder {
+    -fx-text-fill: -ftv-placeholder;
+    -fx-font-style: italic;
+}
+
+/* Vorschaubild-Leiste unter der Personenansicht. */
+.thumbnail-strip {
+    -fx-background-color: -fx-background;
+    -fx-border-color: -ftv-separator transparent transparent transparent;
+}
+
+.thumbnail-frame {
+    -fx-border-color: -ftv-frame;
+}
+
+/* Kachel in „Alle Bilder“. */
+.gallery-tile {
+    -fx-border-color: -ftv-frame;
+    -fx-border-radius: 4;
+}
+
+/* Popup zur Personenauswahl im Bildfenster. */
+.person-picker {
+    -fx-background-color: -fx-background;
+    -fx-border-color: -ftv-popup-border;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 10, 0, 0, 3);
+}
