@@ -159,3 +159,35 @@
     -fx-padding: 0;
     -fx-border-width: 0;
 }
+
+/* Kacheln für Audio und Video (Vorschauleiste, Übersicht). */
+.media-tile {
+    -fx-background-color: -ftv-portrait-background;
+    -fx-background-radius: 3;
+}
+
+.media-symbol {
+    -fx-text-fill: -ftv-secondary;
+}
+
+.media-tile-title {
+    -fx-text-fill: -ftv-secondary;
+    -fx-font-size: 11px;
+    -fx-text-alignment: center;
+}
+
+/* Abspielfläche (MediaPlayerWindow): wie die Bildfläche absichtlich immer dunkel. */
+.media-area {
+    -fx-background-color: #2b2b2b;
+}
+
+.media-area-symbol {
+    -fx-text-fill: #d0d0d0;
+    -fx-font-size: 96px;
+}
+
+.media-area-text {
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 14px;
+    -fx-text-alignment: center;
+}

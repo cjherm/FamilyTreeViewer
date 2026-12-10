@@ -1,11 +1,14 @@
 package de.familytreeviewer.chronik;
 
+import de.familytreeviewer.model.MediaType;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -72,6 +75,10 @@ public final class ChronikArchive {
                 if (!Files.isRegularFile(file)) {
                     continue;
                 }
+                // Bereits komprimierte Medien (Fotos, Audio, Video) nicht erneut komprimieren:
+                // spart kaum Platz und macht das Speichern großer Videos langsam.
+                zip.setLevel(MediaType.COMPRESSED_EXTENSIONS.contains(MediaType.extension(name))
+                        ? Deflater.NO_COMPRESSION : Deflater.DEFAULT_COMPRESSION);
                 zip.putNextEntry(new ZipEntry(name));
                 Files.copy(file, zip);
                 zip.closeEntry();

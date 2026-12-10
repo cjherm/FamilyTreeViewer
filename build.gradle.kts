@@ -33,7 +33,7 @@ tasks.withType<JavaCompile>().configureEach {
 javafx {
     // JavaFX 21 ist die LTS-Version, die noch mit Java 17 laeuft.
     version = "21.0.5"
-    modules = listOf("javafx.controls")
+    modules = listOf("javafx.controls", "javafx.media")
 }
 
 application {

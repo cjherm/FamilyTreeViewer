@@ -25,8 +25,9 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Bilder einer geöffneten Datei: hinzufügen, ansehen und markieren, Übersicht aller Bilder,
- * Porträts festlegen. Liefert außerdem Vorschaubilder und Porträt für die Personenansicht.
+ * Medien einer geöffneten Datei (Bilder, Audio, Video): hinzufügen, ansehen bzw. abspielen,
+ * Personen markieren oder verknüpfen, Übersicht aller Medien, Porträts festlegen (nur aus
+ * Bildern). Liefert außerdem Vorschaubilder und Porträt für die Personenansicht.
  */
 final class ImageActions implements PersonView.ImageSupport {
 
@@ -73,7 +74,7 @@ final class ImageActions implements PersonView.ImageSupport {
 
     @Override
     public void open(List<ChronikImage> images, int index) {
-        jump(openImages(owner, images, index));
+        jump(openMedia(owner, images, index));
     }
 
     // --- Porträt -----------------------------------------------------------------------
@@ -204,8 +205,9 @@ final class ImageActions implements PersonView.ImageSupport {
         ChronikData data = tree.getChronikData();
         Portrait shown = current == null ? data.getPortrait(personId) : current.portrait();
 
-        List<ChronikImage> own = imagesOf(person);
-        List<ChronikImage> others = data.getImages().stream().filter(i -> !i.shows(personId)).toList();
+        List<ChronikImage> own = imagesOf(person).stream().filter(ChronikImage::isImage).toList();
+        List<ChronikImage> others = data.getImages().stream()
+                .filter(i -> i.isImage() && !i.shows(personId)).toList();
         PortraitSourceDialog.Choice choice = new PortraitSourceDialog(window, person.getFullName(), own, others,
                 shown == null ? null : shown.file(), i -> cache.thumbnail(i, 90)).showAndWait().orElse(null);
 
@@ -218,7 +220,7 @@ final class ImageActions implements PersonView.ImageSupport {
         }
         if (choice instanceof PortraitSourceDialog.FromDisk) {
             File source = ChronikFileChooser.showImageDialog(window, "Foto für das Porträt wählen");
-            List<ChronikImage> imported = source == null ? null : importImages(List.of(source));
+            List<ChronikImage> imported = source == null ? null : importFiles(List.of(source), true);
             if (imported == null) {
                 return Optional.empty();
             }
@@ -246,27 +248,27 @@ final class ImageActions implements PersonView.ImageSupport {
 
     // --- Menü ------------------------------------------------------------------------
 
-    /** „Bild/er hinzufügen“: Bilder ohne Personenbezug hinzufügen und zum Markieren öffnen. */
+    /** „Medien hinzufügen“: Medien ohne Personenbezug hinzufügen und zum Markieren öffnen. */
     void addImages() {
         jump(addImages(owner));
     }
 
-    /** „Alle Bilder“: Übersicht über alle Bilder der Chronik. */
+    /** „Alle Medien“: Übersicht über alle Medien der Chronik. */
     void showGallery() {
-        jump(new ImageGalleryWindow(owner, tree, cache, this::openImages, this::addImages).showAndWait());
+        jump(new ImageGalleryWindow(owner, tree, cache, this::openMedia, this::addImages).showAndWait());
     }
 
     // --- Personen bearbeiten -----------------------------------------------------
 
     /**
      * Kopiert die Dateien in die Chronik und verknüpft sie (noch ohne Stelle) mit der Person.
-     * Die Bilder werden dadurch noch nicht hinzugefügt (das geschieht zusammen mit der
+     * Die Medien werden dadurch noch nicht hinzugefügt (das geschieht zusammen mit der
      * Bearbeitung der Person, siehe {@link FamilyTree#updatePerson}).
      *
-     * @return die neuen Bilder, oder {@code null} bei einem Fehler
+     * @return die neuen Medien, oder {@code null} bei einem Fehler
      */
     List<ChronikImage> importFor(Person person, List<File> files) {
-        List<ChronikImage> imported = importImages(files);
+        List<ChronikImage> imported = importFiles(files, false);
         return imported == null ? null : imported.stream()
                 .map(i -> i.withTag(ImageTag.withoutPosition(person.getId())))
                 .toList();
@@ -276,34 +278,46 @@ final class ImageActions implements PersonView.ImageSupport {
 
     /** @return Person, zu der gesprungen werden soll, oder {@code null} */
     private Person addImages(Window window) {
-        List<ChronikImage> imported = importImages(ChronikFileChooser.showImagesDialog(window));
+        List<ChronikImage> imported = importFiles(ChronikFileChooser.showMediaDialog(window), false);
         if (imported == null || imported.isEmpty()) {
             return null;
         }
-        String description = imported.size() == 1 ? "Bild hinzufügen" : imported.size() + " Bilder hinzufügen";
+        String description = imported.size() == 1 ? "Mediendatei hinzufügen"
+                : imported.size() + " Mediendateien hinzufügen";
         tree.editImages(description, d -> imported.forEach(d::addImage));
         onChanged.run();
-        return openImages(window, imported, 0);
+        return openMedia(window, imported, 0);
     }
 
     /**
-     * Öffnet Bilder zum Ansehen und Markieren und wartet, bis das Fenster geschlossen ist.
+     * Öffnet ein Medium und wartet, bis das Fenster geschlossen ist: Bilder im Bildfenster
+     * (Ansehen und Markieren), Audio und Video im Abspielfenster. Geblättert wird jeweils durch die
+     * Medien derselben Gruppe (Bilder bzw. Audio/Video) aus der Liste.
      *
      * @return Person, zu der gesprungen werden soll, oder {@code null}
      */
-    private Person openImages(Window window, List<ChronikImage> images, int index) {
-        return new ImageTagWindow(window, tree, cache, images, index, persons, onChanged, this::choosePortrait)
-                .showAndWait();
+    private Person openMedia(Window window, List<ChronikImage> media, int index) {
+        ChronikImage chosen = media.get(index);
+        List<ChronikImage> group = media.stream().filter(m -> m.isImage() == chosen.isImage()).toList();
+        int start = group.indexOf(chosen);
+        if (chosen.isImage()) {
+            return new ImageTagWindow(window, tree, cache, group, start, persons, onChanged, this::choosePortrait)
+                    .showAndWait();
+        }
+        return new MediaPlayerWindow(window, tree, file, group, start, persons, onChanged).showAndWait();
     }
 
-    /** @return die neuen Bilder (ohne Markierungen), oder {@code null} bei einem Fehler */
-    private List<ChronikImage> importImages(List<File> files) {
+    /**
+     * @param imagesOnly nur Bilder zulassen (z. B. für Porträts)
+     * @return die neuen Medien (ohne Markierungen), oder {@code null} bei einem Fehler
+     */
+    private List<ChronikImage> importFiles(List<File> files, boolean imagesOnly) {
         List<ChronikImage> imported = new ArrayList<>();
         for (File f : files) {
             try {
-                imported.add(file.importImage(f.toPath()));
+                imported.add(imagesOnly ? file.importImage(f.toPath()) : file.importMedia(f.toPath()));
             } catch (IOException e) {
-                Dialogs.error(owner, "Bild konnte nicht hinzugefügt werden", f.getAbsolutePath(), e);
+                Dialogs.error(owner, "Datei konnte nicht hinzugefügt werden", f.getAbsolutePath(), e);
                 return null;
             }
         }

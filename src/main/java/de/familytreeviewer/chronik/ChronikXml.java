@@ -40,13 +40,17 @@ import java.util.Locale;
  *       <tag person="@I2@"/>                          <!-- verknüpft, ohne Stelle -->
  *     </image>
  *   </images>
+ *     <media file="media/91c0.mp4" title="Goldene Hochzeit">   <!-- ab Formatversion 3: Audio/Video -->
+ *       <tag person="@I1@"/>                          <!-- kommt vor (nie mit Stelle) -->
+ *     </media>
+ *   </images>
  *   <portraits>                                       <!-- ab Formatversion 2 -->
  *     <portrait person="@I1@" image="media/3f2a.jpg" x="0.4213" y="0.3102" size="0.2500"/>
  *   </portraits>
  * </chronik>
  * }</pre>
- * Version 2 wird nur geschrieben, wenn es Porträts gibt; Chroniken ohne Porträts bleiben
- * Version 1 und damit für ältere Programmversionen lesbar.
+ * Geschrieben wird die kleinste passende Version: 3 nur mit Audio/Video, 2 nur mit Porträts,
+ * sonst 1. So bleiben Chroniken für ältere Programmversionen lesbar, solange es geht.
  */
 public final class ChronikXml {
 
@@ -77,7 +81,7 @@ public final class ChronikXml {
         }
 
         ChronikData data = new ChronikData();
-        for (Element image : elements(root, "images", "image")) {
+        for (Element image : elements(root, "images", "image", "media")) {
             String file = image.getAttribute("file");
             if (file.isBlank() || data.getImage(file) != null) {
                 continue;
@@ -88,8 +92,10 @@ public final class ChronikXml {
                 if (person.isBlank()) {
                     continue;
                 }
-                Double x = parseCoordinate(tag.getAttribute("x"));
-                Double y = parseCoordinate(tag.getAttribute("y"));
+                // Bei Audio/Video gibt es keine Stelle, nur „kommt vor“.
+                boolean spot = image.getTagName().equals("image");
+                Double x = spot ? parseCoordinate(tag.getAttribute("x")) : null;
+                Double y = spot ? parseCoordinate(tag.getAttribute("y")) : null;
                 tags.add(x != null && y != null ? new ImageTag(person, x, y) : ImageTag.withoutPosition(person));
             }
             String title = image.getAttribute("title");
@@ -102,7 +108,8 @@ public final class ChronikXml {
             Double y = parseCoordinate(portrait.getAttribute("y"));
             Double size = parseCoordinate(portrait.getAttribute("size"));
             // Unvollständige Einträge und Porträts zu fehlenden Bildern werden übergangen.
-            if (!person.isBlank() && data.getImage(file) != null && x != null && y != null && size != null) {
+            ChronikImage source = data.getImage(file);
+            if (!person.isBlank() && source != null && source.isImage() && x != null && y != null && size != null) {
                 data.setPortrait(new Portrait(person, file, x, y, size));
             }
         }
@@ -119,15 +126,17 @@ public final class ChronikXml {
         try {
             Document doc = secureBuilder().newDocument();
             Element root = doc.createElement("chronik");
-            int version = data.getPortraits().isEmpty()
-                    ? ChronikData.FORMAT_VERSION_WITHOUT_PORTRAITS : ChronikData.FORMAT_VERSION;
+            boolean media = data.getImages().stream().anyMatch(i -> !i.isImage());
+            int version = media ? ChronikData.FORMAT_VERSION_WITH_MEDIA
+                    : !data.getPortraits().isEmpty() ? ChronikData.FORMAT_VERSION_WITH_PORTRAITS
+                    : ChronikData.FORMAT_VERSION_WITHOUT_PORTRAITS;
             root.setAttribute("version", String.valueOf(version));
             doc.appendChild(root);
 
             Element images = doc.createElement("images");
             root.appendChild(images);
             for (ChronikImage image : data.getImages()) {
-                Element element = doc.createElement("image");
+                Element element = doc.createElement(image.isImage() ? "image" : "media");
                 element.setAttribute("file", image.file());
                 if (image.title() != null) {
                     element.setAttribute("title", image.title());
@@ -135,7 +144,7 @@ public final class ChronikXml {
                 for (ImageTag tag : image.tags()) {
                     Element t = doc.createElement("tag");
                     t.setAttribute("person", tag.personId());
-                    if (tag.isPositioned()) {
+                    if (tag.isPositioned() && image.isImage()) {
                         t.setAttribute("x", format(tag.x()));
                         t.setAttribute("y", format(tag.y()));
                     }
@@ -202,16 +211,18 @@ public final class ChronikXml {
         }
     }
 
-    private static List<Element> elements(Element root, String container, String name) {
-        return children(root, container).stream().flatMap(c -> children(c, name).stream()).toList();
+    /** Kindelemente mit einem der Namen aus allen {@code container}-Elementen, in Dokumentreihenfolge. */
+    private static List<Element> elements(Element root, String container, String... names) {
+        return children(root, container).stream().flatMap(c -> children(c, names).stream()).toList();
     }
 
-    private static List<Element> children(Element parent, String name) {
+    private static List<Element> children(Element parent, String... names) {
+        List<String> wanted = List.of(names);
         NodeList nodes = parent.getChildNodes();
         List<Element> result = new ArrayList<>();
         for (int i = 0; i < nodes.getLength(); i++) {
             Node node = nodes.item(i);
-            if (node instanceof Element e && e.getTagName().equals(name)) {
+            if (node instanceof Element e && wanted.contains(e.getTagName())) {
                 result.add(e);
             }
         }

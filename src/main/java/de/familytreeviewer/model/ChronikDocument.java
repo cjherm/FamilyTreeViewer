@@ -34,8 +34,6 @@ public final class ChronikDocument implements AutoCloseable {
     /** Dateiendung des eigenen Formats. */
     public static final String CHRONIK_EXTENSION = ".chronik";
     public static final String GEDCOM_EXTENSION = ".ged";
-    /** Erlaubte Bildformate (Dateiendungen in Kleinbuchstaben). */
-    public static final List<String> IMAGE_EXTENSIONS = List.of(".jpg", ".jpeg", ".png", ".gif", ".bmp");
 
     public enum Format {
         /** Reine GEDCOM-Datei: nur der Stammbaum. */
@@ -100,21 +98,29 @@ public final class ChronikDocument implements AutoCloseable {
         return tree.getChronikData();
     }
 
-    // --- Bilder -------------------------------------------------------------
+    // --- Medien -------------------------------------------------------------
+
+    /** Wie {@link #importMedia}, aber nur für Bilder (z. B. für Porträts). */
+    public ChronikImage importImage(Path source) throws IOException {
+        if (MediaType.of(source.getFileName().toString()) != MediaType.IMAGE) {
+            throw new IOException("Kein unterstütztes Bildformat: " + source.getFileName());
+        }
+        return importMedia(source);
+    }
 
     /**
-     * Kopiert ein Bild in die Chronik (Arbeitsverzeichnis, Ordner {@code media/}).
-     * Das Bild wird dadurch noch nicht verwendet; dafür {@link FamilyTree#editImages} bzw.
-     * {@link FamilyTree#updatePerson(Person, PersonData, Set, Consumer)}.
+     * Kopiert ein Bild, eine Audio- oder Videodatei in die Chronik (Arbeitsverzeichnis, Ordner
+     * {@code media/}). Die Datei wird dadurch noch nicht verwendet; dafür {@link FamilyTree#editImages}
+     * bzw. {@link FamilyTree#updatePerson(Person, PersonData, Set, Consumer)}.
      *
-     * @return neues Bild ohne Markierungen; Titel ist der ursprüngliche Dateiname
+     * @return neues Medium ohne Markierungen; Titel ist der ursprüngliche Dateiname
      */
-    public ChronikImage importImage(Path source) throws IOException {
+    public ChronikImage importMedia(Path source) throws IOException {
         String name = source.getFileName().toString();
         int dot = name.lastIndexOf('.');
-        String extension = dot >= 0 ? name.substring(dot).toLowerCase() : "";
-        if (!IMAGE_EXTENSIONS.contains(extension)) {
-            throw new IOException("Kein unterstütztes Bildformat: " + name);
+        String extension = MediaType.extension(name);
+        if (MediaType.of(name) == null) {
+            throw new IOException("Kein unterstütztes Medienformat: " + name);
         }
         String relative = ChronikArchive.MEDIA_DIR + "/" + UUID.randomUUID() + extension;
         Path target = workingDir.resolve(relative);

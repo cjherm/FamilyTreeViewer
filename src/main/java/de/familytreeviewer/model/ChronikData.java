@@ -16,9 +16,16 @@ import java.util.Objects;
  */
 public final class ChronikData {
 
-    /** Höchste Version des XML-Formats, die gelesen werden kann. */
-    public static final int FORMAT_VERSION = 2;
-    /** Version für Chroniken ohne Porträts; damit bleiben sie mit älteren Programmversionen lesbar. */
+    /**
+     * Höchste Version des XML-Formats, die gelesen werden kann. Geschrieben wird jeweils die
+     * kleinste passende Version, damit Chroniken mit älteren Programmversionen lesbar bleiben.
+     */
+    public static final int FORMAT_VERSION = 3;
+    /** Version mit Audio- oder Videodateien. */
+    public static final int FORMAT_VERSION_WITH_MEDIA = 3;
+    /** Version mit Porträts (aber nur Bildern). */
+    public static final int FORMAT_VERSION_WITH_PORTRAITS = 2;
+    /** Version für Chroniken mit Bildern ohne Porträts. */
     public static final int FORMAT_VERSION_WITHOUT_PORTRAITS = 1;
 
     private final List<ChronikImage> images = new ArrayList<>();
@@ -87,7 +94,7 @@ public final class ChronikData {
      */
     public void setPortrait(Portrait portrait) {
         ChronikImage image = getImage(portrait.file());
-        if (image == null) {
+        if (image == null || !image.isImage()) {
             throw new IllegalArgumentException("Bild nicht gefunden: " + portrait.file());
         }
         if (!image.shows(portrait.personId())) {

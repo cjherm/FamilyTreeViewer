@@ -119,14 +119,14 @@ public class MainWindow {
         redoItem = item("Wiederholen", GermanShortcut.of(KeyCode.Y), this::redo);
         Menu edit = new Menu("Bearbeiten");
         edit.getItems().addAll(undoItem, redoItem, new SeparatorMenuItem(),
-                item("Bild/er hinzufügen …", null, images::addImages));
+                item("Medien hinzufügen …", null, images::addImages));
 
         CheckMenuItem personListItem = new CheckMenuItem("Personenliste");
         personListItem.setSelected(true);
         personListItem.setOnAction(e -> setPersonListVisible(personListItem.isSelected()));
         Menu view = new Menu("Ansicht");
         view.getItems().addAll(personListItem, new SeparatorMenuItem(),
-                item("Alle Bilder …", null, images::showGallery),
+                item("Alle Medien …", null, images::showGallery),
                 item("Kalender …", null, this::showCalendar));
 
         return new MenuBar(chronik, edit, view);
@@ -203,7 +203,7 @@ public class MainWindow {
             }
             List<ChronikImage> newImages = images.importFor(person, result.newImages());
             if (newImages == null) {
-                return; // Fehler beim Kopieren der Bilder: nichts ändern
+                return; // Fehler beim Kopieren der Medien: nichts ändern
             }
             Consumer<ChronikData> imageEdit = newImages.isEmpty() ? null : d -> newImages.forEach(d::addImage);
             if (portraitChanged(person, result.portrait())) {
@@ -213,8 +213,9 @@ public class MainWindow {
             if (tree.updatePerson(person, data.get(), removeLinks, imageEdit)) {
                 afterChange(person);
             }
-            if (!newImages.isEmpty()) {
-                images.open(newImages, 0); // Stelle der Person auf den neuen Bildern markieren
+            List<ChronikImage> newPictures = newImages.stream().filter(ChronikImage::isImage).toList();
+            if (!newPictures.isEmpty()) {
+                images.open(newPictures, 0); // Stelle der Person auf den neuen Bildern markieren
             }
         });
     }
@@ -283,7 +284,7 @@ public class MainWindow {
         updateTitle();
     }
 
-    /** Nach Änderungen an Bildern: Arbeitskopie schreiben, Anzeige aktualisieren. */
+    /** Nach Änderungen an Medien: Arbeitskopie schreiben, Anzeige aktualisieren. */
     private void afterImageChange() {
         writeWorkingCopy();
         personView.refresh();

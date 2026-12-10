@@ -18,8 +18,9 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 
 /**
- * Waagerechte Leiste mit Vorschaubildern aller Bilder, auf denen eine Person markiert
- * bzw. mit denen sie verknüpft ist. Ein Klick öffnet das Bild.
+ * Waagerechte Leiste „Medien“ mit allen Bildern, Audio- und Videodateien, auf denen eine Person
+ * markiert bzw. mit denen sie verknüpft ist. Bilder erscheinen als Vorschau, Audio und Video als
+ * Kachel mit Symbol. Ein Klick öffnet das Medium.
  */
 final class ThumbnailStrip extends VBox {
 
@@ -41,10 +42,10 @@ final class ThumbnailStrip extends VBox {
             return;
         }
         List<ChronikImage> list = images.imagesOf(person);
-        getChildren().add(Styles.bold(list.isEmpty() ? "Bilder" : "Bilder (" + list.size() + ")"));
+        getChildren().add(Styles.bold(list.isEmpty() ? "Medien" : "Medien (" + list.size() + ")"));
         if (list.isEmpty()) {
-            getChildren().add(Styles.placeholder("Keine Bilder verknüpft. "
-                    + "Bilder lassen sich über „Bearbeiten“ hinzufügen."));
+            getChildren().add(Styles.placeholder("Keine Medien verknüpft. "
+                    + "Bilder, Audio und Videos lassen sich über „Bearbeiten“ hinzufügen."));
             return;
         }
         HBox thumbs = new HBox(8);
@@ -62,20 +63,30 @@ final class ThumbnailStrip extends VBox {
 
     private StackPane thumbnail(Person person, List<ChronikImage> list, int index) {
         ChronikImage image = list.get(index);
-        ImageView view = new ImageView(images.thumbnail(image, THUMB_HEIGHT));
-        view.setFitHeight(THUMB_HEIGHT);
-        view.setPreserveRatio(true);
-        StackPane frame = new StackPane(view);
+        StackPane frame;
+        if (image.isImage()) {
+            ImageView view = new ImageView(images.thumbnail(image, THUMB_HEIGHT));
+            view.setFitHeight(THUMB_HEIGHT);
+            view.setPreserveRatio(true);
+            frame = new StackPane(view);
+        } else {
+            frame = new StackPane(MediaTiles.tile(image, THUMB_HEIGHT * 1.3, THUMB_HEIGHT, true));
+        }
         frame.setMinHeight(THUMB_HEIGHT);
         Styles.style(frame, "thumbnail-frame");
         frame.setCursor(Cursor.HAND);
-        Tooltip.install(frame, new Tooltip((image.title() != null ? image.title() : "ohne Titel")
-                + "\nKlicken zum Ansehen und Markieren\nRechtsklick: als Porträt verwenden"));
         frame.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.PRIMARY) {
                 images.open(list, index);
             }
         });
+        if (!image.isImage()) {
+            Tooltip.install(frame, new Tooltip(MediaTiles.typeName(image.type()) + ": " + MediaTiles.title(image)
+                    + "\nKlicken zum Abspielen und Verknüpfen von Personen"));
+            return frame;
+        }
+        Tooltip.install(frame, new Tooltip(MediaTiles.title(image)
+                + "\nKlicken zum Ansehen und Markieren\nRechtsklick: als Porträt verwenden"));
         MenuItem portrait = new MenuItem("Als Porträt verwenden …");
         portrait.setOnAction(e -> images.usePortrait(person, image));
         ContextMenu menu = new ContextMenu(portrait);

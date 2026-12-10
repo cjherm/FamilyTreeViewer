@@ -2,6 +2,7 @@ package de.familytreeviewer.ui;
 
 import de.familytreeviewer.AppSettings;
 import de.familytreeviewer.model.ChronikImage;
+import de.familytreeviewer.model.MediaType;
 import de.familytreeviewer.model.Person;
 import de.familytreeviewer.model.PersonData;
 import de.familytreeviewer.model.Portrait;
@@ -200,14 +201,14 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.add(noSiblings, 2, row++, 2, 1);
         grid.add(Styles.hint("Ankreuzen, wenn sicher bekannt ist, dass es keine gibt "
                 + "(statt „nicht erfasst“)."), 1, row++, 3, 1);
-        Button addImages = new Button("Bild/er hinzufügen …");
+        Button addImages = new Button("Medien hinzufügen …");
         addImages.setOnAction(e -> {
-            newImages.addAll(ChronikFileChooser.showImagesDialog(getDialogPane().getScene().getWindow()));
+            newImages.addAll(ChronikFileChooser.showMediaDialog(getDialogPane().getScene().getWindow()));
             updateNewImagesLabel(imageCount);
         });
         updateNewImagesLabel(imageCount);
         newImagesLabel.setWrapText(true);
-        grid.add(label("Bilder"), 0, row);
+        grid.add(label("Medien"), 0, row);
         grid.add(new VBox(4, addImages, newImagesLabel), 1, row++, 3, 1);
         Label notesLabel = label("Notizen");
         GridPane.setValignment(notesLabel, VPos.TOP);
@@ -276,12 +277,14 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     }
 
     private void updateNewImagesLabel(int existing) {
-        String text = existing == 0 ? "Noch keine Bilder verknüpft."
-                : Styles.count(existing, "Bild", "Bilder") + " verknüpft.";
+        String text = existing == 0 ? "Noch keine Medien verknüpft."
+                : Styles.count(existing, "Mediendatei", "Mediendateien") + " verknüpft.";
         if (!newImages.isEmpty()) {
             text += " Neu hinzugefügt (" + newImages.size() + "): "
-                    + String.join(", ", newImages.stream().map(File::getName).toList())
-                    + "\nNach „OK“ können die Personen im Bild markiert werden.";
+                    + String.join(", ", newImages.stream().map(File::getName).toList());
+            if (newImages.stream().anyMatch(f -> MediaType.of(f.getName()) == MediaType.IMAGE)) {
+                text += "\nNach „OK“ können die Personen auf den neuen Bildern markiert werden.";
+            }
         }
         newImagesLabel.setText(text);
         Styles.style(newImagesLabel, Styles.SECONDARY);

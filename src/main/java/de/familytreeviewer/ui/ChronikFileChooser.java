@@ -2,12 +2,15 @@ package de.familytreeviewer.ui;
 
 import de.familytreeviewer.AppSettings;
 import de.familytreeviewer.model.ChronikDocument;
+import de.familytreeviewer.model.MediaType;
 import de.familytreeviewer.model.ChronikDocument.Format;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
 import java.io.File;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Öffnen- und Speichern-Dialoge für Chroniken und GEDCOM-Dateien; merken sich das
@@ -45,9 +48,19 @@ final class ChronikFileChooser {
         return file;
     }
 
-    /** Auswahl eines oder mehrerer Bilder. @return gewählte Dateien, leer bei Abbruch */
-    static List<File> showImagesDialog(Window owner) {
-        List<File> files = imageChooser("Bild/er hinzufügen").showOpenMultipleDialog(owner);
+    /** Auswahl eines oder mehrerer Medien (Bilder, Audio, Video). @return gewählte Dateien, leer bei Abbruch */
+    static List<File> showMediaDialog(Window owner) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Medien hinzufügen");
+        chooser.getExtensionFilters().addAll(
+                filter("Alle Medien", union(MediaType.IMAGE_EXTENSIONS, MediaType.AUDIO_EXTENSIONS,
+                        MediaType.VIDEO_EXTENSIONS)),
+                filter("Bilder", MediaType.IMAGE_EXTENSIONS),
+                filter("Audio", MediaType.AUDIO_EXTENSIONS),
+                filter("Video", MediaType.VIDEO_EXTENSIONS));
+        File dir = AppSettings.getLastImageDirectory();
+        chooser.setInitialDirectory(dir != null ? dir : AppSettings.getLastDirectory());
+        List<File> files = chooser.showOpenMultipleDialog(owner);
         if (files == null || files.isEmpty()) {
             return List.of();
         }
@@ -67,12 +80,25 @@ final class ChronikFileChooser {
     private static FileChooser imageChooser(String title) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(title);
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
-                "Bilder (*.jpg, *.jpeg, *.png, *.gif, *.bmp)",
-                ChronikDocument.IMAGE_EXTENSIONS.stream().map(e -> "*" + e).toList()));
+        chooser.getExtensionFilters().add(filter("Bilder", MediaType.IMAGE_EXTENSIONS));
         File dir = AppSettings.getLastImageDirectory();
         chooser.setInitialDirectory(dir != null ? dir : AppSettings.getLastDirectory());
         return chooser;
+    }
+
+    /** Filter „Bilder (*.bmp, *.gif, …)“. */
+    private static FileChooser.ExtensionFilter filter(String name, Set<String> extensions) {
+        List<String> patterns = MediaType.sorted(extensions).stream().map(e -> "*" + e).toList();
+        return new FileChooser.ExtensionFilter(name + " (" + String.join(", ", patterns) + ")", patterns);
+    }
+
+    @SafeVarargs
+    private static Set<String> union(Set<String>... sets) {
+        Set<String> result = new HashSet<>();
+        for (Set<String> s : sets) {
+            result.addAll(s);
+        }
+        return result;
     }
 
     /**

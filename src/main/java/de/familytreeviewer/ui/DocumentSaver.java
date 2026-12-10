@@ -137,11 +137,12 @@ final class DocumentSaver {
 
         int imageCount = file.getData().getImages().size();
         String images = imageCount == 0 ? ""
-                : " (diese Chronik enthält " + Styles.count(imageCount, "Bild", "Bilder") + ")";
+                : " (diese Chronik enthält " + Styles.count(imageCount, "Mediendatei", "Mediendateien") + ")";
         ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING,
                 "Zusätzliche Informationen gehen verloren", "Als GEDCOM speichern?",
                 "Eine GEDCOM-Datei enthält nur den Stammbaum. Zusätzliche Informationen der "
-                        + "Chronik, z. B. Bilder, Markierungen und Porträts" + images + ", gehen dabei verloren.\n\n"
+                        + "Chronik, z. B. Bilder, Audio, Videos, Markierungen und Porträts" + images
+                        + ", gehen dabei verloren.\n\n"
                         + "Um alles zu behalten, als Chronik (*.chronik) speichern.",
                 gedcomButton, chronikButton, Dialogs.cancelButton());
         if (result == gedcomButton) {

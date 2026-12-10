@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Ein Bild der Chronik mit seinen Personen-Markierungen. Unveränderlich; Änderungen
+ * Eine Mediendatei der Chronik (Bild, Audio oder Video; der Name stammt aus der Zeit, als es nur
+ * Bilder gab) mit ihren Personen-Markierungen. Auf Bildern können Markierungen eine Stelle haben;
+ * bei Audio und Video sind Personen nur verknüpft („kommt vor“). Unveränderlich; Änderungen
  * erzeugen eine neue Instanz (wichtig für Rückgängig).
  *
  * @param file  Pfad innerhalb der Chronik, z. B. {@code media/3f2a….jpg}; eindeutig
@@ -15,6 +17,16 @@ public record ChronikImage(String file, String title, List<ImageTag> tags) {
 
     public ChronikImage {
         tags = List.copyOf(tags);
+    }
+
+    /** Art der Datei (über die Endung bestimmt); {@code IMAGE} auch bei unbekannter Endung. */
+    public MediaType type() {
+        MediaType type = MediaType.of(file);
+        return type == null ? MediaType.IMAGE : type;
+    }
+
+    public boolean isImage() {
+        return type() == MediaType.IMAGE;
     }
 
     /** {@code true}, wenn die Person auf diesem Bild markiert bzw. verknüpft ist. */
