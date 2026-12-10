@@ -23,7 +23,7 @@ class EditHistoryTest {
 
     @BeforeEach
     void load() throws Exception {
-        tree = FamilyTree.load(Path.of("samples/familie-mueller.ged"));
+        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
         karl = tree.getPerson("@I3@");
     }
 
@@ -166,7 +166,7 @@ class EditHistoryTest {
     @Test
     void undoingBackToSavedStateClearsModified(@TempDir Path dir) throws Exception {
         Path copy = dir.resolve("familie.ged");
-        Files.copy(Path.of("samples/familie-mueller.ged"), copy);
+        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), copy);
         try (ChronikDocument file = ChronikDocument.open(copy)) {
             FamilyTree t = file.getTree();
             Person k = t.getPerson("@I3@");

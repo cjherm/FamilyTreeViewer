@@ -18,7 +18,7 @@ class ChronikDocumentTest {
 
     private Path copySample() throws Exception {
         Path file = dir.resolve("familie.ged");
-        Files.copy(Path.of("samples/familie-mueller.ged"), file);
+        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), file);
         return file;
     }
 

@@ -33,7 +33,7 @@ class ChronikFormatTest {
 
     private Path sampleGed() throws IOException {
         Path ged = dir.resolve("familie.ged");
-        Files.copy(Path.of("samples/familie-mueller.ged"), ged);
+        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
         return ged;
     }
 
@@ -46,7 +46,7 @@ class ChronikFormatTest {
         ByteArrayOutputStream xml = new ByteArrayOutputStream();
         ChronikXml.write(data, xml);
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(chronik))) {
-            put(zip, "stammbaum.ged", Files.readAllBytes(Path.of("samples/familie-mueller.ged")));
+            put(zip, "stammbaum.ged", Files.readAllBytes(Path.of("src/test/resources/familie-mueller.ged")));
             put(zip, "chronik.xml", xml.toByteArray());
             put(zip, "media/heinrich.png", FAKE_IMAGE);
         }

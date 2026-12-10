@@ -117,7 +117,7 @@ class PortraitTest {
     @Test
     void portraitCanBeUndoneAndIsSaved() throws Exception {
         Path ged = dir.resolve("familie.ged");
-        Files.copy(Path.of("samples/familie-mueller.ged"), ged);
+        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
         Path source = dir.resolve("foto.jpg");
         Files.write(source, new byte[] {1, 2, 3});
         Path chronik = dir.resolve("familie.chronik");

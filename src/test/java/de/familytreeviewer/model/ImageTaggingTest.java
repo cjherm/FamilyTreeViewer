@@ -25,7 +25,7 @@ class ImageTaggingTest {
 
     private ChronikDocument open() throws Exception {
         Path ged = dir.resolve("familie.ged");
-        Files.copy(Path.of("samples/familie-mueller.ged"), ged);
+        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
         return ChronikDocument.open(ged);
     }
 

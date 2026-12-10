@@ -19,7 +19,7 @@ class PersonEditTest {
 
     @BeforeEach
     void load() throws Exception {
-        tree = FamilyTree.load(Path.of("samples/familie-mueller.ged"));
+        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
     }
 
     @Test

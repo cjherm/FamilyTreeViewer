@@ -18,7 +18,7 @@ class ConflictTest {
 
     @BeforeEach
     void load() throws Exception {
-        tree = FamilyTree.load(Path.of("samples/familie-mueller.ged"));
+        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
         heinrich = tree.getPerson("@I1@");
         anna = tree.getPerson("@I2@");
         karl = tree.getPerson("@I3@");

@@ -14,7 +14,7 @@ class GedcomWriterTest {
 
     @Test
     void writesSampleFileUnchanged() throws Exception {
-        Path sample = Path.of("samples/familie-mueller.ged");
+        Path sample = Path.of("src/test/resources/familie-mueller.ged");
         List<GedcomNode> records = new GedcomParser().parse(sample);
 
         String written = new GedcomWriter().format(records);
