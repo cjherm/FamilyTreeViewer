@@ -23,6 +23,8 @@ public final class AppSettings {
     private static final String NAME_DAYS = "nameDays";
     private static final String NAME_DAY_CALENDAR = "nameDayCalendar";
     private static final String MAP_SERVICE = "mapService";
+    private static final String FILE_ASSOCIATION = "fileAssociation";
+    private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
 
     /** Erlaubter Bereich für die Anzahl der Rückgängig-Schritte. */
     public static final int MIN_UNDO_STEPS_SETTING = 1;
@@ -113,6 +115,28 @@ public final class AppSettings {
     }
 
     /** Namenstage verwenden (Standard: ja). */
+    /** Ob {@code .chronik} bei Windows angemeldet sein soll (Standard: ja), siehe {@link FileAssociation}. */
+    public static boolean isFileAssociationEnabled() {
+        return PREFS.getBoolean(FILE_ASSOCIATION, true);
+    }
+
+    public static void setFileAssociationEnabled(boolean value) {
+        PREFS.putBoolean(FILE_ASSOCIATION, value);
+    }
+
+    /** Die .exe, für die {@code .chronik} zuletzt angemeldet wurde, oder {@code null}. */
+    static String getRegisteredExecutable() {
+        return PREFS.get(REGISTERED_EXECUTABLE, null);
+    }
+
+    static void setRegisteredExecutable(String path) {
+        if (path == null) {
+            PREFS.remove(REGISTERED_EXECUTABLE);
+        } else {
+            PREFS.put(REGISTERED_EXECUTABLE, path);
+        }
+    }
+
     public static boolean isNameDaysEnabled() {
         return PREFS.getBoolean(NAME_DAYS, true);
     }

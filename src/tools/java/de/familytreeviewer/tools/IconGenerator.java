@@ -41,10 +41,11 @@ import java.util.regex.Pattern;
  * <p>
  * Wird nur bei Änderungen am Icon über {@code gradle generateIcons} aufgerufen; die erzeugten
  * Dateien werden eingecheckt. Das SVG wird mit JavaFX gezeichnet; unterstützt wird nur der
- * Teil von SVG, den das Icon braucht ({@code rect}, {@code path}, {@code g} mit
- * {@code translate}/{@code rotate}).
+ * Teil von SVG, den die Icons brauchen ({@code rect}, {@code path}, {@code g} mit
+ * {@code translate}/{@code rotate}/{@code scale}).
  * <p>
- * Aufruf: {@code IconGenerator <icon.svg> <png-ordner> <icon.ico>}
+ * Aufruf: {@code IconGenerator <icon.svg> <png-ordner> <icon.ico>}, oder nur eine
+ * {@code .ico} (z. B. das Datei-Symbol): {@code IconGenerator <icon.svg> <icon.ico>}
  */
 public final class IconGenerator {
 
@@ -52,19 +53,20 @@ public final class IconGenerator {
     static final int[] SIZES = {16, 24, 32, 48, 64, 128, 256};
     private static final double VIEWBOX = 256;
 
-    private static final Pattern TRANSLATE = Pattern.compile("translate\\(\\s*([-\\d.]+)[\\s,]+([-\\d.]+)\\s*\\)");
-    private static final Pattern ROTATE = Pattern.compile("rotate\\(\\s*([-\\d.]+)\\s*\\)");
+    /** Eine Transformation, z. B. {@code translate(10 20)}, {@code rotate(-50)} oder {@code scale(0.85)}. */
+    private static final Pattern TRANSFORM = Pattern.compile("(translate|rotate|scale)\\(([^)]*)\\)");
 
     private IconGenerator() {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 3) {
-            throw new IllegalArgumentException("Aufruf: IconGenerator <icon.svg> <png-ordner> <icon.ico>");
+        if (args.length != 2 && args.length != 3) {
+            throw new IllegalArgumentException(
+                    "Aufruf: IconGenerator <icon.svg> [<png-ordner>] <icon.ico>");
         }
         Path svg = Path.of(args[0]);
-        Path pngDir = Path.of(args[1]);
-        Path ico = Path.of(args[2]);
+        Path pngDir = args.length == 3 ? Path.of(args[1]) : null;
+        Path ico = Path.of(args[args.length - 1]);
 
         CompletableFuture<List<byte[]>> result = new CompletableFuture<>();
         Platform.startup(() -> {
@@ -86,13 +88,15 @@ public final class IconGenerator {
             Platform.exit();
         }
 
-        Files.createDirectories(pngDir);
-        for (int i = 0; i < SIZES.length; i++) {
-            Files.write(pngDir.resolve("icon-" + SIZES[i] + ".png"), pngs.get(i));
+        if (pngDir != null) {
+            Files.createDirectories(pngDir);
+            for (int i = 0; i < SIZES.length; i++) {
+                Files.write(pngDir.resolve("icon-" + SIZES[i] + ".png"), pngs.get(i));
+            }
         }
         Files.createDirectories(ico.toAbsolutePath().getParent());
         Files.write(ico, ico(pngs));
-        System.out.println("Icons erzeugt: " + pngDir + ", " + ico);
+        System.out.println("Icons erzeugt: " + (pngDir != null ? pngDir + ", " : "") + ico);
     }
 
     // --- SVG lesen ------------------------------------------------------------------
@@ -125,14 +129,17 @@ public final class IconGenerator {
     private static Group group(Element e) {
         Group group = new Group();
         String transform = e.getAttribute("transform");
-        // SVG wendet translate vor rotate an (von außen nach innen), wie die Reihenfolge in JavaFX
-        Matcher t = TRANSLATE.matcher(transform);
-        if (t.find()) {
-            group.getTransforms().add(new Translate(Double.parseDouble(t.group(1)), Double.parseDouble(t.group(2))));
-        }
-        Matcher r = ROTATE.matcher(transform);
-        if (r.find()) {
-            group.getTransforms().add(new Rotate(Double.parseDouble(r.group(1)), 0, 0));
+        // In der Reihenfolge des Attributs (von außen nach innen), wie die Liste in JavaFX
+        Matcher m = TRANSFORM.matcher(transform);
+        while (m.find()) {
+            String[] v = m.group(2).trim().split("[\\s,]+");
+            double a = Double.parseDouble(v[0]);
+            double b = v.length > 1 ? Double.parseDouble(v[1]) : (m.group(1).equals("scale") ? a : 0);
+            group.getTransforms().add(switch (m.group(1)) {
+                case "translate" -> new Translate(a, b);
+                case "rotate" -> new Rotate(a, 0, 0);
+                default -> new Scale(a, b, 0, 0);
+            });
         }
         addChildren(e, group);
         return group;

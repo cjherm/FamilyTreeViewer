@@ -15,6 +15,7 @@ import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 import java.util.Optional;
 
 public class FamilyTreeViewerApp extends Application {
@@ -29,6 +30,15 @@ public class FamilyTreeViewerApp extends Application {
         AppIcon.install();
         Browser.init(getHostServices());
         AppIcon.apply(stage); // schon vor dem Anzeigen, damit die Taskleiste es sofort zeigt
+        FileAssociation.ensureRegisteredInBackground();
+        // Doppelklick auf eine .chronik im Explorer: Windows übergibt die Datei als Argument
+        List<String> args = getParameters().getRaw();
+        if (!args.isEmpty()) {
+            File file = new File(args.get(0));
+            if (file.isFile() && openFile(file, null)) {
+                return;
+            }
+        }
         File lastFile = AppSettings.getLastFile();
         if (AppSettings.isOpenLastFileOnStartup() && lastFile != null && openFile(lastFile, null)) {
             return;

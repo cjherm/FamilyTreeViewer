@@ -1,6 +1,7 @@
 package de.familytreeviewer.ui;
 
 import de.familytreeviewer.AppSettings;
+import de.familytreeviewer.FileAssociation;
 import de.familytreeviewer.model.NameDays;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
@@ -19,6 +20,8 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.stage.Window;
 
+import java.io.IOException;
+
 /**
  * Einstellungen der Anwendung, nach Bereichen gruppiert. Neue Einstellungen werden als
  * weitere Zeile im passenden Bereich (oder als neuer Bereich) ergänzt.
@@ -33,6 +36,7 @@ public class SettingsDialog extends Dialog<Boolean> {
     private final ComboBox<MapService> mapService = new ComboBox<>();
     private final CheckBox nameDays = new CheckBox("Namenstage verwenden");
     private final ComboBox<NameDays.Calendar> nameDayCalendar = new ComboBox<>();
+    private final CheckBox fileAssociation = new CheckBox("„.chronik“-Dateien mit FamilyTreeViewer verknüpfen");
 
     private final GridPane grid = new GridPane();
     private int row;
@@ -88,6 +92,17 @@ public class SettingsDialog extends Dialog<Boolean> {
         grid.add(Styles.hint("Namenstage werden pro Person in „Person bearbeiten“ eingetragen und\n"
                 + "erscheinen in der Personenansicht und im Kalender."), 0, row++, 2, 1);
 
+        section("Windows");
+        boolean available = FileAssociation.isAvailable();
+        fileAssociation.setSelected(AppSettings.isFileAssociationEnabled());
+        fileAssociation.setDisable(!available);
+        grid.add(fileAssociation, 0, row++, 2, 1);
+        grid.add(Styles.hint(available
+                ? "Chroniken bekommen im Explorer ein eigenes Symbol, ein Doppelklick öffnet sie.\n"
+                        + "Haken entfernen, um die Verknüpfung aus Windows wieder zu entfernen."
+                : "Nur verfügbar, wenn FamilyTreeViewer als Programm (FamilyTreeViewer.exe) läuft."),
+                0, row++, 2, 1);
+
         section("Bearbeiten");
         grid.add(new Label("Maximale „Rückgängig“-Schritte:"), 0, row);
         grid.add(maxUndoSteps, 1, row++);
@@ -133,7 +148,28 @@ public class SettingsDialog extends Dialog<Boolean> {
         AppSettings.setMapService(mapService.getValue());
         AppSettings.setNameDaysEnabled(nameDays.isSelected());
         AppSettings.setNameDayCalendar(nameDayCalendar.getValue());
+        applyFileAssociation();
         Theme.apply(theme.getValue());
+    }
+
+    /** Meldet {@code .chronik} bei Windows an bzw. ab, wenn der Haken geändert wurde. */
+    private void applyFileAssociation() {
+        boolean wanted = fileAssociation.isSelected();
+        if (!FileAssociation.isAvailable() || wanted == AppSettings.isFileAssociationEnabled()) {
+            return;
+        }
+        AppSettings.setFileAssociationEnabled(wanted);
+        try {
+            if (wanted) {
+                FileAssociation.register();
+            } else {
+                FileAssociation.unregister();
+            }
+        } catch (IOException e) {
+            Dialogs.error(getOwner(), "Windows-Verknüpfung",
+                    wanted ? "„.chronik“ konnte nicht bei Windows angemeldet werden."
+                            : "Die Verknüpfung konnte nicht aus Windows entfernt werden.", e);
+        }
     }
 
     /** Auch eine nur eingetippte (noch nicht mit Enter bestätigte) Zahl übernehmen. */

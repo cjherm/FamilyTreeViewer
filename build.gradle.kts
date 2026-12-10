@@ -55,10 +55,21 @@ val tools by sourceSets.creating {
 }
 
 val appIcon = layout.projectDirectory.file("packaging/FamilyTreeViewer.ico")
+// Symbol fuer .chronik-Dateien; liegt im Programmordner (app/chronik.ico), siehe FileAssociation
+val chronikIcon = layout.projectDirectory.file("packaging/chronik.ico")
+
+val generateFileIcon by tasks.registering(JavaExec::class) {
+    group = "build"
+    description = "Erzeugt packaging/chronik.ico (Datei-Symbol) aus packaging/chronik-file.svg."
+    classpath = tools.runtimeClasspath
+    mainClass = "de.familytreeviewer.tools.IconGenerator"
+    args(file("packaging/chronik-file.svg").absolutePath, chronikIcon.asFile.absolutePath)
+}
 
 tasks.register<JavaExec>("generateIcons") {
     group = "build"
-    description = "Erzeugt die Icon-Dateien (PNGs und .ico) aus packaging/icon.svg."
+    description = "Erzeugt die Icon-Dateien (PNGs und .ico) aus packaging/icon.svg und das Datei-Symbol."
+    dependsOn(generateFileIcon)
     classpath = tools.runtimeClasspath
     mainClass = "de.familytreeviewer.tools.IconGenerator"
     args(
@@ -82,6 +93,7 @@ val jpackageOutput = layout.buildDirectory.dir("jpackage")
 val prepareJpackageInput by tasks.registering(Sync::class) {
     from(tasks.jar)
     from(configurations.runtimeClasspath)
+    from(chronikIcon)
     into(jpackageInput)
 }
 
