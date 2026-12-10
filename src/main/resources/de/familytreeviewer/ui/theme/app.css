@@ -153,3 +153,9 @@
     -fx-border-color: -ftv-popup-border;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 10, 0, 0, 3);
 }
+
+/* Orte in der Personenansicht: Link ohne Innenabstand, damit er bündig hinter dem Datum steht. */
+.hyperlink.place-link {
+    -fx-padding: 0;
+    -fx-border-width: 0;
+}

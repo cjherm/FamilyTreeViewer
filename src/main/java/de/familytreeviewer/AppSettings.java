@@ -2,6 +2,7 @@ package de.familytreeviewer;
 
 import de.familytreeviewer.model.EditHistory;
 import de.familytreeviewer.model.NameDays;
+import de.familytreeviewer.ui.MapService;
 import de.familytreeviewer.ui.Theme;
 
 import java.io.File;
@@ -21,6 +22,7 @@ public final class AppSettings {
     private static final String THEME = "theme";
     private static final String NAME_DAYS = "nameDays";
     private static final String NAME_DAY_CALENDAR = "nameDayCalendar";
+    private static final String MAP_SERVICE = "mapService";
 
     /** Erlaubter Bereich für die Anzahl der Rückgängig-Schritte. */
     public static final int MIN_UNDO_STEPS_SETTING = 1;
@@ -130,5 +132,18 @@ public final class AppSettings {
 
     public static void setNameDayCalendar(NameDays.Calendar calendar) {
         PREFS.put(NAME_DAY_CALENDAR, calendar.name());
+    }
+
+    /** Kartendienst für Orte (Standard und bei unbekannten Werten: OpenStreetMap). */
+    public static MapService getMapService() {
+        try {
+            return MapService.valueOf(PREFS.get(MAP_SERVICE, MapService.OPENSTREETMAP.name()));
+        } catch (IllegalArgumentException e) {
+            return MapService.OPENSTREETMAP;
+        }
+    }
+
+    public static void setMapService(MapService service) {
+        PREFS.put(MAP_SERVICE, service.name());
     }
 }

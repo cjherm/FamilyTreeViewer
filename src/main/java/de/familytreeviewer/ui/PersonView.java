@@ -12,12 +12,16 @@ import javafx.geometry.VPos;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -28,6 +32,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -239,9 +244,9 @@ public class PersonView extends BorderPane {
         GridPane grid = grid();
         int row = 0;
         row = addRow(grid, row, "Geschlecht", text(PersonFormat.sex(person.getSex())));
-        row = addRow(grid, row, "Geburt", text(event(person.getBirth())));
+        row = addRow(grid, row, "Geburt", eventNode(person.getBirth()));
         if (person.isDeceased()) {
-            row = addRow(grid, row, "Tod", text(event(person.getDeath())));
+            row = addRow(grid, row, "Tod", eventNode(person.getDeath()));
         }
         Optional<Age> age = Age.of(person, LocalDate.now());
         if (age.isPresent()) {
@@ -315,7 +320,7 @@ public class PersonView extends BorderPane {
             int row = 0;
             row = addRow(grid, row, "Partner", personLink(family.getPartnerOf(person)));
             if (family.getMarriage() != null) {
-                row = addRow(grid, row, "Heirat", text(event(family.getMarriage())));
+                row = addRow(grid, row, "Heirat", eventNode(family.getMarriage()));
             }
             VBox children = new VBox(2);
             List<Person> siblingConflicts = family.getNoSiblingsConflicts();
@@ -388,6 +393,43 @@ public class PersonView extends BorderPane {
         link.setTooltip(new Tooltip("Zu " + PersonFormat.nameWithLifespan(other) + " springen"));
         link.setOnAction(e -> navigator.accept(other));
         return link;
+    }
+
+    /** Datum und Ort; der Ort ist ein unterstrichener Link, der ihn auf der Karte zeigt. */
+    private static Node eventNode(Event event) {
+        if (event == null || event.place() == null || event.place().isBlank()) {
+            return text(event(event));
+        }
+        String date = GedcomDateFormatter.format(event.date());
+        Hyperlink place = Styles.style(new Hyperlink(event.place()), "place-link");
+        place.setWrapText(true);
+        place.setOnAction(e -> {
+            showOnMap(event);
+            place.setVisited(false);
+        });
+        String where = event.hasCoordinates()
+                ? String.format(Locale.GERMANY, "\nKoordinaten: %.5f, %.5f", event.latitude(), event.longitude())
+                : "";
+        place.setTooltip(new Tooltip("Auf der Karte zeigen (" + AppSettings.getMapService() + ")" + where));
+        MenuItem show = new MenuItem("Auf Karte zeigen");
+        show.setOnAction(e -> showOnMap(event));
+        MenuItem copy = new MenuItem("Ort kopieren");
+        copy.setOnAction(e -> {
+            ClipboardContent content = new ClipboardContent();
+            content.putString(event.place());
+            Clipboard.getSystemClipboard().setContent(content);
+        });
+        place.setContextMenu(new ContextMenu(show, copy));
+
+        Label prefix = new Label(date.isEmpty() ? "in " : date + " in ");
+        prefix.setMinWidth(Region.USE_PREF_SIZE);
+        HBox box = new HBox(prefix, place);
+        box.setAlignment(Pos.BASELINE_LEFT);
+        return box;
+    }
+
+    private static void showOnMap(Event event) {
+        Browser.open(AppSettings.getMapService().url(event));
     }
 
     private static String event(Event event) {
