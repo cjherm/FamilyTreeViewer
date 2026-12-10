@@ -16,11 +16,13 @@ import java.util.zip.ZipOutputStream;
 /**
  * Packt eine Chronik (ZIP-Archiv) aus bzw. ein.
  * <p>
- * Inhalt: {@code stammbaum.ged} (GEDCOM), {@code chronik.xml} (Zusatzangaben) und
- * {@code media/} (Bilder usw.).
+ * Inhalt: {@code chronik.xml} (Stammbaum, Medienangaben, Porträts) und {@code media/}
+ * (Bilder, Audio, Video). Ältere Chroniken enthalten den Stammbaum zusätzlich als
+ * {@code stammbaum.ged}.
  */
 public final class ChronikArchive {
 
+    /** Stammbaum in Chroniken bis Formatversion 3 (wird nur noch gelesen). */
     public static final String GEDCOM_ENTRY = "stammbaum.ged";
     public static final String XML_ENTRY = "chronik.xml";
     public static final String MEDIA_DIR = "media";
@@ -56,9 +58,6 @@ public final class ChronikArchive {
                     Files.copy(zip, target);
                 }
             }
-        }
-        if (!Files.isRegularFile(root.resolve(GEDCOM_ENTRY))) {
-            throw new IOException("Keine gültige Chronik: " + GEDCOM_ENTRY + " fehlt.");
         }
     }
 

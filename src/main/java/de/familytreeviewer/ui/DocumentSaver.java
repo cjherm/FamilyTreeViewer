@@ -11,12 +11,11 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * Speichern einer geöffneten Datei mit allen Rückfragen: Überschreiben beim ersten Speichern,
- * Verlust von Chronik-Angaben beim Speichern als GEDCOM und ungespeicherte Änderungen.
+ * Speichern einer geöffneten Datei mit allen Rückfragen: Überschreiben beim ersten Speichern und
+ * ungespeicherte Änderungen. Gespeichert wird immer als Chronik; eine importierte GEDCOM-Datei
+ * wird beim ersten Speichern zur Chronik (GEDCOM entsteht nur per Export).
  */
 final class DocumentSaver {
-
-    private enum GedcomChoice { GEDCOM, CHRONIK, CANCEL }
 
     private final Window owner;
     private final ChronikDocument file;
@@ -31,8 +30,11 @@ final class DocumentSaver {
         this.onSaved = onSaved;
     }
 
-    /** Speichert in die geöffnete Datei. @return {@code true}, wenn gespeichert wurde */
+    /** Speichert in die geöffnete Chronik. @return {@code true}, wenn gespeichert wurde */
     boolean save() {
+        if (file.isImported()) {
+            return saveAs();
+        }
         if (!overwriteConfirmed) {
             Boolean overwrite = askOverwrite();
             if (overwrite == null) {
@@ -40,12 +42,6 @@ final class DocumentSaver {
             }
             if (!overwrite) {
                 return saveAs();
-            }
-        }
-        if (file.getFormat() == ChronikDocument.Format.GEDCOM && file.hasChronikContent()) {
-            GedcomChoice choice = confirmGedcomLoss();
-            if (choice != GedcomChoice.GEDCOM) {
-                return choice == GedcomChoice.CHRONIK && saveAs();
             }
         }
         try {
@@ -60,38 +56,29 @@ final class DocumentSaver {
         return true;
     }
 
-    /**
-     * Speichert in eine neue Datei (Chronik oder GEDCOM), die ab dann die geöffnete Datei ist.
-     * Vorgeschlagen wird immer eine Chronik.
-     */
+    /** Speichert als neue Chronik, die ab dann die geöffnete Datei ist. */
     boolean saveAs() {
-        ChronikFileChooser.Target target =
-                ChronikFileChooser.showSaveDialog(owner, suggestedNewFile(), ChronikDocument.Format.CHRONIK);
+        File target = ChronikFileChooser.showSaveDialog(owner, suggestedNewFile());
         if (target == null) {
             return false;
         }
-        if (target.format() == ChronikDocument.Format.GEDCOM && file.hasChronikContent()) {
-            GedcomChoice choice = confirmGedcomLoss();
-            if (choice != GedcomChoice.GEDCOM) {
-                return choice == GedcomChoice.CHRONIK && saveAs();
-            }
-        }
         try {
-            file.saveAs(target.file().toPath(), target.format());
+            file.saveAs(target.toPath());
         } catch (IOException e) {
             Dialogs.error(owner, "Speichern fehlgeschlagen",
-                    "Die Datei " + target.file() + " konnte nicht gespeichert werden.", e);
+                    "Die Datei " + target + " konnte nicht gespeichert werden.", e);
             return false;
         }
         // Die neue Datei wurde selbst gewählt; weiteres Speichern ohne Rückfrage.
         overwriteConfirmed = true;
-        AppSettings.setLastFile(target.file());
+        AppSettings.setLastFile(target);
         onSaved.run();
         return true;
     }
 
     /**
-     * Fragt bei ungespeicherten Änderungen, ob gespeichert werden soll.
+     * Fragt bei ungespeicherten Änderungen (oder einer noch nicht als Chronik gespeicherten
+     * GEDCOM-Datei), ob gespeichert werden soll.
      *
      * @return {@code true}, wenn fortgefahren werden darf (gespeichert oder verworfen),
      * {@code false} bei „Abbrechen“ oder wenn das Speichern fehlschlug
@@ -100,11 +87,15 @@ final class DocumentSaver {
         if (!file.isModified()) {
             return true;
         }
-        ButtonType saveButton = Dialogs.button("Speichern", ButtonBar.ButtonData.YES);
+        String text = file.isImported()
+                ? "Die GEDCOM-Datei wurde noch nicht als Chronik gespeichert. Soll sie jetzt als Chronik "
+                        + "gespeichert werden?"
+                : "Es gibt ungespeicherte Änderungen. Sollen sie gespeichert werden?";
+        ButtonType saveButton = Dialogs.button(file.isImported() ? "Als Chronik speichern …" : "Speichern",
+                ButtonBar.ButtonData.YES);
         ButtonType discardButton = Dialogs.button("Nicht speichern", ButtonBar.ButtonData.NO);
         ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING, "Ungespeicherte Änderungen", fileName(),
-                "Es gibt ungespeicherte Änderungen. Sollen sie gespeichert werden?",
-                saveButton, discardButton, Dialogs.cancelButton());
+                text, saveButton, discardButton, Dialogs.cancelButton());
         if (result == saveButton) {
             return save();
         }
@@ -130,37 +121,20 @@ final class DocumentSaver {
         return result == newFileButton ? Boolean.FALSE : null;
     }
 
-    /** Warnt, dass beim Speichern als GEDCOM die Zusatzangaben der Chronik verloren gehen. */
-    private GedcomChoice confirmGedcomLoss() {
-        ButtonType gedcomButton = Dialogs.button("Trotzdem als GEDCOM speichern", ButtonBar.ButtonData.LEFT);
-        ButtonType chronikButton = Dialogs.button("Als Chronik speichern …", ButtonBar.ButtonData.YES);
-
-        int imageCount = file.getData().getImages().size();
-        String images = imageCount == 0 ? ""
-                : " (diese Chronik enthält " + Styles.count(imageCount, "Mediendatei", "Mediendateien") + ")";
-        ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING,
-                "Zusätzliche Informationen gehen verloren", "Als GEDCOM speichern?",
-                "Eine GEDCOM-Datei enthält nur den Stammbaum. Zusätzliche Informationen der "
-                        + "Chronik, z. B. Bilder, Audio, Videos, Markierungen und Porträts" + images
-                        + ", gehen dabei verloren.\n\n"
-                        + "Um alles zu behalten, als Chronik (*.chronik) speichern.",
-                gedcomButton, chronikButton, Dialogs.cancelButton());
-        if (result == gedcomButton) {
-            return GedcomChoice.GEDCOM;
-        }
-        return result == chronikButton ? GedcomChoice.CHRONIK : GedcomChoice.CANCEL;
-    }
-
     /**
-     * Vorschlag für „Speichern unter“: bei einer GEDCOM-Datei gleicher Name als Chronik,
-     * bei einer Chronik „…_bearbeitet.chronik“, jeweils im selben Verzeichnis.
+     * Vorschlag für „Speichern unter“: bei einer importierten GEDCOM-Datei gleicher Name als
+     * Chronik, bei einer Chronik „…_bearbeitet.chronik“, jeweils im selben Verzeichnis.
      */
     private File suggestedNewFile() {
+        String suffix = file.isImported() ? "" : "_bearbeitet";
+        return file.getFile().resolveSibling(baseName() + suffix + ChronikDocument.CHRONIK_EXTENSION).toFile();
+    }
+
+    /** Dateiname ohne Endung. */
+    private String baseName() {
         String name = fileName();
         int dot = name.lastIndexOf('.');
-        String base = dot > 0 ? name.substring(0, dot) : name;
-        String suffix = file.getFormat() == ChronikDocument.Format.CHRONIK ? "_bearbeitet" : "";
-        return file.getFile().resolveSibling(base + suffix + ChronikDocument.CHRONIK_EXTENSION).toFile();
+        return dot > 0 ? name.substring(0, dot) : name;
     }
 
     private String fileName() {

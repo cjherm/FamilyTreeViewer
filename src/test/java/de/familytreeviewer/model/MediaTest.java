@@ -58,18 +58,18 @@ class MediaTest {
     }
 
     @Test
-    void xmlWritesMediaElementsAndVersion3OnlyWhenNeeded() throws Exception {
+    void xmlWritesMediaElements() throws Exception {
         ChronikData data = new ChronikData();
         data.addImage(new ChronikImage("media/a.jpg", "Foto", List.of(new ImageTag("@I1@", 0.2, 0.3))));
-        assertTrue(xml(data).contains("version=\"1\""), "nur Bilder: Version 1");
+        assertFalse(xml(data).contains("<media"));
 
         data.addImage(new ChronikImage("media/b.mp4", "Feier", List.of(ImageTag.withoutPosition("@I2@"))));
         String xml = xml(data);
-        assertTrue(xml.contains("version=\"3\""));
+        assertTrue(xml.contains("version=\"4\""));
         assertTrue(xml.contains("<media file=\"media/b.mp4\""));
         assertTrue(xml.contains("<image file=\"media/a.jpg\""));
 
-        ChronikData read = ChronikXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+        ChronikData read = ChronikXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).data();
         assertEquals(data, read);
         assertEquals(List.of("media/a.jpg", "media/b.mp4"),
                 read.getImages().stream().map(ChronikImage::file).toList(), "Reihenfolge bleibt erhalten");
@@ -83,7 +83,7 @@ class MediaTest {
                 </images><portraits>
                   <portrait person="@I1@" image="media/b.mp4" x="0.5" y="0.5" size="0.5"/>
                 </portraits></chronik>""";
-        ChronikData data = ChronikXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+        ChronikData data = ChronikXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).data();
         assertFalse(data.getImage("media/b.mp4").tags().get(0).isPositioned());
         assertTrue(data.getPortraits().isEmpty());
         assertThrows(IllegalArgumentException.class,
@@ -117,7 +117,7 @@ class MediaTest {
 
     private static String xml(ChronikData data) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        ChronikXml.write(data, out);
+        ChronikXml.write(null, data, out);
         return out.toString(StandardCharsets.UTF_8);
     }
 }

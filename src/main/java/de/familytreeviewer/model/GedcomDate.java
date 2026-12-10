@@ -16,6 +16,11 @@ public final class GedcomDate {
     private GedcomDate() {
     }
 
+    /** Vollständiges Datum im GEDCOM-Stil, z. B. {@code 10 DEC 2026}. */
+    public static String format(LocalDate date) {
+        return formatDayMonth(MonthDay.from(date)) + " " + date.getYear();
+    }
+
     /** Tag und Monat ohne Jahr im GEDCOM-Stil, z. B. {@code 29 JUN} (für Namenstage). */
     public static String formatDayMonth(MonthDay day) {
         return day.getDayOfMonth() + " " + MONTHS.get(day.getMonthValue() - 1);

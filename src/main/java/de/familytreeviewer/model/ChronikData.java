@@ -17,16 +17,10 @@ import java.util.Objects;
 public final class ChronikData {
 
     /**
-     * Höchste Version des XML-Formats, die gelesen werden kann. Geschrieben wird jeweils die
-     * kleinste passende Version, damit Chroniken mit älteren Programmversionen lesbar bleiben.
+     * Version des XML-Formats; ältere Versionen (1–3, Stammbaum noch als eigene GEDCOM-Datei
+     * im Archiv) werden weiterhin gelesen. Version 4 enthält den Stammbaum in {@code chronik.xml}.
      */
-    public static final int FORMAT_VERSION = 3;
-    /** Version mit Audio- oder Videodateien. */
-    public static final int FORMAT_VERSION_WITH_MEDIA = 3;
-    /** Version mit Porträts (aber nur Bildern). */
-    public static final int FORMAT_VERSION_WITH_PORTRAITS = 2;
-    /** Version für Chroniken mit Bildern ohne Porträts. */
-    public static final int FORMAT_VERSION_WITHOUT_PORTRAITS = 1;
+    public static final int FORMAT_VERSION = 4;
 
     private final List<ChronikImage> images = new ArrayList<>();
     private final Map<String, Portrait> portraits = new LinkedHashMap<>();

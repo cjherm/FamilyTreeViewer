@@ -110,6 +110,7 @@ public class MainWindow {
                 item("Öffnen …", GermanShortcut.of(KeyCode.O), this::openFile),
                 saveItem,
                 item("Speichern unter …", GermanShortcut.withShift(KeyCode.S), saver::saveAs),
+                item("Exportieren …", GermanShortcut.of(KeyCode.E), () -> GedcomExportDialog.show(stage, file)),
                 new SeparatorMenuItem(),
                 item("Einstellungen …", null, this::openSettings),
                 new SeparatorMenuItem(),
@@ -141,7 +142,14 @@ public class MainWindow {
 
     private void openFile() {
         File selected = ChronikFileChooser.showOpenDialog(stage);
-        if (selected != null && saver.confirmUnsavedChanges() && onOpenFile.test(selected, stage)) {
+        if (selected == null || !saver.confirmUnsavedChanges()) {
+            return;
+        }
+        if (selected.toPath().toAbsolutePath().normalize().equals(file.getFile())) {
+            // Dieselbe Datei neu laden: erst schließen, sonst gilt sie noch als geöffnet.
+            stage.hide();
+            onOpenFile.test(selected, null);
+        } else if (onOpenFile.test(selected, stage)) {
             stage.close();
         }
     }
@@ -297,8 +305,8 @@ public class MainWindow {
             file.writeWorkingCopy();
         } catch (IOException e) {
             Dialogs.error(stage, "Arbeitskopie konnte nicht geschrieben werden",
-                    "Die Änderung ist im Programm vorhanden, aber nicht in der Arbeitskopie "
-                            + file.getWorkingCopy() + ".", e);
+                    "Die Änderung ist im Programm vorhanden, aber nicht in der automatischen Sicherung "
+                            + file.getWorkingDirectory() + ".", e);
         }
     }
 

@@ -115,6 +115,11 @@ public final class FamilyTree {
         savedState = history.currentState();
     }
 
+    /** Markiert den aktuellen Stand als ungespeichert (z. B. nach einer Wiederherstellung). */
+    void markUnsaved() {
+        savedState = Long.MIN_VALUE;
+    }
+
     // --- Rückgängig / Wiederholen -----------------------------------------
 
     public boolean canUndo() {

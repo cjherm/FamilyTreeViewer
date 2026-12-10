@@ -32,12 +32,12 @@ class PortraitTest {
 
     private static String xml(ChronikData data) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        ChronikXml.write(data, out);
+        ChronikXml.write(null, data, out);
         return out.toString(StandardCharsets.UTF_8);
     }
 
     private static ChronikData read(String xml) throws IOException {
-        return ChronikXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8)));
+        return ChronikXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).data();
     }
 
     // --- Modell ------------------------------------------------------------------
@@ -97,20 +97,19 @@ class PortraitTest {
     // --- Format ------------------------------------------------------------------
 
     @Test
-    void xmlRoundTripWithPortraitsUsesVersion2() throws Exception {
+    void xmlRoundTripWithPortraits() throws Exception {
         ChronikData data = dataWithImage();
         data.setPortrait(new Portrait("@I1@", "media/a.jpg", 0.4213, 0.3102, 0.25));
 
         String xml = xml(data);
 
-        assertTrue(xml.contains("<chronik version=\"2\">"));
+        assertTrue(xml.contains("<portraits>"));
         assertEquals(data, read(xml));
     }
 
     @Test
-    void chronikWithoutPortraitsStaysVersion1() throws Exception {
+    void chronikWithoutPortraitsHasNoPortraitsElement() throws Exception {
         String xml = xml(dataWithImage());
-        assertTrue(xml.contains("<chronik version=\"1\">"));
         assertFalse(xml.contains("portraits"));
     }
 
@@ -152,7 +151,7 @@ class PortraitTest {
             tree.redo();
             assertEquals(portrait, tree.getChronikData().getPortrait("@I1@"));
 
-            doc.saveAs(chronik, ChronikDocument.Format.CHRONIK);
+            doc.saveAs(chronik);
         }
         try (ChronikDocument reopened = ChronikDocument.open(chronik)) {
             assertEquals(new Portrait("@I1@", reopened.getData().getImages().get(0).file(), 0.5, 0.4, 0.3),

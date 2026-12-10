@@ -1,5 +1,6 @@
 package de.familytreeviewer.chronik;
 
+import de.familytreeviewer.gedcom.GedcomNode;
 import de.familytreeviewer.model.ChronikData;
 import de.familytreeviewer.model.ChronikImage;
 import de.familytreeviewer.model.ImageTag;
@@ -23,23 +24,32 @@ import javax.xml.transform.stream.StreamResult;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Liest und schreibt {@code chronik.xml}.
+ * Liest und schreibt {@code chronik.xml}: Stammbaum, Medien mit Personen und Porträts.
  *
  * <pre>{@code
- * <chronik version="1">
+ * <chronik version="4">
+ *   <stammbaum>                                       <!-- ab Formatversion 4 -->
+ *     <node tag="HEAD">
+ *       <node tag="CHAR" value="UTF-8"/>
+ *     </node>
+ *     <node xref="@I1@" tag="INDI">                   <!-- GEDCOM-Struktur, Zeile für Zeile -->
+ *       <node tag="NAME" value="Heinrich /Müller/"/>
+ *     </node>
+ *   </stammbaum>
  *   <images>
  *     <image file="media/3f2a.jpg" title="Hochzeit 1946">
  *       <tag person="@I1@" x="0.4213" y="0.3102"/>   <!-- markierte Stelle (relativ 0..1) -->
  *       <tag person="@I2@"/>                          <!-- verknüpft, ohne Stelle -->
  *     </image>
- *   </images>
  *     <media file="media/91c0.mp4" title="Goldene Hochzeit">   <!-- ab Formatversion 3: Audio/Video -->
  *       <tag person="@I1@"/>                          <!-- kommt vor (nie mit Stelle) -->
  *     </media>
@@ -49,21 +59,30 @@ import java.util.Locale;
  *   </portraits>
  * </chronik>
  * }</pre>
- * Geschrieben wird die kleinste passende Version: 3 nur mit Audio/Video, 2 nur mit Porträts,
- * sonst 1. So bleiben Chroniken für ältere Programmversionen lesbar, solange es geht.
+ * Der Stammbaum wird als Abbild der GEDCOM-Zeilen gespeichert, damit auch Angaben erhalten
+ * bleiben, die das Programm selbst nicht auswertet. Bis Formatversion 3 lag er als
+ * {@code stammbaum.ged} neben {@code chronik.xml}; dann fehlt {@code <stammbaum>} hier.
  */
 public final class ChronikXml {
+
+    /**
+     * Inhalt von {@code chronik.xml}.
+     *
+     * @param records Stammbaum, oder {@code null} bei älteren Chroniken (Formatversion bis 3)
+     */
+    public record Content(List<GedcomNode> records, ChronikData data) {
+    }
 
     private ChronikXml() {
     }
 
-    public static ChronikData read(Path file) throws IOException {
+    public static Content read(Path file) throws IOException {
         try (InputStream in = Files.newInputStream(file)) {
             return read(in);
         }
     }
 
-    public static ChronikData read(InputStream in) throws IOException {
+    public static Content read(InputStream in) throws IOException {
         Document doc;
         try {
             doc = secureBuilder().parse(in);
@@ -78,6 +97,15 @@ public final class ChronikXml {
         if (version > ChronikData.FORMAT_VERSION) {
             throw new IOException("Die Chronik wurde mit einer neueren Programmversion erstellt "
                     + "(Formatversion " + version + ").");
+        }
+
+        List<GedcomNode> records = null;
+        List<Element> trees = children(root, "stammbaum");
+        if (!trees.isEmpty()) {
+            records = new ArrayList<>();
+            for (Element record : children(trees.get(0), "node")) {
+                records.add(readNode(record, 0));
+            }
         }
 
         ChronikData data = new ChronikData();
@@ -113,25 +141,40 @@ public final class ChronikXml {
                 data.setPortrait(new Portrait(person, file, x, y, size));
             }
         }
-        return data;
+        return new Content(records, data);
     }
 
-    public static void write(ChronikData data, Path file) throws IOException {
-        try (OutputStream out = Files.newOutputStream(file)) {
-            write(data, out);
+    /**
+     * Schreibt erst in eine temporäre Datei und ersetzt {@code file} dann in einem Schritt,
+     * damit bei einem Absturz während des Schreibens keine halbe Datei übrig bleibt.
+     */
+    public static void write(List<GedcomNode> records, ChronikData data, Path file) throws IOException {
+        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+        try (OutputStream out = Files.newOutputStream(temp)) {
+            write(records, data, out);
+        }
+        try {
+            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
-    public static void write(ChronikData data, OutputStream out) throws IOException {
+    /** @param records Stammbaum, oder {@code null} für eine Datei ohne {@code <stammbaum>} */
+    public static void write(List<GedcomNode> records, ChronikData data, OutputStream out) throws IOException {
         try {
             Document doc = secureBuilder().newDocument();
             Element root = doc.createElement("chronik");
-            boolean media = data.getImages().stream().anyMatch(i -> !i.isImage());
-            int version = media ? ChronikData.FORMAT_VERSION_WITH_MEDIA
-                    : !data.getPortraits().isEmpty() ? ChronikData.FORMAT_VERSION_WITH_PORTRAITS
-                    : ChronikData.FORMAT_VERSION_WITHOUT_PORTRAITS;
-            root.setAttribute("version", String.valueOf(version));
+            root.setAttribute("version", String.valueOf(ChronikData.FORMAT_VERSION));
             doc.appendChild(root);
+
+            if (records != null) {
+                Element tree = doc.createElement("stammbaum");
+                root.appendChild(tree);
+                for (GedcomNode record : records) {
+                    tree.appendChild(writeNode(doc, record));
+                }
+            }
 
             Element images = doc.createElement("images");
             root.appendChild(images);
@@ -174,6 +217,52 @@ public final class ChronikXml {
         } catch (ParserConfigurationException | TransformerException e) {
             throw new IOException("chronik.xml konnte nicht geschrieben werden: " + e.getMessage(), e);
         }
+    }
+
+    private static Element writeNode(Document doc, GedcomNode node) {
+        Element element = doc.createElement("node");
+        if (node.getXref() != null) {
+            element.setAttribute("xref", xmlSafe(node.getXref()));
+        }
+        element.setAttribute("tag", xmlSafe(node.getTag()));
+        if (!node.getValue().isEmpty()) {
+            element.setAttribute("value", xmlSafe(node.getValue()));
+        }
+        for (GedcomNode child : node.getChildren()) {
+            element.appendChild(writeNode(doc, child));
+        }
+        return element;
+    }
+
+    private static GedcomNode readNode(Element element, int level) throws IOException {
+        String tag = element.getAttribute("tag");
+        if (tag.isBlank()) {
+            throw new IOException("chronik.xml ist ungültig: Stammbaum-Zeile ohne Tag.");
+        }
+        String xref = element.getAttribute("xref");
+        GedcomNode node = new GedcomNode(level, xref.isEmpty() ? null : xref, tag, element.getAttribute("value"));
+        for (Element child : children(element, "node")) {
+            node.addChild(readNode(child, level + 1));
+        }
+        return node;
+    }
+
+    /**
+     * Entfernt Steuerzeichen, die in XML 1.0 nicht erlaubt sind (sonst wäre die Datei nicht
+     * mehr lesbar). Tabulator und Zeilenumbruch bleiben erhalten.
+     */
+    static String xmlSafe(String value) {
+        StringBuilder out = null;
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            boolean allowed = c >= 0x20 ? c != 0xFFFE && c != 0xFFFF : c == '\t' || c == '\n' || c == '\r';
+            if (!allowed && out == null) {
+                out = new StringBuilder(value.substring(0, i));
+            } else if (allowed && out != null) {
+                out.append(c);
+            }
+        }
+        return out == null ? value : out.toString();
     }
 
     /** Parser ohne DTDs und externe Entitäten (Schutz vor manipulierten Dateien). */

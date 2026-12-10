@@ -1,11 +1,13 @@
 package de.familytreeviewer;
 
 import de.familytreeviewer.gedcom.GedcomParseException;
+import de.familytreeviewer.model.Autosave;
 import de.familytreeviewer.model.ChronikDocument;
 import de.familytreeviewer.ui.AppIcon;
 import de.familytreeviewer.ui.Browser;
 import de.familytreeviewer.ui.Dialogs;
 import de.familytreeviewer.ui.MainWindow;
+import de.familytreeviewer.ui.RecoveryPrompt;
 import de.familytreeviewer.ui.StartWindow;
 import de.familytreeviewer.ui.Theme;
 import javafx.application.Application;
@@ -13,6 +15,7 @@ import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Optional;
 
 public class FamilyTreeViewerApp extends Application {
 
@@ -33,10 +36,25 @@ public class FamilyTreeViewerApp extends Application {
         new StartWindow(stage, this::openFile).show();
     }
 
+    /**
+     * Öffnet eine Chronik oder importiert eine GEDCOM-Datei. Gibt es ungespeicherte Änderungen
+     * aus einer früheren Sitzung (Absturz), wird vorher gefragt, ob sie wiederhergestellt werden.
+     */
     private boolean openFile(File gedFile, Stage owner) {
         ChronikDocument file;
         try {
-            file = ChronikDocument.open(gedFile.toPath());
+            Optional<Autosave.Recovery> recovery = ChronikDocument.findRecovery(gedFile.toPath());
+            Autosave.Recovery restore = null;
+            if (recovery.isPresent()) {
+                switch (RecoveryPrompt.ask(owner, gedFile.toPath(), recovery.get())) {
+                    case RESTORE -> restore = recovery.get();
+                    case DISCARD -> Autosave.discard(recovery.get());
+                    case CANCEL -> {
+                        return false;
+                    }
+                }
+            }
+            file = ChronikDocument.open(gedFile.toPath(), restore);
         } catch (IOException | GedcomParseException e) {
             Dialogs.error(owner, "Datei konnte nicht geöffnet werden", gedFile.getName(), e);
             return false;

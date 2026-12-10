@@ -51,7 +51,11 @@ public final class GedcomNode {
         return Collections.unmodifiableList(children);
     }
 
-    void addChild(GedcomNode child) {
+    /** Hängt eine fertige Unterzeile an (beim Einlesen); ihre Ebene muss passen. */
+    public void addChild(GedcomNode child) {
+        if (child.level != level + 1) {
+            throw new IllegalArgumentException("Ebene passt nicht: " + child);
+        }
         children.add(child);
     }
 

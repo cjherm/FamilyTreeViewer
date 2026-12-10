@@ -1,5 +1,6 @@
 package de.familytreeviewer.model;
 
+import de.familytreeviewer.chronik.ChronikArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -91,7 +92,7 @@ class ImageTaggingTest {
 
             assertEquals("„Heinrich Müller“ auf Bild markieren", tree.getUndoDescription());
             assertEquals(1, tree.getChronikData().getImagesOf("@I1@").size());
-            assertTrue(doc.isModified());
+            assertTrue(tree.isModified());
 
             assertNull(tree.undo()); // betrifft keine bestimmte Person
             assertTrue(tree.getChronikData().getImagesOf("@I1@").isEmpty());
@@ -99,7 +100,7 @@ class ImageTaggingTest {
 
             tree.undo();
             assertTrue(tree.getChronikData().isEmpty());
-            assertFalse(doc.isModified());
+            assertFalse(tree.isModified());
 
             tree.redo();
             tree.redo();
@@ -163,7 +164,7 @@ class ImageTaggingTest {
                 d.addImage(b);
             });
             tree.editImages("Bild entfernen", d -> d.removeImage(b.file()));
-            doc.saveAs(chronik, ChronikDocument.Format.CHRONIK);
+            doc.saveAs(chronik);
             kept = a.file();
             removed = b.file();
         }
@@ -179,12 +180,16 @@ class ImageTaggingTest {
     }
 
     @Test
-    void gedcomDocumentWithImagesHasChronikContent() throws Exception {
+    void importedGedcomIsUnsavedUntilSavedAsChronik() throws Exception {
         try (ChronikDocument doc = open()) {
-            assertFalse(doc.hasChronikContent());
-            ChronikImage image = doc.importImage(image("a.png"));
-            doc.getTree().editImages("Bild hinzufügen", d -> d.addImage(image));
-            assertTrue(doc.hasChronikContent());
+            assertTrue(doc.isImported());
+            assertTrue(doc.isModified());
+            assertThrows(IllegalStateException.class, doc::save);
+
+            doc.saveAs(dir.resolve("familie.chronik"));
+            assertFalse(doc.isImported());
+            assertFalse(doc.isModified());
+            assertTrue(ChronikArchive.isArchive(doc.getFile()));
         }
     }
 

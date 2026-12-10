@@ -168,6 +168,7 @@ class EditHistoryTest {
         Path copy = dir.resolve("familie.ged");
         Files.copy(Path.of("src/test/resources/familie-mueller.ged"), copy);
         try (ChronikDocument file = ChronikDocument.open(copy)) {
+            file.saveAs(dir.resolve("familie.chronik")); // importierte GEDCOM-Datei gilt bis dahin als ungespeichert
             FamilyTree t = file.getTree();
             Person k = t.getPerson("@I3@");
 

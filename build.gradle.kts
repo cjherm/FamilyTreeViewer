@@ -18,6 +18,8 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // Automatische Sicherungen der Tests nicht im echten %LOCALAPPDATA% ablegen
+    systemProperty("familytreeviewer.autosave", layout.buildDirectory.dir("tmp/test-autosave").get().asFile.absolutePath)
 }
 
 java {
