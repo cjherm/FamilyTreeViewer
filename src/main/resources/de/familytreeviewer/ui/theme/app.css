@@ -84,3 +84,9 @@
 .portrait-silhouette {
     -fx-fill: -ftv-placeholder;
 }
+
+/* Bild des aktuellen Porträts in „Porträt wählen“. */
+.thumbnail-frame.current {
+    -fx-border-color: -fx-accent;
+    -fx-border-width: 3;
+}

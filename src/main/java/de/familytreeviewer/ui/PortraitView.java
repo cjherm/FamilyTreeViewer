@@ -8,8 +8,8 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
 
 /**
- * Quadratisches Porträt einer Person. Ohne Porträt wird eine neutrale Silhouette gezeigt,
- * damit das Layout gleich bleibt.
+ * Porträt einer Person im Passbild-Format ({@link Portrait#ASPECT}). Ohne Porträt wird eine
+ * neutrale Silhouette gezeigt, damit das Layout gleich bleibt.
  */
 final class PortraitView extends StackPane {
 
@@ -20,25 +20,26 @@ final class PortraitView extends StackPane {
     /**
      * @param image    das Bild, aus dem der Ausschnitt stammt (darf noch laden), oder {@code null}
      * @param portrait der Ausschnitt, oder {@code null} für die Silhouette
-     * @param size     Seitenlänge in Pixeln
+     * @param height   Höhe in Pixeln; die Breite ergibt sich aus dem Passbild-Format
      */
-    PortraitView(Image image, Portrait portrait, double size) {
-        setMinSize(size, size);
-        setPrefSize(size, size);
-        setMaxSize(size, size);
+    PortraitView(Image image, Portrait portrait, double height) {
+        double width = width(height);
+        setMinSize(width, height);
+        setPrefSize(width, height);
+        setMaxSize(width, height);
         Styles.style(this, "portrait");
         if (image == null || portrait == null) {
             SVGPath silhouette = new SVGPath();
             silhouette.setContent(SILHOUETTE);
-            silhouette.setScaleX(size / 40);
-            silhouette.setScaleY(size / 40);
+            silhouette.setScaleX(width / 36);
+            silhouette.setScaleY(width / 36);
             Styles.style(silhouette, "portrait-silhouette");
             getChildren().add(silhouette);
             return;
         }
         ImageView view = new ImageView(image);
-        view.setFitWidth(size);
-        view.setFitHeight(size);
+        view.setFitWidth(width);
+        view.setFitHeight(height);
         view.setSmooth(true);
         view.setVisible(false); // erst zeigen, wenn der Ausschnitt gesetzt ist
         getChildren().add(view);
@@ -53,12 +54,17 @@ final class PortraitView extends StackPane {
         }
     }
 
+    /** Breite eines Porträts der angegebenen Höhe. */
+    static double width(double height) {
+        return Math.round(height * Portrait.ASPECT);
+    }
+
     private static void fit(ImageView view, Image image, Portrait portrait) {
         if (image.isError() || image.getWidth() <= 0) {
             return;
         }
-        double[] square = portrait.pixelSquare(image.getWidth(), image.getHeight());
-        view.setViewport(new Rectangle2D(square[0], square[1], square[2], square[2]));
+        double[] rect = portrait.pixelRect(image.getWidth(), image.getHeight());
+        view.setViewport(new Rectangle2D(rect[0], rect[1], rect[2], rect[3]));
         view.setVisible(true);
     }
 }

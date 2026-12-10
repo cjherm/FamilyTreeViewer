@@ -20,6 +20,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -29,7 +30,7 @@ import java.util.function.Supplier;
  */
 final class ImageActions implements PersonView.ImageSupport {
 
-    /** Vorgabe-Ausschnitt um eine markierte Stelle (meist ein Gesicht), relativ zur kürzeren Bildseite. */
+    /** Vorgabe-Ausschnitt um eine markierte Stelle (meist ein Gesicht), relativ zur größtmöglichen Höhe. */
     private static final double TAGGED_PORTRAIT_SIZE = 0.35;
     /** Vorgabe-Ausschnitt ohne markierte Stelle: großer Teil der Bildmitte. */
     private static final double UNTAGGED_PORTRAIT_SIZE = 0.8;
@@ -78,11 +79,11 @@ final class ImageActions implements PersonView.ImageSupport {
     // --- Porträt -----------------------------------------------------------------------
 
     @Override
-    public Node portrait(Person person, double size) {
+    public Node portrait(Person person, double height) {
         ChronikData data = tree.getChronikData();
         Portrait portrait = data.getPortrait(person.getId());
         ChronikImage image = portrait == null ? null : data.getImage(portrait.file());
-        PortraitView view = new PortraitView(image == null ? null : cache.portraitSource(image), portrait, size);
+        PortraitView view = new PortraitView(image == null ? null : cache.portraitSource(image), portrait, height);
         if (image == null) {
             Tooltip.install(view, new Tooltip("Noch kein Porträt.\nRechtsklick auf ein Bild unten: "
                     + "„Als Porträt verwenden …“"));
@@ -112,21 +113,32 @@ final class ImageActions implements PersonView.ImageSupport {
     }
 
     /**
-     * Öffnet den Zuschnitt-Dialog und legt das Ergebnis als Porträt fest. Ist die Person noch
-     * nicht mit dem Bild verknüpft, wird sie im selben Rückgängig-Schritt verknüpft.
-     * <p>
-     * Ausgangsausschnitt: das bisherige Porträt, wenn es aus demselben Bild stammt, sonst um die
-     * markierte Stelle der Person zentriert, sonst die Bildmitte.
+     * Öffnet den Zuschnitt-Dialog und legt das Ergebnis sofort als Porträt fest (eigener
+     * Rückgängig-Schritt; die Person wird dabei ggf. mit dem Bild verknüpft).
      */
     private void choosePortrait(Window window, String personId, ChronikImage image) {
+        String name = PersonFormat.name(tree, personId);
+        cropPortrait(window, personId, image, tree.getChronikData().getPortrait(personId)).ifPresent(portrait -> {
+            if (tree.editImages("Porträt von „" + name + "“ festlegen", d -> d.setPortrait(portrait))) {
+                onChanged.run();
+            }
+        });
+    }
+
+    /**
+     * Zuschnitt-Dialog für ein Bild. Ausgangsausschnitt: {@code existing}, wenn es aus demselben
+     * Bild stammt, sonst um die markierte Stelle der Person zentriert, sonst die Bildmitte.
+     *
+     * @return der gewählte Ausschnitt, oder leer bei Abbruch bzw. wenn das Bild nicht lädt
+     */
+    private Optional<Portrait> cropPortrait(Window window, String personId, ChronikImage image, Portrait existing) {
         Image full = cache.full(image);
         if (full.isError() || full.getWidth() <= 0) {
             Exception cause = full.getException() != null ? full.getException()
                     : new IOException("Das Bild konnte nicht geladen werden.");
             Dialogs.error(window, "Porträt", "Das Bild konnte nicht geladen werden.", cause);
-            return;
+            return Optional.empty();
         }
-        Portrait existing = tree.getChronikData().getPortrait(personId);
         Portrait initial;
         if (existing != null && existing.file().equals(image.file())) {
             initial = existing;
@@ -137,19 +149,84 @@ final class ImageActions implements PersonView.ImageSupport {
                     .map(t -> new Portrait(personId, image.file(), t.x(), t.y(), TAGGED_PORTRAIT_SIZE))
                     .orElse(new Portrait(personId, image.file(), 0.5, 0.5, UNTAGGED_PORTRAIT_SIZE));
         }
-        String name = PersonFormat.name(tree, personId);
-        new PortraitCropDialog(window, name, full, initial).showAndWait().ifPresent(portrait -> {
-            boolean changed = tree.editImages("Porträt von „" + name + "“ festlegen", d -> {
-                ChronikImage current = d.getImage(image.file());
-                if (!current.shows(personId)) {
-                    d.replaceImage(current.withTag(ImageTag.withoutPosition(personId)));
-                }
-                d.setPortrait(portrait);
-            });
-            if (changed) {
-                onChanged.run();
+        return new PortraitCropDialog(window, PersonFormat.name(tree, personId), full, initial).showAndWait();
+    }
+
+    // --- Porträt im Bearbeiten-Dialog ------------------------------------------------
+
+    /** Porträt-Vorschau und -Auswahl für „Person bearbeiten“; übernommen wird erst mit „OK“. */
+    PersonEditDialog.PortraitSupport portraitSupport(Person person) {
+        String personId = person.getId();
+        return new PersonEditDialog.PortraitSupport() {
+            @Override
+            public Node preview(PersonEditDialog.PortraitChange change, double height) {
+                Portrait portrait = change == null ? tree.getChronikData().getPortrait(personId) : change.portrait();
+                ChronikImage source = portrait == null ? null : sourceOf(portrait, change);
+                return new PortraitView(source == null ? null : cache.portraitSource(source), portrait, height);
             }
-        });
+
+            @Override
+            public Optional<PersonEditDialog.PortraitChange> choose(Window window,
+                                                                     PersonEditDialog.PortraitChange current) {
+                return choosePortraitForEdit(window, person, current);
+            }
+        };
+    }
+
+    /**
+     * Änderung an den Bildern, die ein im Bearbeiten-Dialog gewähltes Porträt übernimmt
+     * (für {@link FamilyTree#updatePerson}).
+     */
+    static Consumer<ChronikData> portraitEdit(Person person, PersonEditDialog.PortraitChange change) {
+        return d -> {
+            if (change.newImage() != null) {
+                d.addImage(change.newImage());
+            }
+            if (change.portrait() == null) {
+                d.removePortrait(person.getId());
+            } else {
+                d.setPortrait(change.portrait());
+            }
+        };
+    }
+
+    private Optional<PersonEditDialog.PortraitChange> choosePortraitForEdit(
+            Window window, Person person, PersonEditDialog.PortraitChange current) {
+        String personId = person.getId();
+        ChronikData data = tree.getChronikData();
+        Portrait shown = current == null ? data.getPortrait(personId) : current.portrait();
+
+        List<ChronikImage> own = imagesOf(person);
+        List<ChronikImage> others = data.getImages().stream().filter(i -> !i.shows(personId)).toList();
+        PortraitSourceDialog.Choice choice = new PortraitSourceDialog(window, person.getFullName(), own, others,
+                shown == null ? null : shown.file(), i -> cache.thumbnail(i, 90)).showAndWait().orElse(null);
+
+        if (choice instanceof PortraitSourceDialog.Remove) {
+            return Optional.of(new PersonEditDialog.PortraitChange(null, null));
+        }
+        if (choice instanceof PortraitSourceDialog.Existing existing) {
+            return cropPortrait(window, personId, existing.image(), shown)
+                    .map(p -> new PersonEditDialog.PortraitChange(p, null));
+        }
+        if (choice instanceof PortraitSourceDialog.FromDisk) {
+            File source = ChronikFileChooser.showImageDialog(window, "Foto für das Porträt wählen");
+            List<ChronikImage> imported = source == null ? null : importImages(List.of(source));
+            if (imported == null) {
+                return Optional.empty();
+            }
+            ChronikImage image = imported.get(0);
+            return cropPortrait(window, personId, image, null)
+                    .map(p -> new PersonEditDialog.PortraitChange(p, image));
+        }
+        return Optional.empty();
+    }
+
+    /** Bild, aus dem das Porträt stammt: ein gerade gewähltes neues Foto oder ein Bild der Chronik. */
+    private ChronikImage sourceOf(Portrait portrait, PersonEditDialog.PortraitChange change) {
+        if (change != null && change.newImage() != null && change.newImage().file().equals(portrait.file())) {
+            return change.newImage();
+        }
+        return tree.getChronikData().getImage(portrait.file());
     }
 
     private void removePortrait(String personId) {

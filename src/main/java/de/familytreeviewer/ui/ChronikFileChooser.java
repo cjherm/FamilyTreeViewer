@@ -47,19 +47,32 @@ final class ChronikFileChooser {
 
     /** Auswahl eines oder mehrerer Bilder. @return gewählte Dateien, leer bei Abbruch */
     static List<File> showImagesDialog(Window owner) {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Bild/er hinzufügen");
-        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
-                "Bilder (*.jpg, *.jpeg, *.png, *.gif, *.bmp)",
-                ChronikDocument.IMAGE_EXTENSIONS.stream().map(e -> "*" + e).toList()));
-        File dir = AppSettings.getLastImageDirectory();
-        chooser.setInitialDirectory(dir != null ? dir : AppSettings.getLastDirectory());
-        List<File> files = chooser.showOpenMultipleDialog(owner);
+        List<File> files = imageChooser("Bild/er hinzufügen").showOpenMultipleDialog(owner);
         if (files == null || files.isEmpty()) {
             return List.of();
         }
         AppSettings.setLastImageDirectory(files.get(0).getParentFile());
         return files;
+    }
+
+    /** Auswahl genau eines Bildes. @return gewählte Datei, oder {@code null} bei Abbruch */
+    static File showImageDialog(Window owner, String title) {
+        File file = imageChooser(title).showOpenDialog(owner);
+        if (file != null) {
+            AppSettings.setLastImageDirectory(file.getParentFile());
+        }
+        return file;
+    }
+
+    private static FileChooser imageChooser(String title) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(title);
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(
+                "Bilder (*.jpg, *.jpeg, *.png, *.gif, *.bmp)",
+                ChronikDocument.IMAGE_EXTENSIONS.stream().map(e -> "*" + e).toList()));
+        File dir = AppSettings.getLastImageDirectory();
+        chooser.setInitialDirectory(dir != null ? dir : AppSettings.getLastDirectory());
+        return chooser;
     }
 
     /**

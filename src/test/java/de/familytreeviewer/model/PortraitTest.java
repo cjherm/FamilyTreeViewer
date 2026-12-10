@@ -51,13 +51,19 @@ class PortraitTest {
     }
 
     @Test
-    void pixelSquareStaysInsideImage() {
-        // 400 × 200: Seitenlänge 0,5 × 200 = 100; Mittelpunkt ganz rechts unten wird nach innen geschoben.
+    void pixelRectHasPassportFormatAndStaysInsideImage() {
+        // Querformat 900 × 450: größtmögliche Höhe 450, bei 0,5 also 225 hoch und 175 breit (35 : 45).
+        // Mittelpunkt ganz rechts unten wird nach innen geschoben.
         Portrait p = new Portrait("@I1@", "media/a.jpg", 1, 1, 0.5);
-        assertArrayEquals(new double[] {300, 100, 100}, p.pixelSquare(400, 200), 1e-9);
+        assertArrayEquals(new double[] {725, 225, 175, 225}, p.pixelRect(900, 450), 1e-9);
 
-        Portrait back = Portrait.fromPixels("@I1@", "media/a.jpg", 300, 100, 100, 400, 200);
-        assertArrayEquals(new double[] {300, 100, 100}, back.pixelSquare(400, 200), 1e-9);
+        Portrait back = Portrait.fromPixels("@I1@", "media/a.jpg", 725, 225, 225, 900, 450);
+        assertArrayEquals(new double[] {725, 225, 175, 225}, back.pixelRect(900, 450), 1e-9);
+
+        // Hochformat 350 × 1000: die Breite begrenzt, größtmögliche Höhe = 350 / (35/45) = 450.
+        assertEquals(450, Portrait.maxHeight(350, 1000), 1e-9);
+        assertArrayEquals(new double[] {0, 275, 350, 450},
+                new Portrait("@I1@", "media/a.jpg", 0.5, 0.5, 1).pixelRect(350, 1000), 1e-9);
     }
 
     @Test
@@ -74,6 +80,18 @@ class PortraitTest {
         data.removeImage("media/a.jpg");
         assertNull(data.getPortrait("@I1@"));
         assertTrue(data.isEmpty());
+    }
+
+    @Test
+    void settingPortraitLinksPersonToImage() {
+        ChronikData data = dataWithImage();
+        data.setPortrait(new Portrait("@I2@", "media/a.jpg", 0.5, 0.5, 0.3));
+
+        assertTrue(data.getImage("media/a.jpg").shows("@I2@"));
+        // vorhandene Markierung mit Stelle bleibt unverändert
+        data.setPortrait(new Portrait("@I1@", "media/a.jpg", 0.4, 0.3, 0.3));
+        assertEquals(List.of(new ImageTag("@I1@", 0.4, 0.3), ImageTag.withoutPosition("@I2@")),
+                data.getImage("media/a.jpg").tags());
     }
 
     // --- Format ------------------------------------------------------------------

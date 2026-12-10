@@ -50,8 +50,8 @@ public class PersonView extends BorderPane {
         /** Öffnet die Bilder zum Ansehen und Markieren, beginnend bei {@code index}. */
         void open(List<ChronikImage> images, int index);
 
-        /** Porträt der Person (bzw. Platzhalter) mit Klick- und Kontextmenü-Aktionen. */
-        Node portrait(Person person, double size);
+        /** Porträt der Person (bzw. Platzhalter) in der angegebenen Höhe, mit Klick- und Kontextmenü-Aktionen. */
+        Node portrait(Person person, double height);
 
         /** Legt einen Ausschnitt des Bildes als Porträt der Person fest (mit Zuschnitt-Dialog). */
         void usePortrait(Person person, ChronikImage image);
@@ -71,7 +71,8 @@ public class PersonView extends BorderPane {
     private final Button olderSiblingButton = navButton("Geschwister");
     private final Button youngerSiblingButton = navButton("Geschwister");
 
-    private static final double PORTRAIT_SIZE = 120;
+    /** Höhe des Porträts; Breite im Passbild-Format. */
+    private static final double PORTRAIT_HEIGHT = 140;
 
     private final ImageSupport images;
     private final ThumbnailStrip imageStrip;
@@ -102,7 +103,7 @@ public class PersonView extends BorderPane {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         setTop(navBar(motherButton, fatherButton, spacer, editButton));
-        setBottom(new VBox(imageStrip, navBar(childrenButton)));
+        setBottom(new VBox(navBar(childrenButton), imageStrip)); // Bilderleiste ganz unten
         setLeft(sideBar(olderSiblingButton, -90));
         setRight(sideBar(youngerSiblingButton, 90));
 
@@ -134,7 +135,7 @@ public class PersonView extends BorderPane {
         Label name = new Label(person.getFullName());
         name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
         Label lifespan = Styles.label(PersonFormat.lifespan(person), Styles.SECONDARY);
-        HBox header = new HBox(16, images.portrait(person, PORTRAIT_SIZE), new VBox(2, name, lifespan));
+        HBox header = new HBox(16, images.portrait(person, PORTRAIT_HEIGHT), new VBox(2, name, lifespan));
         header.setAlignment(Pos.CENTER_LEFT);
         items.add(header);
 

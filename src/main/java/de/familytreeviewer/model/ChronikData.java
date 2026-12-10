@@ -81,10 +81,17 @@ public final class ChronikData {
         return Collections.unmodifiableCollection(portraits.values());
     }
 
-    /** Setzt bzw. ersetzt das Porträt der Person. Das Bild muss zur Chronik gehören. */
+    /**
+     * Setzt bzw. ersetzt das Porträt der Person. Das Bild muss zur Chronik gehören; ist die
+     * Person noch nicht damit verknüpft, wird sie (ohne Stelle) verknüpft.
+     */
     public void setPortrait(Portrait portrait) {
-        if (getImage(portrait.file()) == null) {
+        ChronikImage image = getImage(portrait.file());
+        if (image == null) {
             throw new IllegalArgumentException("Bild nicht gefunden: " + portrait.file());
+        }
+        if (!image.shows(portrait.personId())) {
+            replaceImage(image.withTag(ImageTag.withoutPosition(portrait.personId())));
         }
         portraits.put(portrait.personId(), portrait);
     }

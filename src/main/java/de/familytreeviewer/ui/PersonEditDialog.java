@@ -1,10 +1,14 @@
 package de.familytreeviewer.ui;
 
+import de.familytreeviewer.model.ChronikImage;
 import de.familytreeviewer.model.Person;
 import de.familytreeviewer.model.PersonData;
+import de.familytreeviewer.model.Portrait;
 import de.familytreeviewer.model.Sex;
 import javafx.geometry.Insets;
 import javafx.geometry.VPos;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
@@ -14,9 +18,11 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
@@ -24,6 +30,7 @@ import javafx.util.StringConverter;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Dialog zum Bearbeiten aller Angaben einer Person.
@@ -36,9 +43,41 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
      *
      * @param data      die geänderten Angaben
      * @param newImages neu ausgewählte Bilder, die mit der Person verknüpft werden sollen
+     * @param portrait  geändertes Porträt, oder {@code null}, wenn es unverändert bleibt
      */
-    public record Result(PersonData data, List<File> newImages) {
+    public record Result(PersonData data, List<File> newImages, PortraitChange portrait) {
     }
+
+    /**
+     * Ein im Dialog gewähltes Porträt; wird erst mit „OK“ übernommen.
+     *
+     * @param portrait das neue Porträt, oder {@code null} zum Entfernen
+     * @param newImage Bild von der Festplatte (schon in die Arbeitskopie kopiert), das dafür
+     *                 zur Chronik hinzugefügt werden muss, oder {@code null}
+     */
+    public record PortraitChange(Portrait portrait, ChronikImage newImage) {
+    }
+
+    /** Vorschau und Auswahl des Porträts. */
+    public interface PortraitSupport {
+        /** Vorschau des Porträts in der angegebenen Höhe; bei {@code change == null} das gespeicherte Porträt. */
+        Node preview(PortraitChange change, double height);
+
+        /**
+         * Lässt ein Porträt wählen und zuschneiden.
+         *
+         * @param current die bisherige Auswahl im Dialog, oder {@code null}
+         * @return die neue Auswahl, oder leer bei Abbruch
+         */
+        Optional<PortraitChange> choose(Window owner, PortraitChange current);
+    }
+
+    /** Höhe des Porträts (etwa drei Zeilen); Breite im Passbild-Format. */
+    private static final double PORTRAIT_HEIGHT = 100;
+
+    private final PortraitSupport portraits;
+    private final StackPane portraitHolder = new StackPane();
+    private PortraitChange portraitChange;
 
     private final List<File> newImages = new ArrayList<>();
     private final Label newImagesLabel = new Label();
@@ -58,8 +97,12 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     private final List<TextArea> noteAreas = new ArrayList<>();
     private final PersonData original;
 
-    /** @param imageCount Anzahl der Bilder, mit denen die Person bereits verknüpft ist */
-    public PersonEditDialog(Window owner, Person person, int imageCount) {
+    /**
+     * @param imageCount Anzahl der Bilder, mit denen die Person bereits verknüpft ist
+     * @param portraits  Vorschau und Auswahl des Porträts
+     */
+    public PersonEditDialog(Window owner, Person person, int imageCount, PortraitSupport portraits) {
+        this.portraits = portraits;
         initOwner(owner);
         setTitle("Person bearbeiten");
         setHeaderText(person.getFullName());
@@ -110,9 +153,20 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.setHgap(12);
         grid.setVgap(10);
         grid.setPadding(new Insets(16));
+        // Spalten: Beschriftung | Feld | Feld | Porträt (nur in den ersten drei Zeilen, darunter
+        // reichen die Felder bis zum rechten Rand)
+        ColumnConstraints portraitColumn = new ColumnConstraints(PortraitView.width(PORTRAIT_HEIGHT));
         grid.getColumnConstraints().addAll(
                 new ColumnConstraints(90),
-                grow(), grow());
+                grow(), grow(), portraitColumn);
+
+        portraitHolder.setCursor(Cursor.HAND);
+        portraitHolder.setOnMouseClicked(e -> choosePortrait());
+        Tooltip.install(portraitHolder, new Tooltip("Porträt: klicken, um ein vorhandenes Bild der Chronik "
+                + "oder ein neues Foto von der Festplatte zu wählen"));
+        updatePortrait();
+        GridPane.setValignment(portraitHolder, VPos.TOP);
+        grid.add(portraitHolder, 3, 0, 1, 3);
 
         int row = 0;
         grid.add(label("Vorname"), 0, row);
@@ -123,20 +177,20 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.add(sex, 1, row++);
         grid.add(label("Geburt"), 0, row);
         grid.add(birthDate, 1, row);
-        grid.add(birthPlace, 2, row++);
+        grid.add(birthPlace, 2, row++, 2, 1);
         grid.add(label("Tod"), 0, row);
         grid.add(deceased, 1, row++);
         grid.add(deathDate, 1, row);
-        grid.add(deathPlace, 2, row++);
+        grid.add(deathPlace, 2, row++, 2, 1);
         grid.add(Styles.hint("Datum z. B.: 14.03.1920 · März 1920 · 1920 · ca. 1980 · vor 1900 · "
-                + "zwischen 1900 und 1910"), 1, row++, 2, 1);
+                + "zwischen 1900 und 1910"), 1, row++, 3, 1);
         grid.add(label("Beruf"), 0, row);
-        grid.add(occupation, 1, row++, 2, 1);
+        grid.add(occupation, 1, row++, 3, 1);
         grid.add(label("Familie"), 0, row);
         grid.add(noChildren, 1, row);
-        grid.add(noSiblings, 2, row++);
+        grid.add(noSiblings, 2, row++, 2, 1);
         grid.add(Styles.hint("Ankreuzen, wenn sicher bekannt ist, dass es keine gibt "
-                + "(statt „nicht erfasst“)."), 1, row++, 2, 1);
+                + "(statt „nicht erfasst“)."), 1, row++, 3, 1);
         Button addImages = new Button("Bild/er hinzufügen …");
         addImages.setOnAction(e -> {
             newImages.addAll(ChronikFileChooser.showImagesDialog(getDialogPane().getScene().getWindow()));
@@ -145,11 +199,11 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         updateNewImagesLabel(imageCount);
         newImagesLabel.setWrapText(true);
         grid.add(label("Bilder"), 0, row);
-        grid.add(new VBox(4, addImages, newImagesLabel), 1, row++, 2, 1);
+        grid.add(new VBox(4, addImages, newImagesLabel), 1, row++, 3, 1);
         Label notesLabel = label("Notizen");
         GridPane.setValignment(notesLabel, VPos.TOP);
         grid.add(notesLabel, 0, row);
-        grid.add(new VBox(8, notesBox, addNote), 1, row, 2, 1);
+        grid.add(new VBox(8, notesBox, addNote), 1, row, 3, 1);
 
         ScrollPane scroll = new ScrollPane(grid);
         scroll.setFitToWidth(true);
@@ -159,7 +213,20 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         setOnShown(e -> givenName.requestFocus());
-        setResultConverter(button -> button == ButtonType.OK ? new Result(collect(), List.copyOf(newImages)) : null);
+        setResultConverter(button -> button == ButtonType.OK
+                ? new Result(collect(), List.copyOf(newImages), portraitChange)
+                : null);
+    }
+
+    private void choosePortrait() {
+        portraits.choose(getDialogPane().getScene().getWindow(), portraitChange).ifPresent(change -> {
+            portraitChange = change;
+            updatePortrait();
+        });
+    }
+
+    private void updatePortrait() {
+        portraitHolder.getChildren().setAll(portraits.preview(portraitChange, PORTRAIT_HEIGHT));
     }
 
     private PersonData collect() {

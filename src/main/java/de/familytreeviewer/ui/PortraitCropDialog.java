@@ -23,20 +23,20 @@ import javafx.scene.shape.Shape;
 import javafx.stage.Window;
 
 /**
- * „Porträt zuschneiden“: ein quadratischer Ausschnitt wird mit der Maus verschoben
- * (ziehen oder ins Bild klicken) und mit dem Regler bzw. dem Mausrad vergrößert oder verkleinert.
- * Liefert das neue Porträt, oder nichts bei „Abbrechen“.
+ * „Porträt zuschneiden“: ein Ausschnitt im Passbild-Format ({@link Portrait#ASPECT}) wird mit
+ * der Maus verschoben (ziehen oder ins Bild klicken) und mit dem Regler bzw. dem Mausrad
+ * vergrößert oder verkleinert. Liefert das neue Porträt, oder nichts bei „Abbrechen“.
  */
 final class PortraitCropDialog extends Dialog<Portrait> {
 
     private static final double MAX_VIEW_WIDTH = 640;
     private static final double MAX_VIEW_HEIGHT = 480;
-    private static final double PREVIEW_SIZE = 120;
+    private static final double PREVIEW_HEIGHT = 150;
 
     private final Image image;
     private final double scale;
-    private final double minSide;
-    private final double maxSide;
+    private final double minHeight;
+    private final double maxHeight;
 
     private final Pane canvas = new Pane();
     private final Rectangle frame = new Rectangle();
@@ -44,10 +44,10 @@ final class PortraitCropDialog extends Dialog<Portrait> {
     private final Slider sizeSlider = new Slider();
     private Shape shade;
 
-    /** Ausschnitt in Pixeln des Bildes. */
+    /** Ausschnitt in Pixeln des Bildes; die Breite ergibt sich aus der Höhe. */
     private double left;
     private double top;
-    private double side;
+    private double height;
     private double dragOffsetX;
     private double dragOffsetY;
 
@@ -60,12 +60,12 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         double w = image.getWidth();
         double h = image.getHeight();
         this.scale = Math.min(1, Math.min(MAX_VIEW_WIDTH / w, MAX_VIEW_HEIGHT / h));
-        this.maxSide = Math.min(w, h);
-        this.minSide = Portrait.MIN_SIZE * maxSide;
-        double[] square = initial.pixelSquare(w, h);
-        left = square[0];
-        top = square[1];
-        side = square[2];
+        this.maxHeight = Portrait.maxHeight(w, h);
+        this.minHeight = Portrait.MIN_SIZE * maxHeight;
+        double[] rect = initial.pixelRect(w, h);
+        left = rect[0];
+        top = rect[1];
+        height = rect[3];
 
         initOwner(owner);
         setTitle("Porträt zuschneiden");
@@ -87,20 +87,21 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         canvas.setOnMouseDragged(this::onDrag);
         canvas.setOnScroll(this::onScroll);
 
+        double previewWidth = PortraitView.width(PREVIEW_HEIGHT);
         preview = new ImageView(image);
-        preview.setFitWidth(PREVIEW_SIZE);
-        preview.setFitHeight(PREVIEW_SIZE);
+        preview.setFitWidth(previewWidth);
+        preview.setFitHeight(PREVIEW_HEIGHT);
         preview.setSmooth(true);
         StackPane previewFrame = new StackPane(preview);
-        previewFrame.setMaxSize(PREVIEW_SIZE, PREVIEW_SIZE);
+        previewFrame.setMaxSize(previewWidth, PREVIEW_HEIGHT);
         Styles.style(previewFrame, "portrait");
 
-        sizeSlider.setMin(minSide);
-        sizeSlider.setMax(maxSide);
-        sizeSlider.setValue(side);
-        sizeSlider.setPrefWidth(PREVIEW_SIZE);
+        sizeSlider.setMin(minHeight);
+        sizeSlider.setMax(maxHeight);
+        sizeSlider.setValue(height);
+        sizeSlider.setPrefWidth(140);
         sizeSlider.valueProperty().addListener((obs, old, value) -> {
-            if (value.doubleValue() != side) {
+            if (value.doubleValue() != height) {
                 resize(value.doubleValue());
             }
         });
@@ -109,7 +110,7 @@ final class PortraitCropDialog extends Dialog<Portrait> {
                 new Label("Größe des Ausschnitts:"), sizeSlider,
                 Styles.hint("Ausschnitt mit der Maus verschieben oder ins Bild klicken. "
                         + "Größe auch mit dem Mausrad ändern."));
-        panel.setPrefWidth(PREVIEW_SIZE + 40);
+        panel.setPrefWidth(160);
         HBox content = new HBox(16, canvas, panel);
         content.setAlignment(Pos.TOP_LEFT);
         content.setPadding(new Insets(12));
@@ -117,9 +118,13 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         getDialogPane().setContent(content);
         getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         setResultConverter(button -> button == ButtonType.OK
-                ? Portrait.fromPixels(initial.personId(), initial.file(), left, top, side, w, h)
+                ? Portrait.fromPixels(initial.personId(), initial.file(), left, top, height, w, h)
                 : null);
         update();
+    }
+
+    private double width() {
+        return height * Portrait.ASPECT;
     }
 
     // --- Maus -------------------------------------------------------------------
@@ -127,9 +132,9 @@ final class PortraitCropDialog extends Dialog<Portrait> {
     private void onPress(MouseEvent e) {
         double x = e.getX() / scale;
         double y = e.getY() / scale;
-        if (x < left || x > left + side || y < top || y > top + side) {
+        if (x < left || x > left + width() || y < top || y > top + height) {
             // Klick außerhalb: Ausschnitt dorthin legen und gleich weiterziehen lassen
-            moveTo(x - side / 2, y - side / 2);
+            moveTo(x - width() / 2, y - height / 2);
         }
         dragOffsetX = x - left;
         dragOffsetY = y - top;
@@ -141,7 +146,7 @@ final class PortraitCropDialog extends Dialog<Portrait> {
 
     private void onScroll(ScrollEvent e) {
         if (e.getDeltaY() != 0) {
-            resize(side * (e.getDeltaY() > 0 ? 1.1 : 1 / 1.1));
+            resize(height * (e.getDeltaY() > 0 ? 1.1 : 1 / 1.1));
         }
     }
 
@@ -154,32 +159,33 @@ final class PortraitCropDialog extends Dialog<Portrait> {
     }
 
     /** Ändert die Größe; der Mittelpunkt bleibt (soweit möglich) erhalten. */
-    private void resize(double newSide) {
-        double clamped = Math.max(minSide, Math.min(maxSide, newSide));
-        left += (side - clamped) / 2;
-        top += (side - clamped) / 2;
-        side = clamped;
+    private void resize(double newHeight) {
+        double clamped = Math.max(minHeight, Math.min(maxHeight, newHeight));
+        left += (height - clamped) * Portrait.ASPECT / 2;
+        top += (height - clamped) / 2;
+        height = clamped;
         update();
     }
 
     /** Hält den Ausschnitt im Bild und zeichnet Rahmen, Abdunklung und Vorschau neu. */
     private void update() {
-        left = Math.max(0, Math.min(image.getWidth() - side, left));
-        top = Math.max(0, Math.min(image.getHeight() - side, top));
-        sizeSlider.setValue(side);
+        double width = width();
+        left = Math.max(0, Math.min(image.getWidth() - width, left));
+        top = Math.max(0, Math.min(image.getHeight() - height, top));
+        sizeSlider.setValue(height);
 
         frame.setX(left * scale);
         frame.setY(top * scale);
-        frame.setWidth(side * scale);
-        frame.setHeight(side * scale);
+        frame.setWidth(width * scale);
+        frame.setHeight(height * scale);
 
         canvas.getChildren().remove(shade);
         shade = Shape.subtract(new Rectangle(image.getWidth() * scale, image.getHeight() * scale),
-                new Rectangle(left * scale, top * scale, side * scale, side * scale));
+                new Rectangle(left * scale, top * scale, width * scale, height * scale));
         shade.setFill(Color.rgb(0, 0, 0, 0.5));
         shade.setMouseTransparent(true);
         canvas.getChildren().add(1, shade);
 
-        preview.setViewport(new Rectangle2D(left, top, side, side));
+        preview.setViewport(new Rectangle2D(left, top, width, height));
     }
 }

@@ -25,6 +25,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiPredicate;
@@ -172,7 +173,7 @@ public class MainWindow {
 
     private void edit(Person person) {
         int imageCount = images.imagesOf(person).size();
-        new PersonEditDialog(stage, person, imageCount).showAndWait().ifPresent(result -> {
+        new PersonEditDialog(stage, person, imageCount, images.portraitSupport(person)).showAndWait().ifPresent(result -> {
             Set<Conflict.Type> removeLinks = EnumSet.noneOf(Conflict.Type.class);
             Optional<PersonData> data = resolveConflicts(person, result.data(), removeLinks);
             if (data.isEmpty()) {
@@ -182,14 +183,27 @@ public class MainWindow {
             if (newImages == null) {
                 return; // Fehler beim Kopieren der Bilder: nichts ändern
             }
-            Consumer<ChronikData> addImages = newImages.isEmpty() ? null : d -> newImages.forEach(d::addImage);
-            if (tree.updatePerson(person, data.get(), removeLinks, addImages)) {
+            Consumer<ChronikData> imageEdit = newImages.isEmpty() ? null : d -> newImages.forEach(d::addImage);
+            if (portraitChanged(person, result.portrait())) {
+                Consumer<ChronikData> portraitEdit = ImageActions.portraitEdit(person, result.portrait());
+                imageEdit = imageEdit == null ? portraitEdit : imageEdit.andThen(portraitEdit);
+            }
+            if (tree.updatePerson(person, data.get(), removeLinks, imageEdit)) {
                 afterChange(person);
             }
             if (!newImages.isEmpty()) {
                 images.open(newImages, 0); // Stelle der Person auf den neuen Bildern markieren
             }
         });
+    }
+
+    /** {@code true}, wenn die Auswahl im Dialog das gespeicherte Porträt tatsächlich ändert. */
+    private boolean portraitChanged(Person person, PersonEditDialog.PortraitChange change) {
+        if (change == null) {
+            return false;
+        }
+        return !Objects.equals(change.portrait(), tree.getChronikData().getPortrait(person.getId()))
+                || change.newImage() != null;
     }
 
     /**
