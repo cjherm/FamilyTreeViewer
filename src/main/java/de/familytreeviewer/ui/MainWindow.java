@@ -52,6 +52,7 @@ public class MainWindow {
     private final PersonView personView;
     private final SplitPane split;
     private double dividerPosition = 0.3;
+    private CalendarWindow calendar;
 
     private MenuItem saveItem;
     private MenuItem undoItem;
@@ -125,7 +126,8 @@ public class MainWindow {
         personListItem.setOnAction(e -> setPersonListVisible(personListItem.isSelected()));
         Menu view = new Menu("Ansicht");
         view.getItems().addAll(personListItem, new SeparatorMenuItem(),
-                item("Alle Bilder …", null, images::showGallery));
+                item("Alle Bilder …", null, images::showGallery),
+                item("Kalender …", null, this::showCalendar));
 
         return new MenuBar(chronik, edit, view);
     }
@@ -155,6 +157,20 @@ public class MainWindow {
         if (new SettingsDialog(stage).showAndWait().orElse(false)) {
             tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
             updateTitle();
+        }
+    }
+
+    /** Öffnet den Kalender, oder holt ihn nach vorn, wenn er schon offen ist. */
+    private void showCalendar() {
+        if (calendar == null || !calendar.isShowing()) {
+            calendar = new CalendarWindow(stage, personList::getPersons, images, personList::select);
+        }
+        calendar.show();
+    }
+
+    private void refreshCalendar() {
+        if (calendar != null && calendar.isShowing()) {
+            calendar.refresh();
         }
     }
 
@@ -257,6 +273,7 @@ public class MainWindow {
         } else {
             personView.refresh();
         }
+        refreshCalendar();
         updateTitle();
     }
 
@@ -264,6 +281,7 @@ public class MainWindow {
     private void afterImageChange() {
         writeWorkingCopy();
         personView.refresh();
+        refreshCalendar();
         updateTitle();
     }
 

@@ -22,6 +22,8 @@
     -ftv-popup-border: #6e6e6e;
     -ftv-portrait-background: #3a3a3a;
     -ftv-birthday: #f2b661;
+    -ftv-calendar-empty: #262626;
+    -ftv-calendar-hover: #3a4352;
 }
 
 /* Modenas Link-Blau ist auf dunklem Grund zu dunkel. */

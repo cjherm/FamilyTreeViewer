@@ -107,6 +107,14 @@ final class ImageActions implements PersonView.ImageSupport {
         return view;
     }
 
+    /** Porträt nur zum Ansehen (ohne Klick und Kontextmenü), z. B. im Kalender. */
+    Node plainPortrait(Person person, double height) {
+        ChronikData data = tree.getChronikData();
+        Portrait portrait = data.getPortrait(person.getId());
+        ChronikImage image = portrait == null ? null : data.getImage(portrait.file());
+        return new PortraitView(image == null ? null : cache.portraitSource(image), portrait, height);
+    }
+
     @Override
     public void usePortrait(Person person, ChronikImage image) {
         choosePortrait(owner, person.getId(), image);

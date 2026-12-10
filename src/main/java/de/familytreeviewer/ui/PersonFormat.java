@@ -1,6 +1,7 @@
 package de.familytreeviewer.ui;
 
 import de.familytreeviewer.model.Age;
+import de.familytreeviewer.model.Anniversary;
 import de.familytreeviewer.model.FamilyTree;
 import de.familytreeviewer.model.Person;
 import de.familytreeviewer.model.Sex;
@@ -47,6 +48,27 @@ final class PersonFormat {
             case 1 -> "Hat morgen Geburtstag!";
             default -> "Hat in " + daysUntil + " Tagen Geburtstag!";
         };
+    }
+
+    /** Vorname und Initial des Nachnamens, z. B. „Peter M.“. */
+    static String shortName(Person person) {
+        String given = person.getGivenName().trim();
+        String surname = person.getSurname().trim();
+        if (surname.isEmpty()) {
+            return given.isEmpty() ? person.getFullName() : given;
+        }
+        if (given.isEmpty()) {
+            return surname;
+        }
+        return given + " " + surname.charAt(0) + ".";
+    }
+
+    /** Kalendereintrag, z. B. „Peter M. (23ter)“ oder „† Heinrich M. (31ter Todestag)“. */
+    static String anniversary(Anniversary a) {
+        String name = shortName(a.person());
+        return a.type() == Anniversary.Type.BIRTH
+                ? name + " (" + a.count() + "ter)"
+                : "† " + name + " (" + a.count() + "ter Todestag)";
     }
 
     private static String years(int n) {

@@ -122,7 +122,7 @@ public record Age(Integer min, Integer max, boolean approx, boolean deceased) {
      * Frühester und spätester möglicher Tag eines GEDCOM-Datums; {@code null} = offen
      * (z. B. bei „vor 1920“ gibt es keinen frühesten Tag).
      */
-    private record Span(LocalDate earliest, LocalDate latest, boolean approx) {
+    record Span(LocalDate earliest, LocalDate latest, boolean approx) {
 
         static Span exact(LocalDate day) {
             return new Span(day, day, false);

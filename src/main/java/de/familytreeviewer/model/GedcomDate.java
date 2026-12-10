@@ -1,5 +1,6 @@
 package de.familytreeviewer.model;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
@@ -12,6 +13,19 @@ public final class GedcomDate {
             "ABT", "CAL", "EST", "BEF", "AFT", "FROM", "TO", "BET", "INT");
 
     private GedcomDate() {
+    }
+
+    /**
+     * Der Tag eines GEDCOM-Datums, wenn er genau bekannt ist (z. B. {@code 14 MAR 1920});
+     * {@code null} bei ungenauen Angaben wie {@code 1920}, {@code MAR 1920}, {@code ABT …},
+     * {@code BEF …} oder Zeiträumen.
+     */
+    public static LocalDate exactDay(String gedcomDate) {
+        Age.Span span = Age.Span.parse(gedcomDate);
+        if (span == null || span.approx() || span.earliest() == null || !span.earliest().equals(span.latest())) {
+            return null;
+        }
+        return span.earliest();
     }
 
     /**
