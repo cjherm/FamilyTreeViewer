@@ -45,11 +45,18 @@ import java.util.function.Supplier;
  * <ul>
  *   <li>Klick ins Bild: Person für diese Stelle wählen.</li>
  *   <li>Markierung ziehen: Stelle verschieben.</li>
- *   <li>Klick auf eine Markierung: andere Person wählen, entfernen oder zur Person springen.</li>
+ *   <li>Klick auf eine Markierung: andere Person wählen, als Porträt verwenden, entfernen oder
+ *       zur Person springen.</li>
  * </ul>
  * Jede Änderung ist ein eigener Rückgängig-Schritt. Bei mehreren Bildern kann geblättert werden.
  */
 public class ImageTagWindow {
+
+    /** Legt einen Ausschnitt des Bildes als Porträt der Person fest (mit Zuschnitt-Dialog). */
+    @FunctionalInterface
+    interface PortraitChooser {
+        void choose(Window owner, String personId, ChronikImage image);
+    }
 
     private static final double MAX_UPSCALE = 3;
 
@@ -58,6 +65,7 @@ public class ImageTagWindow {
     private final ImageCache cache;
     private final Supplier<List<Person>> persons;
     private final Runnable onChanged;
+    private final PortraitChooser portraitChooser;
     private final List<String> files;
     private int index;
 
@@ -79,13 +87,15 @@ public class ImageTagWindow {
      * @param index     das zuerst angezeigte Bild
      * @param persons   Personen für die Auswahlliste (sortiert)
      * @param onChanged wird nach jeder Änderung aufgerufen
+     * @param portraitChooser für „Als Porträt verwenden …“ im Menü einer Markierung
      */
     ImageTagWindow(Window owner, FamilyTree tree, ImageCache cache, List<ChronikImage> images, int index,
-                   Supplier<List<Person>> persons, Runnable onChanged) {
+                   Supplier<List<Person>> persons, Runnable onChanged, PortraitChooser portraitChooser) {
         this.tree = tree;
         this.cache = cache;
         this.persons = persons;
         this.onChanged = onChanged;
+        this.portraitChooser = portraitChooser;
         this.files = new ArrayList<>(images.stream().map(ChronikImage::file).toList());
         this.index = index;
 
@@ -247,7 +257,7 @@ public class ImageTagWindow {
         }
     }
 
-    /** Menü einer Markierung: andere Person wählen, entfernen, zur Person springen. */
+    /** Menü einer Markierung: andere Person wählen, als Porträt verwenden, entfernen, zur Person springen. */
     private ContextMenu tagMenu(ImageTag tag) {
         MenuItem change = new MenuItem("Andere Person wählen …");
         change.setOnAction(e -> {
@@ -255,12 +265,18 @@ public class ImageTagWindow {
             PersonPicker.show(imageView, bounds.getX(), bounds.getY(), "Wer ist hier zu sehen?", persons.get(),
                     p -> setTag(new ImageTag(p.getId(), tag.x(), tag.y()), tag));
         });
+        MenuItem portrait = new MenuItem("Als Porträt verwenden …");
+        portrait.setDisable(tree.getPerson(tag.personId()) == null);
+        portrait.setOnAction(e -> {
+            commitTitle();
+            portraitChooser.choose(stage, tag.personId(), current());
+        });
         MenuItem remove = new MenuItem("Markierung entfernen");
         remove.setOnAction(e -> removeTag(tag));
         MenuItem jump = new MenuItem("Zu „" + personName(tag.personId()) + "“ springen");
         jump.setDisable(tree.getPerson(tag.personId()) == null);
         jump.setOnAction(e -> jumpTo(tree.getPerson(tag.personId())));
-        return new ContextMenu(change, remove, jump);
+        return new ContextMenu(change, portrait, remove, jump);
     }
 
     /** Liste der markierten Personen mit Entfernen-Knopf. */
@@ -344,7 +360,7 @@ public class ImageTagWindow {
         ButtonType removeButton = Dialogs.button("Entfernen", ButtonBar.ButtonData.YES);
         ButtonType result = Dialogs.ask(stage, Alert.AlertType.CONFIRMATION, "Bild entfernen",
                 "Bild aus der Chronik entfernen?",
-                "Das Bild und alle seine Markierungen werden aus der Chronik entfernt. "
+                "Das Bild, alle seine Markierungen und die Porträts daraus werden aus der Chronik entfernt. "
                         + "Das lässt sich mit „Rückgängig“ wieder herstellen.",
                 removeButton, Dialogs.cancelButton());
         if (result != removeButton) {

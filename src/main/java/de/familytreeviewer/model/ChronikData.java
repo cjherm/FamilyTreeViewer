@@ -1,26 +1,35 @@
 package de.familytreeviewer.model;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
  * Zusätzliche Angaben einer Chronik, die GEDCOM nicht abbilden kann
- * (gespeichert in {@code chronik.xml}): Bilder mit ihren Personen-Markierungen.
+ * (gespeichert in {@code chronik.xml}): Bilder mit ihren Personen-Markierungen und
+ * Porträts (höchstens eines pro Person, immer ein Ausschnitt aus einem der Bilder).
  * Personen werden über ihre GEDCOM-Kennung (z. B. {@code @I3@}) verknüpft.
  */
 public final class ChronikData {
 
-    /** Aktuelle Version des XML-Formats. */
-    public static final int FORMAT_VERSION = 1;
+    /** Höchste Version des XML-Formats, die gelesen werden kann. */
+    public static final int FORMAT_VERSION = 2;
+    /** Version für Chroniken ohne Porträts; damit bleiben sie mit älteren Programmversionen lesbar. */
+    public static final int FORMAT_VERSION_WITHOUT_PORTRAITS = 1;
 
     private final List<ChronikImage> images = new ArrayList<>();
+    private final Map<String, Portrait> portraits = new LinkedHashMap<>();
 
     /** {@code true}, wenn es keine zusätzlichen Angaben gibt. */
     public boolean isEmpty() {
-        return images.isEmpty();
+        return images.isEmpty() && portraits.isEmpty();
     }
+
+    // --- Bilder ----------------------------------------------------------------
 
     /** Alle Bilder in der Reihenfolge, in der sie hinzugefügt wurden. */
     public List<ChronikImage> getImages() {
@@ -55,18 +64,46 @@ public final class ChronikData {
         throw new IllegalArgumentException("Bild nicht gefunden: " + image.file());
     }
 
+    /** Entfernt das Bild und alle Porträts, die einen Ausschnitt daraus zeigen. */
     public void removeImage(String file) {
         images.removeIf(i -> i.file().equals(file));
+        portraits.values().removeIf(p -> p.file().equals(file));
     }
+
+    // --- Porträts ----------------------------------------------------------------
+
+    /** Porträt der Person, oder {@code null}. */
+    public Portrait getPortrait(String personId) {
+        return portraits.get(personId);
+    }
+
+    public Collection<Portrait> getPortraits() {
+        return Collections.unmodifiableCollection(portraits.values());
+    }
+
+    /** Setzt bzw. ersetzt das Porträt der Person. Das Bild muss zur Chronik gehören. */
+    public void setPortrait(Portrait portrait) {
+        if (getImage(portrait.file()) == null) {
+            throw new IllegalArgumentException("Bild nicht gefunden: " + portrait.file());
+        }
+        portraits.put(portrait.personId(), portrait);
+    }
+
+    public void removePortrait(String personId) {
+        portraits.remove(personId);
+    }
+
+    // --- Gesamtzustand -----------------------------------------------------------
 
     public void clear() {
         images.clear();
+        portraits.clear();
     }
 
     /** Kopie des aktuellen Stands (für Rückgängig). */
     ChronikData copy() {
         ChronikData copy = new ChronikData();
-        copy.images.addAll(images);
+        copy.restoreFrom(this);
         return copy;
     }
 
@@ -74,15 +111,17 @@ public final class ChronikData {
     void restoreFrom(ChronikData other) {
         images.clear();
         images.addAll(other.images);
+        portraits.clear();
+        portraits.putAll(other.portraits);
     }
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof ChronikData other && images.equals(other.images);
+        return o instanceof ChronikData other && images.equals(other.images) && portraits.equals(other.portraits);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(images);
+        return Objects.hash(images, portraits);
     }
 }

@@ -49,6 +49,12 @@ public class PersonView extends BorderPane {
 
         /** Öffnet die Bilder zum Ansehen und Markieren, beginnend bei {@code index}. */
         void open(List<ChronikImage> images, int index);
+
+        /** Porträt der Person (bzw. Platzhalter) mit Klick- und Kontextmenü-Aktionen. */
+        Node portrait(Person person, double size);
+
+        /** Legt einen Ausschnitt des Bildes als Porträt der Person fest (mit Zuschnitt-Dialog). */
+        void usePortrait(Person person, ChronikImage image);
     }
 
     private static final double NAV_BUTTON_WIDTH = 110;
@@ -65,16 +71,20 @@ public class PersonView extends BorderPane {
     private final Button olderSiblingButton = navButton("Geschwister");
     private final Button youngerSiblingButton = navButton("Geschwister");
 
+    private static final double PORTRAIT_SIZE = 120;
+
+    private final ImageSupport images;
     private final ThumbnailStrip imageStrip;
     private Person person;
 
     /**
      * @param navigator wird aufgerufen, wenn zu einem Angehörigen gesprungen werden soll
      * @param onEdit    wird mit der angezeigten Person aufgerufen, wenn „Bearbeiten“ geklickt wird
-     * @param images    Bilder für die Vorschauleiste unten
+     * @param images    Porträt oben und Bilder für die Vorschauleiste unten
      */
     public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, ImageSupport images) {
         this.navigator = navigator;
+        this.images = images;
         this.imageStrip = new ThumbnailStrip(images);
 
         content.setPadding(new Insets(24));
@@ -124,7 +134,9 @@ public class PersonView extends BorderPane {
         Label name = new Label(person.getFullName());
         name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
         Label lifespan = Styles.label(PersonFormat.lifespan(person), Styles.SECONDARY);
-        items.add(new VBox(2, name, lifespan));
+        HBox header = new HBox(16, images.portrait(person, PORTRAIT_SIZE), new VBox(2, name, lifespan));
+        header.setAlignment(Pos.CENTER_LEFT);
+        items.add(header);
 
         items.add(section("Lebensdaten", personalData(person)));
         items.add(section("Eltern", parents(person)));

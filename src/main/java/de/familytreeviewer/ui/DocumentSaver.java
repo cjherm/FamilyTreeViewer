@@ -141,7 +141,7 @@ final class DocumentSaver {
         ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING,
                 "Zusätzliche Informationen gehen verloren", "Als GEDCOM speichern?",
                 "Eine GEDCOM-Datei enthält nur den Stammbaum. Zusätzliche Informationen der "
-                        + "Chronik, z. B. Bilder und Markierungen" + images + ", gehen dabei verloren.\n\n"
+                        + "Chronik, z. B. Bilder, Markierungen und Porträts" + images + ", gehen dabei verloren.\n\n"
                         + "Um alles zu behalten, als Chronik (*.chronik) speichern.",
                 gedcomButton, chronikButton, Dialogs.cancelButton());
         if (result == gedcomButton) {

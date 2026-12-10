@@ -14,7 +14,10 @@ import java.util.Map;
 final class ImageCache {
 
     private final ChronikDocument document;
+    private static final double PORTRAIT_SOURCE_SIZE = 1600;
+
     private final Map<String, Image> thumbnails = new HashMap<>();
+    private final Map<String, Image> portraitSources = new HashMap<>();
 
     ImageCache(ChronikDocument document) {
         this.document = document;
@@ -24,6 +27,15 @@ final class ImageCache {
     Image thumbnail(ChronikImage image, double height) {
         return thumbnails.computeIfAbsent(image.file() + "@" + height,
                 key -> new Image(uri(image), 0, height, true, true, true));
+    }
+
+    /**
+     * Bild in mittlerer Auflösung als Quelle für Porträt-Ausschnitte (zwischengespeichert,
+     * wird im Hintergrund geladen). Hoch genug, damit auch kleine Ausschnitte scharf bleiben.
+     */
+    Image portraitSource(ChronikImage image) {
+        return portraitSources.computeIfAbsent(image.file(),
+                key -> new Image(uri(image), PORTRAIT_SOURCE_SIZE, PORTRAIT_SOURCE_SIZE, true, true, true));
     }
 
     /** Bild in voller Größe (nicht zwischengespeichert). */

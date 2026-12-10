@@ -5,9 +5,12 @@ import de.familytreeviewer.model.Person;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -47,7 +50,7 @@ final class ThumbnailStrip extends VBox {
         HBox thumbs = new HBox(8);
         thumbs.setAlignment(Pos.CENTER_LEFT);
         for (int i = 0; i < list.size(); i++) {
-            thumbs.getChildren().add(thumbnail(list, i));
+            thumbs.getChildren().add(thumbnail(person, list, i));
         }
         ScrollPane scroll = new ScrollPane(thumbs);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -57,7 +60,7 @@ final class ThumbnailStrip extends VBox {
         getChildren().add(scroll);
     }
 
-    private StackPane thumbnail(List<ChronikImage> list, int index) {
+    private StackPane thumbnail(Person person, List<ChronikImage> list, int index) {
         ChronikImage image = list.get(index);
         ImageView view = new ImageView(images.thumbnail(image, THUMB_HEIGHT));
         view.setFitHeight(THUMB_HEIGHT);
@@ -67,8 +70,16 @@ final class ThumbnailStrip extends VBox {
         Styles.style(frame, "thumbnail-frame");
         frame.setCursor(Cursor.HAND);
         Tooltip.install(frame, new Tooltip((image.title() != null ? image.title() : "ohne Titel")
-                + "\nKlicken zum Ansehen und Markieren"));
-        frame.setOnMouseClicked(e -> images.open(list, index));
+                + "\nKlicken zum Ansehen und Markieren\nRechtsklick: als Porträt verwenden"));
+        frame.setOnMouseClicked(e -> {
+            if (e.getButton() == MouseButton.PRIMARY) {
+                images.open(list, index);
+            }
+        });
+        MenuItem portrait = new MenuItem("Als Porträt verwenden …");
+        portrait.setOnAction(e -> images.usePortrait(person, image));
+        ContextMenu menu = new ContextMenu(portrait);
+        frame.setOnContextMenuRequested(e -> menu.show(frame, e.getScreenX(), e.getScreenY()));
         return frame;
     }
 }

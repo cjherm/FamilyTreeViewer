@@ -1,11 +1,19 @@
 package de.familytreeviewer.ui;
 
+import de.familytreeviewer.model.ChronikData;
 import de.familytreeviewer.model.ChronikDocument;
 import de.familytreeviewer.model.ChronikImage;
 import de.familytreeviewer.model.FamilyTree;
 import de.familytreeviewer.model.ImageTag;
 import de.familytreeviewer.model.Person;
+import de.familytreeviewer.model.Portrait;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
+import javafx.scene.input.MouseButton;
 import javafx.stage.Window;
 
 import java.io.File;
@@ -16,10 +24,15 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Bilder einer geöffneten Datei: hinzufügen, ansehen und markieren, Übersicht aller Bilder.
- * Liefert außerdem die Vorschaubilder für die Personenansicht.
+ * Bilder einer geöffneten Datei: hinzufügen, ansehen und markieren, Übersicht aller Bilder,
+ * Porträts festlegen. Liefert außerdem Vorschaubilder und Porträt für die Personenansicht.
  */
 final class ImageActions implements PersonView.ImageSupport {
+
+    /** Vorgabe-Ausschnitt um eine markierte Stelle (meist ein Gesicht), relativ zur kürzeren Bildseite. */
+    private static final double TAGGED_PORTRAIT_SIZE = 0.35;
+    /** Vorgabe-Ausschnitt ohne markierte Stelle: großer Teil der Bildmitte. */
+    private static final double UNTAGGED_PORTRAIT_SIZE = 0.8;
 
     private final Window owner;
     private final ChronikDocument file;
@@ -60,6 +73,90 @@ final class ImageActions implements PersonView.ImageSupport {
     @Override
     public void open(List<ChronikImage> images, int index) {
         jump(openImages(owner, images, index));
+    }
+
+    // --- Porträt -----------------------------------------------------------------------
+
+    @Override
+    public Node portrait(Person person, double size) {
+        ChronikData data = tree.getChronikData();
+        Portrait portrait = data.getPortrait(person.getId());
+        ChronikImage image = portrait == null ? null : data.getImage(portrait.file());
+        PortraitView view = new PortraitView(image == null ? null : cache.portraitSource(image), portrait, size);
+        if (image == null) {
+            Tooltip.install(view, new Tooltip("Noch kein Porträt.\nRechtsklick auf ein Bild unten: "
+                    + "„Als Porträt verwenden …“"));
+            return view;
+        }
+        view.setCursor(Cursor.HAND);
+        Tooltip.install(view, new Tooltip("Klicken, um das Bild zu öffnen\nRechtsklick für weitere Möglichkeiten"));
+        view.setOnMouseClicked(e -> {
+            if (e.getButton() == MouseButton.PRIMARY) {
+                List<ChronikImage> images = imagesOf(person);
+                int index = images.indexOf(image);
+                open(index >= 0 ? images : List.of(image), Math.max(0, index));
+            }
+        });
+        MenuItem change = new MenuItem("Ausschnitt ändern …");
+        change.setOnAction(e -> choosePortrait(owner, person.getId(), image));
+        MenuItem remove = new MenuItem("Porträt entfernen");
+        remove.setOnAction(e -> removePortrait(person.getId()));
+        ContextMenu menu = new ContextMenu(change, remove);
+        view.setOnContextMenuRequested(e -> menu.show(view, e.getScreenX(), e.getScreenY()));
+        return view;
+    }
+
+    @Override
+    public void usePortrait(Person person, ChronikImage image) {
+        choosePortrait(owner, person.getId(), image);
+    }
+
+    /**
+     * Öffnet den Zuschnitt-Dialog und legt das Ergebnis als Porträt fest. Ist die Person noch
+     * nicht mit dem Bild verknüpft, wird sie im selben Rückgängig-Schritt verknüpft.
+     * <p>
+     * Ausgangsausschnitt: das bisherige Porträt, wenn es aus demselben Bild stammt, sonst um die
+     * markierte Stelle der Person zentriert, sonst die Bildmitte.
+     */
+    private void choosePortrait(Window window, String personId, ChronikImage image) {
+        Image full = cache.full(image);
+        if (full.isError() || full.getWidth() <= 0) {
+            Exception cause = full.getException() != null ? full.getException()
+                    : new IOException("Das Bild konnte nicht geladen werden.");
+            Dialogs.error(window, "Porträt", "Das Bild konnte nicht geladen werden.", cause);
+            return;
+        }
+        Portrait existing = tree.getChronikData().getPortrait(personId);
+        Portrait initial;
+        if (existing != null && existing.file().equals(image.file())) {
+            initial = existing;
+        } else {
+            initial = image.tags().stream()
+                    .filter(t -> t.personId().equals(personId) && t.isPositioned())
+                    .findFirst()
+                    .map(t -> new Portrait(personId, image.file(), t.x(), t.y(), TAGGED_PORTRAIT_SIZE))
+                    .orElse(new Portrait(personId, image.file(), 0.5, 0.5, UNTAGGED_PORTRAIT_SIZE));
+        }
+        String name = PersonFormat.name(tree, personId);
+        new PortraitCropDialog(window, name, full, initial).showAndWait().ifPresent(portrait -> {
+            boolean changed = tree.editImages("Porträt von „" + name + "“ festlegen", d -> {
+                ChronikImage current = d.getImage(image.file());
+                if (!current.shows(personId)) {
+                    d.replaceImage(current.withTag(ImageTag.withoutPosition(personId)));
+                }
+                d.setPortrait(portrait);
+            });
+            if (changed) {
+                onChanged.run();
+            }
+        });
+    }
+
+    private void removePortrait(String personId) {
+        String name = PersonFormat.name(tree, personId);
+        if (tree.editImages("Porträt von „" + name + "“ entfernen", d -> d.removePortrait(personId))) {
+            onChanged.run();
+        }
     }
 
     // --- Menü ------------------------------------------------------------------------
@@ -110,7 +207,8 @@ final class ImageActions implements PersonView.ImageSupport {
      * @return Person, zu der gesprungen werden soll, oder {@code null}
      */
     private Person openImages(Window window, List<ChronikImage> images, int index) {
-        return new ImageTagWindow(window, tree, cache, images, index, persons, onChanged).showAndWait();
+        return new ImageTagWindow(window, tree, cache, images, index, persons, onChanged, this::choosePortrait)
+                .showAndWait();
     }
 
     /** @return die neuen Bilder (ohne Markierungen), oder {@code null} bei einem Fehler */

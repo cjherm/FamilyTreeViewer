@@ -3,6 +3,7 @@ package de.familytreeviewer.chronik;
 import de.familytreeviewer.model.ChronikData;
 import de.familytreeviewer.model.ChronikImage;
 import de.familytreeviewer.model.ImageTag;
+import de.familytreeviewer.model.Portrait;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -39,8 +40,13 @@ import java.util.Locale;
  *       <tag person="@I2@"/>                          <!-- verknüpft, ohne Stelle -->
  *     </image>
  *   </images>
+ *   <portraits>                                       <!-- ab Formatversion 2 -->
+ *     <portrait person="@I1@" image="media/3f2a.jpg" x="0.4213" y="0.3102" size="0.2500"/>
+ *   </portraits>
  * </chronik>
  * }</pre>
+ * Version 2 wird nur geschrieben, wenn es Porträts gibt; Chroniken ohne Porträts bleiben
+ * Version 1 und damit für ältere Programmversionen lesbar.
  */
 public final class ChronikXml {
 
@@ -89,6 +95,17 @@ public final class ChronikXml {
             String title = image.getAttribute("title");
             data.addImage(new ChronikImage(file, title.isEmpty() ? null : title, tags));
         }
+        for (Element portrait : elements(root, "portraits", "portrait")) {
+            String person = portrait.getAttribute("person");
+            String file = portrait.getAttribute("image");
+            Double x = parseCoordinate(portrait.getAttribute("x"));
+            Double y = parseCoordinate(portrait.getAttribute("y"));
+            Double size = parseCoordinate(portrait.getAttribute("size"));
+            // Unvollständige Einträge und Porträts zu fehlenden Bildern werden übergangen.
+            if (!person.isBlank() && data.getImage(file) != null && x != null && y != null && size != null) {
+                data.setPortrait(new Portrait(person, file, x, y, size));
+            }
+        }
         return data;
     }
 
@@ -102,7 +119,9 @@ public final class ChronikXml {
         try {
             Document doc = secureBuilder().newDocument();
             Element root = doc.createElement("chronik");
-            root.setAttribute("version", String.valueOf(ChronikData.FORMAT_VERSION));
+            int version = data.getPortraits().isEmpty()
+                    ? ChronikData.FORMAT_VERSION_WITHOUT_PORTRAITS : ChronikData.FORMAT_VERSION;
+            root.setAttribute("version", String.valueOf(version));
             doc.appendChild(root);
 
             Element images = doc.createElement("images");
@@ -117,12 +136,25 @@ public final class ChronikXml {
                     Element t = doc.createElement("tag");
                     t.setAttribute("person", tag.personId());
                     if (tag.isPositioned()) {
-                        t.setAttribute("x", String.format(Locale.ROOT, "%.4f", tag.x()));
-                        t.setAttribute("y", String.format(Locale.ROOT, "%.4f", tag.y()));
+                        t.setAttribute("x", format(tag.x()));
+                        t.setAttribute("y", format(tag.y()));
                     }
                     element.appendChild(t);
                 }
                 images.appendChild(element);
+            }
+            if (!data.getPortraits().isEmpty()) {
+                Element portraits = doc.createElement("portraits");
+                root.appendChild(portraits);
+                for (Portrait portrait : data.getPortraits()) {
+                    Element p = doc.createElement("portrait");
+                    p.setAttribute("person", portrait.personId());
+                    p.setAttribute("image", portrait.file());
+                    p.setAttribute("x", format(portrait.x()));
+                    p.setAttribute("y", format(portrait.y()));
+                    p.setAttribute("size", format(portrait.size()));
+                    portraits.appendChild(p);
+                }
             }
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
@@ -151,6 +183,11 @@ public final class ChronikXml {
         } catch (NumberFormatException e) {
             throw new IOException("chronik.xml ist ungültig: Formatversion fehlt.");
         }
+    }
+
+    /** Relative Angabe mit vier Nachkommastellen (genauer als ein Pixel bei üblichen Bildgrößen). */
+    private static String format(double value) {
+        return String.format(Locale.ROOT, "%.4f", value);
     }
 
     private static Double parseCoordinate(String value) {
