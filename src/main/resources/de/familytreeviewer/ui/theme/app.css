@@ -90,3 +90,9 @@
     -fx-border-color: -fx-accent;
     -fx-border-width: 3;
 }
+
+/* Bevorstehender Geburtstag in der Personenansicht. */
+.birthday {
+    -fx-text-fill: -ftv-birthday;
+    -fx-font-weight: bold;
+}

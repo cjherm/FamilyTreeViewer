@@ -1,5 +1,6 @@
 package de.familytreeviewer.ui;
 
+import de.familytreeviewer.model.Age;
 import de.familytreeviewer.model.Event;
 import de.familytreeviewer.model.ChronikImage;
 import de.familytreeviewer.model.Family;
@@ -25,8 +26,10 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -134,8 +137,17 @@ public class PersonView extends BorderPane {
 
         Label name = new Label(person.getFullName());
         name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
-        Label lifespan = Styles.label(PersonFormat.lifespan(person), Styles.SECONDARY);
-        HBox header = new HBox(16, images.portrait(person, PORTRAIT_HEIGHT), new VBox(2, name, lifespan));
+        LocalDate today = LocalDate.now();
+        Optional<Age> age = Age.of(person, today);
+        String span = PersonFormat.lifespan(person);
+        if (age.isPresent()) {
+            String ageText = PersonFormat.age(age.get(), span.isEmpty());
+            span = span.isEmpty() ? ageText : span + " · " + ageText;
+        }
+        VBox title = new VBox(2, name, Styles.label(span, Styles.SECONDARY));
+        Age.daysUntilBirthday(person, today).ifPresent(days ->
+                title.getChildren().add(Styles.label(PersonFormat.birthday(days, person.isDeceased()), Styles.BIRTHDAY)));
+        HBox header = new HBox(16, images.portrait(person, PORTRAIT_HEIGHT), title);
         header.setAlignment(Pos.CENTER_LEFT);
         items.add(header);
 
@@ -225,6 +237,10 @@ public class PersonView extends BorderPane {
         row = addRow(grid, row, "Geburt", text(event(person.getBirth())));
         if (person.isDeceased()) {
             row = addRow(grid, row, "Tod", text(event(person.getDeath())));
+        }
+        Optional<Age> age = Age.of(person, LocalDate.now());
+        if (age.isPresent()) {
+            row = addRow(grid, row, "Alter", new Label(PersonFormat.age(age.get(), true)));
         }
         if (person.getOccupation() != null) {
             addRow(grid, row, "Beruf", text(person.getOccupation()));

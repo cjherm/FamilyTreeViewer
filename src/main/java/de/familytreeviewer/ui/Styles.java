@@ -24,6 +24,8 @@ final class Styles {
     /** Hellgrau, kursiv: „nicht erfasst“, „keine …“. */
     static final String PLACEHOLDER = "placeholder";
     static final String BOLD = "bold";
+    /** Hervorgehoben, warm: bevorstehender Geburtstag. */
+    static final String BIRTHDAY = "birthday";
 
     private Styles() {
     }

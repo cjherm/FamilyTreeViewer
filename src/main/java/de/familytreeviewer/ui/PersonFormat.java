@@ -1,5 +1,6 @@
 package de.familytreeviewer.ui;
 
+import de.familytreeviewer.model.Age;
 import de.familytreeviewer.model.FamilyTree;
 import de.familytreeviewer.model.Person;
 import de.familytreeviewer.model.Sex;
@@ -10,6 +11,46 @@ import java.util.Locale;
 final class PersonFormat {
 
     private PersonFormat() {
+    }
+
+    /**
+     * Alter als Text: lebend z. B. „76 Jahre“, „74–75 Jahre“, „ca. 75 Jahre“, „mindestens 75 Jahre“;
+     * verstorben „Wurde 75 Jahre alt“ (bzw. „wurde …“ mitten im Satz).
+     */
+    static String age(Age age, boolean sentenceStart) {
+        String years = switch (age.kind()) {
+            case EXACT -> years(age.min());
+            case RANGE -> age.min() + "–" + age.max() + " Jahre";
+            case APPROX -> "ca. " + years(age.estimate());
+            case AT_LEAST -> "mindestens " + years(age.min());
+            case AT_MOST -> "höchstens " + years(age.max());
+        };
+        if (!age.deceased()) {
+            return age.kind() == Age.Kind.EXACT && age.min() == 0 ? "unter 1 Jahr" : years;
+        }
+        String text = age.kind() == Age.Kind.EXACT && age.min() == 0
+                ? "starb im ersten Lebensjahr"
+                : "wurde " + years + " alt";
+        return sentenceStart ? Character.toUpperCase(text.charAt(0)) + text.substring(1) : text;
+    }
+
+    /**
+     * „Hat heute Geburtstag!“, „Hat morgen Geburtstag!“ oder „Hat in 5 Tagen Geburtstag!“;
+     * bei Verstorbenen „Hätte heute Geburtstag“ bzw. „Hätte morgen Geburtstag“.
+     */
+    static String birthday(int daysUntil, boolean deceased) {
+        if (deceased) {
+            return daysUntil == 0 ? "Hätte heute Geburtstag" : "Hätte morgen Geburtstag";
+        }
+        return switch (daysUntil) {
+            case 0 -> "Hat heute Geburtstag!";
+            case 1 -> "Hat morgen Geburtstag!";
+            default -> "Hat in " + daysUntil + " Tagen Geburtstag!";
+        };
+    }
+
+    private static String years(int n) {
+        return n == 1 ? "1 Jahr" : n + " Jahre";
     }
 
     /** z. B. „1920–1995“, „* 1948“, „† 2019“ oder leer. */
