@@ -2,6 +2,7 @@ package de.familytreeviewer;
 
 import de.familytreeviewer.gedcom.GedcomParseException;
 import de.familytreeviewer.model.ChronikDocument;
+import de.familytreeviewer.ui.AppIcon;
 import de.familytreeviewer.ui.Dialogs;
 import de.familytreeviewer.ui.MainWindow;
 import de.familytreeviewer.ui.StartWindow;
@@ -21,6 +22,8 @@ public class FamilyTreeViewerApp extends Application {
     @Override
     public void start(Stage stage) {
         Theme.apply(AppSettings.getTheme());
+        AppIcon.install();
+        AppIcon.apply(stage); // schon vor dem Anzeigen, damit die Taskleiste es sofort zeigt
         File lastFile = AppSettings.getLastFile();
         if (AppSettings.isOpenLastFileOnStartup() && lastFile != null && openFile(lastFile, null)) {
             return;

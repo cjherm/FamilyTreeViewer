@@ -43,6 +43,30 @@ application {
 }
 
 // ---------------------------------------------------------------------------
+// App-Icon: aus packaging/icon.svg die PNGs (Fenster) und die .ico (exe) erzeugen.
+// Nur nach Aenderungen am Icon aufrufen: gradle generateIcons
+// Die erzeugten Dateien werden eingecheckt; der normale Build braucht das nicht.
+// ---------------------------------------------------------------------------
+val tools by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().compileClasspath
+    runtimeClasspath += sourceSets.main.get().runtimeClasspath
+}
+
+val appIcon = layout.projectDirectory.file("packaging/FamilyTreeViewer.ico")
+
+tasks.register<JavaExec>("generateIcons") {
+    group = "build"
+    description = "Erzeugt die Icon-Dateien (PNGs und .ico) aus packaging/icon.svg."
+    classpath = tools.runtimeClasspath
+    mainClass = "de.familytreeviewer.tools.IconGenerator"
+    args(
+        file("packaging/icon.svg").absolutePath,
+        file("src/main/resources/de/familytreeviewer/icon").absolutePath,
+        appIcon.asFile.absolutePath
+    )
+}
+
+// ---------------------------------------------------------------------------
 // jpackage: eigenstaendiges Windows-Programm inkl. Java-Runtime erzeugen.
 // Ergebnis: build/jpackage/FamilyTreeViewer/FamilyTreeViewer.exe
 // ---------------------------------------------------------------------------
@@ -79,6 +103,7 @@ tasks.register<Exec>("jpackage") {
         "--input", jpackageInput.get().asFile.absolutePath,
         "--main-jar", tasks.jar.get().archiveFileName.get(),
         "--main-class", application.mainClass.get(),
+        "--icon", appIcon.asFile.absolutePath,
         "--dest", outputDir.absolutePath
     )
 }

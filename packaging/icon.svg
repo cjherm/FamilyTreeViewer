@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  App-Icon von FamilyTreeViewer: aufgeschlagenes Buch, aus dem ein Baum aus Blaettern waechst.
+  Quelle fuer "gradle generateIcons" (PNGs fuer die Fenster, packaging/FamilyTreeViewer.ico fuer die .exe).
+  IconGenerator versteht nur: rect, path, g mit transform="translate(x y) rotate(w)",
+  fill, stroke, stroke-width, stroke-linecap, stroke-linejoin.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <g transform="translate(0 12)">
+    <!-- Stamm und Zweige -->
+    <path d="M128 140V96M128 104L100 86M128 104L156 86M128 96L96 62M128 96L160 62M128 96V44"
+          fill="none" stroke="#7A5230" stroke-width="9" stroke-linecap="round"/>
+    <!-- Blaetter mit Mittelrippe -->
+    <g transform="translate(96 92) rotate(-105)">
+      <path d="M0 -24C16 -10.8 16 10.8 0 24C-16 10.8 -16 -10.8 0 -24Z" fill="#4F8A3A"/>
+      <path d="M0 -16V20" stroke="#F6EEDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(160 92) rotate(105)">
+      <path d="M0 -24C16 -10.8 16 10.8 0 24C-16 10.8 -16 -10.8 0 -24Z" fill="#4F8A3A"/>
+      <path d="M0 -16V20" stroke="#F6EEDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(88 56) rotate(-50)">
+      <path d="M0 -28C18 -12.6 18 12.6 0 28C-18 12.6 -18 -12.6 0 -28Z" fill="#3E6B35"/>
+      <path d="M0 -20V24" stroke="#F6EEDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(168 56) rotate(50)">
+      <path d="M0 -28C18 -12.6 18 12.6 0 28C-18 12.6 -18 -12.6 0 -28Z" fill="#3E6B35"/>
+      <path d="M0 -20V24" stroke="#F6EEDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(128 32) rotate(0)">
+      <path d="M0 -30C19 -13.5 19 13.5 0 30C-19 13.5 -19 -13.5 0 -30Z" fill="#4F8A3A"/>
+      <path d="M0 -22V26" stroke="#F6EEDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- Buch: Einband und zwei Seiten -->
+    <path d="M18 188C64 180 104 186 128 206C152 186 192 180 238 188V210C192 202 152 208 128 228C104 208 64 202 18 210Z"
+          fill="#8B5E34"/>
+    <path d="M128 200C104 182 70 176 30 182V112C70 106 104 112 128 128Z"
+          fill="#F6EEDC" stroke="#7A5230" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M128 200C152 182 186 176 226 182V112C186 106 152 112 128 128Z"
+          fill="#F6EEDC" stroke="#7A5230" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+</svg>
