@@ -44,6 +44,15 @@ public final class AppIcon {
         }
     }
 
+    /** Das Logo in der größten Auflösung (256 px), z. B. für das Hauptmenü; {@code null}, wenn es fehlt. */
+    static Image logo() {
+        try (InputStream in = AppIcon.class.getResourceAsStream("/de/familytreeviewer/icon/icon-256.png")) {
+            return in == null ? null : new Image(in);
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
     private static List<Image> load() {
         List<Image> result = new ArrayList<>();
         for (int size : SIZES) {

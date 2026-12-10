@@ -142,8 +142,12 @@ public class PersonView extends BorderPane {
         Optional<Age> age = Age.of(person, today);
         String span = PersonFormat.lifespan(person);
         if (age.isPresent()) {
+            // „* 1976 (50 Jahre alt)“ bzw. „1920–1995 (wurde 75 Jahre alt)“
             String ageText = PersonFormat.age(age.get(), span.isEmpty());
-            span = span.isEmpty() ? ageText : span + " · " + ageText;
+            if (!age.get().deceased()) {
+                ageText += " alt";
+            }
+            span = span.isEmpty() ? ageText : span + " (" + ageText + ")";
         }
         VBox title = new VBox(2, name, Styles.label(span, Styles.SECONDARY));
         Age.daysUntilBirthday(person, today).ifPresent(days ->

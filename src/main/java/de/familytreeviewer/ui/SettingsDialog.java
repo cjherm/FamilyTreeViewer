@@ -27,8 +27,7 @@ import javafx.stage.Window;
  */
 public class SettingsDialog extends Dialog<Boolean> {
 
-    private final CheckBox openLastFile =
-            new CheckBox("Beim Programmstart die zuletzt geöffnete Chronik direkt öffnen");
+    private final CheckBox openLastFile = new CheckBox(StartWindow.AUTO_OPEN_TEXT);
     private final Spinner<Integer> maxUndoSteps = new Spinner<>();
     private final ComboBox<Theme> theme = new ComboBox<>();
     private final CheckBox nameDays = new CheckBox("Namenstage verwenden");
@@ -67,6 +66,8 @@ public class SettingsDialog extends Dialog<Boolean> {
 
         section("Allgemein");
         grid.add(openLastFile, 0, row++, 2, 1);
+        grid.add(Styles.hint("Ist der Haken gesetzt, wird das Hauptmenü beim Start übersprungen.\n"
+                + "Haken entfernen, um es wieder anzuzeigen."), 0, row++, 2, 1);
 
         section("Darstellung");
         grid.add(new Label("Farbschema:"), 0, row);
@@ -80,7 +81,7 @@ public class SettingsDialog extends Dialog<Boolean> {
                 + "erscheinen in der Personenansicht und im Kalender."), 0, row++, 2, 1);
 
         section("Bearbeiten");
-        grid.add(new Label("Maximale Anzahl Rückgängig-Schritte:"), 0, row);
+        grid.add(new Label("Maximale „Rückgängig“-Schritte:"), 0, row);
         grid.add(maxUndoSteps, 1, row++);
 
         getDialogPane().setContent(grid);
