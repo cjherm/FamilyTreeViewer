@@ -1,6 +1,7 @@
 package de.familytreeviewer;
 
 import de.familytreeviewer.model.EditHistory;
+import de.familytreeviewer.model.NameDays;
 import de.familytreeviewer.ui.Theme;
 
 import java.io.File;
@@ -18,6 +19,8 @@ public final class AppSettings {
     private static final String OPEN_LAST_FILE_ON_STARTUP = "openLastFileOnStartup";
     private static final String MAX_UNDO_STEPS = "maxUndoSteps";
     private static final String THEME = "theme";
+    private static final String NAME_DAYS = "nameDays";
+    private static final String NAME_DAY_CALENDAR = "nameDayCalendar";
 
     /** Erlaubter Bereich für die Anzahl der Rückgängig-Schritte. */
     public static final int MIN_UNDO_STEPS_SETTING = 1;
@@ -105,5 +108,27 @@ public final class AppSettings {
 
     public static void setTheme(Theme theme) {
         PREFS.put(THEME, theme.name());
+    }
+
+    /** Namenstage verwenden (Standard: ja). */
+    public static boolean isNameDaysEnabled() {
+        return PREFS.getBoolean(NAME_DAYS, true);
+    }
+
+    public static void setNameDaysEnabled(boolean value) {
+        PREFS.putBoolean(NAME_DAYS, value);
+    }
+
+    /** Gewählter Namenstagskalender (Standard und bei unbekannten Werten: polnisch). */
+    public static NameDays.Calendar getNameDayCalendar() {
+        try {
+            return NameDays.Calendar.valueOf(PREFS.get(NAME_DAY_CALENDAR, NameDays.Calendar.POLISH.name()));
+        } catch (IllegalArgumentException e) {
+            return NameDays.Calendar.POLISH;
+        }
+    }
+
+    public static void setNameDayCalendar(NameDays.Calendar calendar) {
+        PREFS.put(NAME_DAY_CALENDAR, calendar.name());
     }
 }

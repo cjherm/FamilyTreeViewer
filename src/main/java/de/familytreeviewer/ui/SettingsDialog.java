@@ -1,7 +1,12 @@
 package de.familytreeviewer.ui;
 
 import de.familytreeviewer.AppSettings;
+import de.familytreeviewer.model.NameDays;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -11,6 +16,7 @@ import javafx.scene.control.Separator;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.stage.Window;
 
 /**
@@ -25,11 +31,17 @@ public class SettingsDialog extends Dialog<Boolean> {
             new CheckBox("Beim Programmstart die zuletzt geöffnete Chronik direkt öffnen");
     private final Spinner<Integer> maxUndoSteps = new Spinner<>();
     private final ComboBox<Theme> theme = new ComboBox<>();
+    private final CheckBox nameDays = new CheckBox("Namenstage verwenden");
+    private final ComboBox<NameDays.Calendar> nameDayCalendar = new ComboBox<>();
 
     private final GridPane grid = new GridPane();
     private int row;
 
-    public SettingsDialog(Window owner) {
+    /**
+     * @param nameDaysInFile Anzahl der Personen mit Namenstag in der geöffneten Chronik; beim
+     *                       Deaktivieren der Namenstage wird gewarnt, dass sie gelöscht werden
+     */
+    public SettingsDialog(Window owner, long nameDaysInFile) {
         initOwner(owner);
         setTitle("Einstellungen");
         setHeaderText(null);
@@ -46,6 +58,12 @@ public class SettingsDialog extends Dialog<Boolean> {
         maxUndoSteps.setPrefWidth(100);
         theme.getItems().setAll(Theme.values());
         theme.setValue(AppSettings.getTheme());
+        nameDays.setSelected(AppSettings.isNameDaysEnabled());
+        nameDayCalendar.getItems().setAll(NameDays.Calendar.values());
+        nameDayCalendar.setValue(AppSettings.getNameDayCalendar());
+        nameDayCalendar.disableProperty().bind(nameDays.selectedProperty().not());
+        Button addCalendar = new Button("Hinzufügen");
+        addCalendar.setDisable(true); // eigene Kalender hinzufügen: noch nicht umgesetzt
 
         section("Allgemein");
         grid.add(openLastFile, 0, row++, 2, 1);
@@ -54,12 +72,25 @@ public class SettingsDialog extends Dialog<Boolean> {
         grid.add(new Label("Farbschema:"), 0, row);
         grid.add(theme, 1, row++);
 
+        section("Namenstage");
+        grid.add(nameDays, 0, row++, 2, 1);
+        grid.add(new Label("Namenstagskalender:"), 0, row);
+        grid.add(new HBox(8, nameDayCalendar, addCalendar), 1, row++);
+        grid.add(Styles.hint("Namenstage werden pro Person in „Person bearbeiten“ eingetragen und\n"
+                + "erscheinen in der Personenansicht und im Kalender."), 0, row++, 2, 1);
+
         section("Bearbeiten");
         grid.add(new Label("Maximale Anzahl Rückgängig-Schritte:"), 0, row);
         grid.add(maxUndoSteps, 1, row++);
 
         getDialogPane().setContent(grid);
         getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
+            boolean disabling = AppSettings.isNameDaysEnabled() && !nameDays.isSelected();
+            if (disabling && nameDaysInFile > 0 && !confirmRemoveNameDays(nameDaysInFile)) {
+                e.consume(); // Dialog bleibt offen
+            }
+        });
         setResultConverter(button -> {
             if (button != ButtonType.OK) {
                 return false;
@@ -67,6 +98,16 @@ public class SettingsDialog extends Dialog<Boolean> {
             save();
             return true;
         });
+    }
+
+    private boolean confirmRemoveNameDays(long count) {
+        ButtonType remove = Dialogs.button("Deaktivieren und löschen", ButtonBar.ButtonData.OK_DONE);
+        String persons = count == 1 ? "einer Person" : count + " Personen";
+        return Dialogs.ask(getDialogPane().getScene().getWindow(), Alert.AlertType.WARNING,
+                "Namenstage deaktivieren", "Namenstage deaktivieren?",
+                "Dadurch werden alle Namenstage in der geöffneten Chronik gelöscht (bei " + persons + ").\n"
+                        + "Mit „Rückgängig“ lassen sie sich wiederherstellen.",
+                remove, Dialogs.cancelButton()) == remove;
     }
 
     private void section(String title) {
@@ -80,6 +121,8 @@ public class SettingsDialog extends Dialog<Boolean> {
         AppSettings.setOpenLastFileOnStartup(openLastFile.isSelected());
         AppSettings.setMaxUndoSteps(undoStepsInput());
         AppSettings.setTheme(theme.getValue());
+        AppSettings.setNameDaysEnabled(nameDays.isSelected());
+        AppSettings.setNameDayCalendar(nameDayCalendar.getValue());
         Theme.apply(theme.getValue());
     }
 

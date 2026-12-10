@@ -2,6 +2,7 @@ package de.familytreeviewer.model;
 
 import de.familytreeviewer.gedcom.GedcomNode;
 
+import java.time.MonthDay;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -22,12 +23,15 @@ public final class Person {
     private Event birth;
     private Event death;
     private String occupation;
+    private MonthDay nameDay;
     private List<Note> notes;
     private boolean noChildren;
     private boolean noSiblings;
 
     /** GEDCOM-Tag für „keine Geschwister“ (kein Standard-Tag vorhanden, daher eigenes). */
     static final String NO_SIBLINGS_TAG = "_NOSIBLINGS";
+    /** Eigenes Feld für den Namenstag, z. B. {@code 1 _NAMEDAY 29 JUN}. */
+    static final String NAME_DAY_TAG = "_NAMEDAY";
 
     private final List<Family> parentFamilies = new ArrayList<>();
     private final List<Family> spouseFamilies = new ArrayList<>();
@@ -62,6 +66,7 @@ public final class Person {
         this.birth = Event.from(node.child("BIRT").orElse(null));
         this.death = Event.from(node.child("DEAT").orElse(null));
         this.occupation = node.childValue("OCCU");
+        this.nameDay = GedcomDate.parseDayMonth(node.childValue(NAME_DAY_TAG));
         // GEDCOM-Standard: Anzahl der Kinder (NCHI) = 0
         this.noChildren = "0".equals(node.childValue("NCHI"));
         this.noSiblings = node.child(NO_SIBLINGS_TAG).isPresent();
@@ -103,6 +108,11 @@ public final class Person {
     /** {@code true}, wenn ein Sterbeereignis vorhanden ist (auch ohne Datum). */
     public boolean isDeceased() {
         return death != null;
+    }
+
+    /** Der vom Nutzer gewählte Namenstag, oder {@code null}. */
+    public MonthDay getNameDay() {
+        return nameDay;
     }
 
     public String getOccupation() {

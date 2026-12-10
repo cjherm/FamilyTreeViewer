@@ -297,6 +297,33 @@ public final class FamilyTree {
         return true;
     }
 
+    /** Anzahl der Personen mit eingetragenem Namenstag. */
+    public long countNameDays() {
+        return persons.values().stream().filter(p -> p.getNameDay() != null).count();
+    }
+
+    /**
+     * Entfernt die Namenstage aller Personen als ein Rückgängig-Schritt.
+     *
+     * @return {@code false}, wenn keine Person einen Namenstag hatte
+     */
+    public boolean removeNameDays() {
+        List<Person> affected = persons.values().stream().filter(p -> p.getNameDay() != null).toList();
+        if (affected.isEmpty()) {
+            return false;
+        }
+        List<GedcomNode> before = affected.stream().map(p -> p.getNode().deepCopy()).toList();
+        affected.forEach(p -> p.getNode().child(Person.NAME_DAY_TAG).ifPresent(p.getNode()::removeChild));
+        reload(affected);
+        List<EditHistory.NodeChange> changes = new ArrayList<>();
+        for (int i = 0; i < affected.size(); i++) {
+            GedcomNode node = affected.get(i).getNode();
+            changes.add(new EditHistory.NodeChange(node, before.get(i), node.deepCopy()));
+        }
+        history.record("Namenstage entfernen", changes, null, affected, null, null);
+        return true;
+    }
+
     /** Ein Kind, das aus einer Familie entfernt werden soll. */
     private record LinkRemoval(Family family, Person child) {
     }

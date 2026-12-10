@@ -63,12 +63,14 @@ final class PersonFormat {
         return given + " " + surname.charAt(0) + ".";
     }
 
-    /** Kalendereintrag, z. B. „Peter M. (23ter)“ oder „† Heinrich M. (31ter Todestag)“. */
+    /** Kalendereintrag, z. B. „Peter M. (23ter)“, „† Heinrich M. (31ter Todestag)“, „Peter M. (Namenstag)“. */
     static String anniversary(Anniversary a) {
         String name = shortName(a.person());
-        return a.type() == Anniversary.Type.BIRTH
-                ? name + " (" + a.count() + "ter)"
-                : "† " + name + " (" + a.count() + "ter Todestag)";
+        return switch (a.type()) {
+            case BIRTH -> name + " (" + a.count() + "ter)";
+            case DEATH -> "† " + name + " (" + a.count() + "ter Todestag)";
+            case NAME_DAY -> name + " (Namenstag)";
+        };
     }
 
     private static String years(int n) {

@@ -146,3 +146,10 @@
 .calendar-entry.deceased .label {
     -fx-text-fill: -ftv-secondary;
 }
+
+/* Kleiner Kalender zur Wahl eines Namenstags (NameDayField). */
+.name-day-popup {
+    -fx-background-color: -fx-background;
+    -fx-border-color: -ftv-popup-border;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 10, 0, 0, 3);
+}

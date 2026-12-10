@@ -1,14 +1,17 @@
 package de.familytreeviewer.ui;
 
+import de.familytreeviewer.AppSettings;
 import de.familytreeviewer.model.ChronikImage;
 import de.familytreeviewer.model.Person;
 import de.familytreeviewer.model.PersonData;
 import de.familytreeviewer.model.Portrait;
 import de.familytreeviewer.model.Sex;
+import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.VPos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
@@ -91,6 +94,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     private final TextField deathDate = new TextField();
     private final TextField deathPlace = new TextField();
     private final TextField occupation = new TextField();
+    private final NameDayField nameDay;
     private final CheckBox noChildren = new CheckBox("Hat keine Kinder");
     private final CheckBox noSiblings = new CheckBox("Hat keine Geschwister");
     private final VBox notesBox = new VBox(8);
@@ -137,6 +141,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         deathPlace.disableProperty().bind(deceased.selectedProperty().not());
 
         occupation.setText(nullToEmpty(data.occupation()));
+        nameDay = new NameDayField(data.nameDay(), givenName::getText);
         noChildren.setSelected(data.noChildren());
         noSiblings.setSelected(data.noSiblings());
 
@@ -186,6 +191,10 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 + "zwischen 1900 und 1910"), 1, row++, 3, 1);
         grid.add(label("Beruf"), 0, row);
         grid.add(occupation, 1, row++, 3, 1);
+        if (AppSettings.isNameDaysEnabled()) {
+            grid.add(label("Namenstag"), 0, row);
+            grid.add(nameDay, 1, row++, 3, 1);
+        }
         grid.add(label("Familie"), 0, row);
         grid.add(noChildren, 1, row);
         grid.add(noSiblings, 2, row++, 2, 1);
@@ -213,6 +222,15 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
 
         setOnShown(e -> givenName.requestFocus());
+        getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
+            if (AppSettings.isNameDaysEnabled() && !nameDay.isValid()) {
+                e.consume();
+                Dialogs.ask(getDialogPane().getScene().getWindow(), Alert.AlertType.WARNING, "Namenstag",
+                        "Der Namenstag ist ungültig.", "Bitte Tag und Monat eingeben, z. B. 29.06. oder 29. Juni, "
+                                + "oder das Feld leeren.", ButtonType.OK);
+                nameDay.textField().requestFocus();
+            }
+        });
         setResultConverter(button -> button == ButtonType.OK
                 ? new Result(collect(), List.copyOf(newImages), portraitChange)
                 : null);
@@ -242,7 +260,8 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 emptyToNull(occupation.getText()),
                 noteAreas.stream().map(TextArea::getText).toList(),
                 noChildren.isSelected(),
-                noSiblings.isSelected());
+                noSiblings.isSelected(),
+                AppSettings.isNameDaysEnabled() ? nameDay.getValue() : original.nameDay());
     }
 
     /**

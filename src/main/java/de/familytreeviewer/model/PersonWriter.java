@@ -3,6 +3,7 @@ package de.familytreeviewer.model;
 import de.familytreeviewer.gedcom.GedcomNode;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Schreibt die Angaben aus {@link PersonData} in den GEDCOM-Datensatz einer Person.
@@ -38,6 +39,15 @@ final class PersonWriter {
             node.setChildValue("NCHI", "0");
         } else {
             node.child("NCHI").filter(n -> n.getValue().trim().equals("0")).ifPresent(node::removeChild);
+        }
+        // Nur bei einer Änderung schreiben: ein unlesbarer Wert (z. B. aus einem anderen Programm)
+        // bleibt sonst erhalten.
+        if (!Objects.equals(data.nameDay(), person.getNameDay())) {
+            if (data.nameDay() != null) {
+                node.setChildValue(Person.NAME_DAY_TAG, GedcomDate.formatDayMonth(data.nameDay()));
+            } else {
+                node.child(Person.NAME_DAY_TAG).ifPresent(node::removeChild);
+            }
         }
         if (data.noSiblings()) {
             node.setChildValue(Person.NO_SIBLINGS_TAG, "Y");

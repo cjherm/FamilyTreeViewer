@@ -1,6 +1,7 @@
 package de.familytreeviewer.model;
 
 import java.time.LocalDate;
+import java.time.MonthDay;
 import java.util.List;
 import java.util.Set;
 
@@ -13,6 +14,27 @@ public final class GedcomDate {
             "ABT", "CAL", "EST", "BEF", "AFT", "FROM", "TO", "BET", "INT");
 
     private GedcomDate() {
+    }
+
+    /** Tag und Monat ohne Jahr im GEDCOM-Stil, z. B. {@code 29 JUN} (für Namenstage). */
+    public static String formatDayMonth(MonthDay day) {
+        return day.getDayOfMonth() + " " + MONTHS.get(day.getMonthValue() - 1);
+    }
+
+    /** Liest {@code 29 JUN}; {@code null}, wenn der Text kein gültiger Tag ist. */
+    public static MonthDay parseDayMonth(String text) {
+        if (text == null) {
+            return null;
+        }
+        String[] parts = text.trim().toUpperCase().split("\\s+");
+        if (parts.length != 2 || !parts[0].matches("\\d{1,2}") || !MONTHS.contains(parts[1])) {
+            return null;
+        }
+        try {
+            return MonthDay.of(MONTHS.indexOf(parts[1]) + 1, Integer.parseInt(parts[0]));
+        } catch (java.time.DateTimeException e) {
+            return null;
+        }
     }
 
     /**

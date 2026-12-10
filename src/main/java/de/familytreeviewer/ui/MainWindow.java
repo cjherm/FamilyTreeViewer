@@ -154,8 +154,14 @@ public class MainWindow {
     }
 
     private void openSettings() {
-        if (new SettingsDialog(stage).showAndWait().orElse(false)) {
+        if (new SettingsDialog(stage, tree.countNameDays()).showAndWait().orElse(false)) {
             tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
+            if (!AppSettings.isNameDaysEnabled() && tree.removeNameDays()) {
+                afterChange(null);
+            } else {
+                personView.refresh();
+                refreshCalendar();
+            }
             updateTitle();
         }
     }

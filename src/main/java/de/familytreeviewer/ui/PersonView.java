@@ -1,5 +1,6 @@
 package de.familytreeviewer.ui;
 
+import de.familytreeviewer.AppSettings;
 import de.familytreeviewer.model.Age;
 import de.familytreeviewer.model.Event;
 import de.familytreeviewer.model.ChronikImage;
@@ -241,6 +242,9 @@ public class PersonView extends BorderPane {
         Optional<Age> age = Age.of(person, LocalDate.now());
         if (age.isPresent()) {
             row = addRow(grid, row, "Alter", new Label(PersonFormat.age(age.get(), true)));
+        }
+        if (AppSettings.isNameDaysEnabled() && person.getNameDay() != null) {
+            row = addRow(grid, row, "Namenstag", new Label(NameDayField.longText(person.getNameDay())));
         }
         if (person.getOccupation() != null) {
             addRow(grid, row, "Beruf", text(person.getOccupation()));

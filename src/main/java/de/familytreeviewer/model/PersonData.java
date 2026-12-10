@@ -1,5 +1,6 @@
 package de.familytreeviewer.model;
 
+import java.time.MonthDay;
 import java.util.List;
 
 /**
@@ -10,6 +11,7 @@ import java.util.List;
  *                   ein leerer Eintrag löscht die Notiz, zusätzliche Einträge werden angelegt
  * @param noChildren bekannt, dass die Person keine Kinder hat
  * @param noSiblings bekannt, dass die Person keine Geschwister hat
+ * @param nameDay    gewählter Namenstag, oder {@code null}
  */
 public record PersonData(
         String givenName,
@@ -23,10 +25,19 @@ public record PersonData(
         String occupation,
         List<String> notes,
         boolean noChildren,
-        boolean noSiblings) {
+        boolean noSiblings,
+        MonthDay nameDay) {
 
     public PersonData {
         notes = List.copyOf(notes);
+    }
+
+    /** Ohne Namenstag (ein vorhandener wird beim Speichern entfernt). */
+    public PersonData(String givenName, String surname, Sex sex, String birthDate, String birthPlace,
+                      boolean deceased, String deathDate, String deathPlace, String occupation,
+                      List<String> notes, boolean noChildren, boolean noSiblings) {
+        this(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace, occupation,
+                notes, noChildren, noSiblings, null);
     }
 
     /** Aktuelle Angaben einer Person. */
@@ -45,16 +56,22 @@ public record PersonData(
                 person.getOccupation(),
                 person.getNotes(),
                 person.hasNoChildrenFlag(),
-                person.hasNoSiblingsFlag());
+                person.hasNoSiblingsFlag(),
+                person.getNameDay());
     }
 
     public PersonData withNoChildren(boolean value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased,
-                deathDate, deathPlace, occupation, notes, value, noSiblings);
+                deathDate, deathPlace, occupation, notes, value, noSiblings, nameDay);
     }
 
     public PersonData withNoSiblings(boolean value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased,
-                deathDate, deathPlace, occupation, notes, noChildren, value);
+                deathDate, deathPlace, occupation, notes, noChildren, value, nameDay);
+    }
+
+    public PersonData withNameDay(MonthDay value) {
+        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased,
+                deathDate, deathPlace, occupation, notes, noChildren, noSiblings, value);
     }
 }

@@ -1,7 +1,7 @@
 package de.familytreeviewer.ui;
 
+import de.familytreeviewer.AppSettings;
 import de.familytreeviewer.model.Anniversary;
-import de.familytreeviewer.model.Event;
 import de.familytreeviewer.model.Person;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -52,6 +52,7 @@ class CalendarWindow {
     private final CheckBox birthdays = new CheckBox("Geburtstage");
     private final CheckBox deathDays = new CheckBox("Todestage");
     private final CheckBox deceased = new CheckBox("Verstorbene");
+    private final CheckBox nameDays = new CheckBox("Namenstage");
     private final GridPane grid = new GridPane();
 
     private YearMonth month = YearMonth.now();
@@ -81,7 +82,7 @@ class CalendarWindow {
         monthLabel.setMinWidth(150);
         monthLabel.setAlignment(Pos.CENTER);
 
-        for (CheckBox box : List.of(birthdays, deathDays, deceased)) {
+        for (CheckBox box : List.of(birthdays, deathDays, nameDays, deceased)) {
             box.setSelected(true);
             box.setOnAction(e -> render());
         }
@@ -92,7 +93,7 @@ class CalendarWindow {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox top = new HBox(8, previous, monthLabel, next, today, countLabel, spacer,
-                birthdays, deathDays, deceased, choose, selectionLabel);
+                birthdays, deathDays, nameDays, deceased, choose, selectionLabel);
         top.setAlignment(Pos.CENTER_LEFT);
         top.setPadding(new Insets(10));
 
@@ -163,8 +164,16 @@ class CalendarWindow {
                 .toList();
         selectionLabel.setText(selection == null ? "Alle Personen"
                 : all.stream().filter(p -> selection.contains(p.getId())).count() + " von " + all.size() + " Personen");
-        List<Anniversary> entries = Anniversary.inMonth(shown, month).stream()
-                .filter(a -> a.type() == Anniversary.Type.BIRTH ? birthdays.isSelected() : deathDays.isSelected())
+        boolean nameDaysEnabled = AppSettings.isNameDaysEnabled();
+        nameDays.setVisible(nameDaysEnabled);
+        nameDays.setManaged(nameDaysEnabled);
+        List<Anniversary> entries = Anniversary.inMonth(shown, month, nameDaysEnabled && nameDays.isSelected())
+                .stream()
+                .filter(a -> switch (a.type()) {
+                    case BIRTH -> birthdays.isSelected();
+                    case DEATH -> deathDays.isSelected();
+                    case NAME_DAY -> true;
+                })
                 .toList();
         countLabel.setText(entries.isEmpty() ? "keine Einträge" : Styles.count(entries.size(), "Eintrag", "Einträge"));
 
@@ -207,10 +216,13 @@ class CalendarWindow {
         if (person.isDeceased()) {
             Styles.style(entry, "deceased");
         }
-        Event event = a.type() == Anniversary.Type.BIRTH ? person.getBirth() : person.getDeath();
-        String kind = a.type() == Anniversary.Type.BIRTH ? "Geboren am " : "Gestorben am ";
-        Tooltip.install(entry, new Tooltip(person.getFullName() + "\n" + kind
-                + GedcomDateFormatter.format(event.date()) + "\nKlicken, um die Person anzuzeigen"));
+        String detail = switch (a.type()) {
+            case BIRTH -> "Geboren am " + GedcomDateFormatter.format(person.getBirth().date());
+            case DEATH -> "Gestorben am " + GedcomDateFormatter.format(person.getDeath().date());
+            case NAME_DAY -> "Namenstag am " + NameDayField.longText(person.getNameDay());
+        };
+        Tooltip.install(entry, new Tooltip(person.getFullName() + "\n" + detail
+                + "\nKlicken, um die Person anzuzeigen"));
         entry.setOnMouseClicked(e -> jumpTo.accept(person));
         return entry;
     }
