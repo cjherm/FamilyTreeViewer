@@ -35,3 +35,7 @@ out/
 
 # Local helper scripts
 run.bat
+
+# Local Claude handover and test files (not in the repository)
+.claude/
+samples/
