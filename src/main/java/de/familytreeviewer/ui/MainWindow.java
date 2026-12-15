@@ -53,6 +53,7 @@ public class MainWindow {
     private final SplitPane split;
     private double dividerPosition = 0.3;
     private CalendarWindow calendar;
+    private FamilyTreeWindow familyTree;
 
     private MenuItem saveItem;
     private MenuItem undoItem;
@@ -128,7 +129,8 @@ public class MainWindow {
         Menu view = new Menu("Ansicht");
         view.getItems().addAll(personListItem, new SeparatorMenuItem(),
                 item("Alle Medien …", null, images::showGallery),
-                item("Kalender …", null, this::showCalendar));
+                item("Kalender …", null, this::showCalendar),
+                item("Stammbaum …", GermanShortcut.of(KeyCode.T), this::showFamilyTree));
 
         return new MenuBar(chronik, edit, view);
     }
@@ -168,7 +170,7 @@ public class MainWindow {
                 afterChange(null);
             } else {
                 personView.refresh();
-                refreshCalendar();
+                refreshSideWindows();
             }
             updateTitle();
         }
@@ -182,9 +184,24 @@ public class MainWindow {
         calendar.show();
     }
 
-    private void refreshCalendar() {
+    /**
+     * Öffnet den Stammbaum mit der im Hauptfenster gezeigten Person in der Mitte, oder holt
+     * ihn nach vorn und stellt diese Person in die Mitte, wenn er schon offen ist.
+     */
+    private void showFamilyTree() {
+        if (familyTree == null || !familyTree.isShowing()) {
+            familyTree = new FamilyTreeWindow(stage, tree, images, personList::select);
+        }
+        familyTree.show(personList.getSelected());
+    }
+
+    /** Aktualisiert die offenen Nebenfenster (Kalender, Stammbaum) nach Änderungen. */
+    private void refreshSideWindows() {
         if (calendar != null && calendar.isShowing()) {
             calendar.refresh();
+        }
+        if (familyTree != null && familyTree.isShowing()) {
+            familyTree.refresh();
         }
     }
 
@@ -288,7 +305,7 @@ public class MainWindow {
         } else {
             personView.refresh();
         }
-        refreshCalendar();
+        refreshSideWindows();
         updateTitle();
     }
 
@@ -296,7 +313,7 @@ public class MainWindow {
     private void afterImageChange() {
         writeWorkingCopy();
         personView.refresh();
-        refreshCalendar();
+        refreshSideWindows();
         updateTitle();
     }
 

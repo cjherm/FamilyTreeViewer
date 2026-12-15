@@ -24,6 +24,10 @@
     -ftv-birthday: #f2b661;
     -ftv-calendar-empty: #262626;
     -ftv-calendar-hover: #3a4352;
+    -ftv-tree-line: #6e6e6e;
+    /* Hintergrund des Stammbaums, auch für die Verläufe an den Rändern (deckend / durchsichtig) */
+    -ftv-tree-background: #2b2b2b;
+    -ftv-tree-background-clear: #2b2b2b00;
 }
 
 /* Modenas Link-Blau ist auf dunklem Grund zu dunkel. */

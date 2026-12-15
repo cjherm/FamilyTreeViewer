@@ -191,3 +191,75 @@
     -fx-font-size: 14px;
     -fx-text-alignment: center;
 }
+
+/* Stammbaum (FamilyTreeWindow) */
+.family-tree-card {
+    -fx-background-color: -fx-control-inner-background;
+    -fx-border-color: -ftv-frame;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-cursor: hand;
+}
+
+.family-tree-card:hover {
+    -fx-border-color: -fx-accent;
+    -fx-background-color: -ftv-calendar-hover;
+}
+
+.family-tree-card.center {
+    -fx-border-color: -fx-accent;
+    -fx-border-width: 2;
+    -fx-cursor: default;
+}
+
+.family-tree-card.center:hover {
+    -fx-background-color: -fx-control-inner-background;
+}
+
+.family-tree-role {
+    -fx-text-fill: -ftv-secondary;
+    -fx-font-size: 11px;
+}
+
+.family-tree-name {
+    -fx-font-weight: bold;
+}
+
+.family-tree-card.center .family-tree-name {
+    -fx-font-size: 15px;
+}
+
+.family-tree-card.deceased .family-tree-name {
+    -fx-text-fill: -ftv-secondary;
+}
+
+.family-tree-line {
+    -fx-stroke: -ftv-tree-line;
+    -fx-stroke-width: 1.5;
+}
+
+.family-tree-line.more {
+    -fx-stroke-dash-array: 4 4;
+}
+
+.family-tree,
+.family-tree > .viewport {
+    -fx-background-color: -ftv-tree-background;
+}
+
+/* Verläufe an den Rändern: zur Mitte hin durchsichtig */
+.family-tree-fade.left {
+    -fx-background-color: linear-gradient(to right, -ftv-tree-background, -ftv-tree-background-clear);
+}
+
+.family-tree-fade.right {
+    -fx-background-color: linear-gradient(to left, -ftv-tree-background, -ftv-tree-background-clear);
+}
+
+.family-tree-fade.top {
+    -fx-background-color: linear-gradient(to bottom, -ftv-tree-background, -ftv-tree-background-clear);
+}
+
+.family-tree-fade.bottom {
+    -fx-background-color: linear-gradient(to top, -ftv-tree-background, -ftv-tree-background-clear);
+}
