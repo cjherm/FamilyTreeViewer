@@ -253,9 +253,9 @@ final class ImageActions implements PersonView.ImageSupport {
         jump(addImages(owner));
     }
 
-    /** „Alle Medien“: Übersicht über alle Medien der Chronik. */
-    void showGallery() {
-        jump(new ImageGalleryWindow(owner, tree, cache, this::openMedia, this::addImages).showAndWait());
+    /** „Alle Medien“: Übersicht über alle Medien der Chronik (für die rechte Seite des Hauptfensters). */
+    GalleryView galleryView(Consumer<Person> jumpTo) {
+        return new GalleryView(tree, cache, this::openMedia, this::addImages, jumpTo);
     }
 
     // --- Personen bearbeiten -----------------------------------------------------

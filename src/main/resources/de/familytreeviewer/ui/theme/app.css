@@ -275,6 +275,25 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 2);
 }
 
+/* Lesezeichen an der rechten Seite (um 90° gedreht: die obere Kante des Knopfs zeigt nach rechts) */
+.bookmark {
+    -fx-background-color: -ftv-bookmark;
+    -fx-background-radius: 6 6 0 0;
+    -fx-background-insets: 0;
+    -fx-border-color: -ftv-frame;
+    -fx-border-width: 1 1 0 1;
+    -fx-border-radius: 6 6 0 0;
+    -fx-padding: 5 16 5 16;
+    -fx-text-fill: -fx-text-base-color;
+}
+.bookmark:hover {
+    -fx-background-color: -ftv-bookmark-hover;
+}
+.bookmark:selected {
+    -fx-background-color: -fx-background;
+    -fx-font-weight: bold;
+}
+
 /* Personenansicht: Scrollbereich ohne eigenen Rahmen und Hintergrund (auch mit Fokus) */
 .person-view-scroll,
 .person-view-scroll:focused,

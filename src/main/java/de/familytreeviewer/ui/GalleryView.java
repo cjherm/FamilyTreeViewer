@@ -8,7 +8,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -20,19 +19,19 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
  * Übersicht über alle Medien der Chronik (Bilder, Audio, Video) – auch solche ohne Personen.
- * Oben lässt sich nach der Art filtern. Ein Klick öffnet das Medium.
+ * Oben lässt sich nach der Art filtern. Ein Klick öffnet das Medium. Rechte Seite des
+ * Hauptfensters (Lesezeichen „Medien“).
  */
-public class ImageGalleryWindow {
+public class GalleryView extends BorderPane {
 
     /** Öffnet Medien; liefert ggf. eine Person, zu der gesprungen werden soll. */
     @FunctionalInterface
@@ -43,29 +42,26 @@ public class ImageGalleryWindow {
     private static final double THUMB_SIZE = 150;
     private static final String ALL = "Alle";
 
-    private final Stage stage = new Stage();
     private final FamilyTree tree;
     private final ImageCache cache;
     private final ImageOpener openImages;
     private final FlowPane tiles = new FlowPane(12, 12);
     private final Label countLabel = new Label();
     private final ComboBox<String> typeFilter = new ComboBox<>();
-    private Person jumpTarget;
+    private final Consumer<Person> jumpTo;
 
     /**
      * @param openImages öffnet Bilder (Liste, Startindex) und liefert ggf. eine Person, zu der
      *                   gesprungen werden soll
      * @param addImages  fügt Bilder hinzu (Besitzerfenster) und liefert ggf. eine Sprung-Person
+     * @param jumpTo     zeigt eine Person an
      */
-    ImageGalleryWindow(Window owner, FamilyTree tree, ImageCache cache,
-                       ImageOpener openImages, Function<Window, Person> addImages) {
+    GalleryView(FamilyTree tree, ImageCache cache, ImageOpener openImages,
+                Function<Window, Person> addImages, Consumer<Person> jumpTo) {
         this.tree = tree;
         this.cache = cache;
         this.openImages = openImages;
-
-        stage.initOwner(owner);
-        stage.initModality(Modality.WINDOW_MODAL);
-        stage.setTitle("Alle Medien");
+        this.jumpTo = jumpTo;
 
         typeFilter.getItems().setAll(ALL, MediaTiles.typeName(MediaType.IMAGE), MediaTiles.typeName(MediaType.AUDIO),
                 MediaTiles.typeName(MediaType.VIDEO));
@@ -73,36 +69,23 @@ public class ImageGalleryWindow {
         typeFilter.setOnAction(e -> refresh());
 
         Button addButton = new Button("Medien hinzufügen …");
-        addButton.setOnAction(e -> handleJump(addImages.apply(stage)));
-        Button closeButton = new Button("Schließen");
-        closeButton.setCancelButton(true);
-        closeButton.setOnAction(e -> stage.close());
+        addButton.setOnAction(e -> handleJump(addImages.apply(getScene().getWindow())));
 
-        HBox top = new HBox(12, addButton, new Label("Zeigen:"), typeFilter, countLabel);
+        FlowPane top = new FlowPane(12, 6, addButton, new HBox(8, new Label("Zeigen:"), typeFilter), countLabel);
         top.setAlignment(Pos.CENTER_LEFT);
         top.setPadding(new Insets(10));
-        HBox bottom = new HBox(closeButton);
-        bottom.setAlignment(Pos.CENTER_RIGHT);
-        bottom.setPadding(new Insets(10));
 
         tiles.setPadding(new Insets(12));
         ScrollPane scroll = new ScrollPane(tiles);
         scroll.setFitToWidth(true);
 
-        BorderPane root = new BorderPane(scroll);
-        root.setTop(top);
-        root.setBottom(bottom);
-        stage.setScene(new Scene(root, 900, 650));
+        setTop(top);
+        setCenter(scroll);
         refresh();
     }
 
-    /** @return die Person, zu der gesprungen werden soll, oder {@code null} */
-    Person showAndWait() {
-        stage.showAndWait();
-        return jumpTarget;
-    }
-
-    private void refresh() {
+    /** Neu aufbauen, z. B. nachdem Medien hinzugefügt oder geändert wurden. */
+    void refresh() {
         String filter = typeFilter.getValue();
         List<ChronikImage> images = tree.getChronikData().getImages().stream()
                 .filter(i -> ALL.equals(filter) || MediaTiles.typeName(i.type()).equals(filter))
@@ -145,7 +128,7 @@ public class ImageGalleryWindow {
         tile.setCursor(Cursor.HAND);
         Styles.style(tile, "gallery-tile");
         Tooltip.install(tile, new Tooltip(tagNames(image)));
-        tile.setOnMouseClicked(e -> handleJump(openImages.open(stage, images, index)));
+        tile.setOnMouseClicked(e -> handleJump(openImages.open(getScene().getWindow(), images, index)));
         return tile;
     }
 
@@ -159,11 +142,9 @@ public class ImageGalleryWindow {
     }
 
     private void handleJump(Person person) {
+        refresh();
         if (person != null) {
-            jumpTarget = person;
-            stage.close();
-        } else {
-            refresh();
+            jumpTo.accept(person);
         }
     }
 }

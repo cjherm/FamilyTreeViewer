@@ -6,7 +6,6 @@ import de.familytreeviewer.model.Person;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -15,13 +14,11 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
-import javafx.stage.Window;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -34,14 +31,13 @@ import java.util.function.Supplier;
 
 /**
  * Kalender mit Geburts- und Todestagen (nur taggenau bekannte Daten), Monat für Monat.
- * Bleibt neben dem Hauptfenster offen; ein Klick auf einen Eintrag zeigt die Person dort an.
+ * Rechte Seite des Hauptfensters (Lesezeichen „Kalender“); ein Klick auf einen Eintrag zeigt die Person.
  */
-class CalendarWindow {
+class CalendarView extends BorderPane {
 
     private static final List<String> WEEKDAYS = List.of("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So");
     private static final double PORTRAIT_HEIGHT = 30;
 
-    private final Stage stage = new Stage();
     private final Supplier<List<Person>> persons;
     private final ImageActions images;
     private final Consumer<Person> jumpTo;
@@ -63,13 +59,10 @@ class CalendarWindow {
      * @param persons alle Personen, sortiert wie in der Personenliste
      * @param jumpTo  zeigt eine Person im Hauptfenster an
      */
-    CalendarWindow(Window owner, Supplier<List<Person>> persons, ImageActions images, Consumer<Person> jumpTo) {
+    CalendarView(Supplier<List<Person>> persons, ImageActions images, Consumer<Person> jumpTo) {
         this.persons = persons;
         this.images = images;
         this.jumpTo = jumpTo;
-
-        stage.initOwner(owner);
-        stage.setTitle("Kalender");
 
         Button previous = new Button("‹");
         previous.setTooltip(new Tooltip("Vorheriger Monat (Bild ↑)"));
@@ -90,11 +83,12 @@ class CalendarWindow {
         Button choose = new Button("Personen auswählen …");
         choose.setOnAction(e -> choosePersons());
 
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox top = new HBox(8, previous, monthLabel, next, today, countLabel, spacer,
-                birthdays, deathDays, nameDays, deceased, choose, selectionLabel);
-        top.setAlignment(Pos.CENTER_LEFT);
+        // zwei Zeilen, damit es auf die Buchseite passt: Monat, darunter die Filter
+        HBox monthRow = new HBox(8, previous, monthLabel, next, today, countLabel);
+        monthRow.setAlignment(Pos.CENTER_LEFT);
+        FlowPane filters = new FlowPane(12, 6, birthdays, deathDays, nameDays, deceased, choose, selectionLabel);
+        filters.setAlignment(Pos.CENTER_LEFT);
+        VBox top = new VBox(8, monthRow, filters);
         top.setPadding(new Insets(10));
 
         for (int i = 0; i < 7; i++) {
@@ -107,33 +101,16 @@ class CalendarWindow {
         scroll.setFitToWidth(true);
         scroll.setPadding(new Insets(0, 10, 10, 10));
 
-        Button close = new Button("Schließen");
-        close.setCancelButton(true);
-        close.setOnAction(e -> stage.close());
-        HBox bottom = new HBox(close);
-        bottom.setAlignment(Pos.CENTER_RIGHT);
-        bottom.setPadding(new Insets(0, 10, 10, 10));
-
-        BorderPane root = new BorderPane(scroll, top, null, bottom, null);
-        Scene scene = new Scene(root, 1150, 780);
-        scene.setOnKeyPressed(e -> {
+        setTop(top);
+        setCenter(scroll);
+        setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.PAGE_UP) {
                 showMonth(month.minusMonths(1));
             } else if (e.getCode() == KeyCode.PAGE_DOWN) {
                 showMonth(month.plusMonths(1));
             }
         });
-        stage.setScene(scene);
         render();
-    }
-
-    void show() {
-        stage.show();
-        stage.toFront();
-    }
-
-    boolean isShowing() {
-        return stage.isShowing();
     }
 
     /** Neu aufbauen, z. B. nachdem Personen oder Porträts geändert wurden. */
@@ -147,7 +124,7 @@ class CalendarWindow {
     }
 
     private void choosePersons() {
-        new PersonSelectionDialog(stage, persons.get(), selection).showAndWait().ifPresent(chosen -> {
+        new PersonSelectionDialog(getScene().getWindow(), persons.get(), selection).showAndWait().ifPresent(chosen -> {
             selection = chosen.ids();
             render();
         });

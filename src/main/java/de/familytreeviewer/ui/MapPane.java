@@ -8,21 +8,15 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
-import javafx.scene.Node;
-import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Polygon;
-import javafx.stage.Stage;
-import javafx.stage.Window;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,7 +30,8 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
- * Karte (OpenStreetMap) im eigenen Fenster mit den Geburtsorten aller Personen. Jede
+ * Karte (OpenStreetMap) mit den Geburtsorten aller Personen; rechte Seite des Hauptfensters
+ * (Lesezeichen „Karte“). Jede
  * Markierung besteht aus den Porträts der dort Geborenen und einem Pfeil auf den Ort; die im
  * Hauptfenster gewählte Person ist hervorgehoben, ein Klick auf ein Porträt wählt die Person.
  * Ein in der Personenansicht angeklickter anderer Ort (z. B. Heirat) erscheint zusätzlich.
@@ -45,7 +40,7 @@ import java.util.stream.Collectors;
  * gefundenen werden am Ende zusammen über {@code onCoordinates} in der Chronik gespeichert
  * (ein Rückgängig-Schritt) und danach nie wieder gesucht.
  */
-class MapWindow {
+class MapPane extends BorderPane {
 
     /** Zoomstufe für einen einzelnen Ort (etwa Stadtgröße), auch Obergrenze beim Einpassen. */
     private static final int PLACE_ZOOM = 11;
@@ -59,7 +54,6 @@ class MapWindow {
     private record Group(String place, Coordinates point, List<Person> persons) {
     }
 
-    private final Stage stage = new Stage();
     private final MapView map = new MapView();
     private final Label status = new Label();
     private final FamilyTree tree;
@@ -87,45 +81,40 @@ class MapWindow {
      * @param jumpTo        wählt eine Person im Hauptfenster
      * @param onCoordinates speichert gefundene Koordinaten (Ort → Koordinaten)
      */
-    MapWindow(Window owner, FamilyTree tree, ImageActions images, Consumer<Person> jumpTo,
+    MapPane(FamilyTree tree, ImageActions images, Consumer<Person> jumpTo,
               Consumer<Map<String, Coordinates>> onCoordinates) {
         this.tree = tree;
         this.images = images;
         this.jumpTo = jumpTo;
         this.onCoordinates = onCoordinates;
-        stage.initOwner(owner);
-        stage.setTitle("Karte");
-
-        Button close = new Button("Schließen");
-        close.setCancelButton(true);
-        close.setOnAction(e -> stage.close());
         status.setWrapText(true);
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox bottom = new HBox(10, status, spacer, close);
+        HBox bottom = new HBox(status);
         bottom.setAlignment(Pos.CENTER_LEFT);
-        bottom.setPadding(new Insets(10));
-
-        stage.setScene(new Scene(new BorderPane(map, null, null, bottom, null), 900, 700));
+        bottom.setPadding(new Insets(8, 10, 8, 10));
+        setCenter(map);
+        setBottom(bottom);
+        fitPending = true; // beim ersten Zeigen alle Geburtsorte einpassen
     }
 
-    /** Öffnet das Fenster (bzw. holt es nach vorn) mit allen Geburtsorten im Blick. */
-    void show(Person person) {
-        stage.show();
-        stage.toFront();
-        this.person = person;
-        focusWhat = null;
-        focusEvent = null;
-        offline = false; // beim Öffnen erneut versuchen
-        fitPending = true;
-        rebuild();
-        fitAll();
+    /**
+     * Die Karte wird gezeigt (Lesezeichen gewählt): beim ersten Mal mit allen Geburtsorten im
+     * Blick, danach mit der zuletzt gezeigten Ansicht und der gewählten Person hervorgehoben.
+     */
+    void activate(Person person) {
+        offline = false; // erneut versuchen, falls der Kartendienst zuletzt nicht erreichbar war
+        if (fitPending) {
+            this.person = person;
+            focusWhat = null;
+            focusEvent = null;
+            rebuild();
+            fitAll();
+        } else {
+            update(person);
+        }
     }
 
     /** Zeigt einen bestimmten Ort der Person in der Mitte, z. B. den Heiratsort. */
     void showPlace(Person person, String what, Event event) {
-        stage.show();
-        stage.toFront();
         this.person = person;
         fitPending = false;
         boolean birth = BIRTH.equals(what);
@@ -154,10 +143,6 @@ class MapWindow {
         if (point != null && !fitPending) {
             map.panTo(point.latitude(), point.longitude());
         }
-    }
-
-    boolean isShowing() {
-        return stage.isShowing();
     }
 
     /** Nach Änderungen: Markierungen neu aufbauen, ohne die Kartenansicht zu verschieben. */
