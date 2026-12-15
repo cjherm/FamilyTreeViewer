@@ -15,7 +15,6 @@ import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
-import javafx.scene.control.SplitPane;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
@@ -50,8 +49,7 @@ public class MainWindow {
 
     private final PersonListPane personList;
     private final PersonView personView;
-    private final SplitPane split;
-    private double dividerPosition = 0.3;
+    private final PersonListWindow personListWindow;
     private CalendarWindow calendar;
     private FamilyTreeWindow familyTree;
 
@@ -76,18 +74,15 @@ public class MainWindow {
                 personList::select);
         this.personView = new PersonView(personList::select, this::edit, images);
         personList.setOnSelect(personView::show);
-        this.split = new SplitPane(personList, personView);
+        this.personListWindow = new PersonListWindow(stage, personList);
     }
 
     public void show() {
         tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
-        split.setDividerPositions(dividerPosition);
-        SplitPane.setResizableWithParent(personList, false);
-
-        BorderPane root = new BorderPane(split);
+        BorderPane root = new BorderPane(personView);
         root.setTop(createMenuBar());
         updateTitle();
-        stage.setScene(new Scene(root, 1000, 680));
+        stage.setScene(new Scene(root, 760, 680));
         stage.setOnCloseRequest(e -> {
             if (!saver.confirmUnsavedChanges()) {
                 e.consume();
@@ -95,6 +90,10 @@ public class MainWindow {
         });
         stage.setOnHidden(e -> file.close());
         stage.show();
+        Platform.runLater(() -> personListWindow.shareAccelerators(stage.getScene())); // Menüleiste erst dann aufgebaut
+        if (AppSettings.isPersonListVisible()) {
+            personListWindow.show();
+        }
         personList.selectFirst();
     }
 
@@ -124,8 +123,9 @@ public class MainWindow {
                 item("Medien hinzufügen …", null, images::addImages));
 
         CheckMenuItem personListItem = new CheckMenuItem("Personenliste");
-        personListItem.setSelected(true);
+        personListItem.setAccelerator(GermanShortcut.of(KeyCode.L));
         personListItem.setOnAction(e -> setPersonListVisible(personListItem.isSelected()));
+        personListWindow.showingProperty().addListener((obs, old, showing) -> personListItem.setSelected(showing));
         Menu view = new Menu("Ansicht");
         view.getItems().addAll(personListItem, new SeparatorMenuItem(),
                 item("Alle Medien …", null, images::showGallery),
@@ -205,14 +205,13 @@ public class MainWindow {
         }
     }
 
+    /** Öffnet bzw. schließt das Fenster mit der Personenliste und merkt sich die Wahl. */
     private void setPersonListVisible(boolean visible) {
-        boolean shown = split.getItems().contains(personList);
-        if (visible && !shown) {
-            split.getItems().add(0, personList);
-            split.setDividerPositions(dividerPosition);
-        } else if (!visible && shown) {
-            dividerPosition = split.getDividerPositions()[0];
-            split.getItems().remove(personList);
+        AppSettings.setPersonListVisible(visible);
+        if (visible) {
+            personListWindow.show();
+        } else {
+            personListWindow.hide();
         }
     }
 
