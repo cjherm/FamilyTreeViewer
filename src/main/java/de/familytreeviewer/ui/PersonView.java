@@ -2,6 +2,7 @@ package de.familytreeviewer.ui;
 
 import de.familytreeviewer.AppSettings;
 import de.familytreeviewer.model.Age;
+import de.familytreeviewer.model.Activity;
 import de.familytreeviewer.model.Event;
 import de.familytreeviewer.model.ChronikImage;
 import de.familytreeviewer.model.Family;
@@ -19,6 +20,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Tooltip;
+import javafx.scene.shape.SVGPath;
 import javafx.scene.image.Image;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
@@ -43,7 +45,7 @@ import java.util.function.Consumer;
  * <p>
  * Die Buttons links und rechts springen zum nächstälteren bzw. nächstjüngeren Geschwister
  * (Eltern und Kinder erreicht man über den Stammbaum oder die Links im Text).
- * Oben rechts öffnet „Bearbeiten“ den Bearbeitungsdialog.
+ * Oben rechts öffnet der Stift-Button den Bearbeitungsdialog.
  * Angehörige im Text sind zusätzlich als Links dargestellt.
  */
 public class PersonView extends BorderPane {
@@ -73,7 +75,7 @@ public class PersonView extends BorderPane {
     private final Consumer<Person> navigator;
     private final VBox content = new VBox(16);
 
-    private final Button editButton = navButton("Bearbeiten");
+    private final Button editButton = editButton();
     private final Button olderSiblingButton = navButton("Geschwister");
     private final Button youngerSiblingButton = navButton("Geschwister");
 
@@ -140,20 +142,23 @@ public class PersonView extends BorderPane {
         name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
         LocalDate today = LocalDate.now();
         Optional<Age> age = Age.of(person, today);
+        // Eine Zeile, z. B. „geb. Müller, 1923–2008, wurde 84 Jahre alt“ oder „* 1976, 50 Jahre alt“
+        List<String> parts = new ArrayList<>();
+        if (person.getBirthSurname() != null) {
+            parts.add("geb. " + person.getBirthSurname());
+        }
         String span = PersonFormat.lifespan(person);
+        if (!span.isEmpty()) {
+            parts.add(span);
+        }
         if (age.isPresent()) {
-            // „* 1976 (50 Jahre alt)“ bzw. „1920–1995 (wurde 75 Jahre alt)“
-            String ageText = PersonFormat.age(age.get(), span.isEmpty());
-            if (!age.get().deceased()) {
-                ageText += " alt";
-            }
-            span = span.isEmpty() ? ageText : span + " (" + ageText + ")";
+            String ageText = PersonFormat.age(age.get(), parts.isEmpty());
+            parts.add(age.get().deceased() ? ageText : ageText + " alt");
         }
         VBox title = new VBox(2, name);
-        if (person.getBirthSurname() != null) {
-            title.getChildren().add(Styles.label("geb. " + person.getBirthSurname(), Styles.SECONDARY));
+        if (!parts.isEmpty()) {
+            title.getChildren().add(Styles.label(String.join(", ", parts), Styles.SECONDARY));
         }
-        title.getChildren().add(Styles.label(span, Styles.SECONDARY));
         Age.daysUntilBirthday(person, today).ifPresent(days ->
                 title.getChildren().add(Styles.label(PersonFormat.birthday(days, person.isDeceased()), Styles.BIRTHDAY)));
         HBox header = new HBox(16, images.portrait(person, PORTRAIT_HEIGHT), title);
@@ -161,6 +166,12 @@ public class PersonView extends BorderPane {
         items.add(header);
 
         items.add(section("Lebensdaten", personalData(person)));
+        if (!person.getEducation().isEmpty()) {
+            items.add(section("Bildung", activities(person.getEducation(), "Bildung")));
+        }
+        if (!person.getOccupations().isEmpty()) {
+            items.add(section("Beruf", activities(person.getOccupations(), "Beruf")));
+        }
         items.add(section("Eltern", parents(person)));
         items.add(section("Geschwister", siblings(person)));
         items.add(section("Partner und Kinder", partnersAndChildren(person)));
@@ -210,6 +221,23 @@ public class PersonView extends BorderPane {
         }
     }
 
+    /** Stift-Symbol (Material Icons „edit“, Apache-Lizenz 2.0), 24 × 24. */
+    private static final String PENCIL = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
+            + "M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
+
+    /** Button „Bearbeiten“ als Stift-Symbol; der Text steht im Tooltip. */
+    private static Button editButton() {
+        SVGPath pencil = Styles.style(new SVGPath(), "edit-icon");
+        pencil.setContent(PENCIL);
+        pencil.setScaleX(0.75);
+        pencil.setScaleY(0.75);
+        Button button = new Button();
+        button.setGraphic(new Group(pencil));
+        button.setTooltip(new Tooltip("Bearbeiten"));
+        button.setAccessibleText("Bearbeiten");
+        return button;
+    }
+
     private static Button navButton(String text) {
         Button button = new Button(text);
         button.setMinWidth(NAV_BUTTON_WIDTH);
@@ -245,15 +273,36 @@ public class PersonView extends BorderPane {
         if (person.isDeceased()) {
             row = addRow(grid, row, "Tod", eventNode(person.getDeath()));
         }
-        Optional<Age> age = Age.of(person, LocalDate.now());
-        if (age.isPresent()) {
-            row = addRow(grid, row, "Alter", new Label(PersonFormat.age(age.get(), true)));
-        }
         if (AppSettings.isNameDaysEnabled() && person.getNameDay() != null) {
-            row = addRow(grid, row, "Namenstag", new Label(NameDayField.longText(person.getNameDay())));
+            addRow(grid, row, "Namenstag", new Label(NameDayField.longText(person.getNameDay())));
         }
-        if (person.getOccupation() != null) {
-            addRow(grid, row, "Beruf", text(person.getOccupation()));
+        return grid;
+    }
+
+    /**
+     * Bildung bzw. Berufe: je Eintrag links die Bezeichnung, rechts Einrichtung bzw. Arbeitgeber
+     * sowie Zeitraum und Ort (Ort als Kartenlink).
+     *
+     * @param fallback Beschriftung für Einträge ohne Bezeichnung
+     */
+    private Node activities(List<Activity> entries, String fallback) {
+        // eigene Spaltenbreite: Arten wie „Kindergarten/Kita“ sind länger als die übrigen Beschriftungen
+        GridPane grid = new GridPane();
+        grid.setHgap(16);
+        grid.setVgap(8);
+        int row = 0;
+        for (Activity entry : entries) {
+            VBox value = new VBox(2);
+            if (entry.agency() != null) {
+                value.getChildren().add(text(entry.agency()));
+            }
+            if (entry.date() != null || entry.place() != null) {
+                value.getChildren().add(eventNode(new Event(entry.date(), entry.place())));
+            }
+            if (value.getChildren().isEmpty()) {
+                value.getChildren().add(placeholder("keine Angaben"));
+            }
+            row = addRow(grid, row, entry.name() == null ? fallback : entry.name(), value);
         }
         return grid;
     }

@@ -2,6 +2,7 @@ package de.familytreeviewer.ui;
 
 import de.familytreeviewer.AppSettings;
 import de.familytreeviewer.model.ChronikImage;
+import de.familytreeviewer.model.Activity;
 import de.familytreeviewer.model.Event;
 import de.familytreeviewer.model.Family;
 import de.familytreeviewer.model.MediaType;
@@ -19,6 +20,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -27,6 +29,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -93,15 +96,20 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     private final TextField birthSurname = new TextField();
     private final ChoiceBox<Sex> sex = new ChoiceBox<>();
     private final TextField birthDate = new TextField();
-    private final TextField birthPlace = new TextField();
+    private final PlaceField birthPlace;
     private final CheckBox deceased = new CheckBox("verstorben");
     private final TextField deathDate = new TextField();
-    private final TextField deathPlace = new TextField();
+    private final PlaceField deathPlace;
     private final EventFields baptism;
     private final EventFields firstCommunion;
     private final EventFields confirmation;
     private final List<PartnershipFields> partnerships = new ArrayList<>();
-    private final TextField occupation = new TextField();
+    private final ActivityList education = new ActivityList(List.of("Kindergarten/Kita", "Grundschule",
+            "Hauptschule", "Realschule", "Sekundarschule", "Gesamtschule", "Gymnasium", "Berufsschule",
+            "Ausbildung", "Technikum", "Fachhochschule", "Studium", "Promotion"),
+            "Art", "Einrichtung, z. B. Goethe-Gymnasium");
+    private final ActivityList occupations = new ActivityList(List.of(),
+            "Beruf, z. B. Schreiner", "Arbeitgeber, z. B. Firma Bosch");
     private final NameDayField nameDay;
     private final CheckBox noChildren = new CheckBox("Hat keine Kinder");
     private final CheckBox noSiblings = new CheckBox("Hat keine Geschwister");
@@ -148,15 +156,16 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         sex.setValue(data.sex());
 
         birthDate.setText(GedcomDateFormatter.format(data.birthDate()));
-        birthPlace.setText(nullToEmpty(data.birthPlace()));
+        birthPlace = new PlaceField(data.birthPlace());
 
         deceased.setSelected(data.deceased());
         deathDate.setText(GedcomDateFormatter.format(data.deathDate()));
-        deathPlace.setText(nullToEmpty(data.deathPlace()));
+        deathPlace = new PlaceField(data.deathPlace());
         deathDate.disableProperty().bind(deceased.selectedProperty().not());
         deathPlace.disableProperty().bind(deceased.selectedProperty().not());
 
-        occupation.setText(nullToEmpty(data.occupation()));
+        data.education().forEach(education::add);
+        data.occupations().forEach(occupations::add);
         nameDay = new NameDayField(data.nameDay(), givenName::getText);
         noChildren.setSelected(data.noChildren());
         noSiblings.setSelected(data.noSiblings());
@@ -166,9 +175,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         addNote.setOnAction(e -> addNoteArea("").requestFocus());
 
         birthDate.setPromptText("Datum");
-        birthPlace.setPromptText("Ort");
         deathDate.setPromptText("Datum");
-        deathPlace.setPromptText("Ort");
 
         GridPane grid = new GridPane();
         grid.setHgap(12);
@@ -218,8 +225,10 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         for (PartnershipFields partnership : partnerships) {
             row = partnership.addTo(grid, row);
         }
-        grid.add(label("Beruf"), 0, row);
-        grid.add(occupation, 1, row++, 3, 1);
+        row = education.addTo(grid, row, "Bildung", "Bildung hinzufügen",
+                "Art frei wählbar oder aus der Liste; Zeitraum z. B. „von 1990 bis 1998“, „ab 2015“ oder „bis 1975“.");
+        row = occupations.addTo(grid, row, "Beruf", "Beruf hinzufügen",
+                "Mehrere Berufe nacheinander möglich; Zeitraum wie bei der Bildung.");
         if (AppSettings.isNameDaysEnabled()) {
             grid.add(label("Namenstag"), 0, row);
             grid.add(nameDay, 1, row++, 3, 1);
@@ -282,11 +291,11 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 surname.getText(),
                 sex.getValue(),
                 date(birthDate, original.birthDate()),
-                emptyToNull(birthPlace.getText()),
+                birthPlace.getValue(),
                 deceased.isSelected(),
                 date(deathDate, original.deathDate()),
-                emptyToNull(deathPlace.getText()),
-                emptyToNull(occupation.getText()),
+                deathPlace.getValue(),
+                original.occupation(), // ersetzt durch die Berufsliste (withOccupations)
                 noteAreas.stream().map(TextArea::getText).toList(),
                 noChildren.isSelected(),
                 noSiblings.isSelected(),
@@ -295,21 +304,114 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 baptism.value(),
                 firstCommunion.value(),
                 confirmation.value(),
-                partnerships.stream().map(PartnershipFields::value).toList());
+                partnerships.stream().map(PartnershipFields::value).toList(),
+                education.values(),
+                null).withOccupations(occupations.values());
+    }
+
+    /** Liste von Bildungsabschnitten bzw. Berufen mit „… hinzufügen“ und ✕ je Eintrag. */
+    private static final class ActivityList {
+        private final List<String> suggestions;
+        private final String namePrompt;
+        private final String agencyPrompt;
+        private final VBox box = new VBox(10);
+        private final List<ActivityFields> entries = new ArrayList<>();
+
+        /** @param suggestions Vorschläge für die Bezeichnung (frei änderbar); leer = einfaches Textfeld */
+        ActivityList(List<String> suggestions, String namePrompt, String agencyPrompt) {
+            this.suggestions = suggestions;
+            this.namePrompt = namePrompt;
+            this.agencyPrompt = agencyPrompt;
+        }
+
+        ActivityFields add(Activity entry) {
+            ActivityFields fields = new ActivityFields(entry, suggestions, namePrompt, agencyPrompt);
+            fields.remove.setOnAction(e -> {
+                entries.remove(fields);
+                box.getChildren().remove(fields.box);
+            });
+            entries.add(fields);
+            box.getChildren().add(fields.box);
+            return fields;
+        }
+
+        int addTo(GridPane grid, int row, String text, String addText, String hint) {
+            Button addButton = new Button(addText);
+            addButton.setOnAction(e -> add(null).name.requestFocus());
+            Label label = label(text);
+            GridPane.setValignment(label, VPos.TOP);
+            grid.add(label, 0, row);
+            grid.add(new VBox(8, box, addButton, Styles.hint(hint)), 1, row, 3, 1);
+            return row + 1;
+        }
+
+        List<Activity> values() {
+            return entries.stream().map(ActivityFields::value).toList();
+        }
+    }
+
+    /** Ein Eintrag: Bezeichnung (Art bzw. Beruf), Einrichtung bzw. Arbeitgeber, Zeitraum, Ort. */
+    private static final class ActivityFields {
+        /** Eingabefeld der Bezeichnung: ein ComboBox-Editor (mit Vorschlägen) oder ein Textfeld. */
+        private final TextField name;
+        private final TextField agency = new TextField();
+        private final TextField date = new TextField();
+        private final PlaceField place;
+        private final Button remove = new Button("✕");
+        private final String originalDate;
+        private final VBox box;
+
+        ActivityFields(Activity entry, List<String> suggestions, String namePrompt, String agencyPrompt) {
+            Node nameNode;
+            if (suggestions.isEmpty()) {
+                name = new TextField();
+                name.setPrefColumnCount(14);
+                name.setPromptText(namePrompt);
+                nameNode = name;
+            } else {
+                ComboBox<String> type = new ComboBox<>();
+                type.getItems().setAll(suggestions);
+                type.setEditable(true);
+                type.setPromptText(namePrompt);
+                type.setPrefWidth(180);
+                name = type.getEditor();
+                nameNode = type;
+            }
+            agency.setPromptText(agencyPrompt);
+            date.setPromptText("Zeitraum");
+            place = new PlaceField(entry == null ? null : entry.place());
+            remove.setTooltip(new Tooltip("Eintrag entfernen"));
+            originalDate = entry == null ? null : entry.date();
+            if (entry != null) {
+                name.setText(nullToEmpty(entry.name()));
+                agency.setText(nullToEmpty(entry.agency()));
+                date.setText(GedcomDateFormatter.format(entry.date()));
+            }
+            HBox first = new HBox(8, nameNode, agency);
+            HBox second = new HBox(8, date, place, remove);
+            HBox.setHgrow(agency, Priority.ALWAYS);
+            HBox.setHgrow(place, Priority.ALWAYS);
+            date.setPrefColumnCount(11);
+            box = new VBox(6, first, second);
+        }
+
+        Activity value() {
+            return new Activity(emptyToNull(name.getText()), emptyToNull(agency.getText()),
+                    date(date, originalDate), place.getValue());
+        }
     }
 
     /** Datum und Ort eines Ereignisses (Taufe, Heirat, …). */
     private static final class EventFields {
         private final TextField date = new TextField();
-        private final TextField place = new TextField();
+        private final PlaceField place;
         private final String originalDate;
 
         EventFields(Event event) {
             originalDate = event == null ? null : event.date();
             date.setText(GedcomDateFormatter.format(originalDate));
-            place.setText(event == null ? "" : nullToEmpty(event.place()));
+            place = new PlaceField(event == null ? null : event.place());
             date.setPromptText("Datum");
-            place.setPromptText("Ort");
         }
 
         int addTo(GridPane grid, int row, String text) {
@@ -322,7 +424,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         /** Die Eingabe, oder {@code null}, wenn Datum und Ort leer sind. */
         Event value() {
             String d = date(date, originalDate);
-            String p = emptyToNull(place.getText());
+            String p = place.getValue();
             return d == null && p == null ? null : new Event(d, p);
         }
     }

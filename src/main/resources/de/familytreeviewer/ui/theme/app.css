@@ -284,3 +284,8 @@
     -fx-border-color: transparent;
     -fx-padding: 0;
 }
+
+/* Stift-Symbol des Buttons „Bearbeiten“ in der Personenansicht */
+.edit-icon {
+    -fx-fill: -fx-text-base-color;
+}

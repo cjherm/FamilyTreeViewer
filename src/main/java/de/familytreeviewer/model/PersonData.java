@@ -18,6 +18,12 @@ import java.util.List;
  * @param confirmation   Konfirmation, oder {@code null}
  * @param partnerships   Angaben zu den Partnerschaften der Person; nur die aufgeführten
  *                       Familien werden geändert
+ * @param occupation     erste Berufsbezeichnung; wird nur verwendet, wenn {@code occupations}
+ *                       {@code null} ist (ältere Konstruktoren)
+ * @param education      Bildungsabschnitte (leere werden nicht gespeichert), oder {@code null},
+ *                       um die vorhandenen unverändert zu lassen
+ * @param occupations    Berufe (leere werden nicht gespeichert), oder {@code null}: dann gilt
+ *                       {@code occupation} für den ersten Beruf
  */
 public record PersonData(
         String givenName,
@@ -37,7 +43,9 @@ public record PersonData(
         Event baptism,
         Event firstCommunion,
         Event confirmation,
-        List<Partnership> partnerships) {
+        List<Partnership> partnerships,
+        List<Activity> education,
+        List<Activity> occupations) {
 
     /**
      * Ereignisse einer Partnerschaft (GEDCOM-Familie); gelten für beide Partner.
@@ -60,17 +68,19 @@ public record PersonData(
     public PersonData {
         notes = List.copyOf(notes);
         partnerships = List.copyOf(partnerships);
+        education = education == null ? null : List.copyOf(education);
+        occupations = occupations == null ? null : List.copyOf(occupations);
     }
 
     /**
      * Ohne Geburtsname, Taufe, Erstkommunion und Konfirmation (vorhandene werden beim
-     * Speichern entfernt); Partnerschaften bleiben unverändert.
+     * Speichern entfernt); Partnerschaften und Bildung bleiben unverändert.
      */
     public PersonData(String givenName, String surname, Sex sex, String birthDate, String birthPlace,
                       boolean deceased, String deathDate, String deathPlace, String occupation,
                       List<String> notes, boolean noChildren, boolean noSiblings, MonthDay nameDay) {
         this(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace, occupation,
-                notes, noChildren, noSiblings, nameDay, null, null, null, null, List.of());
+                notes, noChildren, noSiblings, nameDay, null, null, null, null, List.of(), null, null);
     }
 
     /** Wie oben, zusätzlich ohne Namenstag (ein vorhandener wird beim Speichern entfernt). */
@@ -103,7 +113,9 @@ public record PersonData(
                 plain(person.getBaptism()),
                 plain(person.getFirstCommunion()),
                 plain(person.getConfirmation()),
-                person.getSpouseFamilies().stream().map(Partnership::of).toList());
+                person.getSpouseFamilies().stream().map(Partnership::of).toList(),
+                person.getEducation(),
+                person.getOccupations());
     }
 
     /** Nur Datum und Ort (ohne Koordinaten), {@code null} wenn beides fehlt. */
@@ -114,36 +126,50 @@ public record PersonData(
     public PersonData withNoChildren(boolean value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, value, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
-                confirmation, partnerships);
+                confirmation, partnerships, education, occupations);
     }
 
     public PersonData withNoSiblings(boolean value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, value, nameDay, birthSurname, baptism, firstCommunion,
-                confirmation, partnerships);
+                confirmation, partnerships, education, occupations);
     }
 
     public PersonData withNameDay(MonthDay value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, value, birthSurname, baptism, firstCommunion,
-                confirmation, partnerships);
+                confirmation, partnerships, education, occupations);
     }
 
     public PersonData withBirthSurname(String value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, value, baptism, firstCommunion,
-                confirmation, partnerships);
+                confirmation, partnerships, education, occupations);
     }
 
     public PersonData withChurchEvents(Event baptism, Event firstCommunion, Event confirmation) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
-                confirmation, partnerships);
+                confirmation, partnerships, education, occupations);
     }
 
     public PersonData withPartnerships(List<Partnership> value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
-                confirmation, value);
+                confirmation, value, education, occupations);
+    }
+
+    public PersonData withEducation(List<Activity> value) {
+        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
+                occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
+                confirmation, partnerships, value, occupations);
+    }
+
+    public PersonData withOccupations(List<Activity> value) {
+        String first = value.stream().map(Activity::name).filter(n -> n != null && !n.isBlank())
+                .findFirst().orElse(null);
+        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
+                first, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
+                confirmation, partnerships, education, value);
     }
 }

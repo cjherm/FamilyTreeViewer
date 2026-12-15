@@ -25,6 +25,8 @@ public final class Person {
     private Event baptism;
     private Event firstCommunion;
     private Event confirmation;
+    private List<Activity> education;
+    private List<Activity> occupations;
     private Event death;
     private String occupation;
     private MonthDay nameDay;
@@ -85,7 +87,9 @@ public final class Person {
         this.baptism = Event.from(baptismNode(node));
         this.firstCommunion = Event.from(node.child(FIRST_COMMUNION_TAG).orElse(null));
         this.confirmation = Event.from(node.child(CONFIRMATION_TAG).orElse(null));
-        this.occupation = node.childValue("OCCU");
+        this.education = node.children(Activity.EDUCATION_TAG).stream().map(Activity::from).toList();
+        this.occupations = node.children(Activity.OCCUPATION_TAG).stream().map(Activity::from).toList();
+        this.occupation = occupations.stream().map(Activity::name).filter(Objects::nonNull).findFirst().orElse(null);
         this.nameDay = GedcomDate.parseDayMonth(node.childValue(NAME_DAY_TAG));
         // GEDCOM-Standard: Anzahl der Kinder (NCHI) = 0
         this.noChildren = "0".equals(node.childValue("NCHI"));
@@ -143,6 +147,16 @@ public final class Person {
         return confirmation;
     }
 
+    /** Bildungsabschnitte in der Reihenfolge der Datei. */
+    public List<Activity> getEducation() {
+        return education;
+    }
+
+    /** Berufe in der Reihenfolge der Datei. */
+    public List<Activity> getOccupations() {
+        return occupations;
+    }
+
     /** {@code true}, wenn ein Sterbeereignis vorhanden ist (auch ohne Datum). */
     public boolean isDeceased() {
         return death != null;
@@ -153,6 +167,7 @@ public final class Person {
         return nameDay;
     }
 
+    /** Erste Berufsbezeichnung, oder {@code null}. */
     public String getOccupation() {
         return occupation;
     }

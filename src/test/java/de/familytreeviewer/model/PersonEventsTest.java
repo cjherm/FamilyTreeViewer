@@ -146,4 +146,62 @@ class PersonEventsTest {
         tree.updatePerson(karl, PersonData.of(karl).withPartnerships(List.of(original)));
         assertTrue(tree.getFamily("@F2@").getNode().child("DIV").isEmpty());
     }
+
+    @Test
+    void educationIsWrittenReadAndRemoved() throws Exception {
+        FamilyTree other = FamilyTree.of(new GedcomParser().parse("""
+                0 HEAD
+                0 @I1@ INDI
+                1 NAME Lena /Müller/
+                1 EDUC Grundschule
+                2 DATE FROM 2012 TO 2016
+                2 SOUR @S1@
+                0 TRLR
+                """));
+        Person lena = other.getPerson("@I1@");
+        assertEquals(List.of(new Activity("Grundschule", null, "FROM 2012 TO 2016", null)), lena.getEducation());
+
+        List<Activity> entries = List.of(
+                new Activity("Grundschule", "Eichendorffschule", "FROM 2012 TO 2016", "Ulm"),
+                new Activity("Gymnasium", "Goethe-Gymnasium", "FROM 2016", "Ulm"),
+                new Activity(null, null, null, null)); // leer: wird nicht gespeichert
+        other.updatePerson(lena, PersonData.of(lena).withEducation(entries));
+
+        assertEquals(entries.subList(0, 2), lena.getEducation());
+        List<GedcomNode> educ = lena.getNode().children("EDUC");
+        assertEquals("Eichendorffschule", educ.get(0).childValue("AGNC"));
+        assertEquals("@S1@", educ.get(0).childValue("SOUR")); // Quelle bleibt erhalten
+
+        // ohne Bildungsangaben (ältere Konstruktoren): bleibt unverändert
+        PersonData old = PersonData.of(lena);
+        other.updatePerson(lena, new PersonData(old.givenName(), old.surname(), old.sex(), old.birthDate(),
+                old.birthPlace(), old.deceased(), old.deathDate(), old.deathPlace(), "Schülerin", old.notes(),
+                old.noChildren(), old.noSiblings()));
+        assertEquals(2, lena.getEducation().size());
+
+        other.updatePerson(lena, PersonData.of(lena).withEducation(List.of()));
+        assertTrue(lena.getEducation().isEmpty());
+        assertTrue(lena.getNode().children("EDUC").isEmpty());
+    }
+
+    @Test
+    void severalOccupationsAreStoredAsOccuLines() {
+        Person karl = tree.getPerson("@I3@");
+        List<Activity> jobs = List.of(
+                new Activity("Schreinerlehrling", "Schreinerei Huber", "FROM 1963 TO 1966", "Ulm, Deutschland"),
+                new Activity("Schreinermeister", null, "FROM 1975", "Ulm, Deutschland"));
+
+        tree.updatePerson(karl, PersonData.of(karl).withOccupations(jobs));
+
+        assertEquals(jobs, karl.getOccupations());
+        assertEquals("Schreinerlehrling", karl.getOccupation());
+        List<GedcomNode> occu = karl.getNode().children("OCCU");
+        assertEquals(2, occu.size());
+        assertEquals("Schreinerei Huber", occu.get(0).childValue("AGNC"));
+        assertEquals(PersonData.of(karl), PersonData.of(karl).withOccupations(karl.getOccupations()));
+
+        tree.updatePerson(karl, PersonData.of(karl).withOccupations(List.of()));
+        assertTrue(karl.getOccupations().isEmpty());
+        assertNull(karl.getOccupation());
+    }
 }

@@ -45,7 +45,11 @@ final class PersonWriter {
         } else {
             node.child("DEAT").ifPresent(node::removeChild);
         }
-        node.setChildValue("OCCU", data.occupation());
+        if (data.occupations() != null) {
+            writeActivities(node, Activity.OCCUPATION_TAG, data.occupations());
+        } else {
+            node.setChildValue(Activity.OCCUPATION_TAG, data.occupation());
+        }
         writeNotes(person, data.notes());
 
         if (data.noChildren()) {
@@ -68,11 +72,37 @@ final class PersonWriter {
             node.child(Person.NO_SIBLINGS_TAG).ifPresent(node::removeChild);
         }
 
+        if (data.education() != null) {
+            writeActivities(node, Activity.EDUCATION_TAG, data.education());
+        }
+
         for (PersonData.Partnership partnership : data.partnerships()) {
             person.getSpouseFamilies().stream()
                     .filter(f -> f.getId().equals(partnership.familyId()))
                     .findFirst()
                     .ifPresent(family -> writePartnership(family.getNode(), partnership));
+        }
+    }
+
+    /**
+     * Bildungsabschnitte bzw. Berufe der Reihe nach in die vorhandenen Zeilen mit dem Tag
+     * schreiben (weitere Unterzeilen wie Quellen bleiben dabei erhalten); überzählige werden
+     * gelöscht, zusätzliche angehängt. Leere Einträge entfallen.
+     */
+    private static void writeActivities(GedcomNode node, String tag, List<Activity> entries) {
+        List<Activity> wanted = entries.stream().filter(e -> !e.isEmpty()).toList();
+        List<GedcomNode> existing = node.children(tag);
+        for (int i = 0; i < Math.max(wanted.size(), existing.size()); i++) {
+            if (i >= wanted.size()) {
+                node.removeChild(existing.get(i));
+                continue;
+            }
+            Activity entry = wanted.get(i);
+            GedcomNode line = i < existing.size() ? existing.get(i) : node.addChild(tag, "");
+            line.setValue(trim(entry.name()));
+            line.setChildValue("AGNC", entry.agency());
+            line.setChildValue("DATE", entry.date());
+            line.setChildValue("PLAC", entry.place());
         }
     }
 
