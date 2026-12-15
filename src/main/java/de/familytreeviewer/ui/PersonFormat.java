@@ -109,6 +109,9 @@ final class PersonFormat {
         } else {
             name = person.getSurname() + ", " + person.getGivenName();
         }
+        if (person.getBirthSurname() != null) {
+            name += " geb. " + person.getBirthSurname();
+        }
         String span = lifespan(person);
         return span.isEmpty() ? name : name + " (" + span + ")";
     }
@@ -132,6 +135,8 @@ final class PersonFormat {
         String q = query.trim().toLowerCase(Locale.ROOT);
         return q.isEmpty()
                 || listEntry(person).toLowerCase(Locale.ROOT).contains(q)
-                || person.getFullName().toLowerCase(Locale.ROOT).contains(q);
+                || person.getFullName().toLowerCase(Locale.ROOT).contains(q)
+                || (person.getBirthSurname() != null
+                        && (person.getGivenName() + " " + person.getBirthSurname()).toLowerCase(Locale.ROOT).contains(q));
     }
 }

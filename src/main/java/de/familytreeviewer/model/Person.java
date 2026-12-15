@@ -19,8 +19,12 @@ public final class Person {
     private final String id;
     private String givenName;
     private String surname;
+    private String birthSurname;
     private Sex sex;
     private Event birth;
+    private Event baptism;
+    private Event firstCommunion;
+    private Event confirmation;
     private Event death;
     private String occupation;
     private MonthDay nameDay;
@@ -32,6 +36,11 @@ public final class Person {
     static final String NO_SIBLINGS_TAG = "_NOSIBLINGS";
     /** Eigenes Feld für den Namenstag, z. B. {@code 1 _NAMEDAY 29 JUN}. */
     static final String NAME_DAY_TAG = "_NAMEDAY";
+    /** Taufe: {@code BAPM} (Standard für neue Einträge) oder {@code CHR} aus anderen Programmen. */
+    static final String BAPTISM_TAG = "BAPM";
+    static final String CHRISTENING_TAG = "CHR";
+    static final String FIRST_COMMUNION_TAG = "FCOM";
+    static final String CONFIRMATION_TAG = "CONF";
 
     private final List<Family> parentFamilies = new ArrayList<>();
     private final List<Family> spouseFamilies = new ArrayList<>();
@@ -55,16 +64,27 @@ public final class Person {
         if (given == null) {
             given = (slash >= 0 ? raw.substring(0, slash) : raw).trim();
         }
-        if (sur == null && slash >= 0) {
-            int end = raw.indexOf('/', slash + 1);
-            sur = (end > slash ? raw.substring(slash + 1, end) : raw.substring(slash + 1)).trim();
+        if (sur == null) {
+            sur = surnameOf(raw);
         }
         this.givenName = given;
         this.surname = sur == null ? "" : sur;
+        GedcomNode birthName = birthNameNode(node);
+        String birthSur = null;
+        if (birthName != null) {
+            birthSur = birthName.childValue("SURN");
+            if (birthSur == null) {
+                birthSur = surnameOf(birthName.getValue());
+            }
+        }
+        this.birthSurname = birthSur == null || birthSur.isBlank() ? null : birthSur.trim();
 
         this.sex = Sex.fromGedcom(node.childValue("SEX"));
         this.birth = Event.from(node.child("BIRT").orElse(null));
         this.death = Event.from(node.child("DEAT").orElse(null));
+        this.baptism = Event.from(baptismNode(node));
+        this.firstCommunion = Event.from(node.child(FIRST_COMMUNION_TAG).orElse(null));
+        this.confirmation = Event.from(node.child(CONFIRMATION_TAG).orElse(null));
         this.occupation = node.childValue("OCCU");
         this.nameDay = GedcomDate.parseDayMonth(node.childValue(NAME_DAY_TAG));
         // GEDCOM-Standard: Anzahl der Kinder (NCHI) = 0
@@ -93,6 +113,11 @@ public final class Person {
         return full.isEmpty() ? "(ohne Namen)" : full;
     }
 
+    /** Geburtsname, wenn er sich vom Nachnamen unterscheidet (z. B. nach der Heirat), sonst {@code null}. */
+    public String getBirthSurname() {
+        return birthSurname == null || birthSurname.equals(surname) ? null : birthSurname;
+    }
+
     public Sex getSex() {
         return sex;
     }
@@ -103,6 +128,19 @@ public final class Person {
 
     public Event getDeath() {
         return death;
+    }
+
+    /** Taufe ({@code BAPM}, sonst {@code CHR}), oder {@code null}. */
+    public Event getBaptism() {
+        return baptism;
+    }
+
+    public Event getFirstCommunion() {
+        return firstCommunion;
+    }
+
+    public Event getConfirmation() {
+        return confirmation;
     }
 
     /** {@code true}, wenn ein Sterbeereignis vorhanden ist (auch ohne Datum). */
@@ -285,6 +323,33 @@ public final class Person {
         }
         Matcher m = YEAR.matcher(event.date());
         return m.find() ? m.group(1) : null;
+    }
+
+    /** Nachname zwischen den Schrägstrichen, z. B. {@code Anna /Schmidt/} → „Schmidt“, sonst {@code null}. */
+    static String surnameOf(String rawName) {
+        int slash = rawName == null ? -1 : rawName.indexOf('/');
+        if (slash < 0) {
+            return null;
+        }
+        int end = rawName.indexOf('/', slash + 1);
+        return (end > slash ? rawName.substring(slash + 1, end) : rawName.substring(slash + 1)).trim();
+    }
+
+    /** Weiterer {@code NAME} mit {@code TYPE birth} (oder {@code maiden}), oder {@code null}. */
+    static GedcomNode birthNameNode(GedcomNode person) {
+        List<GedcomNode> names = person.children("NAME");
+        for (int i = 1; i < names.size(); i++) {
+            String type = names.get(i).childValue("TYPE");
+            if (type != null && (type.equalsIgnoreCase("birth") || type.equalsIgnoreCase("maiden"))) {
+                return names.get(i);
+            }
+        }
+        return null;
+    }
+
+    /** Die Taufe: {@code BAPM}, oder {@code CHR}, wenn nur das vorhanden ist. */
+    static GedcomNode baptismNode(GedcomNode person) {
+        return person.child(BAPTISM_TAG).or(() -> person.child(CHRISTENING_TAG)).orElse(null);
     }
 
     @Override

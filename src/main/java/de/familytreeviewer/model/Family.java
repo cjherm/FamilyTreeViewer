@@ -8,9 +8,12 @@ import java.util.List;
 
 public final class Family {
 
+    static final String ENGAGEMENT_TAG = "ENGA";
+    static final String MARRIAGE_TAG = "MARR";
+    static final String DIVORCE_TAG = "DIV";
+
     private final GedcomNode node;
     private final String id;
-    private final Event marriage;
     private Person husband;
     private Person wife;
     private final List<Person> children = new ArrayList<>();
@@ -18,7 +21,6 @@ public final class Family {
     Family(GedcomNode node) {
         this.node = node;
         this.id = node.getXref();
-        this.marriage = Event.from(node.child("MARR").orElse(null));
     }
 
     public GedcomNode getNode() {
@@ -29,8 +31,26 @@ public final class Family {
         return id;
     }
 
+    // Ereignisse werden bei jedem Aufruf aus dem Knoten gelesen, damit Bearbeiten und
+    // Rückgängig (beide ändern den Knoten) sofort sichtbar sind.
+
+    /** Heirat, oder {@code null}. */
     public Event getMarriage() {
-        return marriage;
+        return Event.from(node.child(MARRIAGE_TAG).orElse(null));
+    }
+
+    /** Verlobung, oder {@code null}. */
+    public Event getEngagement() {
+        return Event.from(node.child(ENGAGEMENT_TAG).orElse(null));
+    }
+
+    /** Scheidung, oder {@code null}; auch ohne Datum und Ort, wenn nur „geschieden“ bekannt ist. */
+    public Event getDivorce() {
+        return Event.from(node.child(DIVORCE_TAG).orElse(null));
+    }
+
+    public boolean isDivorced() {
+        return node.child(DIVORCE_TAG).isPresent();
     }
 
     public Person getHusband() {

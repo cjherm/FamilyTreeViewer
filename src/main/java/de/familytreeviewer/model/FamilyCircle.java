@@ -30,9 +30,10 @@ public record FamilyCircle(Person person, Person father, Person mother,
      *
      * @param partner  Partner oder {@code null}, wenn unbekannt (dann nur Kinder)
      * @param married  ob eine Heirat erfasst ist
+     * @param divorced ob die Partnerschaft geschieden ist
      * @param children gemeinsame Kinder, nach Geburt sortiert
      */
-    public record Partnership(Person partner, boolean married, List<Person> children) {
+    public record Partnership(Person partner, boolean married, boolean divorced, List<Person> children) {
     }
 
     /** Familienkreis der Person (Geschwisterreihenfolge wie in der Personenansicht). */
@@ -56,6 +57,7 @@ public record FamilyCircle(Person person, Person father, Person mother,
     private static List<Partnership> partnerships(Person person) {
         Map<Person, List<Person>> childrenByPartner = new LinkedHashMap<>();
         Map<Person, Boolean> married = new LinkedHashMap<>();
+        Map<Person, Boolean> divorced = new LinkedHashMap<>();
         List<Person> withoutPartner = new ArrayList<>();
         Set<Person> seen = new HashSet<>();
         for (Family family : person.getSpouseFamilies()) {
@@ -64,14 +66,17 @@ public record FamilyCircle(Person person, Person father, Person mother,
                     : childrenByPartner.computeIfAbsent(partner, p -> new ArrayList<>());
             if (partner != null) {
                 married.merge(partner, family.getMarriage() != null, Boolean::logicalOr);
+                // mehrere Familien mit demselben Partner: geschieden nur, wenn alle geschieden sind
+                divorced.merge(partner, family.isDivorced(), Boolean::logicalAnd);
             }
             family.getChildren().stream().filter(seen::add).forEach(target::add);
         }
         List<Partnership> result = new ArrayList<>();
         childrenByPartner.forEach((partner, children) ->
-                result.add(new Partnership(partner, married.get(partner), Person.sortByBirth(children))));
+                result.add(new Partnership(partner, married.get(partner), divorced.get(partner),
+                        Person.sortByBirth(children))));
         if (!withoutPartner.isEmpty()) {
-            result.add(new Partnership(null, false, Person.sortByBirth(withoutPartner)));
+            result.add(new Partnership(null, false, false, Person.sortByBirth(withoutPartner)));
         }
         return List.copyOf(result);
     }

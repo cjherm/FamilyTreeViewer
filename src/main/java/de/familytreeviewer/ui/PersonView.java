@@ -154,7 +154,11 @@ public class PersonView extends BorderPane {
             }
             span = span.isEmpty() ? ageText : span + " (" + ageText + ")";
         }
-        VBox title = new VBox(2, name, Styles.label(span, Styles.SECONDARY));
+        VBox title = new VBox(2, name);
+        if (person.getBirthSurname() != null) {
+            title.getChildren().add(Styles.label("geb. " + person.getBirthSurname(), Styles.SECONDARY));
+        }
+        title.getChildren().add(Styles.label(span, Styles.SECONDARY));
         Age.daysUntilBirthday(person, today).ifPresent(days ->
                 title.getChildren().add(Styles.label(PersonFormat.birthday(days, person.isDeceased()), Styles.BIRTHDAY)));
         HBox header = new HBox(16, images.portrait(person, PORTRAIT_HEIGHT), title);
@@ -245,6 +249,9 @@ public class PersonView extends BorderPane {
         int row = 0;
         row = addRow(grid, row, "Geschlecht", text(PersonFormat.sex(person.getSex())));
         row = addRow(grid, row, "Geburt", eventNode(person.getBirth()));
+        row = addOptionalEvent(grid, row, "Taufe", person.getBaptism());
+        row = addOptionalEvent(grid, row, "Erstkommunion", person.getFirstCommunion());
+        row = addOptionalEvent(grid, row, "Konfirmation", person.getConfirmation());
         if (person.isDeceased()) {
             row = addRow(grid, row, "Tod", eventNode(person.getDeath()));
         }
@@ -319,8 +326,12 @@ public class PersonView extends BorderPane {
             GridPane grid = grid();
             int row = 0;
             row = addRow(grid, row, "Partner", personLink(family.getPartnerOf(person)));
-            if (family.getMarriage() != null) {
-                row = addRow(grid, row, "Heirat", eventNode(family.getMarriage()));
+            row = addOptionalEvent(grid, row, "Verlobung", family.getEngagement());
+            row = addOptionalEvent(grid, row, "Heirat", family.getMarriage());
+            if (family.isDivorced()) {
+                Event divorce = family.getDivorce();
+                row = addRow(grid, row, "Scheidung",
+                        divorce == null || divorce.isEmpty() ? text("geschieden") : eventNode(divorce));
             }
             VBox children = new VBox(2);
             List<Person> siblingConflicts = family.getNoSiblingsConflicts();
@@ -456,6 +467,11 @@ public class PersonView extends BorderPane {
         ColumnConstraints labels = new ColumnConstraints(90);
         grid.getColumnConstraints().addAll(labels, new ColumnConstraints());
         return grid;
+    }
+
+    /** Zeile nur, wenn das Ereignis erfasst ist. */
+    private static int addOptionalEvent(GridPane grid, int row, String label, Event event) {
+        return event == null ? row : addRow(grid, row, label, eventNode(event));
     }
 
     private static int addRow(GridPane grid, int row, String label, Node value) {

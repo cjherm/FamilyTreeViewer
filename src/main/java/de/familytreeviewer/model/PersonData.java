@@ -7,11 +7,17 @@ import java.util.List;
  * Bearbeitbare Angaben einer Person. Datumsangaben im GEDCOM-Format
  * (z. B. {@code 14 MAR 1920}, {@code ABT 1980}).
  *
- * @param notes      Notizen in derselben Reihenfolge wie {@link Person#getNotes()};
- *                   ein leerer Eintrag löscht die Notiz, zusätzliche Einträge werden angelegt
- * @param noChildren bekannt, dass die Person keine Kinder hat
- * @param noSiblings bekannt, dass die Person keine Geschwister hat
- * @param nameDay    gewählter Namenstag, oder {@code null}
+ * @param birthSurname   Geburtsname, wenn er vom Nachnamen abweicht, sonst {@code null}
+ * @param notes          Notizen in derselben Reihenfolge wie {@link Person#getNotes()};
+ *                       ein leerer Eintrag löscht die Notiz, zusätzliche Einträge werden angelegt
+ * @param noChildren     bekannt, dass die Person keine Kinder hat
+ * @param noSiblings     bekannt, dass die Person keine Geschwister hat
+ * @param nameDay        gewählter Namenstag, oder {@code null}
+ * @param baptism        Taufe (nur Datum und Ort), oder {@code null}
+ * @param firstCommunion Erstkommunion, oder {@code null}
+ * @param confirmation   Konfirmation, oder {@code null}
+ * @param partnerships   Angaben zu den Partnerschaften der Person; nur die aufgeführten
+ *                       Familien werden geändert
  */
 public record PersonData(
         String givenName,
@@ -26,13 +32,48 @@ public record PersonData(
         List<String> notes,
         boolean noChildren,
         boolean noSiblings,
-        MonthDay nameDay) {
+        MonthDay nameDay,
+        String birthSurname,
+        Event baptism,
+        Event firstCommunion,
+        Event confirmation,
+        List<Partnership> partnerships) {
+
+    /**
+     * Ereignisse einer Partnerschaft (GEDCOM-Familie); gelten für beide Partner.
+     *
+     * @param familyId   Kennung der Familie, z. B. {@code @F1@}
+     * @param engagement Verlobung, oder {@code null}
+     * @param marriage   Heirat, oder {@code null}
+     * @param divorced   geschieden (auch ohne Datum und Ort)
+     * @param divorce    Datum und Ort der Scheidung, oder {@code null}
+     */
+    public record Partnership(String familyId, Event engagement, Event marriage, boolean divorced, Event divorce) {
+
+        /** Aktuelle Angaben der Familie. */
+        public static Partnership of(Family family) {
+            return new Partnership(family.getId(), plain(family.getEngagement()), plain(family.getMarriage()),
+                    family.isDivorced(), plain(family.getDivorce()));
+        }
+    }
 
     public PersonData {
         notes = List.copyOf(notes);
+        partnerships = List.copyOf(partnerships);
     }
 
-    /** Ohne Namenstag (ein vorhandener wird beim Speichern entfernt). */
+    /**
+     * Ohne Geburtsname, Taufe, Erstkommunion und Konfirmation (vorhandene werden beim
+     * Speichern entfernt); Partnerschaften bleiben unverändert.
+     */
+    public PersonData(String givenName, String surname, Sex sex, String birthDate, String birthPlace,
+                      boolean deceased, String deathDate, String deathPlace, String occupation,
+                      List<String> notes, boolean noChildren, boolean noSiblings, MonthDay nameDay) {
+        this(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace, occupation,
+                notes, noChildren, noSiblings, nameDay, null, null, null, null, List.of());
+    }
+
+    /** Wie oben, zusätzlich ohne Namenstag (ein vorhandener wird beim Speichern entfernt). */
     public PersonData(String givenName, String surname, Sex sex, String birthDate, String birthPlace,
                       boolean deceased, String deathDate, String deathPlace, String occupation,
                       List<String> notes, boolean noChildren, boolean noSiblings) {
@@ -57,21 +98,52 @@ public record PersonData(
                 person.getNotes(),
                 person.hasNoChildrenFlag(),
                 person.hasNoSiblingsFlag(),
-                person.getNameDay());
+                person.getNameDay(),
+                person.getBirthSurname(),
+                plain(person.getBaptism()),
+                plain(person.getFirstCommunion()),
+                plain(person.getConfirmation()),
+                person.getSpouseFamilies().stream().map(Partnership::of).toList());
+    }
+
+    /** Nur Datum und Ort (ohne Koordinaten), {@code null} wenn beides fehlt. */
+    static Event plain(Event event) {
+        return event == null || event.isEmpty() ? null : new Event(event.date(), event.place());
     }
 
     public PersonData withNoChildren(boolean value) {
-        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased,
-                deathDate, deathPlace, occupation, notes, value, noSiblings, nameDay);
+        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
+                occupation, notes, value, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
+                confirmation, partnerships);
     }
 
     public PersonData withNoSiblings(boolean value) {
-        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased,
-                deathDate, deathPlace, occupation, notes, noChildren, value, nameDay);
+        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
+                occupation, notes, noChildren, value, nameDay, birthSurname, baptism, firstCommunion,
+                confirmation, partnerships);
     }
 
     public PersonData withNameDay(MonthDay value) {
-        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased,
-                deathDate, deathPlace, occupation, notes, noChildren, noSiblings, value);
+        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
+                occupation, notes, noChildren, noSiblings, value, birthSurname, baptism, firstCommunion,
+                confirmation, partnerships);
+    }
+
+    public PersonData withBirthSurname(String value) {
+        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
+                occupation, notes, noChildren, noSiblings, nameDay, value, baptism, firstCommunion,
+                confirmation, partnerships);
+    }
+
+    public PersonData withChurchEvents(Event baptism, Event firstCommunion, Event confirmation) {
+        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
+                occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
+                confirmation, partnerships);
+    }
+
+    public PersonData withPartnerships(List<Partnership> value) {
+        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
+                occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
+                confirmation, value);
     }
 }

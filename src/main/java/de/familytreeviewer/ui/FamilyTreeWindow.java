@@ -476,7 +476,7 @@ class FamilyTreeWindow {
             boolean onRight = index % 2 == 0;
             // weiter außen liegende Partner: Linie etwas tiefer, damit sie unterscheidbar bleibt
             double lineY = top + CARD_HEIGHT / 2 + (index / 2) * 14;
-            String role = partnerRole(partner, partnership.married());
+            String role = partnerRole(partner, partnership.married(), partnership.divorced());
             double anchorX;
             if (onRight) {
                 double x = right + PARTNER_GAP;
@@ -699,7 +699,14 @@ class FamilyTreeWindow {
         };
     }
 
-    private static String partnerRole(Person partner, boolean married) {
+    private static String partnerRole(Person partner, boolean married, boolean divorced) {
+        if (divorced) {
+            return switch (partner.getSex()) {
+                case MALE -> married ? "Ex-Ehemann" : "Ex-Partner";
+                case FEMALE -> married ? "Ex-Ehefrau" : "Ex-Partnerin";
+                case UNKNOWN -> married ? "Ex-Ehepartner" : "Ex-Partner";
+            };
+        }
         return switch (partner.getSex()) {
             case MALE -> married ? "Ehemann" : "Partner";
             case FEMALE -> married ? "Ehefrau" : "Partnerin";

@@ -24,9 +24,22 @@ final class PersonWriter {
         name.setValue(surname.isEmpty() ? given : (given + " /" + surname + "/").trim());
         name.setChildValue("GIVN", given);
         name.setChildValue("SURN", surname);
+        // Nur bei einer Änderung schreiben, damit abweichend gespeicherte Geburtsnamen erhalten bleiben
+        String birthSurname = trim(data.birthSurname());
+        if (birthSurname.equals(surname)) {
+            birthSurname = "";
+        }
+        if (!birthSurname.equals(trim(person.getBirthSurname()))
+                || (!birthSurname.isEmpty() && !given.equals(person.getGivenName()))) {
+            writeBirthName(node, name, given, birthSurname);
+        }
 
         node.setChildValue("SEX", data.sex().toGedcom());
         writeEvent(node, "BIRT", data.birthDate(), data.birthPlace(), false);
+        GedcomNode baptism = Person.baptismNode(node);
+        writeEvent(node, baptism != null ? baptism.getTag() : Person.BAPTISM_TAG, data.baptism());
+        writeEvent(node, Person.FIRST_COMMUNION_TAG, data.firstCommunion());
+        writeEvent(node, Person.CONFIRMATION_TAG, data.confirmation());
         if (data.deceased()) {
             writeEvent(node, "DEAT", data.deathDate(), data.deathPlace(), true);
         } else {
@@ -54,6 +67,51 @@ final class PersonWriter {
         } else {
             node.child(Person.NO_SIBLINGS_TAG).ifPresent(node::removeChild);
         }
+
+        for (PersonData.Partnership partnership : data.partnerships()) {
+            person.getSpouseFamilies().stream()
+                    .filter(f -> f.getId().equals(partnership.familyId()))
+                    .findFirst()
+                    .ifPresent(family -> writePartnership(family.getNode(), partnership));
+        }
+    }
+
+    /** Verlobung, Heirat und Scheidung in den Familien-Datensatz. */
+    static void writePartnership(GedcomNode family, PersonData.Partnership partnership) {
+        writeEvent(family, Family.ENGAGEMENT_TAG, partnership.engagement());
+        writeEvent(family, Family.MARRIAGE_TAG, partnership.marriage());
+        if (partnership.divorced()) {
+            Event divorce = partnership.divorce();
+            writeEvent(family, Family.DIVORCE_TAG, divorce == null ? null : divorce.date(),
+                    divorce == null ? null : divorce.place(), true);
+        } else {
+            family.child(Family.DIVORCE_TAG).ifPresent(family::removeChild);
+        }
+    }
+
+    /**
+     * Geburtsname als weiterer {@code NAME} mit {@code TYPE birth} direkt nach dem Hauptnamen
+     * (GEDCOM 5.5.1); leer entfernt ihn.
+     */
+    private static void writeBirthName(GedcomNode node, GedcomNode mainName, String given, String birthSurname) {
+        GedcomNode birthName = Person.birthNameNode(node);
+        if (birthSurname.isEmpty()) {
+            if (birthName != null) {
+                node.removeChild(birthName);
+            }
+            return;
+        }
+        if (birthName == null) {
+            birthName = node.insertChild(node.getChildren().indexOf(mainName) + 1, "NAME", "");
+            birthName.setChildValue("TYPE", "birth");
+        }
+        birthName.setValue((given + " /" + birthSurname + "/").trim());
+        birthName.setChildValue("GIVN", given);
+        birthName.setChildValue("SURN", birthSurname);
+    }
+
+    private static void writeEvent(GedcomNode node, String tag, Event event) {
+        writeEvent(node, tag, event == null ? null : event.date(), event == null ? null : event.place(), false);
     }
 
     /**

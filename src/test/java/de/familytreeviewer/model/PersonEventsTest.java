@@ -1,0 +1,149 @@
+package de.familytreeviewer.model;
+
+import de.familytreeviewer.gedcom.GedcomNode;
+import de.familytreeviewer.gedcom.GedcomParser;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Taufe, Erstkommunion, Konfirmation, Geburtsname sowie Verlobung, Heirat und Scheidung. */
+class PersonEventsTest {
+
+    private FamilyTree tree;
+
+    @BeforeEach
+    void load() throws Exception {
+        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+    }
+
+    @Test
+    void churchEventsAreWrittenReadAndRemoved() {
+        Person lena = tree.getPerson("@I11@");
+        PersonData data = PersonData.of(lena).withChurchEvents(
+                new Event("23 APR 2006", "Ulm"), new Event("MAY 2015", null), new Event(null, "Ulm"));
+
+        assertTrue(tree.updatePerson(lena, data));
+
+        assertEquals(new Event("23 APR 2006", "Ulm"), lena.getBaptism());
+        assertEquals("MAY 2015", lena.getFirstCommunion().date());
+        assertEquals("Ulm", lena.getConfirmation().place());
+        assertEquals("23 APR 2006", lena.getNode().child("BAPM").orElseThrow().childValue("DATE"));
+        assertTrue(lena.getNode().child("FCOM").isPresent());
+        assertTrue(lena.getNode().child("CONF").isPresent());
+        assertEquals(data, PersonData.of(lena));
+
+        tree.updatePerson(lena, PersonData.of(lena).withChurchEvents(null, null, null));
+        assertNull(lena.getBaptism());
+        assertTrue(lena.getNode().child("BAPM").isEmpty());
+        assertTrue(lena.getNode().child("FCOM").isEmpty());
+        assertTrue(lena.getNode().child("CONF").isEmpty());
+    }
+
+    @Test
+    void christeningFromOtherProgramsIsReadAndKept() throws Exception {
+        FamilyTree other = FamilyTree.of(new GedcomParser().parse("""
+                0 HEAD
+                0 @I1@ INDI
+                1 NAME Anna /Müller/
+                1 CHR
+                2 DATE 1 MAY 1950
+                0 TRLR
+                """));
+        Person anna = other.getPerson("@I1@");
+        assertEquals("1 MAY 1950", anna.getBaptism().date());
+
+        other.updatePerson(anna, PersonData.of(anna).withChurchEvents(new Event("2 MAY 1950", null), null, null));
+
+        assertEquals("2 MAY 1950", anna.getNode().child("CHR").orElseThrow().childValue("DATE"));
+        assertTrue(anna.getNode().child("BAPM").isEmpty());
+    }
+
+    @Test
+    void birthNameIsSecondNameWithTypeBirth() {
+        Person ingrid = tree.getPerson("@I4@"); // Ingrid Weber
+        tree.updatePerson(ingrid, PersonData.of(ingrid).withBirthSurname("Schulz"));
+
+        assertEquals("Schulz", ingrid.getBirthSurname());
+        List<GedcomNode> names = ingrid.getNode().children("NAME");
+        assertEquals(2, names.size());
+        assertEquals("Ingrid /Weber/", names.get(0).getValue());
+        assertEquals("Ingrid /Schulz/", names.get(1).getValue());
+        assertEquals("birth", names.get(1).childValue("TYPE"));
+        assertEquals("Schulz", names.get(1).childValue("SURN"));
+        // direkt nach dem Hauptnamen
+        assertEquals(ingrid.getNode().getChildren().indexOf(names.get(0)) + 1,
+                ingrid.getNode().getChildren().indexOf(names.get(1)));
+
+        tree.undo();
+        assertNull(ingrid.getBirthSurname());
+        assertEquals(1, ingrid.getNode().children("NAME").size());
+        tree.redo();
+        assertEquals("Schulz", ingrid.getBirthSurname());
+
+        // gleich wie der Nachname = kein abweichender Geburtsname
+        tree.updatePerson(ingrid, PersonData.of(ingrid).withBirthSurname("Weber"));
+        assertNull(ingrid.getBirthSurname());
+        assertEquals(1, ingrid.getNode().children("NAME").size());
+    }
+
+    @Test
+    void maidenNameFromOtherProgramsIsRead() throws Exception {
+        FamilyTree other = FamilyTree.of(new GedcomParser().parse("""
+                0 HEAD
+                0 @I1@ INDI
+                1 NAME Anna /Müller/
+                1 NAME Anna /Schmidt/
+                2 TYPE maiden
+                0 TRLR
+                """));
+        assertEquals("Schmidt", other.getPerson("@I1@").getBirthSurname());
+    }
+
+    @Test
+    void partnershipEventsAreWrittenToTheFamilyAndUndoable() {
+        Person karl = tree.getPerson("@I3@");
+        Person ingrid = tree.getPerson("@I4@");
+        Family family = tree.getFamily("@F2@");
+        assertEquals("26 AUG 1972", family.getMarriage().date());
+        assertFalse(family.isDivorced());
+
+        PersonData.Partnership changed = new PersonData.Partnership("@F2@",
+                new Event("DEC 1971", "Ulm"), new Event("26 AUG 1972", "Ulm"), true, new Event("1990", null));
+        assertTrue(tree.updatePerson(karl, PersonData.of(karl).withPartnerships(List.of(changed))));
+
+        assertEquals(new Event("DEC 1971", "Ulm"), family.getEngagement());
+        assertEquals("Ulm", family.getMarriage().place());
+        assertTrue(family.isDivorced());
+        assertEquals("1990", family.getDivorce().date());
+        assertEquals(changed, PersonData.of(ingrid).partnerships().get(0)); // gilt auch für die Partnerin
+
+        tree.undo();
+        assertNull(family.getEngagement());
+        assertFalse(family.isDivorced());
+        assertEquals("Ulm, Baden-Württemberg, Deutschland", family.getMarriage().place());
+    }
+
+    @Test
+    void divorceWithoutDetailsIsMarkedWithY() {
+        Person karl = tree.getPerson("@I3@");
+        PersonData.Partnership original = PersonData.of(karl).partnerships().get(0);
+        PersonData.Partnership divorced = new PersonData.Partnership(original.familyId(),
+                original.engagement(), original.marriage(), true, null);
+
+        tree.updatePerson(karl, PersonData.of(karl).withPartnerships(List.of(divorced)));
+
+        GedcomNode div = tree.getFamily("@F2@").getNode().child("DIV").orElseThrow();
+        assertEquals("Y", div.getValue());
+        assertTrue(tree.getFamily("@F2@").isDivorced());
+
+        tree.updatePerson(karl, PersonData.of(karl).withPartnerships(List.of(original)));
+        assertTrue(tree.getFamily("@F2@").getNode().child("DIV").isEmpty());
+    }
+}

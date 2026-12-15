@@ -275,6 +275,8 @@ public final class FamilyTree {
         List<LinkRemoval> removals = linkRemovals(person, removeConflictingLinks);
 
         List<GedcomNode> touched = nodesOf(person);
+        // Verlobung, Heirat und Scheidung stehen in den Familien-Datensätzen
+        person.getSpouseFamilies().forEach(f -> addIfAbsent(touched, f.getNode()));
         List<Person> affected = new ArrayList<>(List.of(person));
         for (LinkRemoval r : removals) {
             addIfAbsent(touched, r.family().getNode());

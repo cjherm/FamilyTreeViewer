@@ -2,6 +2,8 @@ package de.familytreeviewer.ui;
 
 import de.familytreeviewer.AppSettings;
 import de.familytreeviewer.model.ChronikImage;
+import de.familytreeviewer.model.Event;
+import de.familytreeviewer.model.Family;
 import de.familytreeviewer.model.MediaType;
 import de.familytreeviewer.model.Person;
 import de.familytreeviewer.model.PersonData;
@@ -88,12 +90,17 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
 
     private final TextField givenName = new TextField();
     private final TextField surname = new TextField();
+    private final TextField birthSurname = new TextField();
     private final ChoiceBox<Sex> sex = new ChoiceBox<>();
     private final TextField birthDate = new TextField();
     private final TextField birthPlace = new TextField();
     private final CheckBox deceased = new CheckBox("verstorben");
     private final TextField deathDate = new TextField();
     private final TextField deathPlace = new TextField();
+    private final EventFields baptism;
+    private final EventFields firstCommunion;
+    private final EventFields confirmation;
+    private final List<PartnershipFields> partnerships = new ArrayList<>();
     private final TextField occupation = new TextField();
     private final NameDayField nameDay;
     private final CheckBox noChildren = new CheckBox("Hat keine Kinder");
@@ -117,6 +124,14 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         this.original = data;
         givenName.setText(data.givenName());
         surname.setText(data.surname());
+        birthSurname.setText(nullToEmpty(data.birthSurname()));
+        birthSurname.setPromptText("nur wenn abweichend, z. B. nach der Heirat");
+        baptism = new EventFields(data.baptism());
+        firstCommunion = new EventFields(data.firstCommunion());
+        confirmation = new EventFields(data.confirmation());
+        for (Family family : person.getSpouseFamilies()) {
+            partnerships.add(new PartnershipFields(family, family.getPartnerOf(person)));
+        }
 
         sex.getItems().setAll(Sex.values());
         sex.setConverter(new StringConverter<>() {
@@ -159,7 +174,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.setHgap(12);
         grid.setVgap(10);
         grid.setPadding(new Insets(16));
-        // Spalten: Beschriftung | Feld | Feld | Porträt (nur in den ersten drei Zeilen, darunter
+        // Spalten: Beschriftung | Feld | Feld | Porträt (nur in den ersten vier Zeilen, darunter
         // reichen die Felder bis zum rechten Rand)
         ColumnConstraints portraitColumn = new ColumnConstraints(PortraitView.width(PORTRAIT_HEIGHT));
         grid.getColumnConstraints().addAll(
@@ -172,24 +187,37 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 + "oder ein neues Foto von der Festplatte zu wählen"));
         updatePortrait();
         GridPane.setValignment(portraitHolder, VPos.TOP);
-        grid.add(portraitHolder, 3, 0, 1, 3);
+        grid.add(portraitHolder, 3, 0, 1, 4);
 
         int row = 0;
         grid.add(label("Vorname"), 0, row);
         grid.add(givenName, 1, row++, 2, 1);
         grid.add(label("Nachname"), 0, row);
         grid.add(surname, 1, row++, 2, 1);
+        grid.add(label("Geburtsname"), 0, row);
+        grid.add(birthSurname, 1, row++, 2, 1);
         grid.add(label("Geschlecht"), 0, row);
         grid.add(sex, 1, row++);
         grid.add(label("Geburt"), 0, row);
         grid.add(birthDate, 1, row);
         grid.add(birthPlace, 2, row++, 2, 1);
+        row = baptism.addTo(grid, row, "Taufe");
+        row = firstCommunion.addTo(grid, row, "Erstkommunion");
+        row = confirmation.addTo(grid, row, "Konfirmation");
         grid.add(label("Tod"), 0, row);
         grid.add(deceased, 1, row++);
         grid.add(deathDate, 1, row);
         grid.add(deathPlace, 2, row++, 2, 1);
         grid.add(Styles.hint("Datum z. B.: 14.03.1920 · März 1920 · 1920 · ca. 1980 · vor 1900 · "
                 + "zwischen 1900 und 1910"), 1, row++, 3, 1);
+        if (partnerships.isEmpty()) {
+            grid.add(label("Partner"), 0, row);
+            grid.add(Styles.hint("Keine Partnerschaft erfasst. Partner hinzufügen ist noch nicht möglich."),
+                    1, row++, 3, 1);
+        }
+        for (PartnershipFields partnership : partnerships) {
+            row = partnership.addTo(grid, row);
+        }
         grid.add(label("Beruf"), 0, row);
         grid.add(occupation, 1, row++, 3, 1);
         if (AppSettings.isNameDaysEnabled()) {
@@ -262,7 +290,83 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 noteAreas.stream().map(TextArea::getText).toList(),
                 noChildren.isSelected(),
                 noSiblings.isSelected(),
-                AppSettings.isNameDaysEnabled() ? nameDay.getValue() : original.nameDay());
+                AppSettings.isNameDaysEnabled() ? nameDay.getValue() : original.nameDay(),
+                emptyToNull(birthSurname.getText()),
+                baptism.value(),
+                firstCommunion.value(),
+                confirmation.value(),
+                partnerships.stream().map(PartnershipFields::value).toList());
+    }
+
+    /** Datum und Ort eines Ereignisses (Taufe, Heirat, …). */
+    private static final class EventFields {
+        private final TextField date = new TextField();
+        private final TextField place = new TextField();
+        private final String originalDate;
+
+        EventFields(Event event) {
+            originalDate = event == null ? null : event.date();
+            date.setText(GedcomDateFormatter.format(originalDate));
+            place.setText(event == null ? "" : nullToEmpty(event.place()));
+            date.setPromptText("Datum");
+            place.setPromptText("Ort");
+        }
+
+        int addTo(GridPane grid, int row, String text) {
+            grid.add(label(text), 0, row);
+            grid.add(date, 1, row);
+            grid.add(place, 2, row, 2, 1);
+            return row + 1;
+        }
+
+        /** Die Eingabe, oder {@code null}, wenn Datum und Ort leer sind. */
+        Event value() {
+            String d = date(date, originalDate);
+            String p = emptyToNull(place.getText());
+            return d == null && p == null ? null : new Event(d, p);
+        }
+    }
+
+    /** Verlobung, Heirat und Scheidung einer Partnerschaft (gelten für beide Partner). */
+    private static final class PartnershipFields {
+        private final String familyId;
+        private final String partnerName;
+        private final EventFields engagement;
+        private final EventFields marriage;
+        private final CheckBox divorced = new CheckBox("geschieden");
+        private final EventFields divorce;
+
+        PartnershipFields(Family family, Person partner) {
+            PersonData.Partnership data = PersonData.Partnership.of(family);
+            familyId = family.getId();
+            partnerName = partner == null ? null : partner.getFullName();
+            engagement = new EventFields(data.engagement());
+            marriage = new EventFields(data.marriage());
+            divorce = new EventFields(data.divorce());
+            divorced.setSelected(data.divorced());
+            divorce.date.disableProperty().bind(divorced.selectedProperty().not());
+            divorce.place.disableProperty().bind(divorced.selectedProperty().not());
+        }
+
+        int addTo(GridPane grid, int row) {
+            Label title = Styles.bold(partnerName == null ? "Partnerschaft (Partner nicht erfasst)"
+                    : "Partnerschaft mit " + partnerName);
+            grid.add(new VBox(2, title, Styles.hint(partnerName == null ? "Gilt für diese Familie."
+                    : "Gilt auch für " + partnerName + ".")), 1, row++, 3, 1);
+            row = engagement.addTo(grid, row, "Verlobung");
+            row = marriage.addTo(grid, row, "Heirat");
+            grid.add(label("Scheidung"), 0, row);
+            grid.add(divorced, 1, row++);
+            grid.add(divorce.date, 1, row);
+            grid.add(divorce.place, 2, row++, 2, 1);
+            return row;
+        }
+
+        PersonData.Partnership value() {
+            boolean isDivorced = divorced.isSelected();
+            return new PersonData.Partnership(familyId, engagement.value(), marriage.value(), isDivorced,
+                    isDivorced ? divorce.value() : null);
+        }
     }
 
     /**
