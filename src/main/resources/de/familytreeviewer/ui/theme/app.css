@@ -263,3 +263,24 @@
 .family-tree-fade.bottom {
     -fx-background-color: linear-gradient(to top, -ftv-tree-background, -ftv-tree-background-clear);
 }
+
+/* Hauptfenster: zwei A4-Seiten (PagesPane) */
+.pages {
+    -fx-background-color: -ftv-desk;
+}
+
+.page {
+    -fx-background-color: -fx-background;
+    -fx-border-color: -ftv-frame;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 2);
+}
+
+/* Personenansicht: Scrollbereich ohne eigenen Rahmen und Hintergrund (auch mit Fokus) */
+.person-view-scroll,
+.person-view-scroll:focused,
+.person-view-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}

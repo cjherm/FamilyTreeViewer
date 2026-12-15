@@ -6,6 +6,11 @@ import de.familytreeviewer.ui.MapService;
 import de.familytreeviewer.ui.Theme;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Locale;
 import java.util.prefs.Preferences;
 
@@ -28,6 +33,8 @@ public final class AppSettings {
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
     private static final String PERSON_LIST_VISIBLE = "personListVisible";
     private static final String PERSON_LIST_BOUNDS = "personListBounds";
+    /** Unterknoten: zuletzt gewählte Person je Chronik (Schlüssel = Hash des Dateipfads). */
+    private static final String LAST_PERSONS = "lastPersons";
 
     /** Erlaubter Bereich für die Anzahl der Rückgängig-Schritte. */
     public static final int MIN_UNDO_STEPS_SETTING = 1;
@@ -206,5 +213,25 @@ public final class AppSettings {
 
     public static void setPersonListBounds(double x, double y, double width, double height) {
         PREFS.put(PERSON_LIST_BOUNDS, String.format(Locale.ROOT, "%.0f;%.0f;%.0f;%.0f", x, y, width, height));
+    }
+
+    /** ID der zuletzt gewählten Person in dieser Chronik, oder {@code null}. */
+    public static String getLastPerson(Path file) {
+        return PREFS.node(LAST_PERSONS).get(key(file), null);
+    }
+
+    public static void setLastPerson(Path file, String personId) {
+        PREFS.node(LAST_PERSONS).put(key(file), personId);
+    }
+
+    /** Schlüssel für eine Datei: Preferences-Schlüssel dürfen höchstens 80 Zeichen lang sein. */
+    private static String key(Path file) {
+        String path = file.toAbsolutePath().normalize().toString().toLowerCase(Locale.ROOT);
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-1").digest(path.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

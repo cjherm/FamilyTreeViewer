@@ -41,8 +41,8 @@ import java.util.function.Consumer;
 /**
  * Zeigt die Daten einer Person und ihre direkte Familie an.
  * <p>
- * Oben springen „Mutter“ und „Vater“ zum jeweiligen Elternteil, unten „Kinder“ zum
- * erstgeborenen Kind, links zum nächstälteren und rechts zum nächstjüngeren Geschwister.
+ * Die Buttons links und rechts springen zum nächstälteren bzw. nächstjüngeren Geschwister
+ * (Eltern und Kinder erreicht man über den Stammbaum oder die Links im Text).
  * Oben rechts öffnet „Bearbeiten“ den Bearbeitungsdialog.
  * Angehörige im Text sind zusätzlich als Links dargestellt.
  */
@@ -73,9 +73,6 @@ public class PersonView extends BorderPane {
     private final Consumer<Person> navigator;
     private final VBox content = new VBox(16);
 
-    private final Button motherButton = navButton("Mutter");
-    private final Button fatherButton = navButton("Vater");
-    private final Button childrenButton = navButton("Kinder");
     private final Button editButton = navButton("Bearbeiten");
     private final Button olderSiblingButton = navButton("Geschwister");
     private final Button youngerSiblingButton = navButton("Geschwister");
@@ -100,19 +97,17 @@ public class PersonView extends BorderPane {
         content.setPadding(new Insets(24));
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
+        Styles.style(scroll, "person-view-scroll"); // ohne Rahmen, Trennstriche reichen
         setCenter(scroll);
 
-        motherButton.setOnAction(e -> navigateTo(person.getMother()));
-        fatherButton.setOnAction(e -> navigateTo(person.getFather()));
-        childrenButton.setOnAction(e -> navigateTo(person.getEldestChild()));
         editButton.setOnAction(e -> onEdit.accept(person));
         olderSiblingButton.setOnAction(e -> navigateTo(person.getOlderSibling()));
         youngerSiblingButton.setOnAction(e -> navigateTo(person.getYoungerSibling()));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        setTop(navBar(motherButton, fatherButton, spacer, editButton));
-        setBottom(new VBox(navBar(childrenButton), imageStrip)); // Bilderleiste ganz unten
+        setTop(navBar(spacer, editButton));
+        setBottom(imageStrip); // Bilderleiste ganz unten
         setLeft(sideBar(olderSiblingButton, -90));
         setRight(sideBar(youngerSiblingButton, 90));
 
@@ -180,13 +175,8 @@ public class PersonView extends BorderPane {
 
     private void updateNavButtons() {
         editButton.setDisable(person == null);
-        motherButton.setDisable(person == null || person.getMother() == null);
-        fatherButton.setDisable(person == null || person.getFather() == null);
-        showIfPresent(childrenButton, person == null ? null : person.getEldestChild(), "Kinder");
         showIfPresent(olderSiblingButton, person == null ? null : person.getOlderSibling(), null);
         showIfPresent(youngerSiblingButton, person == null ? null : person.getYoungerSibling(), null);
-        motherButton.setTooltip(tooltip(person == null ? null : person.getMother()));
-        fatherButton.setTooltip(tooltip(person == null ? null : person.getFather()));
     }
 
     /**

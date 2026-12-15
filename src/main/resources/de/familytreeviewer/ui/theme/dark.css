@@ -28,6 +28,8 @@
     /* Hintergrund des Stammbaums, auch für die Verläufe an den Rändern (deckend / durchsichtig) */
     -ftv-tree-background: #2b2b2b;
     -ftv-tree-background-clear: #2b2b2b00;
+    /* Fläche um die beiden A4-Seiten im Hauptfenster */
+    -ftv-desk: #1e1e1e;
 }
 
 /* Modenas Link-Blau ist auf dunklem Grund zu dunkel. */

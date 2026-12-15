@@ -9,6 +9,7 @@ import de.familytreeviewer.model.FamilyTree;
 import de.familytreeviewer.model.Person;
 import de.familytreeviewer.model.PersonData;
 import javafx.application.Platform;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.Menu;
@@ -18,6 +19,7 @@ import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.BorderPane;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -27,18 +29,25 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
 /**
- * Hauptfenster: Menüleiste, links die Personenliste mit Suche,
- * rechts die Details der gewählten Person.
+ * Hauptfenster: Menüleiste und zwei Seiten im A4-Hochformat ({@link PagesPane}): links der
+ * Stammbaum um die gewählte Person, rechts ihre Angaben. Die Personenliste steht im eigenen
+ * Fenster ({@link PersonListWindow}). Beim Öffnen wird die zuletzt gewählte Person der Chronik
+ * gezeigt, sonst eine zufällige.
  * <p>
  * Änderungen landen sofort in der Arbeitskopie der Datei; „Speichern“ überträgt sie ins
  * Original (siehe {@link DocumentSaver}). Vor dem Schließen und vor dem Öffnen einer anderen
  * Datei wird bei ungespeicherten Änderungen nachgefragt.
  */
 public class MainWindow {
+
+    /** Mindestgröße des Fensterinhalts (ohne Rahmen und Titelleiste), auf Wunsch des Nutzers. */
+    private static final double MIN_CONTENT_WIDTH = 1280;
+    private static final double MIN_CONTENT_HEIGHT = 960;
 
     private final Stage stage;
     private final ChronikDocument file;
@@ -49,6 +58,7 @@ public class MainWindow {
 
     private final PersonListPane personList;
     private final PersonView personView;
+    private final FamilyTreeView treeView;
     private final PersonListWindow personListWindow;
     private CalendarWindow calendar;
     private FamilyTreeWindow familyTree;
@@ -73,16 +83,22 @@ public class MainWindow {
         this.images = new ImageActions(stage, file, personList::getPersons, this::afterImageChange,
                 personList::select);
         this.personView = new PersonView(personList::select, this::edit, images);
-        personList.setOnSelect(personView::show);
+        this.treeView = new FamilyTreeView(tree, images, personList::select, true);
+        personList.setOnSelect(this::showPerson);
         this.personListWindow = new PersonListWindow(stage, personList);
     }
 
     public void show() {
         tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
-        BorderPane root = new BorderPane(personView);
+        BorderPane root = new BorderPane(new PagesPane(treeView, personView));
         root.setTop(createMenuBar());
         updateTitle();
-        stage.setScene(new Scene(root, 760, 680));
+        // Seiten so hoch, wie der Bildschirm es erlaubt (Platz für Titel- und Menüleiste lassen)
+        Rectangle2D screen = Screen.getPrimary().getVisualBounds();
+        double[] size = PagesPane.sizeForPageHeight(screen.getHeight() * 0.9 - 100);
+        double width = Math.max(MIN_CONTENT_WIDTH, Math.min(size[0], screen.getWidth() * 0.95));
+        double height = Math.max(MIN_CONTENT_HEIGHT, size[1] + 30); // + Menüleiste
+        stage.setScene(new Scene(root, width, height));
         stage.setOnCloseRequest(e -> {
             if (!saver.confirmUnsavedChanges()) {
                 e.consume();
@@ -90,11 +106,36 @@ public class MainWindow {
         });
         stage.setOnHidden(e -> file.close());
         stage.show();
+        // Mindestgröße des Inhalts: 1280 × 960, und die Seiten nicht kleiner als PagesPane.MIN_PAGE_WIDTH
+        stage.setMinWidth(stage.getWidth() - stage.getScene().getWidth()
+                + Math.max(MIN_CONTENT_WIDTH, root.minWidth(-1)));
+        stage.setMinHeight(stage.getHeight() - stage.getScene().getHeight()
+                + Math.max(MIN_CONTENT_HEIGHT, root.minHeight(-1)));
         Platform.runLater(() -> personListWindow.shareAccelerators(stage.getScene())); // Menüleiste erst dann aufgebaut
         if (AppSettings.isPersonListVisible()) {
             personListWindow.show();
         }
-        personList.selectFirst();
+        personList.select(startPerson());
+    }
+
+    /** Die zuletzt gewählte Person dieser Chronik, sonst eine zufällige (oder {@code null}). */
+    private Person startPerson() {
+        String last = AppSettings.getLastPerson(file.getFile());
+        Person person = last == null ? null : tree.getPerson(last);
+        if (person != null || tree.getPersons().isEmpty()) {
+            return person;
+        }
+        List<Person> all = List.copyOf(tree.getPersons());
+        return all.get(ThreadLocalRandom.current().nextInt(all.size()));
+    }
+
+    /** Zeigt die Person rechts und stellt sie links im Stammbaum in die Mitte. */
+    private void showPerson(Person person) {
+        personView.show(person);
+        treeView.show(person);
+        if (person != null) {
+            AppSettings.setLastPerson(file.getFile(), person.getId());
+        }
     }
 
     // --- Menü ----------------------------------------------------------------------
@@ -130,7 +171,7 @@ public class MainWindow {
         view.getItems().addAll(personListItem, new SeparatorMenuItem(),
                 item("Alle Medien …", null, images::showGallery),
                 item("Kalender …", null, this::showCalendar),
-                item("Stammbaum …", GermanShortcut.of(KeyCode.T), this::showFamilyTree));
+                item("Stammbaum in eigenem Fenster …", GermanShortcut.of(KeyCode.T), this::showFamilyTree));
 
         return new MenuBar(chronik, edit, view);
     }
@@ -195,8 +236,9 @@ public class MainWindow {
         familyTree.show(personList.getSelected());
     }
 
-    /** Aktualisiert die offenen Nebenfenster (Kalender, Stammbaum) nach Änderungen. */
+    /** Aktualisiert den Stammbaum und die offenen Nebenfenster (Kalender, Stammbaum) nach Änderungen. */
     private void refreshSideWindows() {
+        treeView.refresh();
         if (calendar != null && calendar.isShowing()) {
             calendar.refresh();
         }

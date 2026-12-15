@@ -16,4 +16,6 @@
     /* Hintergrund des Stammbaums, auch für die Verläufe an den Rändern (deckend / durchsichtig) */
     -ftv-tree-background: #f4f4f4;
     -ftv-tree-background-clear: #f4f4f400;
+    /* Fläche um die beiden A4-Seiten im Hauptfenster */
+    -ftv-desk: #dcdcdc;
 }
