@@ -289,3 +289,40 @@
 .edit-icon {
     -fx-fill: -fx-text-base-color;
 }
+
+/* Karte (OpenStreetMap) */
+.map-view {
+    -fx-background-color: -ftv-map-background;
+}
+.map-zoom-button {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-min-width: 34px;
+    -fx-min-height: 34px;
+    -fx-padding: 0;
+}
+.map-attribution {
+    -fx-background-color: -ftv-map-attribution-background;
+    -fx-padding: 2 6 2 6;
+    -fx-font-size: 11px;
+}
+.map-marker {
+    -fx-background-color: -ftv-map-marker;
+    -fx-background-radius: 4;
+    -fx-padding: 3;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 8, 0, 0, 2);
+}
+.map-marker-arrow {
+    -fx-fill: -ftv-map-marker;
+}
+.map-marker.selected {
+    -fx-background-color: -ftv-map-marker-selected;
+}
+.map-marker-arrow.selected {
+    -fx-fill: -ftv-map-marker-selected;
+}
+.map-marker-more {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 0 4 0 4;
+}

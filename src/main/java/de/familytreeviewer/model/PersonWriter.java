@@ -157,6 +157,14 @@ final class PersonWriter {
             event = node.addChild(tag, "");
         }
         event.setChildValue("DATE", date);
+        // Neuer Ort: Koordinaten des alten gelten nicht mehr; ohne Ort entfällt die Zeile ganz
+        GedcomNode plac = event.child("PLAC").orElse(null);
+        if (plac != null && !plac.getValue().trim().equals(isBlank(place) ? "" : place.trim())) {
+            plac.child("MAP").ifPresent(plac::removeChild);
+            if (isBlank(place)) {
+                event.removeChild(plac);
+            }
+        }
         event.setChildValue("PLAC", place);
         if (event.getChildren().isEmpty()) {
             if (keepIfEmpty) {

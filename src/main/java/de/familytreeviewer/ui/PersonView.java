@@ -38,6 +38,7 @@ import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -85,6 +86,8 @@ public class PersonView extends BorderPane {
     private final ImageSupport images;
     private final ThumbnailStrip imageStrip;
     private Person person;
+    /** Zeigt einen Ort der Person auf der Karte in der App (Beschriftung wie „Geburt“, Ereignis). */
+    private BiConsumer<String, Event> onShowPlace = (what, event) -> openInBrowser(event);
 
     /**
      * @param navigator wird aufgerufen, wenn zu einem Angehörigen gesprungen werden soll
@@ -266,12 +269,12 @@ public class PersonView extends BorderPane {
         GridPane grid = grid();
         int row = 0;
         row = addRow(grid, row, "Geschlecht", text(PersonFormat.sex(person.getSex())));
-        row = addRow(grid, row, "Geburt", eventNode(person.getBirth()));
+        row = addRow(grid, row, "Geburt", eventNode("Geburt", person.getBirth()));
         row = addOptionalEvent(grid, row, "Taufe", person.getBaptism());
         row = addOptionalEvent(grid, row, "Erstkommunion", person.getFirstCommunion());
         row = addOptionalEvent(grid, row, "Konfirmation", person.getConfirmation());
         if (person.isDeceased()) {
-            row = addRow(grid, row, "Tod", eventNode(person.getDeath()));
+            row = addRow(grid, row, "Tod", eventNode("Tod", person.getDeath()));
         }
         if (AppSettings.isNameDaysEnabled() && person.getNameDay() != null) {
             addRow(grid, row, "Namenstag", new Label(NameDayField.longText(person.getNameDay())));
@@ -297,7 +300,8 @@ public class PersonView extends BorderPane {
                 value.getChildren().add(text(entry.agency()));
             }
             if (entry.date() != null || entry.place() != null) {
-                value.getChildren().add(eventNode(new Event(entry.date(), entry.place())));
+                value.getChildren().add(eventNode(entry.name() == null ? fallback : entry.name(),
+                        new Event(entry.date(), entry.place())));
             }
             if (value.getChildren().isEmpty()) {
                 value.getChildren().add(placeholder("keine Angaben"));
@@ -370,7 +374,7 @@ public class PersonView extends BorderPane {
             if (family.isDivorced()) {
                 Event divorce = family.getDivorce();
                 row = addRow(grid, row, "Scheidung",
-                        divorce == null || divorce.isEmpty() ? text("geschieden") : eventNode(divorce));
+                        divorce == null || divorce.isEmpty() ? text("geschieden") : eventNode("Scheidung", divorce));
             }
             VBox children = new VBox(2);
             List<Person> siblingConflicts = family.getNoSiblingsConflicts();
@@ -445,8 +449,13 @@ public class PersonView extends BorderPane {
         return link;
     }
 
-    /** Datum und Ort; der Ort ist ein unterstrichener Link, der ihn auf der Karte zeigt. */
-    private static Node eventNode(Event event) {
+    /**
+     * Datum und Ort; der Ort ist ein Link, der ihn auf der Karte in der App zeigt
+     * (Rechtsklick: auch im Browser).
+     *
+     * @param what Art des Ereignisses für die Karte, z. B. „Geburt“
+     */
+    private Node eventNode(String what, Event event) {
         if (event == null || event.place() == null || event.place().isBlank()) {
             return text(event(event));
         }
@@ -454,22 +463,24 @@ public class PersonView extends BorderPane {
         Hyperlink place = Styles.style(new Hyperlink(event.place()), "place-link");
         place.setWrapText(true);
         place.setOnAction(e -> {
-            showOnMap(event);
+            onShowPlace.accept(what, event);
             place.setVisited(false);
         });
         String where = event.hasCoordinates()
                 ? String.format(Locale.GERMANY, "\nKoordinaten: %.5f, %.5f", event.latitude(), event.longitude())
                 : "";
-        place.setTooltip(new Tooltip("Auf der Karte zeigen (" + AppSettings.getMapService() + ")" + where));
+        place.setTooltip(new Tooltip("Auf der Karte zeigen" + where));
         MenuItem show = new MenuItem("Auf Karte zeigen");
-        show.setOnAction(e -> showOnMap(event));
+        show.setOnAction(e -> onShowPlace.accept(what, event));
+        MenuItem browser = new MenuItem("Im Browser öffnen (" + AppSettings.getMapService() + ")");
+        browser.setOnAction(e -> openInBrowser(event));
         MenuItem copy = new MenuItem("Ort kopieren");
         copy.setOnAction(e -> {
             ClipboardContent content = new ClipboardContent();
             content.putString(event.place());
             Clipboard.getSystemClipboard().setContent(content);
         });
-        place.setContextMenu(new ContextMenu(show, copy));
+        place.setContextMenu(new ContextMenu(show, browser, copy));
 
         Label prefix = new Label(date.isEmpty() ? "in " : date + " in ");
         prefix.setMinWidth(Region.USE_PREF_SIZE);
@@ -478,7 +489,12 @@ public class PersonView extends BorderPane {
         return box;
     }
 
-    private static void showOnMap(Event event) {
+    /** Klick auf einen Ort: zeigt ihn auf der Karte in der App (statt im Browser). */
+    public void setOnShowPlace(BiConsumer<String, Event> handler) {
+        onShowPlace = handler;
+    }
+
+    private static void openInBrowser(Event event) {
         Browser.open(AppSettings.getMapService().url(event));
     }
 
@@ -509,8 +525,8 @@ public class PersonView extends BorderPane {
     }
 
     /** Zeile nur, wenn das Ereignis erfasst ist. */
-    private static int addOptionalEvent(GridPane grid, int row, String label, Event event) {
-        return event == null ? row : addRow(grid, row, label, eventNode(event));
+    private int addOptionalEvent(GridPane grid, int row, String label, Event event) {
+        return event == null ? row : addRow(grid, row, label, eventNode(label, event));
     }
 
     private static int addRow(GridPane grid, int row, String label, Node value) {

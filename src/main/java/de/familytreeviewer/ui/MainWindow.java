@@ -62,6 +62,7 @@ public class MainWindow {
     private final PersonListWindow personListWindow;
     private CalendarWindow calendar;
     private FamilyTreeWindow familyTree;
+    private MapWindow mapWindow;
 
     private MenuItem saveItem;
     private MenuItem undoItem;
@@ -83,6 +84,7 @@ public class MainWindow {
         this.images = new ImageActions(stage, file, personList::getPersons, this::afterImageChange,
                 personList::select);
         this.personView = new PersonView(personList::select, this::edit, images);
+        personView.setOnShowPlace((what, event) -> mapWindow().showPlace(personList.getSelected(), what, event));
         this.treeView = new FamilyTreeView(tree, images, personList::select, true);
         personList.setOnSelect(this::showPerson);
         this.personListWindow = new PersonListWindow(stage, personList);
@@ -133,6 +135,9 @@ public class MainWindow {
     private void showPerson(Person person) {
         personView.show(person);
         treeView.show(person);
+        if (mapWindow != null && mapWindow.isShowing()) {
+            mapWindow.update(person);
+        }
         if (person != null) {
             AppSettings.setLastPerson(file.getFile(), person.getId());
         }
@@ -171,7 +176,8 @@ public class MainWindow {
         view.getItems().addAll(personListItem, new SeparatorMenuItem(),
                 item("Alle Medien …", null, images::showGallery),
                 item("Kalender …", null, this::showCalendar),
-                item("Stammbaum in eigenem Fenster …", GermanShortcut.of(KeyCode.T), this::showFamilyTree));
+                item("Stammbaum in eigenem Fenster …", GermanShortcut.of(KeyCode.T), this::showFamilyTree),
+                item("Karte …", GermanShortcut.of(KeyCode.K), this::showMap));
 
         return new MenuBar(chronik, edit, view);
     }
@@ -236,7 +242,26 @@ public class MainWindow {
         familyTree.show(personList.getSelected());
     }
 
-    /** Aktualisiert den Stammbaum und die offenen Nebenfenster (Kalender, Stammbaum) nach Änderungen. */
+    /**
+     * Öffnet die Karte mit den Geburtsorten aller Personen (bzw. holt sie nach vorn). Dort
+     * gefundene Koordinaten werden zusammen als ein Rückgängig-Schritt in der Chronik gespeichert.
+     */
+    private void showMap() {
+        mapWindow().show(personList.getSelected());
+    }
+
+    private MapWindow mapWindow() {
+        if (mapWindow == null) {
+            mapWindow = new MapWindow(stage, tree, images, personList::select, places -> {
+                if (tree.setPlaceCoordinates(places)) {
+                    afterChange(null);
+                }
+            });
+        }
+        return mapWindow;
+    }
+
+    /** Aktualisiert den Stammbaum und die offenen Nebenfenster (Kalender, Stammbaum, Karte) nach Änderungen. */
     private void refreshSideWindows() {
         treeView.refresh();
         if (calendar != null && calendar.isShowing()) {
@@ -244,6 +269,9 @@ public class MainWindow {
         }
         if (familyTree != null && familyTree.isShowing()) {
             familyTree.refresh();
+        }
+        if (mapWindow != null && mapWindow.isShowing()) {
+            mapWindow.refresh();
         }
     }
 

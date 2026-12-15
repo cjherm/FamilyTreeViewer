@@ -204,4 +204,90 @@ class PersonEventsTest {
         assertTrue(karl.getOccupations().isEmpty());
         assertNull(karl.getOccupation());
     }
+
+    @Test
+    void placeCoordinatesAreStoredForAllEventsWithThatPlaceAndDroppedWhenThePlaceChanges() throws Exception {
+        FamilyTree other = FamilyTree.of(new GedcomParser().parse("""
+                0 HEAD
+                0 @I1@ INDI
+                1 NAME Lena /Müller/
+                1 BIRT
+                2 PLAC Ulm, Deutschland
+                1 FAMS @F1@
+                0 @I2@ INDI
+                1 NAME Paul /Müller/
+                1 DEAT
+                2 PLAC Ulm, Deutschland
+                1 FAMS @F1@
+                0 @F1@ FAM
+                1 HUSB @I2@
+                1 WIFE @I1@
+                1 MARR
+                2 PLAC Ulm, Deutschland
+                0 TRLR
+                """));
+        Person lena = other.getPerson("@I1@");
+        Person paul = other.getPerson("@I2@");
+
+        assertTrue(other.setPlaceCoordinates("Ulm, Deutschland", 48.39841, 9.99155));
+
+        assertEquals(48.39841, lena.getBirth().latitude(), 1e-9);
+        assertEquals(9.99155, lena.getBirth().longitude(), 1e-9);
+        assertTrue(paul.getDeath().hasCoordinates());
+        assertTrue(other.getFamily("@F1@").getMarriage().hasCoordinates());
+        GedcomNode map = lena.getNode().child("BIRT").orElseThrow().child("PLAC").orElseThrow()
+                .child("MAP").orElseThrow();
+        assertEquals("N48.39841", map.childValue("LATI"));
+        assertEquals("E9.99155", map.childValue("LONG"));
+        assertFalse(other.setPlaceCoordinates("Ulm, Deutschland", 1, 1)); // schon vorhanden
+
+        other.undo();
+        assertFalse(lena.getBirth().hasCoordinates());
+        assertFalse(other.getFamily("@F1@").getMarriage().hasCoordinates());
+        other.redo();
+        assertTrue(lena.getBirth().hasCoordinates());
+
+        // gleicher Ort bleibt mit Koordinaten, anderer Ort verliert sie, kein Ort entfernt PLAC
+        other.updatePerson(lena, PersonData.of(lena));
+        assertTrue(lena.getBirth().hasCoordinates());
+        PersonData d = PersonData.of(lena);
+        other.updatePerson(lena, new PersonData(d.givenName(), d.surname(), d.sex(), d.birthDate(), "Neu-Ulm, Deutschland",
+                d.deceased(), d.deathDate(), d.deathPlace(), d.occupation(), d.notes(), d.noChildren(), d.noSiblings(),
+                d.nameDay(), d.birthSurname(), d.baptism(), d.firstCommunion(), d.confirmation(), d.partnerships(),
+                d.education(), d.occupations()));
+        assertEquals("Neu-Ulm, Deutschland", lena.getBirth().place());
+        assertFalse(lena.getBirth().hasCoordinates());
+        PersonData e = PersonData.of(paul);
+        other.updatePerson(paul, new PersonData(e.givenName(), e.surname(), e.sex(), e.birthDate(), e.birthPlace(),
+                e.deceased(), e.deathDate(), null, e.occupation(), e.notes(), e.noChildren(), e.noSiblings(),
+                e.nameDay(), e.birthSurname(), e.baptism(), e.firstCommunion(), e.confirmation(), e.partnerships(),
+                e.education(), e.occupations()));
+        assertTrue(paul.getNode().child("DEAT").orElseThrow().child("PLAC").isEmpty());
+    }
+
+    @Test
+    void coordinatesOfSeveralPlacesAreOneUndoStep() throws Exception {
+        FamilyTree other = FamilyTree.of(new GedcomParser().parse("""
+                0 HEAD
+                0 @I1@ INDI
+                1 NAME Lena /Müller/
+                1 BIRT
+                2 PLAC Ulm, Deutschland
+                0 @I2@ INDI
+                1 NAME Paul /Müller/
+                1 BIRT
+                2 PLAC Krakau, Polen
+                0 TRLR
+                """));
+        assertTrue(other.setPlaceCoordinates(java.util.Map.of(
+                "Ulm, Deutschland", new Coordinates(48.39841, 9.99155),
+                "Krakau, Polen", new Coordinates(50.06143, 19.93658))));
+        assertEquals("Koordinaten für 2 Orte", other.getUndoDescription());
+        assertTrue(other.getPerson("@I1@").getBirth().hasCoordinates());
+        assertEquals(50.06143, other.getPerson("@I2@").getBirth().latitude(), 1e-9);
+
+        other.undo();
+        assertFalse(other.getPerson("@I1@").getBirth().hasCoordinates());
+        assertFalse(other.getPerson("@I2@").getBirth().hasCoordinates());
+    }
 }

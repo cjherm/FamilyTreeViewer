@@ -331,6 +331,60 @@ public final class FamilyTree {
         return true;
     }
 
+    /** Wie {@link #setPlaceCoordinates(Map)} für einen Ort. */
+    public boolean setPlaceCoordinates(String place, double latitude, double longitude) {
+        return setPlaceCoordinates(Map.of(place, new Coordinates(latitude, longitude)));
+    }
+
+    /**
+     * Trägt Koordinaten bei allen Ereignissen (von Personen und Familien) ein, deren Ort genau
+     * einer der Orte ist und die noch keine haben ({@code PLAC → MAP → LATI/LONG}, GEDCOM 5.5.1).
+     * Ein Rückgängig-Schritt für alle Orte zusammen.
+     *
+     * @return {@code false}, wenn kein Ereignis betroffen war
+     */
+    public boolean setPlaceCoordinates(Map<String, Coordinates> places) {
+        Map<String, Coordinates> wanted = new HashMap<>();
+        places.forEach((place, point) -> wanted.put(place.trim(), point));
+        List<GedcomNode> records = new ArrayList<>();
+        persons.values().forEach(p -> records.add(p.getNode()));
+        families.values().forEach(f -> records.add(f.getNode()));
+        List<EditHistory.NodeChange> changes = new ArrayList<>();
+        for (GedcomNode record : records) {
+            GedcomNode before = record.deepCopy();
+            boolean changed = false;
+            for (GedcomNode event : record.getChildren()) {
+                GedcomNode plac = event.child("PLAC").orElse(null);
+                Coordinates point = plac == null ? null : wanted.get(plac.getValue().trim());
+                if (point != null && plac.child("MAP").isEmpty()) {
+                    GedcomNode map = plac.addChild("MAP", "");
+                    map.addChild("LATI", coordinate(point.latitude(), 'N', 'S'));
+                    map.addChild("LONG", coordinate(point.longitude(), 'E', 'W'));
+                    changed = true;
+                }
+            }
+            if (changed) {
+                changes.add(new EditHistory.NodeChange(record, before, record.deepCopy()));
+            }
+        }
+        if (changes.isEmpty()) {
+            return false;
+        }
+        List<Person> affected = persons.values().stream()
+                .filter(p -> changes.stream().anyMatch(c -> c.node() == p.getNode())).toList();
+        reload(persons.values().stream().toList());
+        String description = wanted.size() == 1
+                ? "Koordinaten für „" + wanted.keySet().iterator().next() + "“"
+                : "Koordinaten für " + wanted.size() + " Orte";
+        history.record(description, changes, null, affected, null, null);
+        return true;
+    }
+
+    /** GEDCOM-Koordinate, z. B. {@code N48.40108}. */
+    private static String coordinate(double value, char positive, char negative) {
+        return (value < 0 ? negative : positive) + String.format(java.util.Locale.ROOT, "%.5f", Math.abs(value));
+    }
+
     /** Ein Kind, das aus einer Familie entfernt werden soll. */
     private record LinkRemoval(Family family, Person child) {
     }

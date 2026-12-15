@@ -18,4 +18,8 @@
     -ftv-tree-background-clear: #f4f4f400;
     /* Fläche um die beiden A4-Seiten im Hauptfenster */
     -ftv-desk: #dcdcdc;
+    -ftv-map-background: #e8e4dc;
+    -ftv-map-attribution-background: #ffffffcc;
+    -ftv-map-marker: #546e7a;
+    -ftv-map-marker-selected: #c62828;
 }

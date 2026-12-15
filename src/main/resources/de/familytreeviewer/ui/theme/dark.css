@@ -30,6 +30,10 @@
     -ftv-tree-background-clear: #2b2b2b00;
     /* Fläche um die beiden A4-Seiten im Hauptfenster */
     -ftv-desk: #1e1e1e;
+    -ftv-map-background: #3a3a3a;
+    -ftv-map-attribution-background: #2b2b2bcc;
+    -ftv-map-marker: #78909c;
+    -ftv-map-marker-selected: #e53935;
 }
 
 /* Modenas Link-Blau ist auf dunklem Grund zu dunkel. */
