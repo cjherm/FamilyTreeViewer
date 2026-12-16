@@ -140,11 +140,19 @@ public final class Texts {
     /**
      * Text for a count: {@code key.one} for 1, otherwise {@code key.other};
      * {@code {0}} is the count, further arguments follow as {@code {1}}, ….
+     * A language may add {@code key.few} for numbers ending in 2–4 (but not 12–14), as Polish
+     * needs it ("2 osoby", but "5 osób"); without it {@code key.other} is used.
      */
     public static String count(String key, long n, Object... args) {
         Object[] all = new Object[args.length + 1];
         all[0] = n;
         System.arraycopy(args, 0, all, 1, args.length);
+        long lastDigit = Math.abs(n) % 10;
+        long lastTwo = Math.abs(n) % 100;
+        boolean few = lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14);
+        if (n != 1 && few && current().containsKey(key + ".few")) {
+            return get(key + ".few", all);
+        }
         return get(key + (n == 1 ? ".one" : ".other"), all);
     }
 

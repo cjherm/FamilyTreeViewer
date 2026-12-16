@@ -66,6 +66,22 @@ class TextsTest {
     }
 
     @Test
+    void polishCountsUseThreeForms() {
+        Texts.Language before = Texts.language();
+        try {
+            Texts.use("polish.xml");
+            assertEquals("1 osoba", Texts.count("count.persons", 1));
+            assertEquals("3 osoby", Texts.count("count.persons", 3));
+            assertEquals("5 osób", Texts.count("count.persons", 5));
+            assertEquals("12 osób", Texts.count("count.persons", 12));
+            assertEquals("22 osoby", Texts.count("count.persons", 22));
+            assertEquals("Anuluj", Texts.get("common.cancel"));
+        } finally {
+            Texts.use(before.file());
+        }
+    }
+
+    @Test
     void unknownLanguageFallsBackToDefault() {
         Texts.Language before = Texts.language();
         try {
@@ -119,7 +135,7 @@ class TextsTest {
         Set<String> literals = keyLiterals();
         List<String> unused = new ArrayList<>();
         for (String key : DEFAULTS.keySet()) {
-            String base = key.replaceFirst("\\.(one|other)$", "");
+            String base = key.replaceFirst("\\.(one|few|other)$", "");
             boolean used = literals.contains(key) || literals.contains(base)
                     || literals.stream().anyMatch(l -> l.endsWith(".") && key.startsWith(l));
             if (!used) {
