@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.FileAssociation;
+import cjherm.familytreeviewer.log.LogFiles;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.update.Updater;
@@ -45,6 +46,7 @@ public class SettingsDialog extends Dialog<Boolean> {
 
     private final CheckBox openLastFile = new CheckBox(StartWindow.AUTO_OPEN_TEXT);
     private final Spinner<Integer> maxUndoSteps = new Spinner<>();
+    private final Spinner<Integer> maxLogFiles = new Spinner<>();
     private final ComboBox<Theme> theme = new ComboBox<>();
     private final ComboBox<Texts.Language> language = new ComboBox<>();
     private final CheckBox nameDays = new CheckBox(Texts.get("settings.useNameDays"));
@@ -79,6 +81,10 @@ public class SettingsDialog extends Dialog<Boolean> {
                 AppSettings.getMaxUndoSteps()));
         maxUndoSteps.setEditable(true);
         maxUndoSteps.setPrefWidth(100);
+        maxLogFiles.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(
+                AppSettings.MIN_LOG_FILES_SETTING, AppSettings.MAX_LOG_FILES_SETTING, AppSettings.getMaxLogFiles()));
+        maxLogFiles.setEditable(true);
+        maxLogFiles.setPrefWidth(100);
         theme.getItems().setAll(Theme.values());
         theme.setValue(AppSettings.getTheme());
         language.getItems().setAll(Texts.languages());
@@ -135,6 +141,16 @@ public class SettingsDialog extends Dialog<Boolean> {
         section(Texts.get("settings.editing"));
         grid.add(new Label(Texts.get("settings.maxUndo")), 0, row);
         grid.add(maxUndoSteps, 1, row++);
+
+        section(Texts.get("settings.logs"));
+        grid.add(new Label(Texts.get("settings.maxLogFiles")), 0, row);
+        Button openLogs = new Button(Texts.get("settings.openLogFolder"));
+        openLogs.setMinWidth(Region.USE_PREF_SIZE);
+        openLogs.setOnAction(e -> openLogFolder());
+        HBox logRow = new HBox(12, maxLogFiles, openLogs);
+        logRow.setAlignment(Pos.CENTER_LEFT);
+        grid.add(logRow, 1, row++);
+        grid.add(Styles.hint(Texts.get("settings.logsHint", LogFiles.directory())), 0, row++, 2, 1);
 
         addOnlineSection();
 
@@ -235,6 +251,9 @@ public class SettingsDialog extends Dialog<Boolean> {
         AppSettings.setOnlineMap(onlineMap.isSelected());
         AppSettings.setPlaceSearch(placeSearch.isSelected());
         AppSettings.setMaxUndoSteps(undoStepsInput());
+        AppSettings.setMaxLogFiles(spinnerInput(maxLogFiles, AppSettings.MIN_LOG_FILES_SETTING,
+                AppSettings.MAX_LOG_FILES_SETTING));
+        LogFiles.prune(); // a lower limit takes effect at once
         AppSettings.setTheme(theme.getValue());
         applyLanguage();
         AppSettings.setNameDaysEnabled(nameDays.isSelected());
@@ -368,6 +387,27 @@ public class SettingsDialog extends Dialog<Boolean> {
     }
 
     /** Also take a number that was only typed in (not yet confirmed with Enter). */
+    /** Opens the log folder in Explorer (created if missing, so it can always be opened). */
+    private void openLogFolder() {
+        try {
+            java.nio.file.Files.createDirectories(LogFiles.directory());
+            Browser.openFile(LogFiles.directory());
+        } catch (IOException e) {
+            Dialogs.error(getDialogPane().getScene().getWindow(), Texts.get("settings.logs"),
+                    Texts.get("settings.openLogFolderFailed"), e);
+        }
+    }
+
+    /** The typed value (also if Enter was not pressed), limited to the range. */
+    private static int spinnerInput(Spinner<Integer> spinner, int min, int max) {
+        try {
+            int value = Integer.parseInt(spinner.getEditor().getText().trim());
+            return Math.max(min, Math.min(max, value));
+        } catch (NumberFormatException e) {
+            return spinner.getValue();
+        }
+    }
+
     private int undoStepsInput() {
         try {
             int value = Integer.parseInt(maxUndoSteps.getEditor().getText().trim());

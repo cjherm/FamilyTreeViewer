@@ -664,4 +664,9 @@
     <text key="map.placeSearchOff.other">{0} miejsc bez współrzędnych (wyszukiwanie miejsc wyłączone)</text>
     <text key="online.disabledToast">Funkcje online są wyłączone. Przejdź do ustawień, aby je włączyć.</text>
     <text key="map.disabledToast">Mapa jest wyłączona. Przejdź do ustawień, aby ją włączyć.</text>
+    <text key="settings.logs">Logi</text>
+    <text key="settings.maxLogFiles">Zachowuj pliki logów:</text>
+    <text key="settings.openLogFolder">Otwórz folder</text>
+    <text key="settings.logsHint">Każde uruchomienie programu zapisuje plik logu w\n{0}\nZachowywane są tylko najnowsze, starsze są usuwane.\nPomagają ustalić, dlaczego program uległ awarii lub przestał odpowiadać.</text>
+    <text key="settings.openLogFolderFailed">Nie udało się otworzyć folderu logów.</text>
 </texts>

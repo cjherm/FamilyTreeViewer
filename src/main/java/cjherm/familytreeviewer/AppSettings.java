@@ -25,6 +25,7 @@ public final class AppSettings {
     private static final String LAST_IMAGE_DIRECTORY = "lastImageDirectory";
     private static final String OPEN_LAST_FILE_ON_STARTUP = "openLastFileOnStartup";
     private static final String MAX_UNDO_STEPS = "maxUndoSteps";
+    private static final String MAX_LOG_FILES = "maxLogFiles";
     private static final String THEME = "theme";
     private static final String NAME_DAYS = "nameDays";
     private static final String NAME_DAY_CALENDAR = "nameDayCalendar";
@@ -43,6 +44,11 @@ public final class AppSettings {
     /** Allowed range for the number of undo steps. */
     public static final int MIN_UNDO_STEPS_SETTING = 1;
     public static final int MAX_UNDO_STEPS_SETTING = 500;
+
+    /** Number of log files kept (one per program start): default and allowed range. */
+    public static final int DEFAULT_LOG_FILES = 20;
+    public static final int MIN_LOG_FILES_SETTING = 1;
+    public static final int MAX_LOG_FILES_SETTING = 999;
 
     /** Settings node of versions before the package was renamed (copied over once). */
     private static final String LEGACY_NODE = "/de/familytreeviewer";
@@ -153,6 +159,16 @@ public final class AppSettings {
 
     public static void setMaxUndoSteps(int value) {
         PREFS.putInt(MAX_UNDO_STEPS, value);
+    }
+
+    /** How many log files are kept; older ones are deleted. */
+    public static int getMaxLogFiles() {
+        int value = PREFS.getInt(MAX_LOG_FILES, DEFAULT_LOG_FILES);
+        return Math.max(MIN_LOG_FILES_SETTING, Math.min(MAX_LOG_FILES_SETTING, value));
+    }
+
+    public static void setMaxLogFiles(int value) {
+        PREFS.putInt(MAX_LOG_FILES, value);
     }
 
     /** Colour scheme of the UI (default: light; unknown values are light as well). */

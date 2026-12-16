@@ -653,4 +653,9 @@
     <text key="map.placeSearchOff.other">{0} Orte ohne Koordinaten (Ortssuche ausgeschaltet)</text>
     <text key="online.disabledToast">Online-Funktionen sind deaktiviert. Gehe zu Einstellungen, um sie zu aktivieren.</text>
     <text key="map.disabledToast">Die Karte ist deaktiviert. Gehe zu Einstellungen, um sie zu aktivieren.</text>
+    <text key="settings.logs">Logs</text>
+    <text key="settings.maxLogFiles">Log-Dateien behalten:</text>
+    <text key="settings.openLogFolder">Ordner öffnen</text>
+    <text key="settings.logsHint">Jeder Programmstart schreibt eine Log-Datei nach\n{0}\nNur die neuesten werden behalten, ältere werden gelöscht.\nSie helfen herauszufinden, warum das Programm abgestürzt ist oder hängt.</text>
+    <text key="settings.openLogFolderFailed">Der Log-Ordner konnte nicht geöffnet werden.</text>
 </texts>

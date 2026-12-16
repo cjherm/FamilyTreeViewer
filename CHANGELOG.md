@@ -17,6 +17,9 @@ released version as its release notes, which the program shows when it offers th
   - "Allow online functions" is a sliding on/off switch instead of a button labelled On/Off.
   - While the map is switched off, the "Map" bookmarks are greyed out; clicking one, a place link or "Show on map" shows a short message in the middle of the window that says where to switch it on.
   - Added CHANGELOG.md; the release workflow takes the release notes from it.
+- Added log files.
+  - Each program start creates a log file in %LOCALAPPDATA%\FamilyTreeViewer\logs named after the start time (e.g. 2026_12_16__23_22_12.log); writing entries follows in the next step.
+  - Only the newest log files are kept (20 by default, adjustable under Settings → Logs, which also opens the folder); older ones are deleted, other files in the folder are never touched.
 
 ## 0.1.1 – 2026-12-16
 
