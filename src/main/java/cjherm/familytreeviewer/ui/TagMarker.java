@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.ImageTag;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.event.Event;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -53,7 +54,7 @@ final class TagMarker extends VBox {
         getChildren().addAll(new StackPane(ring, inner), label);
         setAlignment(Pos.TOP_CENTER);
         setCursor(Cursor.HAND);
-        Tooltip.install(this, new Tooltip(name + "\nZiehen zum Verschieben, Klicken für weitere Möglichkeiten"));
+        Tooltip.install(this, new Tooltip(Texts.get("tag.tooltip", name)));
 
         // the circle's centre lies on the tagged spot
         double px = tag.x() * width;

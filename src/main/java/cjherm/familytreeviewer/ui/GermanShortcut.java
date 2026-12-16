@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
@@ -36,7 +38,7 @@ final class GermanShortcut extends KeyCombination {
 
     @Override
     public String getDisplayText() {
-        return "Strg+" + (shift ? "Umschalt+" : "") + code.getName();
+        return Texts.get(shift ? "shortcut.ctrlShift" : "shortcut.ctrl", code.getName());
     }
 
     // Shortcuts are stored in a map of the scene: the key must be part of equals/hashCode.

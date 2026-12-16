@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -94,8 +96,7 @@ public final class Autosave implements AutoCloseable {
             boolean matches = props != null && samePath(props.getProperty(KEY_SOURCE), absolute);
             if (autosave == null) {
                 if (matches) {
-                    throw new IOException("„" + absolute.getFileName() + "“ ist bereits in einem anderen "
-                            + "Fenster von FamilyTreeViewer geöffnet.");
+                    throw new IOException(Texts.get("autosave.alreadyOpen", absolute.getFileName()));
                 }
                 continue;
             }
@@ -131,7 +132,7 @@ public final class Autosave implements AutoCloseable {
         Files.createDirectories(dir);
         Autosave autosave = tryLock(dir);
         if (autosave == null) {
-            throw new IOException("Arbeitsverzeichnis konnte nicht gesperrt werden: " + dir);
+            throw new IOException(Texts.get("autosave.lockFailed", dir));
         }
         return autosave;
     }
@@ -140,7 +141,7 @@ public final class Autosave implements AutoCloseable {
     static Autosave resume(Recovery recovery) throws IOException {
         Autosave autosave = tryLock(recovery.dir());
         if (autosave == null) {
-            throw new IOException("Die Wiederherstellung ist bereits in einem anderen Fenster geöffnet.");
+            throw new IOException(Texts.get("autosave.recoveryOpen"));
         }
         return autosave;
     }
@@ -161,7 +162,7 @@ public final class Autosave implements AutoCloseable {
         props.setProperty(KEY_CHANGED, String.valueOf(Instant.now().toEpochMilli()));
         Path temp = dir.resolve(PROPERTIES + ".tmp");
         try (OutputStream out = Files.newOutputStream(temp)) {
-            props.store(out, "FamilyTreeViewer – automatische Sicherung");
+            props.store(out, "FamilyTreeViewer - autosave");
         }
         moveReplacing(temp, dir.resolve(PROPERTIES));
     }

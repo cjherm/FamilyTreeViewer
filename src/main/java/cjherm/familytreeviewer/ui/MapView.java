@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -46,7 +48,7 @@ final class MapView extends Region {
     private final Pane tiles = new Pane();
     private final Pane markerLayer = new Pane();
     private final VBox zoomButtons;
-    private final Hyperlink attribution = new Hyperlink("© OpenStreetMap-Mitwirkende");
+    private final Hyperlink attribution = new Hyperlink(Texts.get("map.attribution"));
     private final Map<String, ImageView> shownTiles = new HashMap<>();
     private final List<Marker> markers = new ArrayList<>();
 
@@ -68,14 +70,14 @@ final class MapView extends Region {
         markerLayer.setManaged(false);
         markerLayer.setPickOnBounds(false);
 
-        Button plus = zoomButton("+", "Vergrößern", 1);
-        Button minus = zoomButton("−", "Verkleinern", -1);
+        Button plus = zoomButton("+", Texts.get("map.zoomIn"), 1);
+        Button minus = zoomButton("−", Texts.get("map.zoomOut"), -1);
         zoomButtons = new VBox(4, plus, minus);
         zoomButtons.setManaged(false);
         Styles.style(attribution, "map-attribution");
         attribution.setManaged(false);
         attribution.setOnAction(e -> Browser.open("https://www.openstreetmap.org/copyright"));
-        attribution.setTooltip(new Tooltip("Kartendaten: OpenStreetMap, Lizenz ODbL"));
+        attribution.setTooltip(new Tooltip(Texts.get("map.attributionTooltip")));
         getChildren().addAll(tiles, markerLayer, zoomButtons, attribution);
 
         Rectangle clip = new Rectangle();

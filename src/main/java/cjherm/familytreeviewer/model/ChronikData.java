@@ -49,7 +49,7 @@ public final class ChronikData {
 
     public void addImage(ChronikImage image) {
         if (getImage(image.file()) != null) {
-            throw new IllegalArgumentException("Bild existiert bereits: " + image.file());
+            throw new IllegalArgumentException("Image already exists: " + image.file());
         }
         images.add(image);
     }
@@ -62,7 +62,7 @@ public final class ChronikData {
                 return;
             }
         }
-        throw new IllegalArgumentException("Bild nicht gefunden: " + image.file());
+        throw new IllegalArgumentException("Image not found: " + image.file());
     }
 
     /** Removes the image and all portraits that show a crop of it. */
@@ -89,7 +89,7 @@ public final class ChronikData {
     public void setPortrait(Portrait portrait) {
         ChronikImage image = getImage(portrait.file());
         if (image == null || !image.isImage()) {
-            throw new IllegalArgumentException("Bild nicht gefunden: " + portrait.file());
+            throw new IllegalArgumentException("Image not found: " + portrait.file());
         }
         if (!image.shows(portrait.personId())) {
             replaceImage(image.withTag(ImageTag.withoutPosition(portrait.personId())));

@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.model.Coordinates;
 import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -48,7 +49,7 @@ class MapPane extends BorderPane {
     /** At most this many portraits per marker, then "+n". */
     private static final int MAX_PORTRAITS = 3;
     private static final int MAX_TOOLTIP_NAMES = 15;
-    private static final String BIRTH = "Geburt";
+    private static final String BIRTH = Texts.get("event.birth");
 
     /** Persons born at the same place. */
     private record Group(String place, Coordinates point, List<Person> persons) {
@@ -191,7 +192,8 @@ class MapPane extends BorderPane {
         }
         Coordinates focusPoint = focusEvent == null ? null : coordinates(focusEvent);
         if (focusPoint != null) {
-            markers.add(marker(new Group(focusPlace + " (" + focusWhat + ")", focusPoint, List.of(person)), true));
+            markers.add(marker(new Group(Texts.get("map.focusPlace", focusPlace, focusWhat), focusPoint, List.of(person)),
+                    true));
         }
         map.setMarkers(markers);
         int shown = groups.values().stream().mapToInt(g -> g.persons().size()).sum();
@@ -209,7 +211,8 @@ class MapPane extends BorderPane {
         for (Person p : persons.subList(0, Math.min(MAX_PORTRAITS, persons.size()))) {
             StackPane portrait = new StackPane(images.plainPortrait(p, PORTRAIT_HEIGHT));
             portrait.setCursor(Cursor.HAND);
-            Tooltip.install(portrait, new Tooltip(PersonFormat.nameWithLifespan(p) + "\nGeburtsort: " + group.place()));
+            Tooltip.install(portrait, new Tooltip(Texts.get("map.portraitTooltip", PersonFormat.nameWithLifespan(p),
+                    group.place())));
             portrait.setOnMouseClicked(e -> {
                 if (e.getButton() == MouseButton.PRIMARY && e.isStillSincePress()) {
                     jumpTo.accept(p);
@@ -234,7 +237,7 @@ class MapPane extends BorderPane {
         String names = persons.stream().limit(MAX_TOOLTIP_NAMES).map(Person::getFullName)
                 .collect(Collectors.joining("\n"));
         if (persons.size() > MAX_TOOLTIP_NAMES) {
-            names += "\n… und " + (persons.size() - MAX_TOOLTIP_NAMES) + " weitere";
+            names += "\n" + Texts.get("map.andMore", persons.size() - MAX_TOOLTIP_NAMES);
         }
         Tooltip.install(frame, new Tooltip(group.place() + "\n" + names));
         VBox node = new VBox(frame, arrow);
@@ -260,25 +263,25 @@ class MapPane extends BorderPane {
     private void updateStatus(int shown) {
         List<String> parts = new ArrayList<>();
         if (focusEvent != null) {
-            parts.add(focusWhat + " von " + person.getFullName() + ": " + focusEvent.place());
+            parts.add(Texts.get("map.focusStatus", focusWhat, person.getFullName(), focusEvent.place()));
         } else if (person != null) {
             String place = place(person.getBirth());
-            parts.add(place == null ? "Für " + person.getFullName() + " ist kein Geburtsort eingetragen."
-                    : "Geburtsort von " + person.getFullName() + ": " + place);
+            parts.add(place == null ? Texts.get("map.noBirthplace", person.getFullName())
+                    : Texts.get("map.birthplaceOf", person.getFullName(), place));
         }
-        parts.add(Styles.count(shown, "Person", "Personen") + " auf der Karte");
+        parts.add(Texts.count("map.personsShown", shown));
         if (searchDone < searchTotal) {
-            parts.add("Suche Orte … " + searchDone + " von " + searchTotal);
+            parts.add(Texts.get("map.searching", searchDone, searchTotal));
         }
         if (offline) {
-            parts.add("Kartendienst nicht erreichbar");
+            parts.add(Texts.get("map.offline"));
         }
         if (!notFound.isEmpty()) {
-            parts.add(Styles.count(notFound.size(), "Ort", "Orte") + " nicht gefunden");
+            parts.add(Texts.count("map.notFoundCount", notFound.size()));
         }
         status.setText(String.join(" · ", parts));
         status.setTooltip(notFound.isEmpty() ? null
-                : new Tooltip("Nicht gefunden:\n" + String.join("\n", notFound)));
+                : new Tooltip(Texts.get("map.notFoundTooltip", String.join("\n", notFound))));
     }
 
     // --- Place lookup -------------------------------------------------------------------

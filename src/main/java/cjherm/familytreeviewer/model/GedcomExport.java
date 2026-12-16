@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.model;
 
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomWriter;
+import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -58,7 +59,7 @@ public final class GedcomExport {
     public static Path mediaDirFor(Path gedFile) {
         String name = gedFile.getFileName().toString();
         int dot = name.lastIndexOf('.');
-        return gedFile.resolveSibling((dot > 0 ? name.substring(0, dot) : name) + "_Medien");
+        return gedFile.resolveSibling(Texts.get("export.mediaFolder", dot > 0 ? name.substring(0, dot) : name));
     }
 
     static Result export(List<GedcomNode> records, ChronikData data, Function<ChronikImage, Path> resolve,
@@ -123,7 +124,7 @@ public final class GedcomExport {
         result.add(head);
         if (body.stream().noneMatch(r -> submitter.equals(r.getXref()))) {
             GedcomNode subm = new GedcomNode(0, submitter, "SUBM", "");
-            subm.addChild("NAME", "Unbekannt");
+            subm.addChild("NAME", Texts.get("export.unknownSubmitter"));
             result.add(subm);
         }
         result.addAll(body);
@@ -183,7 +184,7 @@ public final class GedcomExport {
                 continue;
             }
             String extension = MediaType.extension(image.file());
-            String base = safeFileName(image.title() != null ? image.title() : "Medium");
+            String base = safeFileName(image.title() != null ? image.title() : Texts.get("export.mediumName"));
             String name = base + extension;
             for (int i = 2; !used.add(name.toLowerCase(Locale.ROOT)); i++) {
                 name = base + " (" + i + ")" + extension;
@@ -201,7 +202,7 @@ public final class GedcomExport {
         if (name.length() > 80) {
             name = name.substring(0, 80).strip();
         }
-        return name.isEmpty() ? "Medium" : name;
+        return name.isEmpty() ? Texts.get("export.mediumName") : name;
     }
 
     /** Appends one {@code OBJE} per linked medium to every person (portrait image first). */

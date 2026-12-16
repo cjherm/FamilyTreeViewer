@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import javafx.collections.ListChangeListener;
 import javafx.scene.Scene;
 import javafx.stage.Window;
@@ -14,8 +16,8 @@ import java.util.Objects;
  */
 public enum Theme {
 
-    LIGHT("Hell", "light.css"),
-    DARK("Dunkel", "dark.css");
+    LIGHT("theme.light", "light.css"),
+    DARK("theme.dark", "dark.css");
 
     private static final String APP_CSS = resource("app.css");
     private static Theme current;
@@ -79,6 +81,6 @@ public enum Theme {
     /** Name for choice lists. */
     @Override
     public String toString() {
-        return label;
+        return Texts.get(label);
     }
 }

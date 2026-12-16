@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.model.NameDays;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -47,18 +48,18 @@ class NameDayField extends HBox {
         this.givenNames = givenNames;
         setAlignment(Pos.CENTER_LEFT);
         text.setText(initial == null ? "" : shortText(initial));
-        text.setPromptText("TT.MM.");
+        text.setPromptText(Texts.get("nameDay.prompt"));
         text.setPrefColumnCount(7);
 
-        text.setTooltip(new Tooltip("Tag und Monat, z. B. 29.06.\nDoppelklick öffnet einen Kalender."));
+        text.setTooltip(new Tooltip(Texts.get("nameDay.tooltip")));
         text.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.PRIMARY && e.getClickCount() == 2) {
                 showCalendar(text);
             }
         });
         NameDays.Calendar calendar = AppSettings.getNameDayCalendar();
-        Button list = new Button("Aus Liste …");
-        list.setTooltip(new Tooltip("Aus dem Namenstagskalender wählen (" + calendar.title() + ")"));
+        Button list = new Button(Texts.get("nameDay.fromList"));
+        list.setTooltip(new Tooltip(Texts.get("nameDay.fromListTooltip", calendar.title())));
         list.setOnAction(e -> new NameDayListDialog(getScene().getWindow(), calendar, firstGivenName())
                 .showAndWait().ifPresent(this::setValue));
         getChildren().addAll(text, list);
@@ -96,7 +97,7 @@ class NameDayField extends HBox {
 
     /** "29. Juni" */
     static String longText(MonthDay day) {
-        return day.getDayOfMonth() + ". " + day.getMonth().getDisplayName(TextStyle.FULL, Locale.GERMANY);
+        return Texts.get("nameDay.long", day.getDayOfMonth(), GedcomDateFormatter.monthName(day.getMonthValue()));
     }
 
     /** Reads "29.06.", "29.6", "29. Juni" or "29 Jun"; {@code null} if it is not a valid day. */

@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -62,7 +64,7 @@ public final class FileAssociation {
             } catch (IOException | RuntimeException e) {
                 // try again on the next start
             }
-        }, "Dateityp anmelden");
+        }, "Register file type");
         thread.setDaemon(true);
         thread.start();
     }
@@ -71,13 +73,13 @@ public final class FileAssociation {
     public static void register() throws IOException {
         Path exe = executable();
         if (exe == null) {
-            throw new IOException("Nur in der gebauten FamilyTreeViewer.exe möglich.");
+            throw new IOException(Texts.get("fileAssociation.onlyExe"));
         }
         String reg = "Windows Registry Editor Version 5.00\r\n\r\n"
                 + "[" + EXTENSION_KEY + "]\r\n"
                 + "@=" + quote(PROG_ID) + "\r\n\r\n"
                 + "[" + PROG_KEY + "]\r\n"
-                + "@=" + quote("FamilyTreeViewer-Chronik") + "\r\n\r\n"
+                + "@=" + quote(Texts.get("fileAssociation.typeName")) + "\r\n\r\n"
                 + "[" + PROG_KEY + "\\DefaultIcon]\r\n"
                 + "@=" + quote(icon(exe).toString()) + "\r\n\r\n"
                 + "[" + PROG_KEY + "\\shell\\open\\command]\r\n"
@@ -111,7 +113,7 @@ public final class FileAssociation {
             Files.write(file, ("\uFEFF" + content).getBytes(StandardCharsets.UTF_16LE));
             int exit = run(List.of("reg.exe", "import", file.toString()));
             if (exit != 0) {
-                throw new IOException("Windows hat die Änderung abgelehnt (reg import, Code " + exit + ").");
+                throw new IOException(Texts.get("fileAssociation.rejected", exit));
             }
         } finally {
             Files.deleteIfExists(file);
@@ -152,12 +154,12 @@ public final class FileAssociation {
         try {
             if (!process.waitFor(20, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
-                throw new IOException("Zeitüberschreitung bei " + process.info().command().orElse("reg.exe"));
+                throw new IOException(Texts.get("fileAssociation.timeout", process.info().command().orElse("reg.exe")));
             }
             return process.exitValue();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("Abgebrochen", e);
+            throw new IOException(Texts.get("common.interrupted"), e);
         }
     }
 }

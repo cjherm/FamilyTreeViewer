@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.model.ChronikDocument;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -47,8 +48,7 @@ final class DocumentSaver {
         try {
             file.save();
         } catch (IOException e) {
-            Dialogs.error(owner, "Speichern fehlgeschlagen",
-                    "Die Datei " + file.getFile() + " konnte nicht gespeichert werden.", e);
+            Dialogs.error(owner, Texts.get("save.failed"), Texts.get("save.failedText", file.getFile()), e);
             return false;
         }
         overwriteConfirmed = true;
@@ -65,8 +65,7 @@ final class DocumentSaver {
         try {
             file.saveAs(target.toPath());
         } catch (IOException e) {
-            Dialogs.error(owner, "Speichern fehlgeschlagen",
-                    "Die Datei " + target + " konnte nicht gespeichert werden.", e);
+            Dialogs.error(owner, Texts.get("save.failed"), Texts.get("save.failedText", target), e);
             return false;
         }
         // The user chose the new file; further saves without asking.
@@ -88,13 +87,12 @@ final class DocumentSaver {
             return true;
         }
         String text = file.isImported()
-                ? "Die GEDCOM-Datei wurde noch nicht als Chronik gespeichert. Soll sie jetzt als Chronik "
-                        + "gespeichert werden?"
-                : "Es gibt ungespeicherte Änderungen. Sollen sie gespeichert werden?";
-        ButtonType saveButton = Dialogs.button(file.isImported() ? "Als Chronik speichern …" : "Speichern",
+                ? Texts.get("save.askImported")
+                : Texts.get("save.askUnsaved");
+        ButtonType saveButton = Dialogs.button(Texts.get(file.isImported() ? "save.asChronik" : "save.save"),
                 ButtonBar.ButtonData.YES);
-        ButtonType discardButton = Dialogs.button("Nicht speichern", ButtonBar.ButtonData.NO);
-        ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING, "Ungespeicherte Änderungen", fileName(),
+        ButtonType discardButton = Dialogs.button(Texts.get("save.dontSave"), ButtonBar.ButtonData.NO);
+        ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING, Texts.get("recovery.title"), fileName(),
                 text, saveButton, discardButton, Dialogs.cancelButton());
         if (result == saveButton) {
             return save();
@@ -109,11 +107,11 @@ final class DocumentSaver {
      * {@code null} = cancel
      */
     private Boolean askOverwrite() {
-        ButtonType overwriteButton = Dialogs.button("Überschreiben", ButtonBar.ButtonData.YES);
-        ButtonType newFileButton = Dialogs.button("Als neue Datei speichern …", ButtonBar.ButtonData.NO);
-        ButtonType result = Dialogs.ask(owner, Alert.AlertType.CONFIRMATION, "Datei überschreiben?",
-                fileName() + " überschreiben?",
-                "Soll die Datei mit den Änderungen überschrieben werden?\n" + file.getFile(),
+        ButtonType overwriteButton = Dialogs.button(Texts.get("save.overwrite"), ButtonBar.ButtonData.YES);
+        ButtonType newFileButton = Dialogs.button(Texts.get("save.asNewFile"), ButtonBar.ButtonData.NO);
+        ButtonType result = Dialogs.ask(owner, Alert.AlertType.CONFIRMATION, Texts.get("save.overwriteTitle"),
+                Texts.get("save.overwriteHeader", fileName()),
+                Texts.get("save.overwriteText", file.getFile()),
                 overwriteButton, newFileButton, Dialogs.cancelButton());
         if (result == overwriteButton) {
             return true;
@@ -126,7 +124,7 @@ final class DocumentSaver {
      * chronik "…_bearbeitet.chronik", each in the same directory.
      */
     private File suggestedNewFile() {
-        String suffix = file.isImported() ? "" : "_bearbeitet";
+        String suffix = file.isImported() ? "" : Texts.get("save.editedSuffix");
         return file.getFile().resolveSibling(baseName() + suffix + ChronikDocument.CHRONIK_EXTENSION).toFile();
     }
 

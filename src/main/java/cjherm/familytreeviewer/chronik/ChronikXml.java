@@ -5,6 +5,7 @@ import cjherm.familytreeviewer.model.ChronikData;
 import cjherm.familytreeviewer.model.ChronikImage;
 import cjherm.familytreeviewer.model.ImageTag;
 import cjherm.familytreeviewer.model.Portrait;
+import cjherm.familytreeviewer.texts.Texts;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -87,16 +88,15 @@ public final class ChronikXml {
         try {
             doc = secureBuilder().parse(in);
         } catch (SAXException | ParserConfigurationException e) {
-            throw new IOException("chronik.xml ist ungültig: " + e.getMessage(), e);
+            throw new IOException(Texts.get("chronik.invalidXml", e.getMessage()), e);
         }
         Element root = doc.getDocumentElement();
         if (!root.getTagName().equals("chronik")) {
-            throw new IOException("chronik.xml ist ungültig: Wurzelelement <chronik> fehlt.");
+            throw new IOException(Texts.get("chronik.invalidXml", Texts.get("chronik.noRoot")));
         }
         int version = parseVersion(root.getAttribute("version"));
         if (version > ChronikData.FORMAT_VERSION) {
-            throw new IOException("Die Chronik wurde mit einer neueren Programmversion erstellt "
-                    + "(Formatversion " + version + ").");
+            throw new IOException(Texts.get("chronik.newerVersion", version));
         }
 
         List<GedcomNode> records = null;
@@ -215,7 +215,7 @@ public final class ChronikXml {
             transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
             transformer.transform(new DOMSource(doc), new StreamResult(out));
         } catch (ParserConfigurationException | TransformerException e) {
-            throw new IOException("chronik.xml konnte nicht geschrieben werden: " + e.getMessage(), e);
+            throw new IOException(Texts.get("chronik.writeFailed", e.getMessage()), e);
         }
     }
 
@@ -237,7 +237,7 @@ public final class ChronikXml {
     private static GedcomNode readNode(Element element, int level) throws IOException {
         String tag = element.getAttribute("tag");
         if (tag.isBlank()) {
-            throw new IOException("chronik.xml ist ungültig: Stammbaum-Zeile ohne Tag.");
+            throw new IOException(Texts.get("chronik.invalidXml", Texts.get("chronik.lineWithoutTag")));
         }
         String xref = element.getAttribute("xref");
         GedcomNode node = new GedcomNode(level, xref.isEmpty() ? null : xref, tag, element.getAttribute("value"));
@@ -279,7 +279,7 @@ public final class ChronikXml {
         try {
             return Integer.parseInt(value.trim());
         } catch (NumberFormatException e) {
-            throw new IOException("chronik.xml ist ungültig: Formatversion fehlt.");
+            throw new IOException(Texts.get("chronik.invalidXml", Texts.get("chronik.noVersion")));
         }
     }
 

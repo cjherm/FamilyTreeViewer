@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.NameDays;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -21,13 +22,12 @@ class NameDayListDialog extends Dialog<MonthDay> {
     /** @param query initial search text, e.g. the person's first given name */
     NameDayListDialog(Window owner, NameDays.Calendar source, String query) {
         initOwner(owner);
-        setTitle("Namenstag aus Liste wählen");
-        setHeaderText("Namenstagskalender: " + source.title()
-                + "\nViele Namen haben mehrere Namenstage: bitte den passenden wählen.");
+        setTitle(Texts.get("nameDayList.title"));
+        setHeaderText(Texts.get("nameDayList.header", source.title()));
 
         NameDays calendar = NameDays.of(source);
         TextField search = new TextField(query);
-        search.setPromptText("Name suchen, z. B. Józef oder jozef");
+        search.setPromptText(Texts.get("nameDayList.searchPrompt"));
         ListView<NameDays.Entry> list = new ListView<>();
         list.setCellFactory(v -> NameDayField.entryCell());
         list.setPrefSize(340, 380);
@@ -41,10 +41,10 @@ class NameDayListDialog extends Dialog<MonthDay> {
         update.run();
 
         VBox content = new VBox(8, search, list,
-                Styles.hint("Quelle: " + source.source() + "."));
+                Styles.hint(Texts.get("nameDayList.source", source.source())));
         content.setPadding(new Insets(10));
         getDialogPane().setContent(content);
-        ButtonType choose = Dialogs.button("Übernehmen", javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
+        ButtonType choose = Dialogs.button(Texts.get("common.apply"), javafx.scene.control.ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(choose, Dialogs.cancelButton());
         getDialogPane().lookupButton(choose).disableProperty()
                 .bind(list.getSelectionModel().selectedItemProperty().isNull());

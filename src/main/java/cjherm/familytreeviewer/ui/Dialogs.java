@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -13,7 +15,7 @@ public final class Dialogs {
 
     /** Button "Abbrechen"; also chosen when the window is closed. */
     static ButtonType cancelButton() {
-        return new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
+        return new ButtonType(Texts.get("common.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
     }
 
     static ButtonType button(String text, ButtonBar.ButtonData data) {

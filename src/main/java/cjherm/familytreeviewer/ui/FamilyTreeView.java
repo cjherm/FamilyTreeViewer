@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.ui;
 import cjherm.familytreeviewer.model.FamilyCircle;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.application.Platform;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
@@ -34,6 +35,7 @@ import javafx.scene.transform.Scale;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
@@ -90,7 +92,7 @@ class FamilyTreeView extends BorderPane {
     private final Region[] fades = new Region[4];
     private final Pane fadeLayer = new Pane();
 
-    private final Button showInMain = new Button("Im Personenfenster zeigen");
+    private final Button showInMain = new Button(Texts.get("tree.showInMain"));
     private final Label zoomLabel = new Label();
     private double zoom;
 
@@ -124,7 +126,7 @@ class FamilyTreeView extends BorderPane {
         this.embedded = embedded;
         this.zoom = 1.0;
 
-        showInMain.setTooltip(new Tooltip("Die Person in der Mitte im Hauptfenster anzeigen"));
+        showInMain.setTooltip(new Tooltip(Texts.get("tree.showInMainTooltip")));
         showInMain.setOnAction(e -> {
             Person person = center();
             if (person != null) {
@@ -133,24 +135,23 @@ class FamilyTreeView extends BorderPane {
         });
 
         Button zoomOut = new Button("−");
-        zoomOut.setTooltip(new Tooltip("Verkleinern (Strg+Minus, Strg+Mausrad)"));
+        zoomOut.setTooltip(new Tooltip(Texts.get("tree.zoomOut")));
         zoomOut.setOnAction(e -> zoomStep(-1));
-        Button auto = new Button("Auto");
-        auto.setTooltip(new Tooltip("Automatisch zoomen: Eltern und Kinder ganz sichtbar, "
-                + "Großeltern und Enkel angeschnitten"));
+        Button auto = new Button(Texts.get("tree.auto"));
+        auto.setTooltip(new Tooltip(Texts.get("tree.autoTooltip")));
         auto.setOnAction(e -> {
             autoZoom = true;
             autoFit();
         });
         Button zoomIn = new Button("+");
-        zoomIn.setTooltip(new Tooltip("Vergrößern (Strg+Plus, Strg+Mausrad)"));
+        zoomIn.setTooltip(new Tooltip(Texts.get("tree.zoomIn")));
         zoomIn.setOnAction(e -> zoomStep(1));
-        Button fit = new Button("Einpassen");
-        fit.setTooltip(new Tooltip("Den ganzen Stammbaum ins Fenster einpassen"));
+        Button fit = new Button(Texts.get("tree.fit"));
+        fit.setTooltip(new Tooltip(Texts.get("tree.fitTooltip")));
         fit.setOnAction(e -> fitToWindow());
         zoomLabel.setMinWidth(48);
         zoomLabel.setAlignment(Pos.CENTER);
-        Tooltip.install(zoomLabel, new Tooltip("Doppelklick: 100 % (Strg+0)"));
+        Tooltip.install(zoomLabel, new Tooltip(Texts.get("tree.zoomLabelTooltip")));
         zoomLabel.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2) {
                 manualZoom(1.0);
@@ -424,7 +425,7 @@ class FamilyTreeView extends BorderPane {
         showInMain.setDisable(person == null);
         onCenterChanged.accept(person);
         if (person == null) {
-            content.getChildren().add(Styles.placeholder("Keine Person ausgewählt."));
+            content.getChildren().add(Styles.placeholder(Texts.get("personView.noPerson")));
             maxX = 300;
             maxY = 40;
             finishLayout();
@@ -479,8 +480,8 @@ class FamilyTreeView extends BorderPane {
                             + rowWidth(motherParents.size(), CARD_WIDTH, CHILD_GAP) / 2 + GROUP_GAP);
             double fatherX = -distance / 2;
             double motherX = distance / 2;
-            card(circle.father(), "Vater", fatherX - width / 2, top, true);
-            card(circle.mother(), "Mutter", motherX - width / 2, top, true);
+            card(circle.father(), Texts.get("personView.father"), fatherX - width / 2, top, true);
+            card(circle.mother(), Texts.get("personView.mother"), motherX - width / 2, top, true);
             grandparents(fatherParents, fatherX, top);
             grandparents(motherParents, motherX, top);
             double lineY = top + CARD_HEIGHT / 2;
@@ -488,7 +489,7 @@ class FamilyTreeView extends BorderPane {
             line(0, lineY, 0, siblingBarY);
         } else {
             Person parent = circle.father() != null ? circle.father() : circle.mother();
-            card(parent, circle.father() != null ? "Vater" : "Mutter", -width / 2, top, true);
+            card(parent, circle.father() != null ? Texts.get("personView.father") : Texts.get("personView.mother"), -width / 2, top, true);
             grandparents(circle.father() != null ? fatherParents : motherParents, 0, top);
             line(0, top + CARD_HEIGHT, 0, siblingBarY);
         }
@@ -667,11 +668,9 @@ class FamilyTreeView extends BorderPane {
     private void more(double fromX, double barY, int direction, int count, boolean older, double cardX, double cardTop) {
         double toX = fromX + direction * (CARD_WIDTH / 2 + MORE_STUB);
         Styles.style(line(fromX, barY, toX, barY), "more");
-        Label label = Styles.label("+ " + count + " " + (older ? "ältere" : "jüngere"), Styles.SECONDARY);
-        label.setTooltip(new Tooltip(Styles.count(count,
-                older ? "weiteres älteres Geschwister" : "weiteres jüngeres Geschwister",
-                older ? "weitere ältere Geschwister" : "weitere jüngere Geschwister")
-                + "\nÜber " + (older ? "das ältere" : "das jüngere") + " Geschwister erreichbar"));
+        String kind = older ? "older" : "younger";
+        Label label = Styles.label(Texts.get("tree.more." + kind, count), Styles.SECONDARY);
+        label.setTooltip(new Tooltip(Texts.count("tree.moreTooltip." + kind, count)));
         label.setPrefWidth(CARD_WIDTH);
         label.setAlignment(Pos.CENTER);
         label.relocate(cardX, cardTop + CARD_HEIGHT + 4);
@@ -695,7 +694,7 @@ class FamilyTreeView extends BorderPane {
      * Landscape card of a person: the portrait on the left, on the right left-aligned name,
      * relationship (left out for the person in the centre) and life dates.
      *
-     * @param role  e.g. "Vater", or {@code null} for the person in the centre
+     * @param role  e.g. Texts.get("personView.father"), or {@code null} for the person in the centre
      * @param focus belongs to the area that should be fully visible when zooming automatically
      *              (person, parents, children)
      */
@@ -743,7 +742,7 @@ class FamilyTreeView extends BorderPane {
         }
 
         if (!embedded) {
-            MenuItem show = new MenuItem("Im Personenfenster zeigen");
+            MenuItem show = new MenuItem(Texts.get("tree.showInMain"));
             show.setOnAction(e -> jumpTo.accept(person));
             ContextMenu menu = new ContextMenu(show);
             card.setOnContextMenuRequested(e -> menu.show(card, e.getScreenX(), e.getScreenY()));
@@ -751,8 +750,7 @@ class FamilyTreeView extends BorderPane {
         if (isCenter) {
             Tooltip.install(card, new Tooltip(PersonFormat.nameWithLifespan(person)));
         } else {
-            Tooltip.install(card, new Tooltip(PersonFormat.nameWithLifespan(person)
-                    + "\nKlicken, um diese Person in die Mitte zu stellen"));
+            Tooltip.install(card, new Tooltip(Texts.get("tree.cardTooltip", PersonFormat.nameWithLifespan(person))));
             card.setOnMouseClicked(e -> {
                 if (e.getButton() == MouseButton.PRIMARY && e.isStillSincePress()) {
                     navigate(person);
@@ -765,51 +763,29 @@ class FamilyTreeView extends BorderPane {
 
     // --- Roles ----------------------------------------------------------------
 
+    /** Relationship text {@code role.<kind>.<male|female|unknown>} for the person's sex. */
+    private static String role(String kind, Person person) {
+        return Texts.get("role." + kind + "." + person.getSex().name().toLowerCase(Locale.ROOT));
+    }
+
     private static String siblingRole(Person sibling, boolean older) {
-        String prefix = older ? "Älter" : "Jünger";
-        return switch (sibling.getSex()) {
-            case MALE -> prefix + "er Bruder";
-            case FEMALE -> prefix + "e Schwester";
-            case UNKNOWN -> prefix + "es Geschwister";
-        };
+        return role(older ? "olderSibling" : "youngerSibling", sibling);
     }
 
     private static String partnerRole(Person partner, boolean married, boolean divorced) {
-        if (divorced) {
-            return switch (partner.getSex()) {
-                case MALE -> married ? "Ex-Ehemann" : "Ex-Partner";
-                case FEMALE -> married ? "Ex-Ehefrau" : "Ex-Partnerin";
-                case UNKNOWN -> married ? "Ex-Ehepartner" : "Ex-Partner";
-            };
-        }
-        return switch (partner.getSex()) {
-            case MALE -> married ? "Ehemann" : "Partner";
-            case FEMALE -> married ? "Ehefrau" : "Partnerin";
-            case UNKNOWN -> married ? "Ehepartner" : "Partner";
-        };
+        String kind = married ? "spouse" : "partner";
+        return role(divorced ? "ex" + Character.toUpperCase(kind.charAt(0)) + kind.substring(1) : kind, partner);
     }
 
     private static String childRole(Person child) {
-        return switch (child.getSex()) {
-            case MALE -> "Sohn";
-            case FEMALE -> "Tochter";
-            case UNKNOWN -> "Kind";
-        };
+        return role("child", child);
     }
 
     private static String grandparentRole(Person grandparent) {
-        return switch (grandparent.getSex()) {
-            case MALE -> "Großvater";
-            case FEMALE -> "Großmutter";
-            case UNKNOWN -> "Großelternteil";
-        };
+        return role("grandparent", grandparent);
     }
 
     private static String grandchildRole(Person grandchild) {
-        return switch (grandchild.getSex()) {
-            case MALE -> "Enkel";
-            case FEMALE -> "Enkelin";
-            case UNKNOWN -> "Enkelkind";
-        };
+        return role("grandchild", grandchild);
     }
 }

@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.ui;
 import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.FileAssociation;
 import cjherm.familytreeviewer.model.NameDays;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
@@ -34,9 +35,9 @@ public class SettingsDialog extends Dialog<Boolean> {
     private final Spinner<Integer> maxUndoSteps = new Spinner<>();
     private final ComboBox<Theme> theme = new ComboBox<>();
     private final ComboBox<MapService> mapService = new ComboBox<>();
-    private final CheckBox nameDays = new CheckBox("Namenstage verwenden");
+    private final CheckBox nameDays = new CheckBox(Texts.get("settings.useNameDays"));
     private final ComboBox<NameDays.Calendar> nameDayCalendar = new ComboBox<>();
-    private final CheckBox fileAssociation = new CheckBox("„.chronik“-Dateien mit FamilyTreeViewer verknüpfen");
+    private final CheckBox fileAssociation = new CheckBox(Texts.get("settings.fileAssociation"));
 
     private final GridPane grid = new GridPane();
     private int row;
@@ -47,7 +48,7 @@ public class SettingsDialog extends Dialog<Boolean> {
      */
     public SettingsDialog(Window owner, long nameDaysInFile) {
         initOwner(owner);
-        setTitle("Einstellungen");
+        setTitle(Texts.get("settings.title"));
         setHeaderText(null);
 
         grid.setHgap(12);
@@ -68,43 +69,40 @@ public class SettingsDialog extends Dialog<Boolean> {
         nameDayCalendar.getItems().setAll(NameDays.Calendar.values());
         nameDayCalendar.setValue(AppSettings.getNameDayCalendar());
         nameDayCalendar.disableProperty().bind(nameDays.selectedProperty().not());
-        Button addCalendar = new Button("Hinzufügen");
+        Button addCalendar = new Button(Texts.get("settings.addCalendar"));
         addCalendar.setDisable(true); // adding own calendars: not implemented yet
 
-        section("Allgemein");
+        section(Texts.get("settings.general"));
         grid.add(openLastFile, 0, row++, 2, 1);
-        grid.add(Styles.hint("Ist der Haken gesetzt, wird das Hauptmenü beim Start übersprungen.\n"
-                + "Haken entfernen, um es wieder anzuzeigen."), 0, row++, 2, 1);
+        grid.add(Styles.hint(Texts.get("settings.autoOpenHint")), 0, row++, 2, 1);
 
-        section("Darstellung");
-        grid.add(new Label("Farbschema:"), 0, row);
+        section(Texts.get("settings.appearance"));
+        grid.add(new Label(Texts.get("settings.theme")), 0, row);
         grid.add(theme, 1, row++);
 
-        section("Orte");
-        grid.add(new Label("Kartendienst:"), 0, row);
+        section(Texts.get("settings.places"));
+        grid.add(new Label(Texts.get("settings.mapService")), 0, row);
         grid.add(mapService, 1, row++);
-        grid.add(Styles.hint("Ein Klick auf einen Ort öffnet ihn in diesem Dienst im Browser."), 0, row++, 2, 1);
+        grid.add(Styles.hint(Texts.get("settings.mapServiceHint")), 0, row++, 2, 1);
 
-        section("Namenstage");
+        section(Texts.get("calendar.nameDays"));
         grid.add(nameDays, 0, row++, 2, 1);
-        grid.add(new Label("Namenstagskalender:"), 0, row);
+        grid.add(new Label(Texts.get("settings.nameDayCalendar")), 0, row);
         grid.add(new HBox(8, nameDayCalendar, addCalendar), 1, row++);
-        grid.add(Styles.hint("Namenstage werden pro Person in „Person bearbeiten“ eingetragen und\n"
-                + "erscheinen in der Personenansicht und im Kalender."), 0, row++, 2, 1);
+        grid.add(Styles.hint(Texts.get("settings.nameDaysHint")), 0, row++, 2, 1);
 
-        section("Windows");
+        section(Texts.get("settings.windows"));
         boolean available = FileAssociation.isAvailable();
         fileAssociation.setSelected(AppSettings.isFileAssociationEnabled());
         fileAssociation.setDisable(!available);
         grid.add(fileAssociation, 0, row++, 2, 1);
         grid.add(Styles.hint(available
-                ? "Chroniken bekommen im Explorer ein eigenes Symbol, ein Doppelklick öffnet sie.\n"
-                        + "Haken entfernen, um die Verknüpfung aus Windows wieder zu entfernen."
-                : "Nur verfügbar, wenn FamilyTreeViewer als Programm (FamilyTreeViewer.exe) läuft."),
+                ? Texts.get("settings.fileAssociationHint")
+                : Texts.get("settings.fileAssociationUnavailable")),
                 0, row++, 2, 1);
 
-        section("Bearbeiten");
-        grid.add(new Label("Maximale „Rückgängig“-Schritte:"), 0, row);
+        section(Texts.get("settings.editing"));
+        grid.add(new Label(Texts.get("settings.maxUndo")), 0, row);
         grid.add(maxUndoSteps, 1, row++);
 
         getDialogPane().setContent(grid);
@@ -125,12 +123,10 @@ public class SettingsDialog extends Dialog<Boolean> {
     }
 
     private boolean confirmRemoveNameDays(long count) {
-        ButtonType remove = Dialogs.button("Deaktivieren und löschen", ButtonBar.ButtonData.OK_DONE);
-        String persons = count == 1 ? "einer Person" : count + " Personen";
+        ButtonType remove = Dialogs.button(Texts.get("settings.disableNameDaysButton"), ButtonBar.ButtonData.OK_DONE);
         return Dialogs.ask(getDialogPane().getScene().getWindow(), Alert.AlertType.WARNING,
-                "Namenstage deaktivieren", "Namenstage deaktivieren?",
-                "Dadurch werden alle Namenstage in der geöffneten Chronik gelöscht (bei " + persons + ").\n"
-                        + "Mit „Rückgängig“ lassen sie sich wiederherstellen.",
+                Texts.get("settings.disableNameDaysTitle"), Texts.get("settings.disableNameDaysHeader"),
+                Texts.count("settings.disableNameDaysText", count),
                 remove, Dialogs.cancelButton()) == remove;
     }
 
@@ -166,9 +162,8 @@ public class SettingsDialog extends Dialog<Boolean> {
                 FileAssociation.unregister();
             }
         } catch (IOException e) {
-            Dialogs.error(getOwner(), "Windows-Verknüpfung",
-                    wanted ? "„.chronik“ konnte nicht bei Windows angemeldet werden."
-                            : "Die Verknüpfung konnte nicht aus Windows entfernt werden.", e);
+            Dialogs.error(getOwner(), Texts.get("settings.fileAssociationError"),
+                    Texts.get(wanted ? "settings.registerFailed" : "settings.unregisterFailed"), e);
         }
     }
 

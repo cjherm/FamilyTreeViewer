@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.ImageTag;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -65,8 +66,8 @@ class MediaPlayerWindow {
     private final TextField titleField = new TextField();
     private final VBox personList = new VBox(6);
     private final Label positionLabel = new Label();
-    private final Button previousButton = new Button("◀ Vorheriges");
-    private final Button nextButton = new Button("Nächstes ▶");
+    private final Button previousButton = new Button(Texts.get("media.previous"));
+    private final Button nextButton = new Button(Texts.get("media.next"));
     private final Button removeButton = new Button();
 
     private MediaPlayer player;
@@ -122,7 +123,7 @@ class MediaPlayerWindow {
 
     private Node controlBar() {
         playButton.setMinWidth(44);
-        playButton.setTooltip(new Tooltip("Abspielen / Pause"));
+        playButton.setTooltip(new Tooltip(Texts.get("player.playPause")));
         playButton.setOnAction(e -> togglePlay());
         timeSlider.setMin(0);
         HBox.setHgrow(timeSlider, Priority.ALWAYS);
@@ -133,20 +134,21 @@ class MediaPlayerWindow {
         });
         timeLabel.setMinWidth(Region.USE_PREF_SIZE);
         volumeSlider.setPrefWidth(100);
-        volumeSlider.setTooltip(new Tooltip("Lautstärke"));
+        volumeSlider.setTooltip(new Tooltip(Texts.get("player.volume")));
         volumeSlider.valueProperty().addListener((obs, old, value) -> {
             if (player != null) {
                 player.setVolume(value.doubleValue());
             }
         });
-        controls.getChildren().setAll(playButton, timeSlider, timeLabel, new Label("Lautstärke"), volumeSlider);
+        controls.getChildren().setAll(playButton, timeSlider, timeLabel, new Label(Texts.get("player.volume")),
+                volumeSlider);
         controls.setAlignment(Pos.CENTER_LEFT);
         controls.setPadding(new Insets(8, 12, 8, 12));
         return controls;
     }
 
     private Node sidePanel() {
-        titleField.setPromptText("Titel");
+        titleField.setPromptText(Texts.get("media.titleLabel"));
         titleField.setOnAction(e -> commitTitle());
         titleField.focusedProperty().addListener((obs, was, focused) -> {
             if (!focused) {
@@ -154,12 +156,12 @@ class MediaPlayerWindow {
             }
         });
 
-        Button add = new Button("Person hinzufügen …");
+        Button add = new Button(Texts.get("player.addPerson"));
         add.setOnAction(e -> {
             var bounds = add.localToScreen(add.getBoundsInLocal());
-            PersonPicker.show(add, bounds.getMinX(), bounds.getMaxY(), "Wer kommt vor?", persons.get(), p -> {
+            PersonPicker.show(add, bounds.getMinX(), bounds.getMaxY(), Texts.get("player.whoAppears"), persons.get(), p -> {
                 if (!current().shows(p.getId())) {
-                    apply("„" + personName(p.getId()) + "“ mit " + typeName() + " verknüpfen",
+                    apply(Texts.get("undo.linkWithMedia", personName(p.getId()), typeName()),
                             current().withTag(ImageTag.withoutPosition(p.getId())));
                 }
             });
@@ -171,12 +173,11 @@ class MediaPlayerWindow {
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         VBox panel = new VBox(10,
-                Styles.bold("Titel"), titleField,
+                Styles.bold(Texts.get("media.titleLabel")), titleField,
                 new Separator(),
-                Styles.bold("Wer kommt vor?"), scroll, add,
+                Styles.bold(Texts.get("player.whoAppears")), scroll, add,
                 new Separator(),
-                Styles.hint("Hier werden alle Personen verknüpft, die in der Aufnahme vorkommen – "
-                        + "ohne Zeitpunkt."));
+                Styles.hint(Texts.get("player.hint")));
         panel.setPadding(new Insets(12));
         panel.setPrefWidth(290);
         return panel;
@@ -185,13 +186,13 @@ class MediaPlayerWindow {
     private Node bottomBar() {
         previousButton.setOnAction(e -> show(index - 1));
         nextButton.setOnAction(e -> show(index + 1));
-        Button external = new Button("Mit Standardprogramm öffnen");
+        Button external = new Button(Texts.get("player.openExternal"));
         external.setOnAction(e -> {
             pause();
             Browser.openFile(document.resolveImage(current()));
         });
         removeButton.setOnAction(e -> removeCurrent());
-        Button close = new Button("Schließen");
+        Button close = new Button(Texts.get("common.close"));
         close.setCancelButton(true);
         close.setOnAction(e -> stage.close());
 
@@ -219,26 +220,26 @@ class MediaPlayerWindow {
         disposePlayer();
         ChronikImage current = current();
         titleField.setText(current.title() == null ? "" : current.title());
-        stage.setTitle(typeName() + " – " + MediaTiles.title(current));
-        positionLabel.setText(typeName() + " " + (index + 1) + " von " + files.size());
+        stage.setTitle(Texts.get("player.title", typeName(), MediaTiles.title(current)));
+        positionLabel.setText(Texts.get("player.position", typeName(), index + 1, files.size()));
         previousButton.setDisable(index == 0);
         nextButton.setDisable(index >= files.size() - 1);
-        removeButton.setText(typeName() + " entfernen …");
+        removeButton.setText(Texts.get("player.removeButton", typeName()));
         refreshPersons();
 
         if (!MediaType.isPlayableInApp(current.file())) {
-            showUnplayable("Dieses Format kann die App nicht selbst abspielen.");
+            showUnplayable(Texts.get("player.unsupportedFormat"));
             return;
         }
         try {
             Media media = new Media(document.resolveImage(current).toUri().toString());
             player = new MediaPlayer(media);
         } catch (MediaException e) {
-            showUnplayable("Die Datei konnte nicht abgespielt werden.");
+            showUnplayable(Texts.get("player.playFailed"));
             return;
         }
         player.setVolume(volumeSlider.getValue());
-        player.setOnError(() -> showUnplayable("Die Datei konnte nicht abgespielt werden."));
+        player.setOnError(() -> showUnplayable(Texts.get("player.playFailed")));
         player.setOnReady(() -> {
             timeSlider.setMax(Math.max(0.1, player.getMedia().getDuration().toSeconds()));
             updateTime();
@@ -278,11 +279,10 @@ class MediaPlayerWindow {
         disposePlayer();
         controls.setDisable(true);
         timeLabel.setText("0:00 / 0:00");
-        Label text = Styles.style(new Label(reason + "\nMit „Mit Standardprogramm öffnen“ lässt sie sich "
-                + "im passenden Programm von Windows abspielen."), "media-area-text");
+        Label text = Styles.style(new Label(Texts.get("player.unplayable", reason)), "media-area-text");
         text.setWrapText(true);
         text.setMaxWidth(460);
-        Button external = new Button("Mit Standardprogramm öffnen");
+        Button external = new Button(Texts.get("player.openExternal"));
         external.setOnAction(e -> Browser.openFile(document.resolveImage(current())));
         VBox box = new VBox(12, symbolView(current()), text, external);
         box.setAlignment(Pos.CENTER);
@@ -343,7 +343,7 @@ class MediaPlayerWindow {
         personList.getChildren().clear();
         List<ImageTag> tags = current().tags();
         if (tags.isEmpty()) {
-            personList.getChildren().add(Styles.placeholder("Noch keine Person verknüpft."));
+            personList.getChildren().add(Styles.placeholder(Texts.get("player.noneLinked")));
             return;
         }
         for (ImageTag tag : tags) {
@@ -352,11 +352,11 @@ class MediaPlayerWindow {
             link.setPadding(Insets.EMPTY);
             link.setWrapText(true);
             link.setDisable(person == null);
-            link.setTooltip(new Tooltip("Zu dieser Person springen"));
+            link.setTooltip(new Tooltip(Texts.get("media.jumpToPerson")));
             link.setOnAction(e -> jumpTo(person));
             Button remove = new Button("✕");
-            remove.setTooltip(new Tooltip("Verknüpfung entfernen"));
-            remove.setOnAction(e -> apply("Verknüpfung „" + personName(tag.personId()) + "“ entfernen",
+            remove.setTooltip(new Tooltip(Texts.get("player.removeLink")));
+            remove.setOnAction(e -> apply(Texts.get("undo.removeLink", personName(tag.personId())),
                     current().withoutTag(tag)));
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -376,8 +376,8 @@ class MediaPlayerWindow {
         String title = titleField.getText().trim();
         String old = item.title() == null ? "" : item.title();
         if (!title.equals(old)) {
-            apply("Titel ändern", item.withTitle(title));
-            stage.setTitle(typeName() + " – " + (title.isEmpty() ? "ohne Titel" : title));
+            apply(Texts.get("undo.mediaTitle"), item.withTitle(title));
+            stage.setTitle(Texts.get("player.title", typeName(), title.isEmpty() ? Texts.get("media.untitled") : title));
         }
     }
 
@@ -391,18 +391,16 @@ class MediaPlayerWindow {
     private void removeCurrent() {
         pause();
         String kind = typeName();
-        ButtonType remove = Dialogs.button("Entfernen", ButtonBar.ButtonData.YES);
-        ButtonType result = Dialogs.ask(stage, Alert.AlertType.CONFIRMATION, kind + " entfernen",
-                kind + " aus der Chronik entfernen?",
-                "Die Datei und alle Verknüpfungen mit Personen werden aus der Chronik entfernt. "
-                        + "Das lässt sich mit „Rückgängig“ wieder herstellen.",
+        ButtonType remove = Dialogs.button(Texts.get("common.remove"), ButtonBar.ButtonData.YES);
+        ButtonType result = Dialogs.ask(stage, Alert.AlertType.CONFIRMATION, Texts.get("player.remove", kind),
+                Texts.get("player.removeHeader", kind), Texts.get("player.removeText"),
                 remove, Dialogs.cancelButton());
         if (result != remove) {
             return;
         }
         String file = files.get(index);
         disposePlayer();
-        if (tree.editImages(kind + " entfernen", d -> d.removeImage(file))) {
+        if (tree.editImages(Texts.get("player.remove", kind), d -> d.removeImage(file))) {
             onChanged.run();
         }
         files.remove(index);
@@ -424,7 +422,7 @@ class MediaPlayerWindow {
     /** "Audio" or "Video" for titles, buttons and undo descriptions. */
     private String typeName() {
         ChronikImage item = current();
-        return item == null ? "Medium" : MediaTiles.typeName(item.type());
+        return item == null ? Texts.get("export.mediumName") : MediaTiles.typeName(item.type());
     }
 
     private String personName(String personId) {

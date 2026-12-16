@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.model.ChronikImage;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -40,7 +41,7 @@ public class GalleryView extends BorderPane {
     }
 
     private static final double THUMB_SIZE = 150;
-    private static final String ALL = "Alle";
+    private static final String ALL = Texts.get("gallery.all");
 
     private final FamilyTree tree;
     private final ImageCache cache;
@@ -67,10 +68,10 @@ public class GalleryView extends BorderPane {
         typeFilter.setValue(ALL);
         typeFilter.setOnAction(e -> refresh());
 
-        Button addButton = new Button("Medien hinzufügen …");
+        Button addButton = new Button(Texts.get("media.add"));
         addButton.setOnAction(e -> handleJump(addImages.apply(getScene().getWindow())));
 
-        FlowPane top = new FlowPane(12, 6, addButton, new HBox(8, new Label("Zeigen:"), typeFilter), countLabel);
+        FlowPane top = new FlowPane(12, 6, addButton, new HBox(8, new Label(Texts.get("gallery.show")), typeFilter), countLabel);
         top.setAlignment(Pos.CENTER_LEFT);
         top.setPadding(new Insets(10));
 
@@ -89,11 +90,11 @@ public class GalleryView extends BorderPane {
         List<ChronikImage> images = tree.getChronikData().getImages().stream()
                 .filter(i -> ALL.equals(filter) || MediaTiles.typeName(i.type()).equals(filter))
                 .toList();
-        countLabel.setText(Styles.count(images.size(), "Mediendatei", "Mediendateien"));
+        countLabel.setText(Texts.count("count.mediaFiles", images.size()));
         tiles.getChildren().clear();
         if (images.isEmpty()) {
             tiles.getChildren().add(Styles.placeholder(ALL.equals(filter)
-                    ? "Noch keine Medien in dieser Chronik." : "Keine Medien dieser Art in der Chronik."));
+                    ? Texts.get("gallery.empty") : Texts.get("gallery.emptyType")));
         }
         for (int i = 0; i < images.size(); i++) {
             tiles.getChildren().add(tile(images, i));
@@ -114,13 +115,13 @@ public class GalleryView extends BorderPane {
         }
         frame.setPrefSize(THUMB_SIZE, THUMB_SIZE);
 
-        Label title = new Label(image.title() != null ? image.title() : "ohne Titel");
+        Label title = new Label(image.title() != null ? image.title() : Texts.get("media.untitled"));
         title.setMaxWidth(THUMB_SIZE);
         int count = image.tags().size();
         Label tags = count == 0
-                ? Styles.label(image.isImage() ? "keine Person markiert" : "keine Person verknüpft",
+                ? Styles.label(Texts.get(image.isImage() ? "gallery.noneTagged" : "gallery.noneLinked"),
                         Styles.WARNING_SMALL)
-                : Styles.label(Styles.count(count, "Person", "Personen"), Styles.SECONDARY_SMALL);
+                : Styles.label(Texts.count("count.persons", count), Styles.SECONDARY_SMALL);
 
         VBox tile = new VBox(4, frame, title, tags);
         tile.setPadding(new Insets(6));
@@ -133,7 +134,7 @@ public class GalleryView extends BorderPane {
 
     private String tagNames(ChronikImage image) {
         if (image.tags().isEmpty()) {
-            return image.isImage() ? "Klicken, um Personen zu markieren" : "Klicken, um Personen zu verknüpfen";
+            return Texts.get(image.isImage() ? "gallery.clickToTag" : "gallery.clickToLink");
         }
         return image.tags().stream()
                 .map(t -> PersonFormat.name(tree, t.personId()))

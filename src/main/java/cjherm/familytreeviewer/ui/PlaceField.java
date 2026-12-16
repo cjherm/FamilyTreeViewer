@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -31,8 +33,8 @@ final class PlaceField extends HBox {
         originalCountry = parts.size() < 2 ? "" : parts.get(parts.size() - 1);
         city.setText(originalCity);
         country.setText(originalCountry);
-        city.setPromptText("Ort");
-        country.setPromptText("Land");
+        city.setPromptText(Texts.get("place.city"));
+        country.setPromptText(Texts.get("place.country"));
         city.setPrefColumnCount(10);
         country.setPrefColumnCount(7);
         HBox.setHgrow(city, Priority.ALWAYS);

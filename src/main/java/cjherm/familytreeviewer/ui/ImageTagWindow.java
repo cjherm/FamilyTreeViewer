@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.model.ChronikImage;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.ImageTag;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -76,8 +77,8 @@ public class ImageTagWindow {
     private final TextField titleField = new TextField();
     private final VBox tagList = new VBox(6);
     private final Label positionLabel = new Label();
-    private final Button previousButton = new Button("◀ Vorheriges");
-    private final Button nextButton = new Button("Nächstes ▶");
+    private final Button previousButton = new Button(Texts.get("media.previous"));
+    private final Button nextButton = new Button(Texts.get("media.next"));
 
     private Image image;
     private Person jumpTarget;
@@ -87,7 +88,7 @@ public class ImageTagWindow {
      * @param index     the image shown first
      * @param persons   persons for the choice list (sorted)
      * @param onChanged called after every change
-     * @param portraitChooser for "Als Porträt verwenden …" in a tag's menu
+     * @param portraitChooser for Texts.get("portrait.use") in a tag's menu
      */
     ImageTagWindow(Window owner, FamilyTree tree, ImageCache cache, List<ChronikImage> images, int index,
                    Supplier<List<Person>> persons, Runnable onChanged, PortraitChooser portraitChooser) {
@@ -109,7 +110,7 @@ public class ImageTagWindow {
             if (e.getButton() == MouseButton.PRIMARY && e.isStillSincePress()) {
                 double x = e.getX() / imageView.getFitWidth();
                 double y = e.getY() / imageView.getFitHeight();
-                PersonPicker.show(imageView, e.getScreenX(), e.getScreenY(), "Wer ist hier zu sehen?",
+                PersonPicker.show(imageView, e.getScreenX(), e.getScreenY(), Texts.get("imageWindow.whoIsThis"),
                         persons.get(), p -> setTag(new ImageTag(p.getId(), x, y), null));
             }
         });
@@ -142,7 +143,7 @@ public class ImageTagWindow {
     // --- Layout ---------------------------------------------------------------
 
     private Node sidePanel() {
-        titleField.setPromptText("Titel des Bildes");
+        titleField.setPromptText(Texts.get("imageWindow.titlePrompt"));
         titleField.setOnAction(e -> commitTitle());
         titleField.focusedProperty().addListener((obs, was, focused) -> {
             if (!focused) {
@@ -150,10 +151,10 @@ public class ImageTagWindow {
             }
         });
 
-        Button addWithoutPosition = new Button("Person ohne Stelle verknüpfen …");
+        Button addWithoutPosition = new Button(Texts.get("imageWindow.linkWithoutSpot"));
         addWithoutPosition.setOnAction(e -> {
             var bounds = addWithoutPosition.localToScreen(addWithoutPosition.getBoundsInLocal());
-            PersonPicker.show(addWithoutPosition, bounds.getMinX(), bounds.getMaxY(), "Person verknüpfen",
+            PersonPicker.show(addWithoutPosition, bounds.getMinX(), bounds.getMaxY(), Texts.get("imageWindow.linkPerson"),
                     persons.get(), p -> {
                         if (!current().shows(p.getId())) {
                             setTag(ImageTag.withoutPosition(p.getId()), null);
@@ -161,9 +162,7 @@ public class ImageTagWindow {
                     });
         });
 
-        Label hint = Styles.hint("Ins Bild klicken, um eine Stelle (z. B. ein Gesicht) mit einer Person "
-                + "zu verknüpfen. Markierungen lassen sich mit der Maus verschieben; ein Klick darauf "
-                + "öffnet weitere Möglichkeiten.");
+        Label hint = Styles.hint(Texts.get("imageWindow.hint"));
 
 
         ScrollPane tagScroll = new ScrollPane(tagList);
@@ -172,9 +171,9 @@ public class ImageTagWindow {
         VBox.setVgrow(tagScroll, Priority.ALWAYS);
 
         VBox panel = new VBox(10,
-                Styles.bold("Titel"), titleField,
+                Styles.bold(Texts.get("media.titleLabel")), titleField,
                 new Separator(),
-                Styles.bold("Personen auf diesem Bild"), tagScroll, addWithoutPosition,
+                Styles.bold(Texts.get("imageWindow.persons")), tagScroll, addWithoutPosition,
                 new Separator(), hint);
         panel.setPadding(new Insets(12));
         panel.setPrefWidth(290);
@@ -185,9 +184,9 @@ public class ImageTagWindow {
         previousButton.setOnAction(e -> show(index - 1));
         nextButton.setOnAction(e -> show(index + 1));
 
-        Button removeButton = new Button("Bild entfernen …");
+        Button removeButton = new Button(Texts.get("imageWindow.removeButton"));
         removeButton.setOnAction(e -> removeImage());
-        Button closeButton = new Button("Schließen");
+        Button closeButton = new Button(Texts.get("common.close"));
         closeButton.setCancelButton(true);
         closeButton.setOnAction(e -> stage.close());
 
@@ -216,10 +215,10 @@ public class ImageTagWindow {
         ChronikImage current = current();
         image = cache.full(current);
         imageView.setImage(image);
-        errorLabel.setText(image.isError() ? "Das Bild konnte nicht geladen werden." : "");
+        errorLabel.setText(image.isError() ? Texts.get("portrait.loadFailed") : "");
         titleField.setText(current.title() == null ? "" : current.title());
-        stage.setTitle("Bild – " + (current.title() != null ? current.title() : "ohne Titel"));
-        positionLabel.setText("Bild " + (index + 1) + " von " + files.size());
+        stage.setTitle(Texts.get("imageWindow.title", MediaTiles.title(current)));
+        positionLabel.setText(Texts.get("imageWindow.position", index + 1, files.size()));
         previousButton.setDisable(index == 0);
         nextButton.setDisable(index >= files.size() - 1);
         refreshTags();
@@ -259,21 +258,21 @@ public class ImageTagWindow {
 
     /** Menu of a tag: choose another person, use as portrait, remove, jump to the person. */
     private ContextMenu tagMenu(ImageTag tag) {
-        MenuItem change = new MenuItem("Andere Person wählen …");
+        MenuItem change = new MenuItem(Texts.get("imageWindow.otherPerson"));
         change.setOnAction(e -> {
             var bounds = imageView.localToScreen(tag.x() * imageView.getFitWidth(), tag.y() * imageView.getFitHeight());
-            PersonPicker.show(imageView, bounds.getX(), bounds.getY(), "Wer ist hier zu sehen?", persons.get(),
+            PersonPicker.show(imageView, bounds.getX(), bounds.getY(), Texts.get("imageWindow.whoIsThis"), persons.get(),
                     p -> setTag(new ImageTag(p.getId(), tag.x(), tag.y()), tag));
         });
-        MenuItem portrait = new MenuItem("Als Porträt verwenden …");
+        MenuItem portrait = new MenuItem(Texts.get("portrait.use"));
         portrait.setDisable(tree.getPerson(tag.personId()) == null);
         portrait.setOnAction(e -> {
             commitTitle();
             portraitChooser.choose(stage, tag.personId(), current());
         });
-        MenuItem remove = new MenuItem("Markierung entfernen");
+        MenuItem remove = new MenuItem(Texts.get("imageWindow.removeTag"));
         remove.setOnAction(e -> removeTag(tag));
-        MenuItem jump = new MenuItem("Zu „" + personName(tag.personId()) + "“ springen");
+        MenuItem jump = new MenuItem(Texts.get("imageWindow.jumpTo", personName(tag.personId())));
         jump.setDisable(tree.getPerson(tag.personId()) == null);
         jump.setOnAction(e -> jumpTo(tree.getPerson(tag.personId())));
         return new ContextMenu(change, portrait, remove, jump);
@@ -284,7 +283,7 @@ public class ImageTagWindow {
         tagList.getChildren().clear();
         List<ImageTag> tags = current().tags();
         if (tags.isEmpty()) {
-            tagList.getChildren().add(Styles.placeholder("Noch keine Person markiert."));
+            tagList.getChildren().add(Styles.placeholder(Texts.get("imageWindow.noneTagged")));
             return;
         }
         for (ImageTag tag : tags) {
@@ -293,14 +292,14 @@ public class ImageTagWindow {
             link.setPadding(Insets.EMPTY);
             link.setWrapText(true);
             link.setDisable(person == null);
-            link.setTooltip(new Tooltip("Zu dieser Person springen"));
+            link.setTooltip(new Tooltip(Texts.get("media.jumpToPerson")));
             link.setOnAction(e -> jumpTo(person));
             VBox text = new VBox(link);
             if (!tag.isPositioned()) {
-                text.getChildren().add(Styles.hint("ohne markierte Stelle"));
+                text.getChildren().add(Styles.hint(Texts.get("imageWindow.withoutSpot")));
             }
             Button remove = new Button("✕");
-            remove.setTooltip(new Tooltip("Markierung entfernen"));
+            remove.setTooltip(new Tooltip(Texts.get("imageWindow.removeTag")));
             remove.setOnAction(e -> removeTag(tag));
             Region spacer = new Region();
             HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -319,20 +318,20 @@ public class ImageTagWindow {
     private void setTag(ImageTag tag, ImageTag replaced) {
         ChronikImage image = current();
         ChronikImage updated = replaced == null ? image.withTag(tag) : image.withTagReplaced(replaced, tag);
-        String name = "„" + personName(tag.personId()) + "“";
+        String name = personName(tag.personId());
         String description;
         if (replaced == null) {
-            description = name + (tag.isPositioned() ? " auf Bild markieren" : " mit Bild verknüpfen");
+            description = Texts.get(tag.isPositioned() ? "undo.tagOnImage" : "undo.linkWithImage", name);
         } else if (replaced.personId().equals(tag.personId())) {
-            description = "Markierung von " + name + " verschieben";
+            description = Texts.get("undo.moveTag", name);
         } else {
-            description = "Markierung ändern zu " + name;
+            description = Texts.get("undo.changeTag", name);
         }
         apply(description, updated);
     }
 
     private void removeTag(ImageTag tag) {
-        apply("Markierung „" + personName(tag.personId()) + "“ entfernen", current().withoutTag(tag));
+        apply(Texts.get("undo.removeTag", personName(tag.personId())), current().withoutTag(tag));
     }
 
     private void commitTitle() {
@@ -343,8 +342,8 @@ public class ImageTagWindow {
         String title = titleField.getText().trim();
         String old = image.title() == null ? "" : image.title();
         if (!title.equals(old)) {
-            apply("Bildtitel ändern", image.withTitle(title));
-            stage.setTitle("Bild – " + (title.isEmpty() ? "ohne Titel" : title));
+            apply(Texts.get("undo.imageTitle"), image.withTitle(title));
+            stage.setTitle(Texts.get("imageWindow.title", title.isEmpty() ? Texts.get("media.untitled") : title));
         }
     }
 
@@ -357,17 +356,15 @@ public class ImageTagWindow {
     }
 
     private void removeImage() {
-        ButtonType removeButton = Dialogs.button("Entfernen", ButtonBar.ButtonData.YES);
-        ButtonType result = Dialogs.ask(stage, Alert.AlertType.CONFIRMATION, "Bild entfernen",
-                "Bild aus der Chronik entfernen?",
-                "Das Bild, alle seine Markierungen und die Porträts daraus werden aus der Chronik entfernt. "
-                        + "Das lässt sich mit „Rückgängig“ wieder herstellen.",
+        ButtonType removeButton = Dialogs.button(Texts.get("common.remove"), ButtonBar.ButtonData.YES);
+        ButtonType result = Dialogs.ask(stage, Alert.AlertType.CONFIRMATION, Texts.get("imageWindow.remove"),
+                Texts.get("imageWindow.removeHeader"), Texts.get("imageWindow.removeText"),
                 removeButton, Dialogs.cancelButton());
         if (result != removeButton) {
             return;
         }
         String file = files.get(index);
-        if (tree.editImages("Bild entfernen", d -> d.removeImage(file))) {
+        if (tree.editImages(Texts.get("imageWindow.remove"), d -> d.removeImage(file))) {
             onChanged.run();
         }
         files.remove(index);

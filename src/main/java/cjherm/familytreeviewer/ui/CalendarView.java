@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.ui;
 import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.model.Anniversary;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -22,9 +23,7 @@ import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.format.TextStyle;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -35,7 +34,7 @@ import java.util.function.Supplier;
  */
 class CalendarView extends BorderPane {
 
-    private static final List<String> WEEKDAYS = List.of("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So");
+    private static final List<String> WEEKDAYS = List.of(Texts.get("calendar.weekdays").split(","));
     private static final double PORTRAIT_HEIGHT = 30;
 
     private final Supplier<List<Person>> persons;
@@ -45,10 +44,10 @@ class CalendarView extends BorderPane {
     private final Label monthLabel = Styles.style(new Label(), "calendar-month");
     private final Label countLabel = Styles.label("", Styles.SECONDARY);
     private final Label selectionLabel = Styles.label("", Styles.SECONDARY);
-    private final CheckBox birthdays = new CheckBox("Geburtstage");
-    private final CheckBox deathDays = new CheckBox("Todestage");
-    private final CheckBox deceased = new CheckBox("Verstorbene");
-    private final CheckBox nameDays = new CheckBox("Namenstage");
+    private final CheckBox birthdays = new CheckBox(Texts.get("calendar.birthdays"));
+    private final CheckBox deathDays = new CheckBox(Texts.get("calendar.deathDays"));
+    private final CheckBox deceased = new CheckBox(Texts.get("calendar.deceased"));
+    private final CheckBox nameDays = new CheckBox(Texts.get("calendar.nameDays"));
     private final GridPane grid = new GridPane();
 
     private YearMonth month = YearMonth.now();
@@ -65,12 +64,12 @@ class CalendarView extends BorderPane {
         this.jumpTo = jumpTo;
 
         Button previous = new Button("‹");
-        previous.setTooltip(new Tooltip("Vorheriger Monat (Bild ↑)"));
+        previous.setTooltip(new Tooltip(Texts.get("calendar.previous")));
         previous.setOnAction(e -> showMonth(month.minusMonths(1)));
         Button next = new Button("›");
-        next.setTooltip(new Tooltip("Nächster Monat (Bild ↓)"));
+        next.setTooltip(new Tooltip(Texts.get("calendar.next")));
         next.setOnAction(e -> showMonth(month.plusMonths(1)));
-        Button today = new Button("Heute");
+        Button today = new Button(Texts.get("calendar.today"));
         today.setOnAction(e -> showMonth(YearMonth.now()));
         monthLabel.setMinWidth(150);
         monthLabel.setAlignment(Pos.CENTER);
@@ -80,7 +79,7 @@ class CalendarView extends BorderPane {
             box.setOnAction(e -> render());
         }
         deathDays.disableProperty().bind(deceased.selectedProperty().not());
-        Button choose = new Button("Personen auswählen …");
+        Button choose = new Button(Texts.get("calendar.choosePersons"));
         choose.setOnAction(e -> choosePersons());
 
         // two rows so it fits on the book page: month, the filters below it
@@ -131,16 +130,17 @@ class CalendarView extends BorderPane {
     }
 
     private void render() {
-        String name = month.getMonth().getDisplayName(TextStyle.FULL_STANDALONE, Locale.GERMANY);
-        monthLabel.setText(name + " " + month.getYear());
+        monthLabel.setText(Texts.get("date.monthYear", GedcomDateFormatter.monthName(month.getMonthValue()),
+                month.getYear()));
 
         List<Person> all = persons.get();
         List<Person> shown = all.stream()
                 .filter(p -> selection == null || selection.contains(p.getId()))
                 .filter(p -> deceased.isSelected() || !p.isDeceased())
                 .toList();
-        selectionLabel.setText(selection == null ? "Alle Personen"
-                : all.stream().filter(p -> selection.contains(p.getId())).count() + " von " + all.size() + " Personen");
+        selectionLabel.setText(selection == null ? Texts.get("calendar.allPersons")
+                : Texts.get("calendar.somePersons", all.stream().filter(p -> selection.contains(p.getId())).count(),
+                        all.size()));
         boolean nameDaysEnabled = AppSettings.isNameDaysEnabled();
         nameDays.setVisible(nameDaysEnabled);
         nameDays.setManaged(nameDaysEnabled);
@@ -152,7 +152,7 @@ class CalendarView extends BorderPane {
                     case NAME_DAY -> true;
                 })
                 .toList();
-        countLabel.setText(entries.isEmpty() ? "keine Einträge" : Styles.count(entries.size(), "Eintrag", "Einträge"));
+        countLabel.setText(entries.isEmpty() ? Texts.get("calendar.noEntries") : Texts.count("count.entries", entries.size()));
 
         grid.getChildren().clear();
         for (int i = 0; i < 7; i++) {
@@ -194,12 +194,11 @@ class CalendarView extends BorderPane {
             Styles.style(entry, "deceased");
         }
         String detail = switch (a.type()) {
-            case BIRTH -> "Geboren am " + GedcomDateFormatter.format(person.getBirth().date());
-            case DEATH -> "Gestorben am " + GedcomDateFormatter.format(person.getDeath().date());
-            case NAME_DAY -> "Namenstag am " + NameDayField.longText(person.getNameDay());
+            case BIRTH -> Texts.get("calendar.bornOn", GedcomDateFormatter.format(person.getBirth().date()));
+            case DEATH -> Texts.get("calendar.diedOn", GedcomDateFormatter.format(person.getDeath().date()));
+            case NAME_DAY -> Texts.get("calendar.nameDayOn", NameDayField.longText(person.getNameDay()));
         };
-        Tooltip.install(entry, new Tooltip(person.getFullName() + "\n" + detail
-                + "\nKlicken, um die Person anzuzeigen"));
+        Tooltip.install(entry, new Tooltip(Texts.get("calendar.entryTooltip", person.getFullName(), detail)));
         entry.setOnMouseClicked(e -> jumpTo.accept(person));
         return entry;
     }

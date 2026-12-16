@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.Portrait;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
@@ -68,8 +69,8 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         height = rect[3];
 
         initOwner(owner);
-        setTitle("Porträt zuschneiden");
-        setHeaderText("Porträt von „" + personName + "“");
+        setTitle(Texts.get("portraitCrop.title"));
+        setHeaderText(Texts.get("portraitCrop.header", personName));
 
         ImageView view = new ImageView(image);
         view.setFitWidth(w * scale);
@@ -106,10 +107,9 @@ final class PortraitCropDialog extends Dialog<Portrait> {
             }
         });
 
-        VBox panel = new VBox(8, Styles.bold("Vorschau"), previewFrame,
-                new Label("Größe des Ausschnitts:"), sizeSlider,
-                Styles.hint("Ausschnitt mit der Maus verschieben oder ins Bild klicken. "
-                        + "Größe auch mit dem Mausrad ändern."));
+        VBox panel = new VBox(8, Styles.bold(Texts.get("portraitCrop.preview")), previewFrame,
+                new Label(Texts.get("portraitCrop.size")), sizeSlider,
+                Styles.hint(Texts.get("portraitCrop.hint")));
         panel.setPrefWidth(160);
         HBox content = new HBox(16, canvas, panel);
         content.setAlignment(Pos.TOP_LEFT);

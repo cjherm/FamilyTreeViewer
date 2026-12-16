@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.Coordinates;
+import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -26,7 +27,7 @@ final class Geocoder {
     private static final Pattern LON = Pattern.compile("\"lon\"\\s*:\\s*\"(-?[0-9.]+)\"");
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
-        Thread thread = new Thread(r, "Ortssuche");
+        Thread thread = new Thread(r, "Place search");
         thread.setDaemon(true);
         return thread;
     });
@@ -66,7 +67,7 @@ final class Geocoder {
                 Thread.sleep(wait);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                throw new IOException("Abgebrochen", e);
+                throw new IOException(Texts.get("common.interrupted"), e);
             }
         }
         lastRequest = System.currentTimeMillis();

@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.AppSettings;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -27,7 +28,7 @@ public class StartWindow {
     private static final double BUTTON_WIDTH = 200;
     private static final double LOGO_SIZE = 120;
     /** Same text as in the settings. */
-    static final String AUTO_OPEN_TEXT = "Letzte Chronik automatisch öffnen";
+    static final String AUTO_OPEN_TEXT = Texts.get("start.autoOpen");
 
     private final Stage stage;
     private final BiPredicate<File, Stage> onOpenFile;
@@ -47,7 +48,7 @@ public class StartWindow {
         Label title = new Label("FamilyTreeViewer");
         title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
-        Button continueButton = createButton("Fortfahren");
+        Button continueButton = createButton(Texts.get("start.continue"));
         File lastFile = AppSettings.getLastFile();
         if (lastFile != null) {
             continueButton.setTooltip(new Tooltip(lastFile.getAbsolutePath()));
@@ -56,20 +57,19 @@ public class StartWindow {
             continueButton.setDisable(true);
         }
 
-        Button openButton = createButton("Öffnen");
+        Button openButton = createButton(Texts.get("start.open"));
         openButton.setOnAction(e -> openGedFile());
 
-        Button newButton = createButton("Neu");
+        Button newButton = createButton(Texts.get("start.new"));
         newButton.setDisable(true); // not implemented yet
 
-        Button exitButton = createButton("Beenden");
+        Button exitButton = createButton(Texts.get("start.exit"));
         exitButton.setOnAction(e -> Platform.exit());
 
         CheckBox autoOpen = new CheckBox(AUTO_OPEN_TEXT);
         autoOpen.setSelected(AppSettings.isOpenLastFileOnStartup());
         autoOpen.setOnAction(e -> AppSettings.setOpenLastFileOnStartup(autoOpen.isSelected()));
-        autoOpen.setTooltip(new Tooltip("Beim nächsten Programmstart wird das Hauptmenü übersprungen.\n"
-                + "Wieder anzeigen: Chronik → Einstellungen …"));
+        autoOpen.setTooltip(new Tooltip(Texts.get("start.autoOpenTooltip")));
 
         VBox root = new VBox(12);
         Image logo = AppIcon.logo();

@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -28,13 +30,13 @@ public final class NameDays {
 
     /** The bundled name day calendars. */
     public enum Calendar {
-        POLISH("Polnisch", "/cjherm/familytreeviewer/namedays/pl.txt",
-                "Wikipedia, „Name days in Poland“ (CC BY-SA 4.0), bereinigt");
+        POLISH("nameDays.polish", "/cjherm/familytreeviewer/namedays/pl.txt", "nameDays.polishSource");
 
         private final String title;
         private final String resource;
         private final String source;
 
+        /** @param title text key of the name, @param source text key of the source attribution */
         Calendar(String title, String resource, String source) {
             this.title = title;
             this.resource = resource;
@@ -42,12 +44,12 @@ public final class NameDays {
         }
 
         public String title() {
-            return title;
+            return Texts.get(title);
         }
 
         /** Source attribution for display. */
         public String source() {
-            return source;
+            return Texts.get(source);
         }
 
         @Override
@@ -80,7 +82,7 @@ public final class NameDays {
         List<Entry> entries = new ArrayList<>();
         try (InputStream in = NameDays.class.getResourceAsStream(resource)) {
             if (in == null) {
-                throw new IOException("Namenstagsliste fehlt: " + resource);
+                throw new IOException(Texts.get("nameDays.listMissing", resource));
             }
             BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             for (String line; (line = reader.readLine()) != null; ) {

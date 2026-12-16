@@ -54,7 +54,7 @@ public final class GedcomNode {
     /** Appends a finished sub-line (when reading); its level must match. */
     public void addChild(GedcomNode child) {
         if (child.level != level + 1) {
-            throw new IllegalArgumentException("Ebene passt nicht: " + child);
+            throw new IllegalArgumentException("Level does not match: " + child);
         }
         children.add(child);
     }
@@ -90,7 +90,7 @@ public final class GedcomNode {
      */
     public void restoreFrom(GedcomNode snapshot) {
         if (!tag.equals(snapshot.tag) || level != snapshot.level) {
-            throw new IllegalArgumentException("Snapshot passt nicht zu " + this);
+            throw new IllegalArgumentException("Snapshot does not match " + this);
         }
         value = snapshot.value;
         children.clear();

@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.Conflict;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
@@ -24,41 +25,32 @@ final class ConflictDialog {
     static Optional<Conflict.Resolution> ask(Window owner, Conflict conflict) {
         Person person = conflict.person();
         boolean children = conflict.type() == Conflict.Type.NO_CHILDREN;
-        String flag = children ? "Hat keine Kinder" : "Hat keine Geschwister";
-        String entries = children ? "Kinder" : "Geschwister";
+        String kind = children ? "children" : "siblings";
+        String flag = Texts.get("conflict.flag." + kind);
+        String entries = Texts.get("conflict.entries." + kind);
         String list = conflict.others().stream()
                 .map(p -> "• " + PersonFormat.nameWithLifespan(p))
                 .collect(Collectors.joining("\n"));
 
-        String situation = children
-                ? "Für " + person.getFullName() + " sind in der Chronik "
-                  + Styles.count(conflict.others().size(), "Kind", "Kinder") + " eingetragen:"
-                : "Die Eltern von " + person.getFullName() + " haben laut Chronik weitere Kinder:";
+        String situation = Texts.get("conflict.situation." + kind, person.getFullName(),
+                Texts.count("count.children", conflict.others().size()));
+        String flagRight = Texts.get("conflict.flagRight." + kind, person.getFullName());
 
-        String flagRight = children
-                ? "Die Kinder werden aus den Familien von " + person.getFullName()
-                  + " entfernt – damit auch beim jeweiligen Partner."
-                : "Die Geschwister werden aus der Familie der Eltern entfernt "
-                  + "und haben danach diese Eltern nicht mehr.";
-
-        ButtonType flagRightButton = new ButtonType("„" + flag + "“ stimmt", ButtonBar.ButtonData.LEFT);
-        ButtonType entriesRightButton = new ButtonType("Die " + entries + " stimmen", ButtonBar.ButtonData.LEFT);
-        ButtonType keepBothButton = new ButtonType("Beides behalten", ButtonBar.ButtonData.LEFT);
+        ButtonType flagRightButton = new ButtonType(Texts.get("conflict.flagRightButton", flag), ButtonBar.ButtonData.LEFT);
+        ButtonType entriesRightButton = new ButtonType(Texts.get("conflict.entriesRightButton", entries),
+                ButtonBar.ButtonData.LEFT);
+        ButtonType keepBothButton = new ButtonType(Texts.get("conflict.keepBoth"), ButtonBar.ButtonData.LEFT);
         ButtonType cancelButton = Dialogs.cancelButton();
 
-        Label text = new Label(situation + "\n" + list + "\n\nWas ist richtig?\n\n"
-                + "„" + flag + "“ stimmt:\n    " + flagRight + "\n\n"
-                + "Die " + entries + " stimmen:\n    „" + flag + "“ wird nicht gesetzt.\n\n"
-                + "Beides behalten:\n    Beide Einträge werden rot als „Konflikt“ markiert "
-                + "und können später geklärt werden.");
+        Label text = new Label(Texts.get("conflict.text", situation, list, flag, flagRight, entries));
         text.setWrapText(true);
         text.setMaxWidth(520);
 
         Alert alert = new Alert(Alert.AlertType.WARNING, "", flagRightButton, entriesRightButton,
                 keepBothButton, cancelButton);
         alert.initOwner(owner);
-        alert.setTitle("Konflikt");
-        alert.setHeaderText("„" + flag + "“ widerspricht der Chronik");
+        alert.setTitle(Texts.get("conflict.title"));
+        alert.setHeaderText(Texts.get("conflict.header", flag));
         alert.getDialogPane().setContent(new VBox(text));
 
         ButtonType result = alert.showAndWait().orElse(cancelButton);

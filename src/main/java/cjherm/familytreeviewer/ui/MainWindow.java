@@ -8,6 +8,7 @@ import cjherm.familytreeviewer.model.Conflict;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.application.Platform;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.layout.Priority;
@@ -79,12 +80,13 @@ public class MainWindow {
      * to bottom (user's wish).
      */
     private enum Page {
-        PERSON("Person"), LIST("Liste"), MEDIA("Medien"), TREE("Stammbaum"), CALENDAR("Kalender"), MAP("Karte");
+        PERSON("page.person"), LIST("page.list"), MEDIA("page.media"), TREE("page.tree"), CALENDAR("page.calendar"),
+        MAP("page.map");
 
         private final String title;
 
-        Page(String title) {
-            this.title = title;
+        Page(String key) {
+            this.title = Texts.get(key);
         }
     }
 
@@ -223,24 +225,24 @@ public class MainWindow {
 
     /** "Chronik" button left of undo/redo, with the commands of the former menu bar. */
     private MenuButton createChronikMenu() {
-        MenuItem newItem = item("Neu", GermanShortcut.of(KeyCode.N), () -> { });
+        MenuItem newItem = item(Texts.get("menu.new"), GermanShortcut.of(KeyCode.N), () -> { });
         newItem.setDisable(true); // not implemented yet
-        saveItem = item("Speichern", GermanShortcut.of(KeyCode.S), saver::save);
+        saveItem = item(Texts.get("save.save"), GermanShortcut.of(KeyCode.S), saver::save);
 
-        MenuButton chronik = new MenuButton("Chronik");
+        MenuButton chronik = new MenuButton(Texts.get("menu.chronik"));
         chronik.setFocusTraversable(false);
         chronik.getItems().addAll(
                 newItem,
-                item("Öffnen …", GermanShortcut.of(KeyCode.O), this::openFile),
+                item(Texts.get("menu.open"), GermanShortcut.of(KeyCode.O), this::openFile),
                 saveItem,
-                item("Speichern unter …", GermanShortcut.withShift(KeyCode.S), saver::saveAs),
-                item("Exportieren …", GermanShortcut.of(KeyCode.E), () -> GedcomExportDialog.show(stage, file)),
+                item(Texts.get("menu.saveAs"), GermanShortcut.withShift(KeyCode.S), saver::saveAs),
+                item(Texts.get("export.button"), GermanShortcut.of(KeyCode.E), () -> GedcomExportDialog.show(stage, file)),
                 new SeparatorMenuItem(),
-                item("Medien hinzufügen …", null, images::addImages),
+                item(Texts.get("media.add"), null, images::addImages),
                 new SeparatorMenuItem(),
-                item("Einstellungen …", null, this::openSettings),
+                item(Texts.get("menu.settings"), null, this::openSettings),
                 new SeparatorMenuItem(),
-                item("Beenden", null, this::exit));
+                item(Texts.get("start.exit"), null, this::exit));
 
         return chronik;
     }
@@ -544,9 +546,8 @@ public class MainWindow {
         try {
             file.writeWorkingCopy();
         } catch (IOException e) {
-            Dialogs.error(stage, "Arbeitskopie konnte nicht geschrieben werden",
-                    "Die Änderung ist im Programm vorhanden, aber nicht in der automatischen Sicherung "
-                            + file.getWorkingDirectory() + ".", e);
+            Dialogs.error(stage, Texts.get("main.workingCopyFailed"),
+                    Texts.get("main.workingCopyFailedText", file.getWorkingDirectory()), e);
         }
     }
 
@@ -556,15 +557,19 @@ public class MainWindow {
      */
     private void updateTitle() {
         String fileName = file.getFile().getFileName().toString();
-        stage.setTitle("FamilyTreeViewer - " + fileName + (file.isModified() ? " - UNGESPEICHERT" : ""));
+        stage.setTitle(Texts.get(file.isModified() ? "main.titleUnsaved" : "main.title", fileName));
         saveItem.setDisable(!file.isModified());
 
         undoButton.setDisable(!tree.canUndo());
-        undoButton.getTooltip().setText((tree.canUndo() ? "Rückgängig: " + tree.getUndoDescription() : "Rückgängig")
-                + " (" + GermanShortcut.of(KeyCode.Z).getDisplayText() + ")");
+        String undoShortcut = GermanShortcut.of(KeyCode.Z).getDisplayText();
+        undoButton.getTooltip().setText(tree.canUndo()
+                ? Texts.get("main.undoWhat", tree.getUndoDescription(), undoShortcut)
+                : Texts.get("main.undo", undoShortcut));
         redoButton.setDisable(!tree.canRedo());
-        redoButton.getTooltip().setText((tree.canRedo() ? "Wiederholen: " + tree.getRedoDescription() : "Wiederholen")
-                + " (" + GermanShortcut.of(KeyCode.Y).getDisplayText() + ")");
+        String redoShortcut = GermanShortcut.of(KeyCode.Y).getDisplayText();
+        redoButton.getTooltip().setText(tree.canRedo()
+                ? Texts.get("main.redoWhat", tree.getRedoDescription(), redoShortcut)
+                : Texts.get("main.redo", redoShortcut));
     }
 
     /** Curved arrow to the left (Material Icons "undo", Apache License 2.0). */

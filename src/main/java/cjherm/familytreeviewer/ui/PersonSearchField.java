@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -43,7 +44,7 @@ final class PersonSearchField extends TextField {
     PersonSearchField(Supplier<List<Person>> persons, Consumer<Person> onChoose) {
         this.persons = persons;
         this.onChoose = onChoose;
-        setPromptText("Person suchen…");
+        setPromptText(Texts.get("search.prompt"));
         setPrefColumnCount(22);
         Styles.style(this, "person-search");
 
@@ -102,7 +103,7 @@ final class PersonSearchField extends TextField {
                 .toList();
         if (matches.isEmpty()) {
             suggestions.getItems().setAll();
-            suggestions.setPlaceholder(Styles.placeholder("Keine Person gefunden."));
+            suggestions.setPlaceholder(Styles.placeholder(Texts.get("search.nothingFound")));
         } else {
             suggestions.getItems().setAll(matches);
         }

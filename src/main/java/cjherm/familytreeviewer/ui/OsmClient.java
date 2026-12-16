@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
 import java.io.IOException;
@@ -19,7 +21,7 @@ import java.time.Duration;
  */
 final class OsmClient {
 
-    static final String USER_AGENT = "FamilyTreeViewer/1.0 (Desktop-Programm fuer Familienchroniken)";
+    static final String USER_AGENT = "FamilyTreeViewer/1.0 (desktop application for family chronicles)";
 
     private static final HttpClient CLIENT = createClient();
 
@@ -37,12 +39,12 @@ final class OsmClient {
         try {
             HttpResponse<byte[]> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofByteArray());
             if (response.statusCode() != 200) {
-                throw new IOException("HTTP " + response.statusCode() + " für " + url);
+                throw new IOException(Texts.get("map.httpError", response.statusCode(), url));
             }
             return response.body();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("Abgebrochen", e);
+            throw new IOException(Texts.get("common.interrupted"), e);
         }
     }
 

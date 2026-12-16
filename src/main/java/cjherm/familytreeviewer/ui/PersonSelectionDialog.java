@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
@@ -39,14 +40,14 @@ class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selection> {
     /** @param selection the previous selection (IDs), {@code null} = all */
     PersonSelectionDialog(Window owner, List<Person> persons, Set<String> selection) {
         initOwner(owner);
-        setTitle("Personen auswählen");
-        setHeaderText("Welche Personen sollen im Kalender erscheinen?");
+        setTitle(Texts.get("personSelection.title"));
+        setHeaderText(Texts.get("personSelection.header"));
         for (Person person : persons) {
             checked.put(person, new SimpleBooleanProperty(selection == null || selection.contains(person.getId())));
         }
 
         TextField search = new TextField();
-        search.setPromptText("Suchen …");
+        search.setPromptText(Texts.get("personSelection.searchPrompt"));
         FilteredList<Person> visible = new FilteredList<>(FXCollections.observableArrayList(persons));
         search.textProperty().addListener((obs, old, text) ->
                 visible.setPredicate(p -> PersonFormat.matches(p, text)));
@@ -65,9 +66,9 @@ class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selection> {
         }));
         list.setPrefSize(380, 420);
 
-        Button all = new Button("Alle");
+        Button all = new Button(Texts.get("personSelection.all"));
         all.setOnAction(e -> visible.forEach(p -> checked.get(p).set(true)));
-        Button none = new Button("Keine");
+        Button none = new Button(Texts.get("personSelection.none"));
         none.setOnAction(e -> visible.forEach(p -> checked.get(p).set(false)));
         HBox buttons = new HBox(8, all, none);
         buttons.setAlignment(Pos.CENTER_LEFT);

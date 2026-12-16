@@ -5,6 +5,7 @@ import cjherm.familytreeviewer.chronik.ChronikXml;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
+import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -106,7 +107,7 @@ public final class ChronikDocument implements AutoCloseable {
                 // Imported GEDCOM file or chronik up to format version 3
                 Path ged = dir.resolve(ChronikArchive.GEDCOM_ENTRY);
                 if (!Files.isRegularFile(ged)) {
-                    throw new IOException("Keine gültige Chronik: Der Stammbaum fehlt.");
+                    throw new IOException(Texts.get("document.noTree"));
                 }
                 records = new GedcomParser().parse(ged);
             }
@@ -160,7 +161,7 @@ public final class ChronikDocument implements AutoCloseable {
     /** Like {@link #importMedia}, but for images only (e.g. for portraits). */
     public ChronikImage importImage(Path source) throws IOException {
         if (MediaType.of(source.getFileName().toString()) != MediaType.IMAGE) {
-            throw new IOException("Kein unterstütztes Bildformat: " + source.getFileName());
+            throw new IOException(Texts.get("document.unsupportedImage", source.getFileName()));
         }
         return importMedia(source);
     }
@@ -177,7 +178,7 @@ public final class ChronikDocument implements AutoCloseable {
         int dot = name.lastIndexOf('.');
         String extension = MediaType.extension(name);
         if (MediaType.of(name) == null) {
-            throw new IOException("Kein unterstütztes Medienformat: " + name);
+            throw new IOException(Texts.get("document.unsupportedMedia", name));
         }
         String relative = ChronikArchive.MEDIA_DIR + "/" + UUID.randomUUID() + extension;
         Path target = autosave.dir().resolve(relative);
@@ -191,7 +192,7 @@ public final class ChronikDocument implements AutoCloseable {
         Path root = autosave.dir().toAbsolutePath().normalize();
         Path path = root.resolve(image.file()).normalize();
         if (!path.startsWith(root)) {
-            throw new IllegalArgumentException("Ungültiger Medienpfad: " + image.file());
+            throw new IllegalArgumentException("Invalid media path: " + image.file());
         }
         return path;
     }
@@ -219,7 +220,7 @@ public final class ChronikDocument implements AutoCloseable {
      */
     public void save() throws IOException {
         if (isImported()) {
-            throw new IllegalStateException("Eine importierte GEDCOM-Datei wird mit saveAs als Chronik gespeichert.");
+            throw new IllegalStateException("An imported GEDCOM file is saved as a chronik with saveAs.");
         }
         writeTo(file);
         tree.markSaved();

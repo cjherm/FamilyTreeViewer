@@ -12,7 +12,7 @@ public record ImageTag(String personId, Double x, Double y) {
 
     public ImageTag {
         if ((x == null) != (y == null)) {
-            throw new IllegalArgumentException("x und y müssen beide gesetzt oder beide leer sein");
+            throw new IllegalArgumentException("x and y must both be set or both be empty");
         }
         if (x != null) {
             x = clamp(x);

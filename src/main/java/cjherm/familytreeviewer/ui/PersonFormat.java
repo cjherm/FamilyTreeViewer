@@ -5,6 +5,7 @@ import cjherm.familytreeviewer.model.Anniversary;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.Sex;
+import cjherm.familytreeviewer.texts.Texts;
 
 import java.util.Locale;
 
@@ -21,17 +22,17 @@ final class PersonFormat {
     static String age(Age age, boolean sentenceStart) {
         String years = switch (age.kind()) {
             case EXACT -> years(age.min());
-            case RANGE -> age.min() + "–" + age.max() + " Jahre";
-            case APPROX -> "ca. " + years(age.estimate());
-            case AT_LEAST -> "mindestens " + years(age.min());
-            case AT_MOST -> "höchstens " + years(age.max());
+            case RANGE -> Texts.get("age.range", age.min(), age.max());
+            case APPROX -> Texts.get("age.approx", years(age.estimate()));
+            case AT_LEAST -> Texts.get("age.atLeast", years(age.min()));
+            case AT_MOST -> Texts.get("age.atMost", years(age.max()));
         };
         if (!age.deceased()) {
-            return age.kind() == Age.Kind.EXACT && age.min() == 0 ? "unter 1 Jahr" : years;
+            return age.kind() == Age.Kind.EXACT && age.min() == 0 ? Texts.get("age.underOne") : years;
         }
         String text = age.kind() == Age.Kind.EXACT && age.min() == 0
-                ? "starb im ersten Lebensjahr"
-                : "wurde " + years + " alt";
+                ? Texts.get("age.diedFirstYear")
+                : Texts.get("age.deceased", years);
         return sentenceStart ? Character.toUpperCase(text.charAt(0)) + text.substring(1) : text;
     }
 
@@ -41,12 +42,12 @@ final class PersonFormat {
      */
     static String birthday(int daysUntil, boolean deceased) {
         if (deceased) {
-            return daysUntil == 0 ? "Hätte heute Geburtstag" : "Hätte morgen Geburtstag";
+            return Texts.get(daysUntil == 0 ? "birthday.deceasedToday" : "birthday.deceasedTomorrow");
         }
         return switch (daysUntil) {
-            case 0 -> "Hat heute Geburtstag!";
-            case 1 -> "Hat morgen Geburtstag!";
-            default -> "Hat in " + daysUntil + " Tagen Geburtstag!";
+            case 0 -> Texts.get("birthday.today");
+            case 1 -> Texts.get("birthday.tomorrow");
+            default -> Texts.get("birthday.inDays", daysUntil);
         };
     }
 
@@ -67,14 +68,14 @@ final class PersonFormat {
     static String anniversary(Anniversary a) {
         String name = shortName(a.person());
         return switch (a.type()) {
-            case BIRTH -> name + " (" + a.count() + "ter)";
-            case DEATH -> "† " + name + " (" + a.count() + "ter Todestag)";
-            case NAME_DAY -> name + " (Namenstag)";
+            case BIRTH -> Texts.get("anniversary.birth", name, a.count());
+            case DEATH -> Texts.get("anniversary.death", name, a.count());
+            case NAME_DAY -> Texts.get("anniversary.nameDay", name);
         };
     }
 
     private static String years(int n) {
-        return n == 1 ? "1 Jahr" : n + " Jahre";
+        return Texts.count("age.years", n);
     }
 
     /** E.g. "1920–1995", "* 1948", "† 2019" or empty. */
@@ -110,7 +111,7 @@ final class PersonFormat {
             name = person.getSurname() + ", " + person.getGivenName();
         }
         if (person.getBirthSurname() != null) {
-            name += " geb. " + person.getBirthSurname();
+            name = Texts.get("person.withBirthName", name, person.getBirthSurname());
         }
         String span = lifespan(person);
         return span.isEmpty() ? name : name + " (" + span + ")";
@@ -118,16 +119,16 @@ final class PersonFormat {
 
     static String sex(Sex sex) {
         return switch (sex) {
-            case MALE -> "männlich";
-            case FEMALE -> "weiblich";
-            case UNKNOWN -> "unbekannt";
+            case MALE -> Texts.get("sex.male");
+            case FEMALE -> Texts.get("sex.female");
+            case UNKNOWN -> Texts.get("sex.unknown");
         };
     }
 
     /** Name of the person with this identifier; also for identifiers without a person (e.g. deleted). */
     static String name(FamilyTree tree, String personId) {
         Person person = tree.getPerson(personId);
-        return person != null ? person.getFullName() : "Unbekannte Person (" + personId + ")";
+        return person != null ? person.getFullName() : Texts.get("person.unknown", personId);
     }
 
     /** Search in person lists: name or list entry contains the search text (ignoring case). */

@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -38,7 +39,7 @@ final class PersonListPane extends VBox {
         super(8);
         this.tree = tree;
 
-        searchField.setPromptText("Person suchen …");
+        searchField.setPromptText(Texts.get("search.prompt"));
         searchField.textProperty().addListener((obs, old, text) ->
                 filtered.setPredicate(p -> PersonFormat.matches(p, text)));
 
@@ -75,8 +76,8 @@ final class PersonListPane extends VBox {
                         .thenComparing(p -> p.getBirthYear() == null ? "" : p.getBirthYear()))
                 .toList());
         list.refresh();
-        countLabel.setText(Styles.count(tree.getPersons().size(), "Person", "Personen") + ", "
-                + Styles.count(tree.getFamilies().size(), "Familie", "Familien"));
+        countLabel.setText(Texts.get("personList.count", Texts.count("count.persons", tree.getPersons().size()),
+                Texts.count("count.families", tree.getFamilies().size())));
     }
 
     /** All persons in list order (unfiltered). */

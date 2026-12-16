@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.ImageTag;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.Portrait;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.ContextMenu;
@@ -86,12 +87,11 @@ final class ImageActions implements PersonView.ImageSupport {
         ChronikImage image = portrait == null ? null : data.getImage(portrait.file());
         PortraitView view = new PortraitView(image == null ? null : cache.portraitSource(image), portrait, height);
         if (image == null) {
-            Tooltip.install(view, new Tooltip("Noch kein Porträt.\nRechtsklick auf ein Bild unten: "
-                    + "„Als Porträt verwenden …“"));
+            Tooltip.install(view, new Tooltip(Texts.get("portrait.noneTooltip")));
             return view;
         }
         view.setCursor(Cursor.HAND);
-        Tooltip.install(view, new Tooltip("Klicken, um das Bild zu öffnen\nRechtsklick für weitere Möglichkeiten"));
+        Tooltip.install(view, new Tooltip(Texts.get("portrait.tooltip")));
         view.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.PRIMARY) {
                 List<ChronikImage> images = imagesOf(person);
@@ -99,9 +99,9 @@ final class ImageActions implements PersonView.ImageSupport {
                 open(index >= 0 ? images : List.of(image), Math.max(0, index));
             }
         });
-        MenuItem change = new MenuItem("Ausschnitt ändern …");
+        MenuItem change = new MenuItem(Texts.get("portrait.changeCrop"));
         change.setOnAction(e -> choosePortrait(owner, person.getId(), image));
-        MenuItem remove = new MenuItem("Porträt entfernen");
+        MenuItem remove = new MenuItem(Texts.get("portrait.remove"));
         remove.setOnAction(e -> removePortrait(person.getId()));
         ContextMenu menu = new ContextMenu(change, remove);
         view.setOnContextMenuRequested(e -> menu.show(view, e.getScreenX(), e.getScreenY()));
@@ -128,7 +128,7 @@ final class ImageActions implements PersonView.ImageSupport {
     private void choosePortrait(Window window, String personId, ChronikImage image) {
         String name = PersonFormat.name(tree, personId);
         cropPortrait(window, personId, image, tree.getChronikData().getPortrait(personId)).ifPresent(portrait -> {
-            if (tree.editImages("Porträt von „" + name + "“ festlegen", d -> d.setPortrait(portrait))) {
+            if (tree.editImages(Texts.get("undo.setPortrait", name), d -> d.setPortrait(portrait))) {
                 onChanged.run();
             }
         });
@@ -144,8 +144,8 @@ final class ImageActions implements PersonView.ImageSupport {
         Image full = cache.full(image);
         if (full.isError() || full.getWidth() <= 0) {
             Exception cause = full.getException() != null ? full.getException()
-                    : new IOException("Das Bild konnte nicht geladen werden.");
-            Dialogs.error(window, "Porträt", "Das Bild konnte nicht geladen werden.", cause);
+                    : new IOException(Texts.get("portrait.loadFailed"));
+            Dialogs.error(window, Texts.get("portrait.title"), Texts.get("portrait.loadFailed"), cause);
             return Optional.empty();
         }
         Portrait initial;
@@ -219,7 +219,7 @@ final class ImageActions implements PersonView.ImageSupport {
                     .map(p -> new PersonEditDialog.PortraitChange(p, null));
         }
         if (choice instanceof PortraitSourceDialog.FromDisk) {
-            File source = ChronikFileChooser.showImageDialog(window, "Foto für das Porträt wählen");
+            File source = ChronikFileChooser.showImageDialog(window, Texts.get("portrait.choosePhoto"));
             List<ChronikImage> imported = source == null ? null : importFiles(List.of(source), true);
             if (imported == null) {
                 return Optional.empty();
@@ -241,7 +241,7 @@ final class ImageActions implements PersonView.ImageSupport {
 
     private void removePortrait(String personId) {
         String name = PersonFormat.name(tree, personId);
-        if (tree.editImages("Porträt von „" + name + "“ entfernen", d -> d.removePortrait(personId))) {
+        if (tree.editImages(Texts.get("undo.removePortrait", name), d -> d.removePortrait(personId))) {
             onChanged.run();
         }
     }
@@ -282,8 +282,7 @@ final class ImageActions implements PersonView.ImageSupport {
         if (imported == null || imported.isEmpty()) {
             return null;
         }
-        String description = imported.size() == 1 ? "Mediendatei hinzufügen"
-                : imported.size() + " Mediendateien hinzufügen";
+        String description = Texts.count("undo.addMedia", imported.size());
         tree.editImages(description, d -> imported.forEach(d::addImage));
         onChanged.run();
         return openMedia(window, imported, 0);
@@ -317,7 +316,7 @@ final class ImageActions implements PersonView.ImageSupport {
             try {
                 imported.add(imagesOnly ? file.importImage(f.toPath()) : file.importMedia(f.toPath()));
             } catch (IOException e) {
-                Dialogs.error(owner, "Datei konnte nicht hinzugefügt werden", f.getAbsolutePath(), e);
+                Dialogs.error(owner, Texts.get("media.addFailed"), f.getAbsolutePath(), e);
                 return null;
             }
         }

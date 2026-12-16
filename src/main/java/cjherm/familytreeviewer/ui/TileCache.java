@@ -32,7 +32,7 @@ final class TileCache {
     private static final int MEMORY_TILES = 300;
 
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2, r -> {
-        Thread thread = new Thread(r, "Kartenkacheln");
+        Thread thread = new Thread(r, "Map tiles");
         thread.setDaemon(true);
         return thread;
     });

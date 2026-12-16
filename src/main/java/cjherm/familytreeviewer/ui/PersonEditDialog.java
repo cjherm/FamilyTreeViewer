@@ -10,6 +10,7 @@ import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
 import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.model.Sex;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.VPos;
@@ -97,22 +98,20 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     private final ChoiceBox<Sex> sex = new ChoiceBox<>();
     private final TextField birthDate = new TextField();
     private final PlaceField birthPlace;
-    private final CheckBox deceased = new CheckBox("verstorben");
+    private final CheckBox deceased = new CheckBox(Texts.get("personEdit.deceased"));
     private final TextField deathDate = new TextField();
     private final PlaceField deathPlace;
     private final EventFields baptism;
     private final EventFields firstCommunion;
     private final EventFields confirmation;
     private final List<PartnershipFields> partnerships = new ArrayList<>();
-    private final ActivityList education = new ActivityList(List.of("Kindergarten/Kita", "Grundschule",
-            "Hauptschule", "Realschule", "Sekundarschule", "Gesamtschule", "Gymnasium", "Berufsschule",
-            "Ausbildung", "Technikum", "Fachhochschule", "Studium", "Promotion"),
-            "Art", "Einrichtung, z. B. Goethe-Gymnasium");
+    private final ActivityList education = new ActivityList(List.of(Texts.get("personEdit.educationTypes").split(",")),
+            Texts.get("personEdit.educationType"), Texts.get("personEdit.institution"));
     private final ActivityList occupations = new ActivityList(List.of(),
-            "Beruf, z. B. Schreiner", "Arbeitgeber, z. B. Firma Bosch");
+            Texts.get("personEdit.jobTitle"), Texts.get("personEdit.employer"));
     private final NameDayField nameDay;
-    private final CheckBox noChildren = new CheckBox("Hat keine Kinder");
-    private final CheckBox noSiblings = new CheckBox("Hat keine Geschwister");
+    private final CheckBox noChildren = new CheckBox(Texts.get("conflict.flag.children"));
+    private final CheckBox noSiblings = new CheckBox(Texts.get("conflict.flag.siblings"));
     private final VBox notesBox = new VBox(8);
     private final List<TextArea> noteAreas = new ArrayList<>();
     private final PersonData original;
@@ -124,7 +123,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     public PersonEditDialog(Window owner, Person person, int imageCount, PortraitSupport portraits) {
         this.portraits = portraits;
         initOwner(owner);
-        setTitle("Person bearbeiten");
+        setTitle(Texts.get("personEdit.title"));
         setHeaderText(person.getFullName());
         setResizable(true);
 
@@ -133,7 +132,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         givenName.setText(data.givenName());
         surname.setText(data.surname());
         birthSurname.setText(nullToEmpty(data.birthSurname()));
-        birthSurname.setPromptText("nur wenn abweichend, z. B. nach der Heirat");
+        birthSurname.setPromptText(Texts.get("personEdit.birthNamePrompt"));
         baptism = new EventFields(data.baptism());
         firstCommunion = new EventFields(data.firstCommunion());
         confirmation = new EventFields(data.confirmation());
@@ -171,11 +170,11 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         noSiblings.setSelected(data.noSiblings());
 
         data.notes().forEach(this::addNoteArea);
-        Button addNote = new Button("Notiz hinzufügen");
+        Button addNote = new Button(Texts.get("personEdit.addNote"));
         addNote.setOnAction(e -> addNoteArea("").requestFocus());
 
-        birthDate.setPromptText("Datum");
-        deathDate.setPromptText("Datum");
+        birthDate.setPromptText(Texts.get("personEdit.date"));
+        deathDate.setPromptText(Texts.get("personEdit.date"));
 
         GridPane grid = new GridPane();
         grid.setHgap(12);
@@ -190,64 +189,61 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
 
         portraitHolder.setCursor(Cursor.HAND);
         portraitHolder.setOnMouseClicked(e -> choosePortrait());
-        Tooltip.install(portraitHolder, new Tooltip("Porträt: klicken, um ein vorhandenes Bild der Chronik "
-                + "oder ein neues Foto von der Festplatte zu wählen"));
+        Tooltip.install(portraitHolder, new Tooltip(Texts.get("personEdit.portraitTooltip")));
         updatePortrait();
         GridPane.setValignment(portraitHolder, VPos.TOP);
         grid.add(portraitHolder, 3, 0, 1, 4);
 
         int row = 0;
-        grid.add(label("Vorname"), 0, row);
+        grid.add(label(Texts.get("personEdit.givenName")), 0, row);
         grid.add(givenName, 1, row++, 2, 1);
-        grid.add(label("Nachname"), 0, row);
+        grid.add(label(Texts.get("personEdit.surname")), 0, row);
         grid.add(surname, 1, row++, 2, 1);
-        grid.add(label("Geburtsname"), 0, row);
+        grid.add(label(Texts.get("personEdit.birthName")), 0, row);
         grid.add(birthSurname, 1, row++, 2, 1);
-        grid.add(label("Geschlecht"), 0, row);
+        grid.add(label(Texts.get("personView.sex")), 0, row);
         grid.add(sex, 1, row++);
-        grid.add(label("Geburt"), 0, row);
+        grid.add(label(Texts.get("event.birth")), 0, row);
         grid.add(birthDate, 1, row);
         grid.add(birthPlace, 2, row++, 2, 1);
-        row = baptism.addTo(grid, row, "Taufe");
-        row = firstCommunion.addTo(grid, row, "Erstkommunion");
-        row = confirmation.addTo(grid, row, "Konfirmation");
-        grid.add(label("Tod"), 0, row);
+        row = baptism.addTo(grid, row, Texts.get("event.baptism"));
+        row = firstCommunion.addTo(grid, row, Texts.get("event.firstCommunion"));
+        row = confirmation.addTo(grid, row, Texts.get("event.confirmation"));
+        grid.add(label(Texts.get("event.death")), 0, row);
         grid.add(deceased, 1, row++);
         grid.add(deathDate, 1, row);
         grid.add(deathPlace, 2, row++, 2, 1);
-        grid.add(Styles.hint("Datum z. B.: 14.03.1920 · März 1920 · 1920 · ca. 1980 · vor 1900 · "
-                + "zwischen 1900 und 1910"), 1, row++, 3, 1);
+        grid.add(Styles.hint(Texts.get("personEdit.dateHint")), 1, row++, 3, 1);
         if (partnerships.isEmpty()) {
-            grid.add(label("Partner"), 0, row);
-            grid.add(Styles.hint("Keine Partnerschaft erfasst. Partner hinzufügen ist noch nicht möglich."),
+            grid.add(label(Texts.get("personView.partner")), 0, row);
+            grid.add(Styles.hint(Texts.get("personEdit.noPartnership")),
                     1, row++, 3, 1);
         }
         for (PartnershipFields partnership : partnerships) {
             row = partnership.addTo(grid, row);
         }
-        row = education.addTo(grid, row, "Bildung", "Bildung hinzufügen",
-                "Art frei wählbar oder aus der Liste; Zeitraum z. B. „von 1990 bis 1998“, „ab 2015“ oder „bis 1975“.");
-        row = occupations.addTo(grid, row, "Beruf", "Beruf hinzufügen",
-                "Mehrere Berufe nacheinander möglich; Zeitraum wie bei der Bildung.");
+        row = education.addTo(grid, row, Texts.get("personView.education"), Texts.get("personEdit.addEducation"),
+                Texts.get("personEdit.educationHint"));
+        row = occupations.addTo(grid, row, Texts.get("personView.occupation"), Texts.get("personEdit.addOccupation"),
+                Texts.get("personEdit.occupationHint"));
         if (AppSettings.isNameDaysEnabled()) {
-            grid.add(label("Namenstag"), 0, row);
+            grid.add(label(Texts.get("personView.nameDay")), 0, row);
             grid.add(nameDay, 1, row++, 3, 1);
         }
-        grid.add(label("Familie"), 0, row);
+        grid.add(label(Texts.get("personEdit.family")), 0, row);
         grid.add(noChildren, 1, row);
         grid.add(noSiblings, 2, row++, 2, 1);
-        grid.add(Styles.hint("Ankreuzen, wenn sicher bekannt ist, dass es keine gibt "
-                + "(statt „nicht erfasst“)."), 1, row++, 3, 1);
-        Button addImages = new Button("Medien hinzufügen …");
+        grid.add(Styles.hint(Texts.get("personEdit.familyHint")), 1, row++, 3, 1);
+        Button addImages = new Button(Texts.get("media.add"));
         addImages.setOnAction(e -> {
             newImages.addAll(ChronikFileChooser.showMediaDialog(getDialogPane().getScene().getWindow()));
             updateNewImagesLabel(imageCount);
         });
         updateNewImagesLabel(imageCount);
         newImagesLabel.setWrapText(true);
-        grid.add(label("Medien"), 0, row);
+        grid.add(label(Texts.get("page.media")), 0, row);
         grid.add(new VBox(4, addImages, newImagesLabel), 1, row++, 3, 1);
-        Label notesLabel = label("Notizen");
+        Label notesLabel = label(Texts.get("personView.notes"));
         GridPane.setValignment(notesLabel, VPos.TOP);
         grid.add(notesLabel, 0, row);
         grid.add(new VBox(8, notesBox, addNote), 1, row, 3, 1);
@@ -263,9 +259,9 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
             if (AppSettings.isNameDaysEnabled() && !nameDay.isValid()) {
                 e.consume();
-                Dialogs.ask(getDialogPane().getScene().getWindow(), Alert.AlertType.WARNING, "Namenstag",
-                        "Der Namenstag ist ungültig.", "Bitte Tag und Monat eingeben, z. B. 29.06. oder 29. Juni, "
-                                + "oder das Feld leeren.", ButtonType.OK);
+                Dialogs.ask(getDialogPane().getScene().getWindow(), Alert.AlertType.WARNING,
+                        Texts.get("personView.nameDay"), Texts.get("personEdit.invalidNameDay"),
+                        Texts.get("personEdit.invalidNameDayText"), ButtonType.OK);
                 nameDay.textField().requestFocus();
             }
         });
@@ -378,9 +374,9 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 nameNode = type;
             }
             agency.setPromptText(agencyPrompt);
-            date.setPromptText("Zeitraum");
+            date.setPromptText(Texts.get("personEdit.period"));
             place = new PlaceField(entry == null ? null : entry.place());
-            remove.setTooltip(new Tooltip("Eintrag entfernen"));
+            remove.setTooltip(new Tooltip(Texts.get("personEdit.removeEntry")));
             originalDate = entry == null ? null : entry.date();
             if (entry != null) {
                 name.setText(nullToEmpty(entry.name()));
@@ -411,7 +407,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
             originalDate = event == null ? null : event.date();
             date.setText(GedcomDateFormatter.format(originalDate));
             place = new PlaceField(event == null ? null : event.place());
-            date.setPromptText("Datum");
+            date.setPromptText(Texts.get("personEdit.date"));
         }
 
         int addTo(GridPane grid, int row, String text) {
@@ -435,7 +431,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         private final String partnerName;
         private final EventFields engagement;
         private final EventFields marriage;
-        private final CheckBox divorced = new CheckBox("geschieden");
+        private final CheckBox divorced = new CheckBox(Texts.get("event.divorced"));
         private final EventFields divorce;
 
         PartnershipFields(Family family, Person partner) {
@@ -451,13 +447,13 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         }
 
         int addTo(GridPane grid, int row) {
-            Label title = Styles.bold(partnerName == null ? "Partnerschaft (Partner nicht erfasst)"
-                    : "Partnerschaft mit " + partnerName);
-            grid.add(new VBox(2, title, Styles.hint(partnerName == null ? "Gilt für diese Familie."
-                    : "Gilt auch für " + partnerName + ".")), 1, row++, 3, 1);
-            row = engagement.addTo(grid, row, "Verlobung");
-            row = marriage.addTo(grid, row, "Heirat");
-            grid.add(label("Scheidung"), 0, row);
+            Label title = Styles.bold(partnerName == null ? Texts.get("personEdit.partnershipUnknown")
+                    : Texts.get("personEdit.partnershipWith", partnerName));
+            grid.add(new VBox(2, title, Styles.hint(partnerName == null ? Texts.get("personEdit.appliesToFamily")
+                    : Texts.get("personEdit.appliesTo", partnerName))), 1, row++, 3, 1);
+            row = engagement.addTo(grid, row, Texts.get("event.engagement"));
+            row = marriage.addTo(grid, row, Texts.get("event.marriage"));
+            grid.add(label(Texts.get("event.divorce")), 0, row);
             grid.add(divorced, 1, row++);
             grid.add(divorce.date, 1, row);
             grid.add(divorce.place, 2, row++, 2, 1);
@@ -483,13 +479,13 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     }
 
     private void updateNewImagesLabel(int existing) {
-        String text = existing == 0 ? "Noch keine Medien verknüpft."
-                : Styles.count(existing, "Mediendatei", "Mediendateien") + " verknüpft.";
+        String text = existing == 0 ? Texts.get("personEdit.noMedia")
+                : Texts.get("personEdit.mediaLinked", Texts.count("count.mediaFiles", existing));
         if (!newImages.isEmpty()) {
-            text += " Neu hinzugefügt (" + newImages.size() + "): "
-                    + String.join(", ", newImages.stream().map(File::getName).toList());
+            text += " " + Texts.get("personEdit.newMedia", newImages.size(),
+                    String.join(", ", newImages.stream().map(File::getName).toList()));
             if (newImages.stream().anyMatch(f -> MediaType.of(f.getName()) == MediaType.IMAGE)) {
-                text += "\nNach „OK“ können die Personen auf den neuen Bildern markiert werden.";
+                text += "\n" + Texts.get("personEdit.tagAfterOk");
             }
         }
         newImagesLabel.setText(text);
@@ -500,14 +496,14 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         TextArea area = new TextArea(text);
         area.setWrapText(true);
         area.setPrefRowCount(3);
-        area.setPromptText("Leere Notizen werden gelöscht.");
+        area.setPromptText(Texts.get("personEdit.notePrompt"));
         noteAreas.add(area);
         notesBox.getChildren().add(area);
         return area;
     }
 
     private static Label label(String text) {
-        return Styles.label(text + ":", Styles.SECONDARY);
+        return Styles.label(Texts.get("common.label", text), Styles.SECONDARY);
     }
 
     private static ColumnConstraints grow() {

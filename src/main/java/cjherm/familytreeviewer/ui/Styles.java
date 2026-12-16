@@ -57,8 +57,4 @@ final class Styles {
         return label;
     }
 
-    /** E.g. "1 Bild", "3 Bilder". */
-    static String count(int n, String singular, String plural) {
-        return n + " " + (n == 1 ? singular : plural);
-    }
 }

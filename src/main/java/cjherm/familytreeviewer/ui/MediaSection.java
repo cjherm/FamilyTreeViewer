@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.ChronikImage;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -40,8 +41,7 @@ final class MediaSection {
     Node content(Person person) {
         List<ChronikImage> list = images.imagesOf(person);
         if (list.isEmpty()) {
-            return Styles.placeholder("Keine Medien verknüpft. "
-                    + "Bilder, Audio und Videos lassen sich über „Bearbeiten“ hinzufügen.");
+            return Styles.placeholder(Texts.get("media.none"));
         }
         FlowPane thumbs = new FlowPane(GAP, GAP);
         thumbs.setAlignment(Pos.TOP_LEFT);
@@ -81,13 +81,12 @@ final class MediaSection {
             }
         });
         if (!image.isImage()) {
-            Tooltip.install(frame, new Tooltip(MediaTiles.typeName(image.type()) + ": " + MediaTiles.title(image)
-                    + "\nKlicken zum Abspielen und Verknüpfen von Personen"));
+            Tooltip.install(frame, new Tooltip(Texts.get("media.playTooltip", MediaTiles.typeName(image.type()),
+                    MediaTiles.title(image))));
             return frame;
         }
-        Tooltip.install(frame, new Tooltip(MediaTiles.title(image)
-                + "\nKlicken zum Ansehen und Markieren\nRechtsklick: als Porträt verwenden"));
-        MenuItem portrait = new MenuItem("Als Porträt verwenden …");
+        Tooltip.install(frame, new Tooltip(Texts.get("media.imageTooltip", MediaTiles.title(image))));
+        MenuItem portrait = new MenuItem(Texts.get("portrait.use"));
         portrait.setOnAction(e -> images.usePortrait(person, image));
         ContextMenu menu = new ContextMenu(portrait);
         frame.setOnContextMenuRequested(e -> menu.show(frame, e.getScreenX(), e.getScreenY()));

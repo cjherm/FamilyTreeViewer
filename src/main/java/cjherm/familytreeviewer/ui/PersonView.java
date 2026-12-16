@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.ChronikImage;
 import cjherm.familytreeviewer.model.Family;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;
@@ -77,8 +78,8 @@ public class PersonView extends BorderPane {
     private final VBox content = new VBox(16);
 
     private final Button editButton = editButton();
-    private final Button olderSiblingButton = navButton("Geschwister");
-    private final Button youngerSiblingButton = navButton("Geschwister");
+    private final Button olderSiblingButton = navButton(Texts.get("personView.siblings"));
+    private final Button youngerSiblingButton = navButton(Texts.get("personView.siblings"));
 
     /** Height of the portrait; width in passport format. */
     private static final double PORTRAIT_HEIGHT = 140;
@@ -86,12 +87,12 @@ public class PersonView extends BorderPane {
     private final ImageSupport images;
     private final MediaSection media;
     private Person person;
-    /** Shows a place of the person on the in-app map (label such as "Geburt", event). */
+    /** Shows a place of the person on the in-app map (label such as Texts.get("event.birth"), event). */
     private BiConsumer<String, Event> onShowPlace = (what, event) -> openInBrowser(event);
 
     /**
      * @param navigator called when jumping to a relative
-     * @param onEdit    called with the shown person when "Bearbeiten" is clicked
+     * @param onEdit    called with the shown person when Texts.get("personView.edit") is clicked
      * @param images    portrait on top and images for the media section
      */
     public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, ImageSupport images) {
@@ -126,7 +127,7 @@ public class PersonView extends BorderPane {
     public void showEmpty() {
         person = null;
         updateNavButtons();
-        content.getChildren().setAll(new Label("Keine Person ausgewählt."));
+        content.getChildren().setAll(new Label(Texts.get("personView.noPerson")));
     }
 
     public void show(Person person) {
@@ -145,7 +146,7 @@ public class PersonView extends BorderPane {
         // one line, e.g. "geb. Müller, 1923–2008, wurde 84 Jahre alt" or "* 1976, 50 Jahre alt"
         List<String> parts = new ArrayList<>();
         if (person.getBirthSurname() != null) {
-            parts.add("geb. " + person.getBirthSurname());
+            parts.add(Texts.get("person.bornAs", person.getBirthSurname()));
         }
         String span = PersonFormat.lifespan(person);
         if (!span.isEmpty()) {
@@ -153,7 +154,7 @@ public class PersonView extends BorderPane {
         }
         if (age.isPresent()) {
             String ageText = PersonFormat.age(age.get(), parts.isEmpty());
-            parts.add(age.get().deceased() ? ageText : ageText + " alt");
+            parts.add(age.get().deceased() ? ageText : Texts.get("age.living", ageText));
         }
         VBox title = new VBox(2, name);
         if (!parts.isEmpty()) {
@@ -165,20 +166,20 @@ public class PersonView extends BorderPane {
         header.setAlignment(Pos.CENTER_LEFT);
         items.add(header);
 
-        items.add(section("Lebensdaten", personalData(person)));
+        items.add(section(Texts.get("personView.personalData"), personalData(person)));
         if (!person.getEducation().isEmpty()) {
-            items.add(section("Bildung", activities(person.getEducation(), "Bildung")));
+            items.add(section(Texts.get("personView.education"), activities(person.getEducation(), Texts.get("personView.education"))));
         }
         if (!person.getOccupations().isEmpty()) {
-            items.add(section("Beruf", activities(person.getOccupations(), "Beruf")));
+            items.add(section(Texts.get("personView.occupation"), activities(person.getOccupations(), Texts.get("personView.occupation"))));
         }
-        items.add(section("Eltern", parents(person)));
-        items.add(section("Geschwister", siblings(person)));
-        items.add(section("Partner und Kinder", partnersAndChildren(person)));
+        items.add(section(Texts.get("personView.parents"), parents(person)));
+        items.add(section(Texts.get("personView.siblings"), siblings(person)));
+        items.add(section(Texts.get("personView.partnersAndChildren"), partnersAndChildren(person)));
         if (!person.getNotes().isEmpty()) {
-            items.add(section("Notizen", notes(person)));
+            items.add(section(Texts.get("personView.notes"), notes(person)));
         }
-        items.add(section("Medien", media.content(person))); // always the last section
+        items.add(section(Texts.get("page.media"), media.content(person))); // always the last section
 
         content.getChildren().setAll(items);
     }
@@ -194,7 +195,7 @@ public class PersonView extends BorderPane {
     /**
      * Hides the button if there is no target; its space stays free.
      *
-     * @param text label, or {@code null} for "Bruder"/"Schwester" depending on the target
+     * @param text label, or {@code null} for Texts.get("personView.brother")/Texts.get("personView.sister") depending on the target
      */
     private static void showIfPresent(Button button, Person target, String text) {
         button.setVisible(target != null);
@@ -206,9 +207,9 @@ public class PersonView extends BorderPane {
 
     private static String siblingLabel(Person sibling) {
         return switch (sibling.getSex()) {
-            case MALE -> "Bruder";
-            case FEMALE -> "Schwester";
-            case UNKNOWN -> "Geschwister";
+            case MALE -> Texts.get("personView.brother");
+            case FEMALE -> Texts.get("personView.sister");
+            case UNKNOWN -> Texts.get("personView.siblings");
         };
     }
 
@@ -226,7 +227,7 @@ public class PersonView extends BorderPane {
     private static final String PENCIL = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
             + "M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
 
-    /** "Bearbeiten" button as a pencil symbol; the text is in the tooltip. */
+    /** Texts.get("personView.edit") button as a pencil symbol; the text is in the tooltip. */
     private static Button editButton() {
         SVGPath pencil = Styles.style(new SVGPath(), "edit-icon");
         pencil.setContent(PENCIL);
@@ -234,8 +235,8 @@ public class PersonView extends BorderPane {
         pencil.setScaleY(0.75);
         Button button = new Button();
         button.setGraphic(new Group(pencil));
-        button.setTooltip(new Tooltip("Bearbeiten"));
-        button.setAccessibleText("Bearbeiten");
+        button.setTooltip(new Tooltip(Texts.get("personView.edit")));
+        button.setAccessibleText(Texts.get("personView.edit"));
         return button;
     }
 
@@ -266,16 +267,16 @@ public class PersonView extends BorderPane {
     private Node personalData(Person person) {
         GridPane grid = grid();
         int row = 0;
-        row = addRow(grid, row, "Geschlecht", text(PersonFormat.sex(person.getSex())));
-        row = addRow(grid, row, "Geburt", eventNode("Geburt", person.getBirth()));
-        row = addOptionalEvent(grid, row, "Taufe", person.getBaptism());
-        row = addOptionalEvent(grid, row, "Erstkommunion", person.getFirstCommunion());
-        row = addOptionalEvent(grid, row, "Konfirmation", person.getConfirmation());
+        row = addRow(grid, row, Texts.get("personView.sex"), text(PersonFormat.sex(person.getSex())));
+        row = addRow(grid, row, Texts.get("event.birth"), eventNode(Texts.get("event.birth"), person.getBirth()));
+        row = addOptionalEvent(grid, row, Texts.get("event.baptism"), person.getBaptism());
+        row = addOptionalEvent(grid, row, Texts.get("event.firstCommunion"), person.getFirstCommunion());
+        row = addOptionalEvent(grid, row, Texts.get("event.confirmation"), person.getConfirmation());
         if (person.isDeceased()) {
-            row = addRow(grid, row, "Tod", eventNode("Tod", person.getDeath()));
+            row = addRow(grid, row, Texts.get("event.death"), eventNode(Texts.get("event.death"), person.getDeath()));
         }
         if (AppSettings.isNameDaysEnabled() && person.getNameDay() != null) {
-            addRow(grid, row, "Namenstag", new Label(NameDayField.longText(person.getNameDay())));
+            addRow(grid, row, Texts.get("personView.nameDay"), new Label(NameDayField.longText(person.getNameDay())));
         }
         return grid;
     }
@@ -302,7 +303,7 @@ public class PersonView extends BorderPane {
                         new Event(entry.date(), entry.place())));
             }
             if (value.getChildren().isEmpty()) {
-                value.getChildren().add(placeholder("keine Angaben"));
+                value.getChildren().add(placeholder(Texts.get("personView.noDetails")));
             }
             row = addRow(grid, row, entry.name() == null ? fallback : entry.name(), value);
         }
@@ -311,40 +312,40 @@ public class PersonView extends BorderPane {
 
     private Node parents(Person person) {
         if (person.getParentFamilies().isEmpty()) {
-            return placeholder("Keine Eltern erfasst.");
+            return placeholder(Texts.get("personView.noParents"));
         }
         GridPane grid = grid();
         int row = 0;
         for (Family family : person.getParentFamilies()) {
-            row = addRow(grid, row, "Vater", parentEntry(family.getHusband()));
-            row = addRow(grid, row, "Mutter", parentEntry(family.getWife()));
+            row = addRow(grid, row, Texts.get("personView.father"), parentEntry(family.getHusband()));
+            row = addRow(grid, row, Texts.get("personView.mother"), parentEntry(family.getWife()));
         }
         return grid;
     }
 
-    /** Parent; red with a conflict link if they are flagged "Hat keine Kinder". */
+    /** Parent; red with a conflict link if they are flagged Texts.get("conflict.flag.children"). */
     private Node parentEntry(Person parent) {
         if (parent == null || !parent.hasNoChildrenFlag()) {
             return personLink(parent);
         }
         return new VBox(2, conflictPersonLink(parent),
-                conflictLink(parent, "laut " + parent.getFullName() + ": „Hat keine Kinder“"));
+                conflictLink(parent, Texts.get("personView.parentSaysNoChildren", parent.getFullName())));
     }
 
     private Node siblings(Person person) {
         List<Person> siblings = person.getSiblings();
         if (siblings.isEmpty()) {
             return person.hasNoSiblingsFlag()
-                    ? known("Hat keine Geschwister")
-                    : placeholder("Keine Geschwister erfasst.");
+                    ? known(Texts.get("conflict.flag.siblings"))
+                    : placeholder(Texts.get("personView.noSiblings"));
         }
         VBox box = new VBox(2);
         siblings.forEach(s -> box.getChildren().add(personLink(s)));
         if (person.hasNoSiblingsFlag()) {
-            box.getChildren().add(conflictLabel("Hat keine Geschwister"));
+            box.getChildren().add(conflictLabel(Texts.get("conflict.flag.siblings")));
             for (Person parent : person.getNoSiblingsConflicts()) {
                 box.getChildren().add(conflictLink(parent,
-                        "laut " + parent.getFullName() + " gibt es weitere Kinder"));
+                        Texts.get("personView.parentSaysMoreChildren", parent.getFullName())));
             }
         }
         return box;
@@ -353,26 +354,26 @@ public class PersonView extends BorderPane {
     private Node partnersAndChildren(Person person) {
         if (person.getSpouseFamilies().isEmpty()) {
             return person.hasNoChildrenFlag()
-                    ? known("Hat keine Kinder")
-                    : placeholder("Keine Partner oder Kinder erfasst.");
+                    ? known(Texts.get("conflict.flag.children"))
+                    : placeholder(Texts.get("personView.noPartners"));
         }
         VBox box = new VBox(12);
         List<Person> childConflicts = person.getNoChildrenConflicts();
         if (person.hasNoChildrenFlag()) {
             box.getChildren().add(childConflicts.isEmpty()
-                    ? known("Hat keine Kinder")
-                    : conflictLabel("Hat keine Kinder"));
+                    ? known(Texts.get("conflict.flag.children"))
+                    : conflictLabel(Texts.get("conflict.flag.children")));
         }
         for (Family family : person.getSpouseFamilies()) {
             GridPane grid = grid();
             int row = 0;
-            row = addRow(grid, row, "Partner", personLink(family.getPartnerOf(person)));
-            row = addOptionalEvent(grid, row, "Verlobung", family.getEngagement());
-            row = addOptionalEvent(grid, row, "Heirat", family.getMarriage());
+            row = addRow(grid, row, Texts.get("personView.partner"), personLink(family.getPartnerOf(person)));
+            row = addOptionalEvent(grid, row, Texts.get("event.engagement"), family.getEngagement());
+            row = addOptionalEvent(grid, row, Texts.get("event.marriage"), family.getMarriage());
             if (family.isDivorced()) {
                 Event divorce = family.getDivorce();
-                row = addRow(grid, row, "Scheidung",
-                        divorce == null || divorce.isEmpty() ? text("geschieden") : eventNode("Scheidung", divorce));
+                row = addRow(grid, row, Texts.get("event.divorce"),
+                        divorce == null || divorce.isEmpty() ? text(Texts.get("event.divorced")) : eventNode(Texts.get("event.divorce"), divorce));
             }
             VBox children = new VBox(2);
             List<Person> siblingConflicts = family.getNoSiblingsConflicts();
@@ -381,17 +382,18 @@ public class PersonView extends BorderPane {
                 children.getChildren().add(conflict ? conflictPersonLink(child) : personLink(child));
                 if (childConflicts.contains(child)) {
                     children.getChildren().add(conflictLink(child,
-                            "widerspricht „Hat keine Kinder“"));
+                            Texts.get("personView.contradictsNoChildren")));
                 }
                 if (siblingConflicts.contains(child)) {
                     children.getChildren().add(conflictLink(child,
-                            "laut " + child.getFullName() + ": „Hat keine Geschwister“"));
+                            Texts.get("personView.childSaysNoSiblings", child.getFullName())));
                 }
             }
             if (children.getChildren().isEmpty()) {
-                children.getChildren().add(person.hasNoChildrenFlag() ? known("keine") : placeholder("keine"));
+                children.getChildren().add(person.hasNoChildrenFlag() ? known(Texts.get("personView.none"))
+                        : placeholder(Texts.get("personView.none")));
             }
-            addRow(grid, row, "Kinder", children);
+            addRow(grid, row, Texts.get("personView.children"), children);
             box.getChildren().add(grid);
         }
         return box;
@@ -411,7 +413,7 @@ public class PersonView extends BorderPane {
 
     private Node personLink(Person person) {
         if (person == null) {
-            return placeholder("unbekannt");
+            return placeholder(Texts.get("personView.unknown"));
         }
         Hyperlink link = new Hyperlink(PersonFormat.nameWithLifespan(person));
         link.setPadding(Insets.EMPTY);
@@ -439,10 +441,10 @@ public class PersonView extends BorderPane {
 
     /** Red link "⚠ Konflikt: …" that jumps to the contradicting entry. */
     private Node conflictLink(Person other, String detail) {
-        Hyperlink link = new Hyperlink("⚠ Konflikt: " + detail);
+        Hyperlink link = new Hyperlink(Texts.get("personView.conflict", detail));
         link.setPadding(Insets.EMPTY);
         Styles.style(link, Styles.CONFLICT);
-        link.setTooltip(new Tooltip("Zu " + PersonFormat.nameWithLifespan(other) + " springen"));
+        link.setTooltip(new Tooltip(Texts.get("personView.jumpTo", PersonFormat.nameWithLifespan(other))));
         link.setOnAction(e -> navigator.accept(other));
         return link;
     }
@@ -451,7 +453,7 @@ public class PersonView extends BorderPane {
      * Date and place; the place is a link that shows it on the in-app map
      * (right-click: also in the browser).
      *
-     * @param what type of event for the map, e.g. "Geburt"
+     * @param what type of event for the map, e.g. Texts.get("event.birth")
      */
     private Node eventNode(String what, Event event) {
         if (event == null || event.place() == null || event.place().isBlank()) {
@@ -465,14 +467,15 @@ public class PersonView extends BorderPane {
             place.setVisited(false);
         });
         String where = event.hasCoordinates()
-                ? String.format(Locale.GERMANY, "\nKoordinaten: %.5f, %.5f", event.latitude(), event.longitude())
+                ? "\n" + Texts.get("place.coordinates", String.format(Locale.GERMANY, "%.5f", event.latitude()),
+                        String.format(Locale.GERMANY, "%.5f", event.longitude()))
                 : "";
-        place.setTooltip(new Tooltip("Auf der Karte zeigen" + where));
-        MenuItem show = new MenuItem("Auf Karte zeigen");
+        place.setTooltip(new Tooltip(Texts.get("place.showOnMapTooltip") + where));
+        MenuItem show = new MenuItem(Texts.get("place.showOnMap"));
         show.setOnAction(e -> onShowPlace.accept(what, event));
-        MenuItem browser = new MenuItem("Im Browser öffnen (" + AppSettings.getMapService() + ")");
+        MenuItem browser = new MenuItem(Texts.get("place.openInBrowser", AppSettings.getMapService()));
         browser.setOnAction(e -> openInBrowser(event));
-        MenuItem copy = new MenuItem("Ort kopieren");
+        MenuItem copy = new MenuItem(Texts.get("place.copy"));
         copy.setOnAction(e -> {
             ClipboardContent content = new ClipboardContent();
             content.putString(event.place());
@@ -480,9 +483,9 @@ public class PersonView extends BorderPane {
         });
         place.setContextMenu(new ContextMenu(show, browser, copy));
 
-        Label prefix = new Label(date.isEmpty() ? "in " : date + " in ");
+        Label prefix = new Label(date.isEmpty() ? Texts.get("place.inPrefix") : Texts.get("place.dateInPrefix", date));
         prefix.setMinWidth(Region.USE_PREF_SIZE);
-        HBox box = new HBox(prefix, place);
+        HBox box = new HBox(4, prefix, place);
         box.setAlignment(Pos.BASELINE_LEFT);
         return box;
     }
@@ -498,13 +501,13 @@ public class PersonView extends BorderPane {
 
     private static String event(Event event) {
         if (event == null || event.isEmpty()) {
-            return "unbekannt";
+            return Texts.get("personView.unknown");
         }
         String date = GedcomDateFormatter.format(event.date());
         if (event.place() == null) {
             return date;
         }
-        return date.isEmpty() ? "in " + event.place() : date + " in " + event.place();
+        return date.isEmpty() ? Texts.get("place.in", event.place()) : Texts.get("place.dateIn", date, event.place());
     }
 
     private static Node section(String title, Node body) {
@@ -528,7 +531,7 @@ public class PersonView extends BorderPane {
     }
 
     private static int addRow(GridPane grid, int row, String label, Node value) {
-        Label key = Styles.label(label + ":", Styles.SECONDARY);
+        Label key = Styles.label(Texts.get("common.label", label), Styles.SECONDARY);
         grid.addRow(row, key, value);
         GridPane.setValignment(key, VPos.TOP);
         return row + 1;

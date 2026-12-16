@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.ChronikImage;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -54,24 +55,24 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
                          List<ChronikImage> otherImages, String currentFile,
                          Function<ChronikImage, Image> thumbnails) {
         initOwner(owner);
-        setTitle("Porträt wählen");
-        setHeaderText("Porträt für „" + personName + "“ wählen");
+        setTitle(Texts.get("portraitSource.title"));
+        setHeaderText(Texts.get("portraitSource.header", personName));
         setResizable(true);
 
         VBox content = new VBox(10);
         content.setPadding(new Insets(12));
         if (ownImages.isEmpty() && otherImages.isEmpty()) {
-            content.getChildren().add(Styles.placeholder("Die Chronik enthält noch keine Bilder."));
+            content.getChildren().add(Styles.placeholder(Texts.get("portraitSource.noImages")));
         }
         if (!ownImages.isEmpty()) {
-            content.getChildren().addAll(Styles.bold("Bilder von „" + personName + "“"),
+            content.getChildren().addAll(Styles.bold(Texts.get("portraitSource.ownImages", personName)),
                     tiles(ownImages, currentFile, thumbnails));
         }
         if (!otherImages.isEmpty()) {
-            content.getChildren().addAll(Styles.bold("Weitere Bilder der Chronik"),
+            content.getChildren().addAll(Styles.bold(Texts.get("portraitSource.otherImages")),
                     tiles(otherImages, currentFile, thumbnails));
         }
-        content.getChildren().add(Styles.hint("Ein Bild anklicken; danach wird der Ausschnitt festgelegt."));
+        content.getChildren().add(Styles.hint(Texts.get("portraitSource.hint")));
 
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
@@ -79,8 +80,8 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
         getDialogPane().setContent(scroll);
         getDialogPane().setPrefWidth(620);
 
-        ButtonType fromDisk = Dialogs.button("Neues Foto von der Festplatte …", ButtonBar.ButtonData.LEFT);
-        ButtonType remove = Dialogs.button("Kein Porträt", ButtonBar.ButtonData.LEFT);
+        ButtonType fromDisk = Dialogs.button(Texts.get("portraitSource.fromDisk"), ButtonBar.ButtonData.LEFT);
+        ButtonType remove = Dialogs.button(Texts.get("portraitSource.none"), ButtonBar.ButtonData.LEFT);
         getDialogPane().getButtonTypes().add(fromDisk);
         if (currentFile != null) {
             getDialogPane().getButtonTypes().add(remove);
@@ -109,7 +110,7 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
                 Styles.style(frame, "current");
             }
             frame.setCursor(Cursor.HAND);
-            Tooltip.install(frame, new Tooltip(image.title() != null ? image.title() : "ohne Titel"));
+            Tooltip.install(frame, new Tooltip(image.title() != null ? image.title() : Texts.get("media.untitled")));
             frame.setOnMouseClicked(e -> {
                 setResult(new Existing(image));
                 close();

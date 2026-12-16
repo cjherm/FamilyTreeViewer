@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.ChronikImage;
 import cjherm.familytreeviewer.model.MediaType;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -26,15 +27,15 @@ final class MediaTiles {
     /** "Audio" / "Video" / "Bild". */
     static String typeName(MediaType type) {
         return switch (type) {
-            case AUDIO -> "Audio";
-            case VIDEO -> "Video";
-            case IMAGE -> "Bild";
+            case AUDIO -> Texts.get("mediaType.audio");
+            case VIDEO -> Texts.get("mediaType.video");
+            case IMAGE -> Texts.get("mediaType.image");
         };
     }
 
     /** Title of the medium, or "ohne Titel". */
     static String title(ChronikImage item) {
-        return item.title() != null ? item.title() : "ohne Titel";
+        return item.title() != null ? item.title() : Texts.get("media.untitled");
     }
 
     /**

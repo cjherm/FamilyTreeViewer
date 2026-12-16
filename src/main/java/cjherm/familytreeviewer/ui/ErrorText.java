@@ -1,11 +1,13 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
 import java.nio.file.NoSuchFileException;
 
-/** Understandable German error texts instead of Java exceptions in error messages. */
+/** Understandable error texts instead of Java exceptions in error messages. */
 public final class ErrorText {
 
     private ErrorText() {
@@ -13,20 +15,19 @@ public final class ErrorText {
 
     public static String of(Exception e) {
         if (e instanceof NoSuchFileException f) {
-            return "Die Datei oder der Ordner wurde nicht gefunden:\n" + f.getFile();
+            return Texts.get("error.notFound", f.getFile());
         }
         if (e instanceof AccessDeniedException f) {
-            return "Zugriff verweigert. Die Datei ist möglicherweise schreibgeschützt "
-                    + "oder in einem anderen Programm geöffnet:\n" + f.getFile();
+            return Texts.get("error.accessDenied", f.getFile());
         }
         if (e instanceof FileAlreadyExistsException f) {
-            return "Die Datei existiert bereits:\n" + f.getFile();
+            return Texts.get("error.exists", f.getFile());
         }
         if (e instanceof FileSystemException f) {
-            String reason = f.getReason() != null ? f.getReason() : "Unbekannter Fehler";
-            return reason + ":\n" + f.getFile();
+            String reason = f.getReason() != null ? f.getReason() : Texts.get("error.unknown");
+            return Texts.get("error.fileSystem", reason, f.getFile());
         }
         String message = e.getMessage();
-        return message != null && !message.isBlank() ? message : "Unbekannter Fehler (" + e.getClass().getSimpleName() + ")";
+        return message != null && !message.isBlank() ? message : Texts.get("error.unknownType", e.getClass().getSimpleName());
     }
 }

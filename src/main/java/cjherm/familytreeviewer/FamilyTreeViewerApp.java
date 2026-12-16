@@ -3,6 +3,7 @@ package cjherm.familytreeviewer;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.model.Autosave;
 import cjherm.familytreeviewer.model.ChronikDocument;
+import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.AppIcon;
 import cjherm.familytreeviewer.ui.Browser;
 import cjherm.familytreeviewer.ui.Dialogs;
@@ -66,7 +67,7 @@ public class FamilyTreeViewerApp extends Application {
             }
             file = ChronikDocument.open(gedFile.toPath(), restore);
         } catch (IOException | GedcomParseException e) {
-            Dialogs.error(owner, "Datei konnte nicht geöffnet werden", gedFile.getName(), e);
+            Dialogs.error(owner, Texts.get("app.openFailed"), gedFile.getName(), e);
             return false;
         }
         AppSettings.setLastFile(gedFile);

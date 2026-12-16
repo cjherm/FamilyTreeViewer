@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.model;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
+import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -297,7 +298,7 @@ public final class FamilyTree {
         for (int i = 0; i < touched.size(); i++) {
             changes.add(new EditHistory.NodeChange(touched.get(i), before.get(i), touched.get(i).deepCopy()));
         }
-        history.record("„" + person.getFullName() + "“ bearbeiten", changes, person, List.copyOf(affected),
+        history.record(Texts.get("undo.editPerson", person.getFullName()), changes, person, List.copyOf(affected),
                 dataBefore, dataBefore != null ? chronikData.copy() : null);
         return true;
     }
@@ -325,7 +326,7 @@ public final class FamilyTree {
             GedcomNode node = affected.get(i).getNode();
             changes.add(new EditHistory.NodeChange(node, before.get(i), node.deepCopy()));
         }
-        history.record("Namenstage entfernen", changes, null, affected, null, null);
+        history.record(Texts.get("undo.removeNameDays"), changes, null, affected, null, null);
         return true;
     }
 
@@ -372,8 +373,8 @@ public final class FamilyTree {
                 .filter(p -> changes.stream().anyMatch(c -> c.node() == p.getNode())).toList();
         reload(persons.values().stream().toList());
         String description = wanted.size() == 1
-                ? "Koordinaten für „" + wanted.keySet().iterator().next() + "“"
-                : "Koordinaten für " + wanted.size() + " Orte";
+                ? Texts.get("undo.coordinatesOne", wanted.keySet().iterator().next())
+                : Texts.get("undo.coordinatesMany", wanted.size());
         history.record(description, changes, null, affected, null, null);
         return true;
     }

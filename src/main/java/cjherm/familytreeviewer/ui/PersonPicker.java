@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
@@ -33,7 +34,7 @@ final class PersonPicker {
 
         FilteredList<Person> filtered = new FilteredList<>(FXCollections.observableArrayList(persons));
         TextField search = new TextField();
-        search.setPromptText("Person suchen …");
+        search.setPromptText(Texts.get("search.prompt"));
         search.textProperty().addListener((obs, old, text) ->
                 filtered.setPredicate(p -> PersonFormat.matches(p, text)));
 

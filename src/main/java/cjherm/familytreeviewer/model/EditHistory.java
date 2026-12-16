@@ -63,7 +63,7 @@ public final class EditHistory {
     /** Changes the maximum number of steps; the oldest surplus steps are discarded. */
     void setMaxSteps(int maxSteps) {
         if (maxSteps < 1) {
-            throw new IllegalArgumentException("Mindestens ein Schritt erforderlich: " + maxSteps);
+            throw new IllegalArgumentException("At least one step required: " + maxSteps);
         }
         this.maxSteps = maxSteps;
         trim();
