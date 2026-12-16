@@ -34,7 +34,6 @@ public class SettingsDialog extends Dialog<Boolean> {
     private final CheckBox openLastFile = new CheckBox(StartWindow.AUTO_OPEN_TEXT);
     private final Spinner<Integer> maxUndoSteps = new Spinner<>();
     private final ComboBox<Theme> theme = new ComboBox<>();
-    private final ComboBox<MapService> mapService = new ComboBox<>();
     private final ComboBox<Texts.Language> language = new ComboBox<>();
     private final CheckBox nameDays = new CheckBox(Texts.get("settings.useNameDays"));
     private final ComboBox<NameDays.Calendar> nameDayCalendar = new ComboBox<>();
@@ -64,12 +63,10 @@ public class SettingsDialog extends Dialog<Boolean> {
         maxUndoSteps.setPrefWidth(100);
         theme.getItems().setAll(Theme.values());
         theme.setValue(AppSettings.getTheme());
-        mapService.getItems().setAll(MapService.values());
         language.getItems().setAll(Texts.languages());
         language.setValue(language.getItems().stream()
                 .filter(l -> l.file().equals(AppSettings.getLanguage())).findFirst()
                 .orElse(Texts.language()));
-        mapService.setValue(AppSettings.getMapService());
         nameDays.setSelected(AppSettings.isNameDaysEnabled());
         nameDayCalendar.getItems().setAll(NameDays.Calendar.values());
         nameDayCalendar.setValue(AppSettings.getNameDayCalendar());
@@ -87,11 +84,6 @@ public class SettingsDialog extends Dialog<Boolean> {
         section(Texts.get("settings.appearance"));
         grid.add(new Label(Texts.get("settings.theme")), 0, row);
         grid.add(theme, 1, row++);
-
-        section(Texts.get("settings.places"));
-        grid.add(new Label(Texts.get("settings.mapService")), 0, row);
-        grid.add(mapService, 1, row++);
-        grid.add(Styles.hint(Texts.get("settings.mapServiceHint")), 0, row++, 2, 1);
 
         section(Texts.get("calendar.nameDays"));
         grid.add(nameDays, 0, row++, 2, 1);
@@ -149,7 +141,6 @@ public class SettingsDialog extends Dialog<Boolean> {
         AppSettings.setOpenLastFileOnStartup(openLastFile.isSelected());
         AppSettings.setMaxUndoSteps(undoStepsInput());
         AppSettings.setTheme(theme.getValue());
-        AppSettings.setMapService(mapService.getValue());
         applyLanguage();
         AppSettings.setNameDaysEnabled(nameDays.isSelected());
         AppSettings.setNameDayCalendar(nameDayCalendar.getValue());

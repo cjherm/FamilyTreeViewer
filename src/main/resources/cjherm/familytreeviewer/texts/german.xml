@@ -368,9 +368,6 @@
     <text key="settings.languageRestart">Die neue Sprache wird beim nächsten Start der App verwendet.</text>
     <text key="settings.appearance">Darstellung</text>
     <text key="settings.theme">Farbschema:</text>
-    <text key="settings.places">Orte</text>
-    <text key="settings.mapService">Kartendienst:</text>
-    <text key="settings.mapServiceHint">Ein Klick auf einen Ort öffnet ihn in diesem Dienst im Browser.</text>
     <text key="settings.nameDayCalendar">Namenstagskalender:</text>
     <text key="settings.nameDaysHint">Namenstage werden pro Person in „Person bearbeiten“ eingetragen und\nerscheinen in der Personenansicht und im Kalender.</text>
     <text key="settings.windows">Windows</text>

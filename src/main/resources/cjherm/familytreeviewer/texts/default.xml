@@ -369,9 +369,6 @@
     <text key="settings.languageRestart">The new language is used from the next start of the app.</text>
     <text key="settings.appearance">Appearance</text>
     <text key="settings.theme">Colour scheme:</text>
-    <text key="settings.places">Places</text>
-    <text key="settings.mapService">Map service:</text>
-    <text key="settings.mapServiceHint">Clicking a place opens it in this service in the browser.</text>
     <text key="settings.nameDayCalendar">Name day calendar:</text>
     <text key="settings.nameDaysHint">Name days are entered per person in "Edit person" and\nappear in the person view and in the calendar.</text>
     <text key="settings.windows">Windows</text>

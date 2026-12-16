@@ -378,9 +378,6 @@
     <text key="settings.languageRestart">Nowy język będzie używany od następnego uruchomienia aplikacji.</text>
     <text key="settings.appearance">Wygląd</text>
     <text key="settings.theme">Motyw kolorów:</text>
-    <text key="settings.places">Miejsca</text>
-    <text key="settings.mapService">Serwis map:</text>
-    <text key="settings.mapServiceHint">Kliknięcie miejsca otwiera je w tym serwisie w przeglądarce.</text>
     <text key="settings.nameDayCalendar">Kalendarz imienin:</text>
     <text key="settings.nameDaysHint">Imieniny wpisuje się dla każdej osoby w „Edytuj osobę”;\nsą widoczne w widoku osoby i w kalendarzu.</text>
     <text key="settings.windows">Windows</text>

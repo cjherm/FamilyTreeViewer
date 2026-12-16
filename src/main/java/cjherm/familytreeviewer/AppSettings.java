@@ -3,7 +3,6 @@ package cjherm.familytreeviewer;
 import cjherm.familytreeviewer.model.EditHistory;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
-import cjherm.familytreeviewer.ui.MapService;
 import cjherm.familytreeviewer.ui.Theme;
 
 import java.io.File;
@@ -29,7 +28,8 @@ public final class AppSettings {
     private static final String THEME = "theme";
     private static final String NAME_DAYS = "nameDays";
     private static final String NAME_DAY_CALENDAR = "nameDayCalendar";
-    private static final String MAP_SERVICE = "mapService";
+    /** Former setting for the map service of browser links; removed, the value is deleted. */
+    private static final String OBSOLETE_MAP_SERVICE = "mapService";
     private static final String LANGUAGE = "language";
     private static final String FILE_ASSOCIATION = "fileAssociation";
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
@@ -44,6 +44,10 @@ public final class AppSettings {
     private static final String LEGACY_NODE = "/de/familytreeviewer";
 
     private static final Preferences PREFS = migrated(Preferences.userNodeForPackage(AppSettings.class));
+
+    static {
+        PREFS.remove(OBSOLETE_MAP_SERVICE);
+    }
 
     private AppSettings() {
     }
@@ -197,19 +201,6 @@ public final class AppSettings {
 
     public static void setNameDayCalendar(NameDays.Calendar calendar) {
         PREFS.put(NAME_DAY_CALENDAR, calendar.name());
-    }
-
-    /** Map service for places (default and for unknown values: OpenStreetMap). */
-    public static MapService getMapService() {
-        try {
-            return MapService.valueOf(PREFS.get(MAP_SERVICE, MapService.OPENSTREETMAP.name()));
-        } catch (IllegalArgumentException e) {
-            return MapService.OPENSTREETMAP;
-        }
-    }
-
-    public static void setMapService(MapService service) {
-        PREFS.put(MAP_SERVICE, service.name());
     }
 
     /** File of the chosen language in the texts folder (default: German); takes effect at the next start. */

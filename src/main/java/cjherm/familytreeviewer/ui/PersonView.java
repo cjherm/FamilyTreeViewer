@@ -472,7 +472,7 @@ public class PersonView extends BorderPane {
         place.setTooltip(new Tooltip(Texts.get("place.showOnMapTooltip") + where));
         MenuItem show = new MenuItem(Texts.get("place.showOnMap"));
         show.setOnAction(e -> onShowPlace.accept(what, event));
-        MenuItem browser = new MenuItem(Texts.get("place.openInBrowser", AppSettings.getMapService()));
+        MenuItem browser = new MenuItem(Texts.get("place.openInBrowser", OsmLink.SERVICE_NAME));
         browser.setOnAction(e -> openInBrowser(event));
         MenuItem copy = new MenuItem(Texts.get("place.copy"));
         copy.setOnAction(e -> {
@@ -495,7 +495,7 @@ public class PersonView extends BorderPane {
     }
 
     private static void openInBrowser(Event event) {
-        Browser.open(AppSettings.getMapService().url(event));
+        Browser.open(OsmLink.url(event));
     }
 
     private static String event(Event event) {
