@@ -366,6 +366,7 @@
     <text key="settings.languageTitle">Sprache</text>
     <text key="settings.languageChanged">Sprache auf „{0}“ umgestellt.</text>
     <text key="settings.languageRestart">Die neue Sprache wird beim nächsten Start der App verwendet.</text>
+    <text key="settings.addLanguage">Hinzufügen …</text>
     <text key="settings.appearance">Darstellung</text>
     <text key="settings.theme">Farbschema:</text>
     <text key="settings.nameDayCalendar">Namenstagskalender:</text>
@@ -583,4 +584,24 @@
     <text key="player.playFailed">Die Datei konnte nicht abgespielt werden.</text>
     <text key="player.noneLinked">Noch keine Person verknüpft.</text>
     <text key="player.removeLink">Verknüpfung entfernen</text>
+    <!-- Adding and removing languages -->
+    <text key="language.imported">{0} ({1})</text>
+    <text key="language.chooseTitle">Sprachdatei wählen</text>
+    <text key="language.fileFilter">Sprachdateien (*.xml)</text>
+    <text key="language.addTitle">Sprache hinzufügen</text>
+    <text key="language.invalidHeader">Die Datei kann nicht als Sprache verwendet werden.</text>
+    <text key="language.notLanguageFile">„{0}“ ist keine Sprachdatei für FamilyTreeViewer.</text>
+    <text key="language.tooLarge">„{0}“ ist zu groß für eine Sprachdatei.</text>
+    <text key="language.noKnownTexts">„{0}“ enthält keinen einzigen Text, den diese Programmversion kennt.</text>
+    <text key="language.incompleteHeader">„{0}“ ist unvollständig.</text>
+    <text key="language.incompleteText">{0} von {1} Texten fehlen oder sind unbrauchbar; sie erscheinen auf Englisch.\nZum Beispiel: {2}\n\nSprache trotzdem hinzufügen?</text>
+    <text key="language.add">Hinzufügen</text>
+    <text key="language.replace">Ersetzen</text>
+    <text key="language.replaceHeader">Eine Sprachdatei „{0}“ wurde schon hinzugefügt.</text>
+    <text key="language.replaceText">Soll sie durch die neue Datei ersetzt werden?</text>
+    <text key="language.copyFailed">Die Sprachdatei konnte nicht kopiert werden.</text>
+    <text key="language.removeTitle">Sprache entfernen</text>
+    <text key="language.removeHeader">Sprache „{0}“ entfernen?</text>
+    <text key="language.removeText">Die hinzugefügte Datei wird gelöscht. Ist diese Sprache eingestellt, startet die App danach auf Englisch.</text>
+    <text key="language.removeFailed">Die Sprachdatei konnte nicht gelöscht werden.</text>
 </texts>

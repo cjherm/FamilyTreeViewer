@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.FileAssociation;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
+import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
@@ -19,9 +20,13 @@ import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
 /**
  * Settings of the application, grouped by section. New settings are added as another row in
@@ -30,6 +35,9 @@ import java.io.IOException;
  * Returns {@code true} if confirmed with OK and saved.
  */
 public class SettingsDialog extends Dialog<Boolean> {
+
+    /** Width of the language selection, so long names of added languages do not squeeze the dialog. */
+    private static final double LANGUAGE_WIDTH = 170;
 
     private final CheckBox openLastFile = new CheckBox(StartWindow.AUTO_OPEN_TEXT);
     private final Spinner<Integer> maxUndoSteps = new Spinner<>();
@@ -65,8 +73,19 @@ public class SettingsDialog extends Dialog<Boolean> {
         theme.setValue(AppSettings.getTheme());
         language.getItems().setAll(Texts.languages());
         language.setValue(language.getItems().stream()
-                .filter(l -> l.file().equals(AppSettings.getLanguage())).findFirst()
+                .filter(l -> l.id().equals(AppSettings.getLanguage())).findFirst()
                 .orElse(Texts.language()));
+        Button addLanguage = new Button(Texts.get("settings.addLanguage"));
+        addLanguage.setOnAction(e -> addLanguage());
+        Button removeLanguage = new Button(Texts.get("common.remove"));
+        removeLanguage.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> language.getValue() == null || !language.getValue().isImported(), language.valueProperty()));
+        removeLanguage.setOnAction(e -> removeLanguage());
+        // fixed width: a long name of an added language must not squeeze the other columns
+        language.setPrefWidth(LANGUAGE_WIDTH);
+        language.setMaxWidth(LANGUAGE_WIDTH);
+        addLanguage.setMinWidth(Region.USE_PREF_SIZE);
+        removeLanguage.setMinWidth(Region.USE_PREF_SIZE);
         nameDays.setSelected(AppSettings.isNameDaysEnabled());
         nameDayCalendar.getItems().setAll(NameDays.Calendar.values());
         nameDayCalendar.setValue(AppSettings.getNameDayCalendar());
@@ -78,7 +97,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         grid.add(openLastFile, 0, row++, 2, 1);
         grid.add(Styles.hint(Texts.get("settings.autoOpenHint")), 0, row++, 2, 1);
         grid.add(new Label(Texts.get("settings.language")), 0, row);
-        grid.add(language, 1, row++);
+        grid.add(new HBox(8, language, addLanguage, removeLanguage), 1, row++);
         grid.add(Styles.hint(Texts.get("settings.languageHint")), 0, row++, 2, 1);
 
         section(Texts.get("settings.appearance"));
@@ -148,13 +167,87 @@ public class SettingsDialog extends Dialog<Boolean> {
         Theme.apply(theme.getValue());
     }
 
+    /**
+     * Adds a language file chosen by the user: files that are no language file for this program
+     * are rejected; incomplete ones are added after a question (missing texts appear in English).
+     */
+    private void addLanguage() {
+        Window owner = getDialogPane().getScene().getWindow();
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(Texts.get("language.chooseTitle"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(Texts.get("language.fileFilter"), "*.xml"));
+        File chosen = chooser.showOpenDialog(owner);
+        if (chosen == null) {
+            return;
+        }
+        Path file = chosen.toPath();
+        Texts.Check check;
+        try {
+            check = Texts.inspect(file);
+        } catch (IOException e) {
+            Dialogs.error(owner, Texts.get("language.addTitle"), Texts.get("language.invalidHeader"), e);
+            return;
+        }
+        if (!check.missing().isEmpty()) {
+            ButtonType add = Dialogs.button(Texts.get("language.add"), ButtonBar.ButtonData.YES);
+            String examples = String.join(", ", check.missing().stream().limit(5).toList())
+                    + (check.missing().size() > 5 ? ", …" : "");
+            if (Dialogs.ask(owner, Alert.AlertType.WARNING, Texts.get("language.addTitle"),
+                    Texts.get("language.incompleteHeader", check.name()),
+                    Texts.get("language.incompleteText", check.missing().size(), check.total(), examples),
+                    add, Dialogs.cancelButton()) != add) {
+                return;
+            }
+        }
+        if (Texts.isImported(file)) {
+            ButtonType replace = Dialogs.button(Texts.get("language.replace"), ButtonBar.ButtonData.YES);
+            if (Dialogs.ask(owner, Alert.AlertType.CONFIRMATION, Texts.get("language.addTitle"),
+                    Texts.get("language.replaceHeader", file.getFileName()), Texts.get("language.replaceText"),
+                    replace, Dialogs.cancelButton()) != replace) {
+                return;
+            }
+        }
+        try {
+            Texts.Language added = Texts.importLanguage(file);
+            language.getItems().setAll(Texts.languages());
+            language.setValue(language.getItems().stream().filter(l -> l.id().equals(added.id())).findFirst()
+                    .orElse(null));
+        } catch (IOException e) {
+            Dialogs.error(owner, Texts.get("language.addTitle"), Texts.get("language.copyFailed"), e);
+        }
+    }
+
+    /** Removes the selected added language; if it was the stored language, the default language is stored. */
+    private void removeLanguage() {
+        Window owner = getDialogPane().getScene().getWindow();
+        Texts.Language selected = language.getValue();
+        ButtonType remove = Dialogs.button(Texts.get("common.remove"), ButtonBar.ButtonData.YES);
+        if (Dialogs.ask(owner, Alert.AlertType.CONFIRMATION, Texts.get("language.removeTitle"),
+                Texts.get("language.removeHeader", selected), Texts.get("language.removeText"),
+                remove, Dialogs.cancelButton()) != remove) {
+            return;
+        }
+        try {
+            Texts.removeLanguage(selected);
+        } catch (IOException e) {
+            Dialogs.error(owner, Texts.get("language.removeTitle"), Texts.get("language.removeFailed"), e);
+            return;
+        }
+        if (selected.id().equals(AppSettings.getLanguage())) {
+            AppSettings.setLanguage(Texts.DEFAULT_FILE);
+        }
+        language.getItems().setAll(Texts.languages());
+        language.setValue(language.getItems().stream().filter(l -> l.id().equals(AppSettings.getLanguage()))
+                .findFirst().orElse(language.getItems().get(0)));
+    }
+
     /** Stores a changed language and tells the user that it applies after a restart. */
     private void applyLanguage() {
         Texts.Language chosen = language.getValue();
-        if (chosen == null || chosen.file().equals(AppSettings.getLanguage())) {
+        if (chosen == null || chosen.id().equals(AppSettings.getLanguage())) {
             return;
         }
-        AppSettings.setLanguage(chosen.file());
+        AppSettings.setLanguage(chosen.id());
         Dialogs.ask(getOwner(), Alert.AlertType.INFORMATION, Texts.get("settings.languageTitle"),
                 Texts.get("settings.languageChanged", chosen.name()), Texts.get("settings.languageRestart"),
                 ButtonType.OK);

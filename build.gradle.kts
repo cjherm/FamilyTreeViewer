@@ -22,6 +22,8 @@ tasks.test {
     systemProperty("familytreeviewer.autosave", layout.buildDirectory.dir("tmp/test-autosave").get().asFile.absolutePath)
     // The tests check the German texts and formats
     systemProperty("familytreeviewer.language", "german.xml")
+    // Languages added in tests not in the real %LOCALAPPDATA%
+    systemProperty("familytreeviewer.languages", layout.buildDirectory.dir("tmp/test-languages").get().asFile.absolutePath)
 }
 
 java {

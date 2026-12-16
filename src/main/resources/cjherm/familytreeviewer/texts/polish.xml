@@ -376,6 +376,7 @@
     <text key="settings.languageTitle">Język</text>
     <text key="settings.languageChanged">Zmieniono język na „{0}”.</text>
     <text key="settings.languageRestart">Nowy język będzie używany od następnego uruchomienia aplikacji.</text>
+    <text key="settings.addLanguage">Dodaj …</text>
     <text key="settings.appearance">Wygląd</text>
     <text key="settings.theme">Motyw kolorów:</text>
     <text key="settings.nameDayCalendar">Kalendarz imienin:</text>
@@ -593,4 +594,24 @@
     <text key="player.playFailed">Nie udało się odtworzyć pliku.</text>
     <text key="player.noneLinked">Nie powiązano jeszcze żadnej osoby.</text>
     <text key="player.removeLink">Usuń powiązanie</text>
+    <!-- Adding and removing languages -->
+    <text key="language.imported">{0} ({1})</text>
+    <text key="language.chooseTitle">Wybierz plik językowy</text>
+    <text key="language.fileFilter">Pliki językowe (*.xml)</text>
+    <text key="language.addTitle">Dodaj język</text>
+    <text key="language.invalidHeader">Tego pliku nie można użyć jako języka.</text>
+    <text key="language.notLanguageFile">„{0}” nie jest plikiem językowym FamilyTreeViewer.</text>
+    <text key="language.tooLarge">„{0}” jest za duży jak na plik językowy.</text>
+    <text key="language.noKnownTexts">„{0}” nie zawiera żadnego tekstu znanego tej wersji programu.</text>
+    <text key="language.incompleteHeader">„{0}” jest niekompletny.</text>
+    <text key="language.incompleteText">Brakuje {0} z {1} tekstów lub są one nieprzydatne; zostaną wyświetlone po angielsku.\nNa przykład: {2}\n\nMimo to dodać język?</text>
+    <text key="language.add">Dodaj</text>
+    <text key="language.replace">Zastąp</text>
+    <text key="language.replaceHeader">Plik językowy „{0}” został już dodany.</text>
+    <text key="language.replaceText">Zastąpić go nowym plikiem?</text>
+    <text key="language.copyFailed">Nie udało się skopiować pliku językowego.</text>
+    <text key="language.removeTitle">Usuń język</text>
+    <text key="language.removeHeader">Usunąć język „{0}”?</text>
+    <text key="language.removeText">Dodany plik zostanie usunięty. Jeśli ten język jest ustawiony, aplikacja uruchomi się potem po angielsku.</text>
+    <text key="language.removeFailed">Nie udało się usunąć pliku językowego.</text>
 </texts>

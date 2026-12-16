@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.texts;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -17,6 +18,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TextsTest {
@@ -58,9 +60,9 @@ class TextsTest {
     @Test
     void defaultIsListedFirstAndGermanIsAvailable() {
         List<Texts.Language> languages = Texts.languages();
-        assertEquals(Texts.DEFAULT_FILE, languages.get(0).file());
+        assertEquals(Texts.DEFAULT_FILE, languages.get(0).id());
         assertEquals(Locale.UK, languages.get(0).locale());
-        Texts.Language german = languages.stream().filter(l -> l.file().equals("german.xml")).findFirst().orElseThrow();
+        Texts.Language german = languages.stream().filter(l -> l.id().equals("german.xml")).findFirst().orElseThrow();
         assertEquals("Deutsch", german.name());
         assertEquals(Locale.GERMANY, german.locale());
     }
@@ -77,7 +79,7 @@ class TextsTest {
             assertEquals("22 osoby", Texts.count("count.persons", 22));
             assertEquals("Anuluj", Texts.get("common.cancel"));
         } finally {
-            Texts.use(before.file());
+            Texts.use(before.id());
         }
     }
 
@@ -86,20 +88,85 @@ class TextsTest {
         Texts.Language before = Texts.language();
         try {
             Texts.use("klingon.xml");
-            assertEquals(Texts.DEFAULT_FILE, Texts.language().file());
+            assertEquals(Texts.DEFAULT_FILE, Texts.language().id());
             assertEquals("Cancel", Texts.get("common.cancel"));
         } finally {
-            Texts.use(before.file());
+            Texts.use(before.id());
         }
     }
 
     @Test
     void everyListedLanguageHasAllTexts() {
         for (Texts.Language language : Texts.languages()) {
-            Map<String, String> texts = Texts.load(language.file());
+            if (language.isImported()) {
+                continue;
+            }
+            Map<String, String> texts = Texts.load(language.id());
             List<String> missing = DEFAULTS.keySet().stream().filter(k -> !texts.containsKey(k)).toList();
-            assertTrue(missing.isEmpty(), language.file() + " lacks " + missing);
+            assertTrue(missing.isEmpty(), language.id() + " lacks " + missing);
         }
+    }
+
+    @Test
+    void rejectsFilesThatAreNoLanguageFile(@TempDir Path dir) throws IOException {
+        assertThrows(IOException.class, () -> Texts.inspect(write(dir, "broken.xml", "not xml at all")));
+        assertThrows(IOException.class, () -> Texts.inspect(write(dir, "other.xml",
+                "<project><text key=\"common.cancel\">x</text></project>")));
+        assertThrows(IOException.class, () -> Texts.inspect(write(dir, "unknown.xml",
+                "<texts name=\"X\"><text key=\"no.such.key\">x</text></texts>")));
+    }
+
+    @Test
+    void reportsMissingTextsAndIgnoresUnknownKeys(@TempDir Path dir) throws IOException {
+        Texts.Check check = Texts.inspect(write(dir, "partial.xml", """
+                <texts name="Klingonisch" locale="tlh">
+                  <text key="common.cancel">Qapla</text>
+                  <text key="future.feature">ignored</text>
+                </texts>"""));
+        assertEquals("Klingonisch", check.name());
+        assertEquals(DEFAULTS.size(), check.total());
+        assertEquals(DEFAULTS.size() - 1, check.missing().size());
+        assertFalse(check.missing().contains("common.cancel"));
+    }
+
+    @Test
+    void dropsTextsThatDoNotFitTheProgram() {
+        Map<String, String> usable = Texts.usable(Map.of(
+                "undo.editPerson", "Edit {0} and {7}",
+                "date.months", "only,three,months",
+                "common.cancel", "Abort",
+                "future.feature", "kept"));
+        assertFalse(usable.containsKey("undo.editPerson"));
+        assertFalse(usable.containsKey("date.months"));
+        assertEquals("Abort", usable.get("common.cancel"));
+    }
+
+    @Test
+    void importedLanguageCanBeUsedAndRemoved(@TempDir Path dir) throws IOException {
+        Texts.Language before = Texts.language();
+        Path file = write(dir, "test-language.xml", """
+                <texts name="Testisch" locale="de-AT">
+                  <text key="common.cancel">Abbruch</text>
+                </texts>""");
+        Texts.Language added = Texts.importLanguage(file);
+        try {
+            assertTrue(Texts.isImported(file));
+            assertTrue(Texts.languages().stream().anyMatch(l -> l.id().equals(added.id()) && l.isImported()));
+            assertEquals("Testisch", added.name());
+            Texts.use(added.id());
+            assertEquals("Abbruch", Texts.get("common.cancel"));
+            assertEquals("OK", Texts.get("common.ok")); // missing → English
+            assertEquals(Locale.forLanguageTag("de-AT"), Texts.locale());
+        } finally {
+            Texts.removeLanguage(added);
+            Texts.use(before.id());
+        }
+        assertFalse(Texts.isImported(file));
+        assertTrue(Texts.languages().stream().noneMatch(l -> l.id().equals(added.id())));
+    }
+
+    private static Path write(Path dir, String name, String content) throws IOException {
+        return Files.writeString(dir.resolve(name), content);
     }
 
     @Test

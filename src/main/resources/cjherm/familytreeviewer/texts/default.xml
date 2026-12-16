@@ -367,6 +367,7 @@
     <text key="settings.languageTitle">Language</text>
     <text key="settings.languageChanged">Language changed to "{0}".</text>
     <text key="settings.languageRestart">The new language is used from the next start of the app.</text>
+    <text key="settings.addLanguage">Add …</text>
     <text key="settings.appearance">Appearance</text>
     <text key="settings.theme">Colour scheme:</text>
     <text key="settings.nameDayCalendar">Name day calendar:</text>
@@ -584,4 +585,24 @@
     <text key="player.playFailed">The file could not be played.</text>
     <text key="player.noneLinked">No person linked yet.</text>
     <text key="player.removeLink">Remove link</text>
+    <!-- Adding and removing languages -->
+    <text key="language.imported">{0} ({1})</text>
+    <text key="language.chooseTitle">Choose language file</text>
+    <text key="language.fileFilter">Language files (*.xml)</text>
+    <text key="language.addTitle">Add language</text>
+    <text key="language.invalidHeader">The file cannot be used as a language.</text>
+    <text key="language.notLanguageFile">"{0}" is not a language file for FamilyTreeViewer.</text>
+    <text key="language.tooLarge">"{0}" is too large for a language file.</text>
+    <text key="language.noKnownTexts">"{0}" does not contain a single text this version of the program knows.</text>
+    <text key="language.incompleteHeader">"{0}" is incomplete.</text>
+    <text key="language.incompleteText">{0} of {1} texts are missing or unusable; they appear in English.\nFor example: {2}\n\nAdd the language anyway?</text>
+    <text key="language.add">Add</text>
+    <text key="language.replace">Replace</text>
+    <text key="language.replaceHeader">A language file "{0}" was added before.</text>
+    <text key="language.replaceText">Replace it with the new file?</text>
+    <text key="language.copyFailed">The language file could not be copied.</text>
+    <text key="language.removeTitle">Remove language</text>
+    <text key="language.removeHeader">Remove the language "{0}"?</text>
+    <text key="language.removeText">The added file is deleted. If this language is selected, the app starts in English afterwards.</text>
+    <text key="language.removeFailed">The language file could not be deleted.</text>
 </texts>
