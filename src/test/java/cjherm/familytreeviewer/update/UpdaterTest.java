@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.update;
 
-import cjherm.familytreeviewer.AppVersion;
+import cjherm.familytreeviewer.app.AppVersion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

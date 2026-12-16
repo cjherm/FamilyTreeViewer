@@ -1,0 +1,275 @@
+package cjherm.familytreeviewer.chronicle;
+
+import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.texts.Texts;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.channels.OverlappingFileLockException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Optional;
+import java.util.Properties;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+/**
+ * Working directory of an open chronicle, which doubles as an automatic backup.
+ * <p>
+ * Every open file gets its own directory below {@link #defaultRoot()}
+ * ({@code %LOCALAPPDATA%\FamilyTreeViewer\autosave\<random id>}). It holds
+ * {@code chronik.xml} (rewritten after every change), the media files (copied only once) and
+ * {@code autosave.properties} with the related file, whether there are unsaved changes and
+ * when it was last changed.
+ * <p>
+ * On a normal close the directory is deleted. If it stays behind after a crash with unsaved
+ * changes, {@link #find} offers to restore it the next time the file is opened. A lock file
+ * prevents two program windows from editing the same file at the same time; the system also
+ * releases the lock after a crash.
+ */
+public final class Autosave implements AutoCloseable {
+
+    /** System property for a different root directory (e.g. in tests). */
+    public static final String ROOT_PROPERTY = "familytreeviewer.autosave";
+
+    static final String PROPERTIES = "autosave.properties";
+    static final String LOCK = "autosave.lock";
+
+    private static final String KEY_SOURCE = "source";
+    private static final String KEY_UNSAVED = "unsaved";
+    private static final String KEY_CHANGED = "changed";
+
+    /**
+     * Unsaved changes from an earlier session.
+     *
+     * @param changedAt time of the last change
+     * @param savedAt   time the file was last saved
+     */
+    public record Recovery(Path dir, Instant changedAt, Instant savedAt) {
+    }
+
+    private final Path dir;
+    private final FileChannel channel;
+    private final FileLock lock;
+
+    private Autosave(Path dir, FileChannel channel, FileLock lock) {
+        this.dir = dir;
+        this.channel = channel;
+        this.lock = lock;
+    }
+
+    /** {@code %LOCALAPPDATA%\FamilyTreeViewer\autosave} (or the system property {@link #ROOT_PROPERTY}). */
+    public static Path defaultRoot() {
+        String configured = System.getProperty(ROOT_PROPERTY);
+        if (configured != null && !configured.isBlank()) {
+            return Path.of(configured);
+        }
+        String localAppData = System.getenv("LOCALAPPDATA");
+        Path base = localAppData != null && !localAppData.isBlank()
+                ? Path.of(localAppData) : Path.of(System.getProperty("user.home"), "AppData", "Local");
+        return base.resolve("FamilyTreeViewer").resolve("autosave");
+    }
+
+    /**
+     * Looks for unsaved changes to {@code source} that are newer than the saved file. Leftovers
+     * without such changes (for this or another file) are deleted on the way.
+     *
+     * @throws IOException if the file is already open in another program window
+     */
+    public static Optional<Recovery> find(Path root, Path source) throws IOException {
+        Path absolute = source.toAbsolutePath().normalize();
+        Recovery found = null;
+        for (Path dir : directories(root)) {
+            Autosave autosave = tryLock(dir);
+            Properties props = readProperties(dir);
+            boolean matches = props != null && samePath(props.getProperty(KEY_SOURCE), absolute);
+            if (autosave == null) {
+                if (matches) {
+                    throw new IOException(Texts.get("autosave.alreadyOpen", absolute.getFileName()));
+                }
+                continue;
+            }
+            boolean unsaved = props != null && Boolean.parseBoolean(props.getProperty(KEY_UNSAVED));
+            Instant changedAt = props == null ? null : parseInstant(props.getProperty(KEY_CHANGED));
+            Instant savedAt = Files.exists(absolute) ? Files.getLastModifiedTime(absolute).toInstant() : null;
+            if (matches && unsaved && changedAt != null && found == null
+                    && (savedAt == null || changedAt.isAfter(savedAt))) {
+                found = new Recovery(dir, changedAt, savedAt);
+                autosave.release();
+            } else if (!unsaved || matches) {
+                // Nothing to restore, or outdated for this file (the file was saved afterwards)
+                autosave.close();
+            } else {
+                // Unsaved changes to another file: keep them for the next time that file is opened
+                autosave.release();
+            }
+        }
+        return Optional.ofNullable(found);
+    }
+
+    /** Discards a recovery for good (deletes its directory). */
+    public static void discard(Recovery recovery) {
+        Autosave autosave = tryLock(recovery.dir());
+        if (autosave != null) {
+            autosave.close();
+        }
+    }
+
+    /** Creates a new, empty directory and locks it. */
+    static Autosave create(Path root) throws IOException {
+        Path dir = root.resolve(UUID.randomUUID().toString());
+        Files.createDirectories(dir);
+        Autosave autosave = tryLock(dir);
+        if (autosave == null) {
+            throw new IOException(Texts.get("autosave.lockFailed", dir));
+        }
+        return autosave;
+    }
+
+    /** Takes over the directory of a {@link Recovery}. */
+    static Autosave resume(Recovery recovery) throws IOException {
+        Autosave autosave = tryLock(recovery.dir());
+        if (autosave == null) {
+            throw new IOException(Texts.get("autosave.recoveryOpen"));
+        }
+        return autosave;
+    }
+
+    Path dir() {
+        return dir;
+    }
+
+    /**
+     * Records which file the directory belongs to and whether it contains unsaved changes.
+     *
+     * @param unsaved {@code true} if the content differs from the saved file
+     */
+    void update(Path source, boolean unsaved) throws IOException {
+        Properties props = new Properties();
+        props.setProperty(KEY_SOURCE, source.toAbsolutePath().normalize().toString());
+        props.setProperty(KEY_UNSAVED, String.valueOf(unsaved));
+        props.setProperty(KEY_CHANGED, String.valueOf(Instant.now().toEpochMilli()));
+        Path temp = dir.resolve(PROPERTIES + ".tmp");
+        try (OutputStream out = Files.newOutputStream(temp)) {
+            props.store(out, "FamilyTreeViewer - autosave");
+        }
+        moveReplacing(temp, dir.resolve(PROPERTIES));
+    }
+
+    /** Releases the lock but keeps the directory (e.g. when opening failed). */
+    void release() {
+        try {
+            if (lock.isValid()) {
+                lock.release();
+            }
+            channel.close();
+        } catch (IOException e) {
+            // The lock ends with the program at the latest.
+        }
+    }
+
+    /** Releases the lock and deletes the directory with its content. */
+    @Override
+    public void close() {
+        release();
+        deleteRecursively(dir);
+    }
+
+    /** Replaces {@code target} atomically (if the file system allows it). */
+    static void moveReplacing(Path source, Path target) throws IOException {
+        try {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+            Files.move(source, target, StandardCopyOption.REPLACE_EXISTING);
+        }
+    }
+
+    private static Autosave tryLock(Path dir) {
+        FileChannel channel = null;
+        try {
+            channel = FileChannel.open(dir.resolve(LOCK), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+            FileLock lock = channel.tryLock();
+            if (lock != null) {
+                return new Autosave(dir, channel, lock);
+            }
+        } catch (IOException | OverlappingFileLockException e) {
+            // locked (another program window or this program)
+        }
+        if (channel != null) {
+            try {
+                channel.close();
+            } catch (IOException ignored) {
+                // nothing to do
+            }
+        }
+        return null;
+    }
+
+    private static Iterable<Path> directories(Path root) throws IOException {
+        if (!Files.isDirectory(root)) {
+            return List.of();
+        }
+        List<Path> dirs = new ArrayList<>();
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(root, Files::isDirectory)) {
+            stream.forEach(dirs::add);
+        }
+        return dirs;
+    }
+
+    private static Properties readProperties(Path dir) {
+        Path file = dir.resolve(PROPERTIES);
+        if (!Files.isRegularFile(file)) {
+            return null;
+        }
+        Properties props = new Properties();
+        try (InputStream in = Files.newInputStream(file)) {
+            props.load(in);
+            return props;
+        } catch (IOException | IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static boolean samePath(String stored, Path path) {
+        // Windows paths are not case-sensitive.
+        return stored != null && stored.equalsIgnoreCase(path.toString());
+    }
+
+    private static Instant parseInstant(String millis) {
+        try {
+            return millis == null ? null : Instant.ofEpochMilli(Long.parseLong(millis.trim()));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    static void deleteRecursively(Path dir) {
+        if (!Files.exists(dir)) {
+            return;
+        }
+        try (Stream<Path> paths = Files.walk(dir)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(p -> {
+                try {
+                    Files.deleteIfExists(p);
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            });
+        } catch (IOException | UncheckedIOException e) {
+            // Cleaning up is not critical; leftovers are removed the next time a file is opened.
+            Log.debug("file", "Working copy not fully removed: " + e);
+        }
+    }
+}

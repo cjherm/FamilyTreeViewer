@@ -36,9 +36,9 @@ public final class Person {
     private boolean noSiblings;
 
     /** GEDCOM tag for "no siblings" (there is no standard tag, hence an own one). */
-    static final String NO_SIBLINGS_TAG = "_NOSIBLINGS";
+    public static final String NO_SIBLINGS_TAG = "_NOSIBLINGS";
     /** Own field for the name day, e.g. {@code 1 _NAMEDAY 29 JUN}. */
-    static final String NAME_DAY_TAG = "_NAMEDAY";
+    public static final String NAME_DAY_TAG = "_NAMEDAY";
     /** Baptism: {@code BAPM} (default for new entries) or {@code CHR} from other programs. */
     static final String BAPTISM_TAG = "BAPM";
     static final String CHRISTENING_TAG = "CHR";

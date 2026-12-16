@@ -84,7 +84,7 @@ javafx {
 application {
     // Launcher (not a subclass of Application), so JavaFX also starts from the
     // classpath, as in the jpackage build.
-    mainClass = "cjherm.familytreeviewer.Launcher"
+    mainClass = "cjherm.familytreeviewer.app.Launcher"
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,157 @@
+package cjherm.familytreeviewer.ui.main;
+
+import cjherm.familytreeviewer.app.AppSettings;
+import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.Dialogs;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.stage.Window;
+
+import java.io.File;
+import java.io.IOException;
+
+/**
+ * Saving an open file with all prompts: overwriting on the first save and unsaved changes.
+ * It always saves as a chronicle; an imported GEDCOM file becomes a chronicle on the first save
+ * (GEDCOM is only created by export).
+ */
+final class DocumentSaver {
+
+    private final Window owner;
+    private final ChronicleDocument file;
+    private final Runnable onSaved;
+    /** Whether overwriting the file was already confirmed in this session. */
+    private boolean overwriteConfirmed;
+
+    /** @param onSaved called after a successful save */
+    DocumentSaver(Window owner, ChronicleDocument file, Runnable onSaved) {
+        this.owner = owner;
+        this.file = file;
+        this.onSaved = onSaved;
+    }
+
+    /** Saves to the open chronicle. @return {@code true} if it was saved */
+    boolean save() {
+        if (file.isImported()) {
+            return saveAs();
+        }
+        if (!overwriteConfirmed) {
+            Boolean overwrite = askOverwrite();
+            if (overwrite == null) {
+                return false;
+            }
+            if (!overwrite) {
+                return saveAs();
+            }
+        }
+        long started = System.nanoTime();
+        try {
+            file.save();
+            logSaved("Saved", file.getFile(), started);
+        } catch (IOException e) {
+            Dialogs.error(owner, Texts.get("save.failed"), Texts.get("save.failedText", file.getFile()), e);
+            return false;
+        }
+        overwriteConfirmed = true;
+        onSaved.run();
+        return true;
+    }
+
+    private void logSaved(String what, java.nio.file.Path target, long started) {
+        long millis = Log.millisSince(started);
+        String text = what + " " + Log.path(target) + " (" + target.toFile().length() / 1024 + " KB) in " + millis + " ms";
+        if (millis > 5_000) {
+            Log.warn("file", "Slow: " + text);
+        } else {
+            Log.info("file", text);
+        }
+    }
+
+    /** Saves as a new chronicle, which is the open file from then on. */
+    boolean saveAs() {
+        File target = ChronicleFileChooser.showSaveDialog(owner, suggestedNewFile());
+        if (target == null) {
+            return false;
+        }
+        long started = System.nanoTime();
+        try {
+            file.saveAs(target.toPath());
+            logSaved("Saved as", target.toPath(), started);
+        } catch (IOException e) {
+            Dialogs.error(owner, Texts.get("save.failed"), Texts.get("save.failedText", target), e);
+            return false;
+        }
+        // The user chose the new file; further saves without asking.
+        overwriteConfirmed = true;
+        AppSettings.setLastFile(target);
+        onSaved.run();
+        return true;
+    }
+
+    /**
+     * Asks whether to save when there are unsaved changes (or a GEDCOM file not yet saved as
+     * a chronicle).
+     *
+     * @return {@code true} if it may continue (saved or discarded),
+     * {@code false} on "Cancel" or if saving failed
+     */
+    boolean confirmUnsavedChanges() {
+        if (!file.isModified()) {
+            return true;
+        }
+        String text = file.isImported()
+                ? Texts.get("save.askImported")
+                : Texts.get("save.askUnsaved");
+        ButtonType saveButton = Dialogs.button(Texts.get(file.isImported() ? "save.asChronik" : "save.save"),
+                ButtonBar.ButtonData.YES);
+        ButtonType discardButton = Dialogs.button(Texts.get("save.dontSave"), ButtonBar.ButtonData.NO);
+        ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING, Texts.get("recovery.title"), fileName(),
+                text, saveButton, discardButton, Dialogs.cancelButton());
+        if (result == saveButton) {
+            return save();
+        }
+        return result == discardButton;
+    }
+
+    /**
+     * Asks on the first save whether the open file should be overwritten.
+     *
+     * @return {@code true} = overwrite, {@code false} = save as a new file,
+     * {@code null} = cancel
+     */
+    private Boolean askOverwrite() {
+        ButtonType overwriteButton = Dialogs.button(Texts.get("save.overwrite"), ButtonBar.ButtonData.YES);
+        ButtonType newFileButton = Dialogs.button(Texts.get("save.asNewFile"), ButtonBar.ButtonData.NO);
+        ButtonType result = Dialogs.ask(owner, Alert.AlertType.CONFIRMATION, Texts.get("save.overwriteTitle"),
+                Texts.get("save.overwriteHeader", fileName()),
+                Texts.get("save.overwriteText", file.getFile()),
+                overwriteButton, newFileButton, Dialogs.cancelButton());
+        if (result == overwriteButton) {
+            return true;
+        }
+        return result == newFileButton ? Boolean.FALSE : null;
+    }
+
+    /**
+     * Suggestion for "save as": for an imported GEDCOM file the same name as a chronicle, for a
+     * chronicle "…_bearbeitet.chronik", each in the same directory.
+     */
+    private File suggestedNewFile() {
+        String suffix = file.isImported() ? "" : Texts.get("save.editedSuffix");
+        return file.getFile().resolveSibling(baseName() + suffix + ChronicleDocument.CHRONICLE_EXTENSION).toFile();
+    }
+
+    /** File name without extension. */
+    private String baseName() {
+        String name = fileName();
+        int dot = name.lastIndexOf('.');
+        return dot > 0 ? name.substring(0, dot) : name;
+    }
+
+    private String fileName() {
+        return file.getFile().getFileName().toString();
+    }
+}

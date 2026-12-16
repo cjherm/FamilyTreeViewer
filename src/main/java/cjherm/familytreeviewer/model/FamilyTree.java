@@ -112,12 +112,12 @@ public final class FamilyTree {
     }
 
     /** Marks the current state as saved. */
-    void markSaved() {
+    public void markSaved() {
         savedState = history.currentState();
     }
 
     /** Marks the current state as unsaved (e.g. after a recovery). */
-    void markUnsaved() {
+    public void markUnsaved() {
         savedState = Long.MIN_VALUE;
     }
 

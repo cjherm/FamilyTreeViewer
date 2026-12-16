@@ -1,0 +1,113 @@
+package cjherm.familytreeviewer.app;
+
+import cjherm.familytreeviewer.chronicle.Autosave;
+import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.gedcom.GedcomParseException;
+import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.log.Logging;
+import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.AppIcon;
+import cjherm.familytreeviewer.ui.common.Browser;
+import cjherm.familytreeviewer.ui.common.Dialogs;
+import cjherm.familytreeviewer.ui.common.Theme;
+import cjherm.familytreeviewer.ui.main.MainWindow;
+import cjherm.familytreeviewer.ui.main.RecoveryPrompt;
+import cjherm.familytreeviewer.ui.main.StartWindow;
+import cjherm.familytreeviewer.ui.update.UpdateFlow;
+import javafx.application.Application;
+import javafx.application.Platform;
+import javafx.stage.Stage;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
+import java.util.Optional;
+
+public class FamilyTreeViewerApp extends Application {
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+
+    @Override
+    public void start(Stage stage) {
+        Logging.watchUserInterface(Platform::runLater);
+        logScreens();
+        Theme.apply(AppSettings.getTheme());
+        AppIcon.install();
+        Browser.init(getHostServices());
+        AppIcon.apply(stage); // before showing, so the taskbar shows it right away
+        FileAssociation.ensureRegisteredInBackground();
+        // after an update: report how it went, once the first window is shown
+        Platform.runLater(() -> UpdateFlow.showResult(null));
+        // double-click on a .chronik in Explorer: Windows passes the file as an argument
+        List<String> args = getParameters().getRaw();
+        if (!args.isEmpty()) {
+            File file = new File(args.get(0));
+            Log.info("app", "Started with a file (double-click in Explorer): " + Log.path(file.toPath()));
+            if (file.isFile() && openFile(file, null)) {
+                return;
+            }
+        }
+        File lastFile = AppSettings.getLastFile();
+        if (AppSettings.isOpenLastFileOnStartup() && lastFile != null && openFile(lastFile, null)) {
+            return;
+        }
+        Log.info("ui", "Start window shown");
+        new StartWindow(stage, this::openFile).show();
+    }
+
+    @Override
+    public void stop() {
+        Logging.end();
+    }
+
+    /** Screens and their scaling, for layout problems. */
+    private static void logScreens() {
+        StringBuilder screens = new StringBuilder();
+        for (javafx.stage.Screen screen : javafx.stage.Screen.getScreens()) {
+            javafx.geometry.Rectangle2D b = screen.getBounds();
+            screens.append(screens.isEmpty() ? "" : "; ")
+                    .append((int) b.getWidth()).append('x').append((int) b.getHeight())
+                    .append(" at ").append((int) b.getMinX()).append(',').append((int) b.getMinY())
+                    .append(", scale ").append(screen.getOutputScaleX())
+                    .append(screen == javafx.stage.Screen.getPrimary() ? " (primary)" : "");
+        }
+        Log.info("app", "JavaFX " + System.getProperty("javafx.runtime.version") + ", screens: " + screens);
+    }
+
+    /**
+     * Opens a chronicle or imports a GEDCOM file. If there are unsaved changes from an earlier
+     * session (crash), the user is asked first whether to restore them.
+     */
+    private boolean openFile(File gedFile, Stage owner) {
+        ChronicleDocument file;
+        long started = System.nanoTime();
+        Log.info("file", "Opening " + Log.path(gedFile.toPath()) + " (" + gedFile.length() / 1024 + " KB)");
+        try {
+            Optional<Autosave.Recovery> recovery = ChronicleDocument.findRecovery(gedFile.toPath());
+            Autosave.Recovery restore = null;
+            if (recovery.isPresent()) {
+                RecoveryPrompt.Choice choice = RecoveryPrompt.ask(owner, gedFile.toPath(), recovery.get());
+                Log.info("file", "Unsaved changes of an earlier session found; user chose " + choice);
+                switch (choice) {
+                    case RESTORE -> restore = recovery.get();
+                    case DISCARD -> Autosave.discard(recovery.get());
+                    case CANCEL -> {
+                        return false;
+                    }
+                }
+            }
+            file = ChronicleDocument.open(gedFile.toPath(), restore);
+        } catch (IOException | GedcomParseException e) {
+            Dialogs.error(owner, Texts.get("app.openFailed"), gedFile.getName(), e);
+            return false;
+        }
+        AppSettings.setLastFile(gedFile);
+        Log.info("file", "Opened " + gedFile.getName() + " (" + file.getFormat() + "): "
+                + file.getTree().getPersons().size() + " persons, " + file.getTree().getFamilies().size()
+                + " families, " + file.getData().getMediaItems().size() + " media, " + Log.millisSince(started) + " ms");
+        new MainWindow(new Stage(), file, this::openFile).show();
+        return true;
+    }
+}

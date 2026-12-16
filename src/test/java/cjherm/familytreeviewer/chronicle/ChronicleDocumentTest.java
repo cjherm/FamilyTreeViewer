@@ -1,0 +1,189 @@
+package cjherm.familytreeviewer.chronicle;
+
+import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.model.PersonData;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ChronicleDocumentTest {
+
+    @TempDir
+    Path dir;
+
+    @TempDir
+    Path autosaveRoot;
+
+    /** Sample family tree, saved once as a chronicle. */
+    private Path sampleChronicle() throws Exception {
+        Path ged = dir.resolve("familie.ged");
+        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
+        Path chronicle = dir.resolve("familie.chronik");
+        try (ChronicleDocument doc = open(ged, null)) {
+            doc.saveAs(chronicle);
+        }
+        // make the saved file "older", so later changes are certainly newer
+        Files.setLastModifiedTime(chronicle, FileTime.from(Instant.now().minus(1, ChronoUnit.HOURS)));
+        return chronicle;
+    }
+
+    private ChronicleDocument open(Path file, Autosave.Recovery recovery) throws Exception {
+        return ChronicleDocument.open(file, recovery, autosaveRoot);
+    }
+
+    private static void rename(ChronicleDocument doc, String id, String givenName) throws IOException {
+        Person person = doc.getTree().getPerson(id);
+        PersonData d = PersonData.of(person);
+        doc.getTree().updatePerson(person, new PersonData(givenName, d.surname(), d.sex(), d.birthDate(),
+                d.birthPlace(), d.deceased(), d.deathDate(), d.deathPlace(), d.occupation(), d.notes(), false, false));
+        doc.writeWorkingCopy();
+    }
+
+    @Test
+    void editsGoToWorkingDirectoryUntilSaved() throws Exception {
+        Path chronicle = sampleChronicle();
+        byte[] saved = Files.readAllBytes(chronicle);
+        try (ChronicleDocument doc = open(chronicle, null)) {
+            assertTrue(doc.getWorkingDirectory().startsWith(autosaveRoot));
+            assertFalse(doc.isModified());
+
+            rename(doc, "@I3@", "Karl-Heinz");
+
+            assertTrue(doc.isModified());
+            assertTrue(Files.readString(doc.getWorkingDirectory().resolve(ChronicleArchive.XML_ENTRY))
+                    .contains("Karl-Heinz /Müller/"));
+            assertEquals(new String(saved, "ISO-8859-1"), new String(Files.readAllBytes(chronicle), "ISO-8859-1"));
+
+            doc.save();
+            assertFalse(doc.isModified());
+            assertFalse(Files.exists(chronicle.resolveSibling("familie.chronik.saving")));
+        }
+        try (ChronicleDocument reopened = open(chronicle, null)) {
+            assertEquals("Karl-Heinz", reopened.getTree().getPerson("@I3@").getGivenName());
+            assertEquals(11, reopened.getTree().getPersons().size());
+        }
+    }
+
+    @Test
+    void closeRemovesWorkingDirectory() throws Exception {
+        ChronicleDocument doc = open(sampleChronicle(), null);
+        Path workingDir = doc.getWorkingDirectory();
+        doc.close();
+        assertFalse(Files.exists(workingDir));
+    }
+
+    @Test
+    void saveAsWritesNewFileAndKeepsOriginal() throws Exception {
+        Path original = sampleChronicle();
+        Path newFile = dir.resolve("neu.chronik");
+        try (ChronicleDocument doc = open(original, null)) {
+            rename(doc, "@I2@", "Anna Maria");
+            doc.saveAs(newFile);
+            assertEquals(newFile.toAbsolutePath(), doc.getFile());
+
+            // further saves go to the new file
+            rename(doc, "@I3@", "Carl");
+            doc.save();
+        }
+        try (ChronicleDocument reopened = open(newFile, null)) {
+            assertEquals("Anna Maria", reopened.getTree().getPerson("@I2@").getGivenName());
+            assertEquals("Carl", reopened.getTree().getPerson("@I3@").getGivenName());
+        }
+        try (ChronicleDocument reopened = open(original, null)) {
+            assertEquals("Anna", reopened.getTree().getPerson("@I2@").getGivenName());
+        }
+    }
+
+    @Test
+    void unsavedChangesCanBeRecoveredAfterCrash() throws Exception {
+        Path chronicle = sampleChronicle();
+        ChronicleDocument crashed = open(chronicle, null);
+        rename(crashed, "@I3@", "Karl-Heinz");
+        crashed.closeLikeCrash();
+
+        Optional<Autosave.Recovery> recovery = Autosave.find(autosaveRoot, chronicle);
+        assertTrue(recovery.isPresent());
+        assertTrue(recovery.get().changedAt().isAfter(recovery.get().savedAt()));
+
+        try (ChronicleDocument restored = open(chronicle, recovery.get())) {
+            assertEquals("Karl-Heinz", restored.getTree().getPerson("@I3@").getGivenName());
+            assertTrue(restored.isModified(), "restored state counts as unsaved");
+            assertFalse(restored.getTree().canUndo());
+            restored.save();
+        }
+        assertTrue(Autosave.find(autosaveRoot, chronicle).isEmpty(), "cleaned up after saving and closing");
+        try (ChronicleDocument reopened = open(chronicle, null)) {
+            assertEquals("Karl-Heinz", reopened.getTree().getPerson("@I3@").getGivenName());
+        }
+    }
+
+    @Test
+    void discardedRecoveryIsDeleted() throws Exception {
+        Path chronicle = sampleChronicle();
+        ChronicleDocument crashed = open(chronicle, null);
+        rename(crashed, "@I3@", "Karl-Heinz");
+        crashed.closeLikeCrash();
+
+        Autosave.discard(Autosave.find(autosaveRoot, chronicle).orElseThrow());
+        assertTrue(Autosave.find(autosaveRoot, chronicle).isEmpty());
+        try (ChronicleDocument reopened = open(chronicle, null)) {
+            assertEquals("Karl", reopened.getTree().getPerson("@I3@").getGivenName());
+        }
+    }
+
+    @Test
+    void crashWithoutChangesOrOlderThanFileOffersNothing() throws Exception {
+        Path chronicle = sampleChronicle();
+        open(chronicle, null).closeLikeCrash(); // no changes
+        assertTrue(Autosave.find(autosaveRoot, chronicle).isEmpty());
+
+        ChronicleDocument crashed = open(chronicle, null);
+        rename(crashed, "@I3@", "Karl-Heinz");
+        crashed.closeLikeCrash();
+        // the file was saved afterwards (e.g. with another program)
+        Files.setLastModifiedTime(chronicle, FileTime.from(Instant.now().plus(1, ChronoUnit.HOURS)));
+        assertTrue(Autosave.find(autosaveRoot, chronicle).isEmpty());
+        try (var dirs = Files.list(autosaveRoot)) {
+            assertEquals(0, dirs.count(), "stale backups are deleted");
+        }
+    }
+
+    @Test
+    @SuppressWarnings("try") // "first" only keeps the file locked
+    void sameFileCannotBeOpenedTwice() throws Exception {
+        Path chronicle = sampleChronicle();
+        try (ChronicleDocument first = open(chronicle, null)) {
+            IOException e = assertThrows(IOException.class, () -> open(chronicle, null));
+            assertTrue(e.getMessage().contains("bereits"));
+        }
+        open(chronicle, null).close(); // possible again after closing
+    }
+
+    @Test
+    void importedGedcomIsAutosavedToo() throws Exception {
+        Path ged = dir.resolve("import.ged");
+        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
+        Files.setLastModifiedTime(ged, FileTime.from(Instant.now().minus(1, ChronoUnit.HOURS)));
+        ChronicleDocument crashed = open(ged, null);
+        rename(crashed, "@I3@", "Karl-Heinz");
+        crashed.closeLikeCrash();
+
+        Autosave.Recovery recovery = Autosave.find(autosaveRoot, ged).orElseThrow();
+        try (ChronicleDocument restored = open(ged, recovery)) {
+            assertTrue(restored.isImported());
+            assertEquals("Karl-Heinz", restored.getTree().getPerson("@I3@").getGivenName());
+        }
+    }
+}

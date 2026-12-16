@@ -1,9 +1,9 @@
 package cjherm.familytreeviewer.update;
 
-import cjherm.familytreeviewer.log.Log;
-import cjherm.familytreeviewer.AppVersion;
-import cjherm.familytreeviewer.Http;
+import cjherm.familytreeviewer.app.AppVersion;
 import cjherm.familytreeviewer.chronicle.ChronicleArchive;
+import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.net.Http;
 import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.IOException;

@@ -41,6 +41,10 @@ released version as its release notes, which the program shows when it offers th
   - ChronikImage is now MediaItem and ImageTag is now MediaTag, because they stand for images, audio and video; ImageActions is now MediaActions.
   - GermanShortcut is now Shortcuts.
   - Comments with German UI wording or Texts.get calls rewritten in plain English.
+- Sorted the classes into packages by feature.
+  - New packages app, net and map; ChronicleDocument, Autosave and GedcomExport moved to chronicle.
+  - The ui package is split into common, format, main, person, tree, media, calendar, map, export, settings and update.
+  - The settings node and the resources are found by a fixed path, so moving classes never loses the user's settings.
 
 ## 0.1.1 – 2026-12-16
 

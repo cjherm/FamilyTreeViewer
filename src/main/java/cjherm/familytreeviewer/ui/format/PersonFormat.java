@@ -1,0 +1,143 @@
+package cjherm.familytreeviewer.ui.format;
+
+import cjherm.familytreeviewer.model.Age;
+import cjherm.familytreeviewer.model.Anniversary;
+import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.model.Sex;
+import cjherm.familytreeviewer.texts.Texts;
+
+import java.util.Locale;
+
+/** Uniform text representation of persons in the UI. */
+public final class PersonFormat {
+
+    private PersonFormat() {
+    }
+
+    /**
+     * Age as text: living e.g. "76 Jahre", "74–75 Jahre", "ca. 75 Jahre", "mindestens 75 Jahre";
+     * deceased "Wurde 75 Jahre alt" (or "wurde …" in the middle of a sentence).
+     */
+    public static String age(Age age, boolean sentenceStart) {
+        String years = switch (age.kind()) {
+            case EXACT -> years(age.min());
+            case RANGE -> Texts.get("age.range", age.min(), age.max());
+            case APPROX -> Texts.get("age.approx", years(age.estimate()));
+            case AT_LEAST -> Texts.get("age.atLeast", years(age.min()));
+            case AT_MOST -> Texts.get("age.atMost", years(age.max()));
+        };
+        if (!age.deceased()) {
+            return age.kind() == Age.Kind.EXACT && age.min() == 0 ? Texts.get("age.underOne") : years;
+        }
+        String text = age.kind() == Age.Kind.EXACT && age.min() == 0
+                ? Texts.get("age.diedFirstYear")
+                : Texts.get("age.deceased", years);
+        return sentenceStart ? Character.toUpperCase(text.charAt(0)) + text.substring(1) : text;
+    }
+
+    /**
+     * "Hat heute Geburtstag!", "Hat morgen Geburtstag!" or "Hat in 5 Tagen Geburtstag!";
+     * for deceased persons "Would have had a birthday today" or "… tomorrow".
+     */
+    public static String birthday(int daysUntil, boolean deceased) {
+        if (deceased) {
+            return Texts.get(daysUntil == 0 ? "birthday.deceasedToday" : "birthday.deceasedTomorrow");
+        }
+        return switch (daysUntil) {
+            case 0 -> Texts.get("birthday.today");
+            case 1 -> Texts.get("birthday.tomorrow");
+            default -> Texts.get("birthday.inDays", daysUntil);
+        };
+    }
+
+    /** Given name and initial of the surname, e.g. "Peter M.". */
+    static String shortName(Person person) {
+        String given = person.getGivenName().trim();
+        String surname = person.getSurname().trim();
+        if (surname.isEmpty()) {
+            return given.isEmpty() ? person.getFullName() : given;
+        }
+        if (given.isEmpty()) {
+            return surname;
+        }
+        return given + " " + surname.charAt(0) + ".";
+    }
+
+    /** Calendar entry, e.g. "Peter M. (turns 23)", "† Heinrich M. (…)", "Peter M. (name day)" (wording from the texts). */
+    public static String anniversary(Anniversary a) {
+        String name = shortName(a.person());
+        return switch (a.type()) {
+            case BIRTH -> Texts.get("anniversary.birth", name, a.count());
+            case DEATH -> Texts.get("anniversary.death", name, a.count());
+            case NAME_DAY -> Texts.get("anniversary.nameDay", name);
+        };
+    }
+
+    private static String years(int n) {
+        return Texts.count("age.years", n);
+    }
+
+    /** E.g. "1920–1995", "* 1948", "† 2019" or empty. */
+    public static String lifespan(Person person) {
+        String birth = person.getBirthYear();
+        String death = person.getDeathYear();
+        if (birth != null && death != null) {
+            return birth + "–" + death;
+        }
+        if (birth != null) {
+            return person.isDeceased() ? birth + "–?" : "* " + birth;
+        }
+        if (death != null) {
+            return "† " + death;
+        }
+        return "";
+    }
+
+    /** E.g. "Heinrich Müller (1920–1995)". */
+    public static String nameWithLifespan(Person person) {
+        String span = lifespan(person);
+        return span.isEmpty() ? person.getFullName() : person.getFullName() + " (" + span + ")";
+    }
+
+    /** E.g. "Müller, Heinrich (1920–1995)", for sorted lists. */
+    public static String listEntry(Person person) {
+        String name;
+        if (person.getSurname().isEmpty()) {
+            name = person.getFullName();
+        } else if (person.getGivenName().isEmpty()) {
+            name = person.getSurname();
+        } else {
+            name = person.getSurname() + ", " + person.getGivenName();
+        }
+        if (person.getBirthSurname() != null) {
+            name = Texts.get("person.withBirthName", name, person.getBirthSurname());
+        }
+        String span = lifespan(person);
+        return span.isEmpty() ? name : name + " (" + span + ")";
+    }
+
+    public static String sex(Sex sex) {
+        return switch (sex) {
+            case MALE -> Texts.get("sex.male");
+            case FEMALE -> Texts.get("sex.female");
+            case UNKNOWN -> Texts.get("sex.unknown");
+        };
+    }
+
+    /** Name of the person with this identifier; also for identifiers without a person (e.g. deleted). */
+    public static String name(FamilyTree tree, String personId) {
+        Person person = tree.getPerson(personId);
+        return person != null ? person.getFullName() : Texts.get("person.unknown", personId);
+    }
+
+    /** Search in person lists: name or list entry contains the search text (ignoring case). */
+    public static boolean matches(Person person, String query) {
+        String q = query.trim().toLowerCase(Locale.ROOT);
+        return q.isEmpty()
+                || listEntry(person).toLowerCase(Locale.ROOT).contains(q)
+                || person.getFullName().toLowerCase(Locale.ROOT).contains(q)
+                || (person.getBirthSurname() != null
+                        && (person.getGivenName() + " " + person.getBirthSurname()).toLowerCase(Locale.ROOT).contains(q));
+    }
+}

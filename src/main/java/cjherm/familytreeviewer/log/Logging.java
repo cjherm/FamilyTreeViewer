@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.log;
 
-import cjherm.familytreeviewer.AppSettings;
-import cjherm.familytreeviewer.AppVersion;
+import cjherm.familytreeviewer.app.AppSettings;
+import cjherm.familytreeviewer.app.AppVersion;
 
 import java.lang.management.ManagementFactory;
 import java.nio.file.Path;

@@ -116,7 +116,7 @@ public final class ChronicleData {
     }
 
     /** Sets the content to the state of {@code other}. */
-    void restoreFrom(ChronicleData other) {
+    public void restoreFrom(ChronicleData other) {
         media.clear();
         media.addAll(other.media);
         portraits.clear();

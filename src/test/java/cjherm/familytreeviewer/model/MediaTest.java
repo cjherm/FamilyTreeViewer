@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.model;
 
 import cjherm.familytreeviewer.chronicle.ChronicleArchive;
+import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.chronicle.ChronicleXml;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

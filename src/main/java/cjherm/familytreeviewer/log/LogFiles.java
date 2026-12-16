@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.log;
 
-import cjherm.familytreeviewer.AppSettings;
+import cjherm.familytreeviewer.app.AppSettings;
 
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
