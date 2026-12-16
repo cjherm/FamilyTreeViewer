@@ -27,10 +27,11 @@ class TextsTest {
     /** Literals with a dot that are file names, not keys. */
     private static final Pattern FILE_NAME = Pattern.compile(".*\\.(xml|ged|properties|lock|tmp|css|png|txt|ico|exe)");
 
-    private static final Map<String, String> GERMAN = Texts.load(Texts.DEFAULT_FILE);
+    private static final Map<String, String> DEFAULTS = Texts.load(Texts.DEFAULT_FILE);
 
     @Test
     void replacesPlaceholdersAndLineBreaks() {
+        // the tests run in German (system property in build.gradle.kts)
         assertEquals("„Karl“ bearbeiten", Texts.get("undo.editPerson", "Karl"));
         assertEquals("Die Datei existiert bereits:\nx.ged", Texts.get("error.exists", "x.ged"));
     }
@@ -48,38 +49,46 @@ class TextsTest {
     }
 
     @Test
-    void germanFileDescribesItself() {
-        assertEquals("Deutsch", Texts.attribute(Texts.DEFAULT_FILE, "name"));
-        assertEquals("de", Texts.attribute(Texts.DEFAULT_FILE, "language"));
+    void defaultIsEnglish() {
+        assertEquals("English", Texts.attribute(Texts.DEFAULT_FILE, "name"));
+        assertEquals("en", Texts.attribute(Texts.DEFAULT_FILE, "language"));
+        assertEquals("Cancel", DEFAULTS.get("common.cancel"));
     }
 
     @Test
-    void germanIsListedFirstWithItsLocale() {
-        Texts.Language german = Texts.languages().get(0);
-        assertEquals(Texts.DEFAULT_FILE, german.file());
+    void defaultIsListedFirstAndGermanIsAvailable() {
+        List<Texts.Language> languages = Texts.languages();
+        assertEquals(Texts.DEFAULT_FILE, languages.get(0).file());
+        assertEquals(Locale.UK, languages.get(0).locale());
+        Texts.Language german = languages.stream().filter(l -> l.file().equals("german.xml")).findFirst().orElseThrow();
         assertEquals("Deutsch", german.name());
         assertEquals(Locale.GERMANY, german.locale());
     }
 
     @Test
-    void unknownLanguageFallsBackToGerman() {
-        Texts.use("klingon.xml");
-        assertEquals(Texts.DEFAULT_FILE, Texts.language().file());
-        assertEquals("Abbrechen", Texts.get("common.cancel"));
+    void unknownLanguageFallsBackToDefault() {
+        Texts.Language before = Texts.language();
+        try {
+            Texts.use("klingon.xml");
+            assertEquals(Texts.DEFAULT_FILE, Texts.language().file());
+            assertEquals("Cancel", Texts.get("common.cancel"));
+        } finally {
+            Texts.use(before.file());
+        }
     }
 
     @Test
     void everyListedLanguageHasAllTexts() {
         for (Texts.Language language : Texts.languages()) {
             Map<String, String> texts = Texts.load(language.file());
-            List<String> missing = GERMAN.keySet().stream().filter(k -> !texts.containsKey(k)).toList();
+            List<String> missing = DEFAULTS.keySet().stream().filter(k -> !texts.containsKey(k)).toList();
             assertTrue(missing.isEmpty(), language.file() + " lacks " + missing);
         }
     }
 
     @Test
     void textsHaveNoSurroundingWhitespace() {
-        GERMAN.forEach((key, text) -> {
+        DEFAULTS.forEach((key, text) -> {
             assertFalse(text.isBlank(), key);
             assertEquals(text.strip(), text, key);
         });
@@ -89,15 +98,15 @@ class TextsTest {
     void everyKeyInTheCodeExists() throws IOException {
         List<String> missing = new ArrayList<>();
         Set<String> namespaces = new HashSet<>();
-        GERMAN.keySet().forEach(k -> namespaces.add(k.substring(0, k.indexOf('.'))));
+        DEFAULTS.keySet().forEach(k -> namespaces.add(k.substring(0, k.indexOf('.'))));
         for (String literal : keyLiterals()) {
             String namespace = literal.contains(".") ? literal.substring(0, literal.indexOf('.')) : literal;
             if (!literal.contains(".") || !namespaces.contains(namespace) || FILE_NAME.matcher(literal).matches()) {
                 continue;
             }
             boolean known = literal.endsWith(".")
-                    ? GERMAN.keySet().stream().anyMatch(k -> k.startsWith(literal))
-                    : GERMAN.containsKey(literal) || GERMAN.containsKey(literal + ".one");
+                    ? DEFAULTS.keySet().stream().anyMatch(k -> k.startsWith(literal))
+                    : DEFAULTS.containsKey(literal) || DEFAULTS.containsKey(literal + ".one");
             if (!known) {
                 missing.add(literal);
             }
@@ -109,7 +118,7 @@ class TextsTest {
     void everyTextIsUsed() throws IOException {
         Set<String> literals = keyLiterals();
         List<String> unused = new ArrayList<>();
-        for (String key : GERMAN.keySet()) {
+        for (String key : DEFAULTS.keySet()) {
             String base = key.replaceFirst("\\.(one|other)$", "");
             boolean used = literals.contains(key) || literals.contains(base)
                     || literals.stream().anyMatch(l -> l.endsWith(".") && key.startsWith(l));
@@ -122,9 +131,9 @@ class TextsTest {
 
     @Test
     void countsHaveBothForms() {
-        for (String key : GERMAN.keySet()) {
+        for (String key : DEFAULTS.keySet()) {
             if (key.endsWith(".one")) {
-                assertTrue(GERMAN.containsKey(key.replaceFirst("\\.one$", ".other")), key);
+                assertTrue(DEFAULTS.containsKey(key.replaceFirst("\\.one$", ".other")), key);
             }
         }
     }

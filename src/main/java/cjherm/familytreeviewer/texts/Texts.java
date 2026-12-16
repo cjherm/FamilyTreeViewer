@@ -19,17 +19,17 @@ import java.util.Map;
 
 /**
  * All user-visible texts of the application, loaded from an XML file in this package
- * (e.g. {@code german.xml}):
+ * (e.g. {@code default.xml}):
  *
  * <pre>{@code
- * <texts language="de" name="Deutsch" locale="de-DE">
- *   <text key="common.cancel">Abbrechen</text>
- *   <text key="anniversary.birth">{0} ({1}ter)</text>
+ * <texts language="en" name="English" locale="en-GB">
+ *   <text key="common.cancel">Cancel</text>
+ *   <text key="anniversary.birth">{0} (turns {1})</text>
  * </texts>
  * }</pre>
  * Placeholders {@code {0}}, {@code {1}}, … are replaced by the arguments of
  * {@link #get(String, Object...)}; {@code \n} in a text is a line break. Texts missing in the
- * chosen language fall back to German; unknown keys show the key itself, so a gap is visible
+ * chosen language fall back to English ({@code default.xml}); unknown keys show the key itself, so a gap is visible
  * but never crashes the program.
  * <p>
  * Available languages are listed in {@code languages.txt} (one file name per line); adding a
@@ -37,8 +37,11 @@ import java.util.Map;
  */
 public final class Texts {
 
-    /** File of the default language; every key must exist in it. */
-    public static final String DEFAULT_FILE = "german.xml";
+    /** File of the default language (English) and fallback for missing texts; every key must exist in it. */
+    public static final String DEFAULT_FILE = "default.xml";
+
+    /** System property with a language file used until {@link #use} is called (set by the tests). */
+    private static final String LANGUAGE_PROPERTY = "familytreeviewer.language";
 
     /** Index of the available language files. */
     private static final String LANGUAGES_FILE = "languages.txt";
@@ -60,7 +63,7 @@ public final class Texts {
 
     /**
      * Switches to the language in {@code file} (a file in this package); call before building the UI.
-     * An unknown or unreadable file keeps German.
+     * An unknown or unreadable file uses the default language.
      */
     public static synchronized void use(String file) {
         Language chosen = languages().stream().filter(l -> l.file().equals(file)).findFirst()
@@ -76,9 +79,7 @@ public final class Texts {
 
     /** The language in use. */
     public static synchronized Language language() {
-        if (language == null) {
-            language = defaultLanguage();
-        }
+        current();
         return language;
     }
 
@@ -87,7 +88,7 @@ public final class Texts {
         return language().locale();
     }
 
-    /** All languages listed in {@code languages.txt} whose file exists, German first. */
+    /** All languages listed in {@code languages.txt} whose file exists, the default language first. */
     public static List<Language> languages() {
         List<Language> result = new ArrayList<>();
         result.add(defaultLanguage());
@@ -118,7 +119,7 @@ public final class Texts {
         String name = attribute(file, "name");
         String locale = attribute(file, "locale");
         return new Language(file, name.isEmpty() ? file : name,
-                locale.isEmpty() ? Locale.GERMANY : Locale.forLanguageTag(locale));
+                locale.isEmpty() ? Locale.UK : Locale.forLanguageTag(locale));
     }
 
     /** The text for {@code key} with the placeholders replaced by {@code args}. */
@@ -179,7 +180,7 @@ public final class Texts {
 
     private static synchronized Map<String, String> current() {
         if (texts == null) {
-            texts = defaults();
+            use(System.getProperty(LANGUAGE_PROPERTY, DEFAULT_FILE));
         }
         return texts;
     }

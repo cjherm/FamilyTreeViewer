@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  All user-visible texts of FamilyTreeViewer in German (the default language).
+  All user-visible texts of FamilyTreeViewer in German (the language preselected at the first start).
   {0}, {1}, ... are placeholders; \n is a line break. Keys ending in .one/.other are the
   singular and plural form of a count ({0} is the number).
   A new language is a copy of this file with translated texts and its own root attributes.

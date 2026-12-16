@@ -1,0 +1,590 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  All user-visible texts of FamilyTreeViewer in English. This file is the fallback: a text missing
+  in the chosen language is taken from here, so it must always contain every key.
+  {0}, {1}, ... are placeholders; \n is a line break. Keys ending in .one/.other are the
+  singular and plural form of a count ({0} is the number).
+  A new language is a copy of this file with translated texts and its own root attributes.
+-->
+<texts language="en" name="English" locale="en-GB">
+
+    <!-- Start -->
+    <text key="app.openFailed">Could not open the file</text>
+
+    <!-- Windows file type -->
+    <text key="fileAssociation.onlyExe">Only possible in the built FamilyTreeViewer.exe.</text>
+    <text key="fileAssociation.typeName">FamilyTreeViewer chronicle</text>
+    <text key="fileAssociation.rejected">Windows rejected the change (reg import, code {0}).</text>
+    <text key="fileAssociation.timeout">Timeout while running {0}</text>
+
+    <!-- Chronik file format -->
+    <text key="chronik.invalidEntry">Invalid entry in the chronicle: {0}</text>
+    <text key="chronik.invalidXml">chronik.xml is invalid: {0}</text>
+    <text key="chronik.noRoot">Root element &lt;chronik&gt; is missing.</text>
+    <text key="chronik.writeFailed">Could not write chronik.xml: {0}</text>
+    <text key="chronik.lineWithoutTag">Family tree line without a tag.</text>
+    <text key="chronik.noVersion">Format version is missing.</text>
+    <text key="chronik.newerVersion">The chronicle was created with a newer version of the program (format version {0}).</text>
+
+    <!-- GEDCOM import -->
+    <text key="gedcom.invalidLine">Invalid line {0}: {1}</text>
+    <text key="gedcom.lineWithoutRecord">Line {0} does not belong to any record: {1}</text>
+    <text key="gedcom.noHeader">Not a GEDCOM file: header line "0 HEAD" is missing.</text>
+
+    <!-- Autosave -->
+    <text key="autosave.alreadyOpen">"{0}" is already open in another FamilyTreeViewer window.</text>
+    <text key="autosave.lockFailed">Could not lock the working directory: {0}</text>
+    <text key="autosave.recoveryOpen">The recovery is already open in another window.</text>
+
+    <!-- Opening and saving -->
+    <text key="document.noTree">Not a valid chronicle: the family tree is missing.</text>
+    <text key="document.unsupportedImage">Unsupported image format: {0}</text>
+    <text key="document.unsupportedMedia">Unsupported media format: {0}</text>
+
+    <!-- Undo steps -->
+    <text key="undo.editPerson">Edit "{0}"</text>
+    <text key="undo.removeNameDays">Remove name days</text>
+    <text key="undo.coordinatesOne">Coordinates for "{0}"</text>
+    <text key="undo.coordinatesMany">Coordinates for {0} places</text>
+    <text key="undo.setPortrait">Set portrait of "{0}"</text>
+    <text key="undo.removePortrait">Remove portrait of "{0}"</text>
+    <text key="undo.addMedia.one">Add media file</text>
+    <text key="undo.addMedia.other">Add {0} media files</text>
+    <text key="undo.tagOnImage">Tag "{0}" on image</text>
+    <text key="undo.linkWithImage">Link "{0}" with image</text>
+    <text key="undo.moveTag">Move tag of "{0}"</text>
+    <text key="undo.changeTag">Change tag to "{0}"</text>
+    <text key="undo.removeTag">Remove tag "{0}"</text>
+    <text key="undo.imageTitle">Change image title</text>
+    <text key="undo.linkWithMedia">Link "{0}" with {1}</text>
+    <text key="undo.removeLink">Remove link "{0}"</text>
+    <text key="undo.mediaTitle">Change title</text>
+
+    <!-- GEDCOM export (file contents) -->
+    <text key="export.mediaFolder">{0}_Media</text>
+    <text key="export.unknownSubmitter">Unknown</text>
+    <text key="export.mediumName">Medium</text>
+
+    <!-- Name days -->
+    <text key="nameDays.listMissing">Name day list is missing: {0}</text>
+    <text key="nameDays.polish">Polish</text>
+    <text key="nameDays.polishSource">Wikipedia, "Name days in Poland" (CC BY-SA 4.0), cleaned up</text>
+
+    <!-- Persons -->
+    <text key="person.noName">(no name)</text>
+    <text key="person.withBirthName">{0} née {1}</text>
+    <text key="person.unknown">Unknown person ({0})</text>
+    <text key="sex.male">male</text>
+    <text key="sex.female">female</text>
+    <text key="sex.unknown">unknown</text>
+
+    <!-- Common -->
+    <text key="common.cancel">Cancel</text>
+    <text key="common.interrupted">Interrupted</text>
+    <text key="common.apply">Apply</text>
+    <text key="common.ok">OK</text>
+    <text key="common.label">{0}:</text>
+    <text key="common.close">Close</text>
+    <text key="common.remove">Remove</text>
+
+    <!-- Error messages -->
+    <text key="error.notFound">The file or folder was not found:\n{0}</text>
+    <text key="error.accessDenied">Access denied. The file may be read-only or open in another program:\n{0}</text>
+    <text key="error.exists">The file already exists:\n{0}</text>
+    <text key="error.unknown">Unknown error</text>
+    <text key="error.fileSystem">{0}:\n{1}</text>
+    <text key="error.unknownType">Unknown error ({0})</text>
+
+    <!-- Keyboard shortcuts -->
+    <text key="shortcut.ctrl">Ctrl+{0}</text>
+    <text key="shortcut.ctrlShift">Ctrl+Shift+{0}</text>
+
+    <!-- Media in the person view -->
+    <text key="media.none">No media linked. Images, audio and videos can be added via "Edit".</text>
+    <text key="media.playTooltip">{0}: {1}\nClick to play and to link persons</text>
+    <text key="media.imageTooltip">{0}\nClick to view and tag\nRight-click: use as portrait</text>
+    <text key="portrait.use">Use as portrait …</text>
+    <text key="media.addFailed">Could not add the file</text>
+
+    <!-- Media types -->
+    <text key="mediaType.audio">Audio</text>
+    <text key="mediaType.video">Video</text>
+    <text key="mediaType.image">Image</text>
+    <text key="media.untitled">untitled</text>
+
+    <!-- Name day input -->
+    <text key="nameDay.prompt">DD.MM.</text>
+    <text key="nameDay.tooltip">Day and month, e.g. 29.06.\nDouble-click opens a calendar.</text>
+    <text key="nameDay.fromList">From list …</text>
+    <text key="nameDay.fromListTooltip">Choose from the name day calendar ({0})</text>
+    <text key="nameDay.long">{0} {1}</text>
+
+    <!-- Person search -->
+    <text key="search.prompt">Search person…</text>
+    <text key="search.nothingFound">No person found.</text>
+
+    <!-- Places -->
+    <text key="place.city">Place</text>
+    <text key="place.country">Country</text>
+    <text key="place.coordinates">Coordinates: {0}, {1}</text>
+    <text key="place.showOnMapTooltip">Show on the map</text>
+    <text key="place.showOnMap">Show on map</text>
+    <text key="place.openInBrowser">Open in browser ({0})</text>
+    <text key="place.copy">Copy place</text>
+    <text key="place.inPrefix">in</text>
+    <text key="place.dateInPrefix">{0} in</text>
+    <text key="place.in">in {0}</text>
+    <text key="place.dateIn">{0} in {1}</text>
+
+    <!-- Tags on images -->
+    <text key="tag.tooltip">{0}\nDrag to move, click for more options</text>
+
+    <!-- Colour schemes -->
+    <text key="theme.light">Light</text>
+    <text key="theme.dark">Dark</text>
+
+    <!-- Dates (display and input) -->
+    <text key="date.months">January,February,March,April,May,June,July,August,September,October,November,December</text>
+    <text key="date.exact">{0}.{1}.{2}</text>
+    <text key="date.monthYear">{0} {1}</text>
+    <text key="date.between">between {0} and {1}</text>
+    <text key="date.fromTo">from {0} to {1}</text>
+    <text key="date.qualifier.ABT">about {0}</text>
+    <text key="date.qualifier.CAL">calculated {0}</text>
+    <text key="date.qualifier.EST">estimated {0}</text>
+    <text key="date.qualifier.BEF">before {0}</text>
+    <text key="date.qualifier.AFT">after {0}</text>
+    <text key="date.qualifier.FROM">from {0}</text>
+    <text key="date.qualifier.TO">until {0}</text>
+    <text key="date.input.between">between</text>
+    <text key="date.input.and">and</text>
+    <text key="date.input.from">from</text>
+    <text key="date.input.to">to</text>
+    <text key="date.input.ABT">about,abt.,abt,ca.,ca,circa</text>
+    <text key="date.input.CAL">calculated,cal.,cal</text>
+    <text key="date.input.EST">estimated,est.,est</text>
+    <text key="date.input.BEF">before,bef.,bef</text>
+    <text key="date.input.AFT">after,aft.,aft</text>
+    <text key="date.input.FROM">from,since</text>
+    <text key="date.input.TO">until,till,to</text>
+
+    <!-- Age and birthdays -->
+    <text key="age.range">{0}–{1} years</text>
+    <text key="age.approx">about {0}</text>
+    <text key="age.atLeast">at least {0}</text>
+    <text key="age.atMost">at most {0}</text>
+    <text key="age.underOne">under 1 year</text>
+    <text key="age.diedFirstYear">died in the first year of life</text>
+    <text key="age.deceased">died at the age of {0}</text>
+    <text key="age.years.one">{0} year</text>
+    <text key="age.years.other">{0} years</text>
+    <text key="birthday.deceasedToday">Would have had a birthday today</text>
+    <text key="birthday.deceasedTomorrow">Would have had a birthday tomorrow</text>
+    <text key="birthday.today">Birthday today!</text>
+    <text key="birthday.tomorrow">Birthday tomorrow!</text>
+    <text key="birthday.inDays">Birthday in {0} days!</text>
+    <text key="anniversary.birth">{0} (turns {1})</text>
+    <text key="anniversary.death">† {0} ({1} years since death)</text>
+    <text key="anniversary.nameDay">{0} (name day)</text>
+
+    <!-- Name day list -->
+    <text key="nameDayList.title">Choose name day from list</text>
+    <text key="nameDayList.header">Name day calendar: {0}\nMany names have several name days: please choose the right one.</text>
+    <text key="nameDayList.searchPrompt">Search name, e.g. Józef or jozef</text>
+    <text key="nameDayList.source">Source: {0}.</text>
+
+    <!-- Person list -->
+    <text key="personList.count">{0}, {1}</text>
+
+    <!-- Counts -->
+    <text key="count.persons.one">{0} person</text>
+    <text key="count.persons.other">{0} persons</text>
+    <text key="count.families.one">{0} family</text>
+    <text key="count.families.other">{0} families</text>
+    <text key="count.children.one">{0} child</text>
+    <text key="count.children.other">{0} children</text>
+    <text key="count.mediaFiles.one">{0} media file</text>
+    <text key="count.mediaFiles.other">{0} media files</text>
+    <text key="count.entries.one">{0} entry</text>
+    <text key="count.entries.other">{0} entries</text>
+
+    <!-- Person selection (calendar) -->
+    <text key="personSelection.title">Choose persons</text>
+    <text key="personSelection.header">Which persons should appear in the calendar?</text>
+    <text key="personSelection.searchPrompt">Search …</text>
+    <text key="personSelection.all">All</text>
+    <text key="personSelection.none">None</text>
+
+    <!-- Portrait crop -->
+    <text key="portraitCrop.title">Crop portrait</text>
+    <text key="portraitCrop.header">Portrait of "{0}"</text>
+    <text key="portraitCrop.preview">Preview</text>
+    <text key="portraitCrop.size">Size of the crop:</text>
+    <text key="portraitCrop.hint">Move the crop with the mouse or click into the image. The mouse wheel also changes the size.</text>
+
+    <!-- Portrait choice -->
+    <text key="portraitSource.title">Choose portrait</text>
+    <text key="portraitSource.header">Choose portrait for "{0}"</text>
+    <text key="portraitSource.noImages">The chronicle does not contain any images yet.</text>
+    <text key="portraitSource.ownImages">Images of "{0}"</text>
+    <text key="portraitSource.otherImages">Other images of the chronicle</text>
+    <text key="portraitSource.hint">Click an image; then choose the crop.</text>
+    <text key="portraitSource.fromDisk">New photo from disk …</text>
+    <text key="portraitSource.none">No portrait</text>
+
+    <!-- Recovery after a crash -->
+    <text key="recovery.timeFormat">dd.MM.yyyy, HH:mm</text>
+    <text key="recovery.text">"{0}" was not saved last time.\nLast change: {1}</text>
+    <text key="recovery.restore">Restore</text>
+    <text key="recovery.discard">Discard</text>
+    <text key="recovery.title">Unsaved changes</text>
+    <text key="recovery.header">Restore unsaved changes?</text>
+
+    <!-- Start window -->
+    <text key="start.autoOpen">Open the last chronicle automatically</text>
+    <text key="start.continue">Continue</text>
+    <text key="start.open">Open</text>
+    <text key="start.new">New</text>
+    <text key="start.exit">Exit</text>
+    <text key="start.autoOpenTooltip">The main menu is skipped at the next start.\nTo show it again: Chronicle → Settings …</text>
+
+    <!-- File dialogs -->
+    <text key="fileChooser.chronikAndGedcom">Chronicle and GEDCOM (*.chronik, *.ged)</text>
+    <text key="fileChooser.chronik">Chronicle (*.chronik)</text>
+    <text key="fileChooser.gedcom">GEDCOM file (*.ged)</text>
+    <text key="fileChooser.allFiles">All files</text>
+    <text key="fileChooser.openTitle">Open chronicle or GEDCOM file</text>
+    <text key="fileChooser.addMediaTitle">Add media</text>
+    <text key="fileChooser.allMedia">All media</text>
+    <text key="fileChooser.images">Images</text>
+    <text key="fileChooser.saveAsTitle">Save as</text>
+
+    <!-- Conflicts -->
+    <text key="conflict.flag.children">Has no children</text>
+    <text key="conflict.flag.siblings">Has no siblings</text>
+    <text key="conflict.entries.children">children</text>
+    <text key="conflict.entries.siblings">siblings</text>
+    <text key="conflict.situation.children">The chronicle lists {1} for {0}:</text>
+    <text key="conflict.situation.siblings">According to the chronicle, the parents of {0} have more children:</text>
+    <text key="conflict.flagRight.children">The children are removed from the families of {0}, and therefore also from the respective partner.</text>
+    <text key="conflict.flagRight.siblings">The siblings are removed from the parents' family and no longer have these parents.</text>
+    <text key="conflict.flagRightButton">"{0}" is right</text>
+    <text key="conflict.entriesRightButton">The {0} are right</text>
+    <text key="conflict.keepBoth">Keep both</text>
+    <text key="conflict.text">{0}\n{1}\n\nWhat is right?\n\n"{2}" is right:\n    {3}\n\nThe {4} are right:\n    "{2}" is not set.\n\nKeep both:\n    Both entries are marked red as "conflict" and can be resolved later.</text>
+    <text key="conflict.title">Conflict</text>
+    <text key="conflict.header">"{0}" contradicts the chronicle</text>
+
+    <!-- Saving -->
+    <text key="save.failed">Saving failed</text>
+    <text key="save.failedText">Could not save the file {0}.</text>
+    <text key="save.askImported">The GEDCOM file has not been saved as a chronicle yet. Save it as a chronicle now?</text>
+    <text key="save.askUnsaved">There are unsaved changes. Save them?</text>
+    <text key="save.asChronik">Save as chronicle …</text>
+    <text key="save.save">Save</text>
+    <text key="save.dontSave">Don't save</text>
+    <text key="save.overwrite">Overwrite</text>
+    <text key="save.asNewFile">Save as new file …</text>
+    <text key="save.overwriteTitle">Overwrite file?</text>
+    <text key="save.overwriteHeader">Overwrite {0}?</text>
+    <text key="save.overwriteText">Overwrite the file with the changes?\n{0}</text>
+    <text key="save.editedSuffix">_edited</text>
+
+    <!-- GEDCOM export -->
+    <text key="export.title">Export as GEDCOM</text>
+    <text key="export.header">Export the family tree as a GEDCOM file</text>
+    <text key="export.button">Export …</text>
+    <text key="export.info">The GEDCOM file (version 5.5.1) can be opened in almost all genealogy programs. It contains only the family tree.\n\nNot included are tagged spots on images, portrait crops, name days and the "No siblings" flag.</text>
+    <text key="export.withMedia">Also export images, audio and videos</text>
+    <text key="export.noMedia">This chronicle does not contain any media.</text>
+    <text key="export.mediaHint">The {0} are copied into a folder "{1}" next to the GEDCOM file and linked with the persons.</text>
+    <text key="export.failed">Export failed</text>
+    <text key="export.failedText">Could not write the file {0}.</text>
+    <text key="export.done">{0}\n\n{1}.</text>
+    <text key="export.doneWithMedia">{0}\n\n{1}, {2} in the folder "{3}".</text>
+    <text key="export.openFolder">Open folder</text>
+    <text key="export.doneTitle">Export finished</text>
+    <text key="export.doneHeader">Exported as GEDCOM</text>
+
+    <!-- Calendar -->
+    <text key="calendar.weekdays">Mon,Tue,Wed,Thu,Fri,Sat,Sun</text>
+    <text key="calendar.birthdays">Birthdays</text>
+    <text key="calendar.deathDays">Death days</text>
+    <text key="calendar.deceased">Deceased</text>
+    <text key="calendar.nameDays">Name days</text>
+    <text key="calendar.previous">Previous month (Page Up)</text>
+    <text key="calendar.next">Next month (Page Down)</text>
+    <text key="calendar.today">Today</text>
+    <text key="calendar.choosePersons">Choose persons …</text>
+    <text key="calendar.allPersons">All persons</text>
+    <text key="calendar.somePersons">{0} of {1} persons</text>
+    <text key="calendar.noEntries">no entries</text>
+    <text key="calendar.bornOn">Born on {0}</text>
+    <text key="calendar.diedOn">Died on {0}</text>
+    <text key="calendar.nameDayOn">Name day on {0}</text>
+    <text key="calendar.entryTooltip">{0}\n{1}\nClick to show the person</text>
+
+    <!-- All media -->
+    <text key="gallery.all">All</text>
+    <text key="gallery.show">Show:</text>
+    <text key="gallery.empty">No media in this chronicle yet.</text>
+    <text key="gallery.emptyType">No media of this kind in the chronicle.</text>
+    <text key="gallery.noneTagged">no person tagged</text>
+    <text key="gallery.noneLinked">no person linked</text>
+    <text key="gallery.clickToTag">Click to tag persons</text>
+    <text key="gallery.clickToLink">Click to link persons</text>
+    <text key="media.add">Add media …</text>
+
+    <!-- Map -->
+    <text key="map.httpError">HTTP {0} for {1}</text>
+    <text key="map.attribution">© OpenStreetMap contributors</text>
+    <text key="map.zoomIn">Zoom in</text>
+    <text key="map.zoomOut">Zoom out</text>
+    <text key="map.attributionTooltip">Map data: OpenStreetMap, licence ODbL</text>
+    <text key="map.focusPlace">{0} ({1})</text>
+    <text key="map.portraitTooltip">{0}\nPlace of birth: {1}</text>
+    <text key="map.andMore">… and {0} more</text>
+    <text key="map.focusStatus">{0} of {1}: {2}</text>
+    <text key="map.noBirthplace">No place of birth is recorded for {0}.</text>
+    <text key="map.birthplaceOf">Place of birth of {0}: {1}</text>
+    <text key="map.personsShown.one">{0} person on the map</text>
+    <text key="map.personsShown.other">{0} persons on the map</text>
+    <text key="map.searching">Searching places … {0} of {1}</text>
+    <text key="map.offline">Map service not reachable</text>
+    <text key="map.notFoundCount.one">{0} place not found</text>
+    <text key="map.notFoundCount.other">{0} places not found</text>
+    <text key="map.notFoundTooltip">Not found:\n{0}</text>
+
+    <!-- Settings -->
+    <text key="settings.title">Settings</text>
+    <text key="settings.useNameDays">Use name days</text>
+    <text key="settings.fileAssociation">Open ".chronik" files with FamilyTreeViewer</text>
+    <text key="settings.addCalendar">Add</text>
+    <text key="settings.general">General</text>
+    <text key="settings.autoOpenHint">When checked, the main menu is skipped at start.\nUncheck it to show the main menu again.</text>
+    <text key="settings.language">Language:</text>
+    <text key="settings.languageHint">Another language takes effect at the next start of the app.</text>
+    <text key="settings.languageTitle">Language</text>
+    <text key="settings.languageChanged">Language changed to "{0}".</text>
+    <text key="settings.languageRestart">The new language is used from the next start of the app.</text>
+    <text key="settings.appearance">Appearance</text>
+    <text key="settings.theme">Colour scheme:</text>
+    <text key="settings.places">Places</text>
+    <text key="settings.mapService">Map service:</text>
+    <text key="settings.mapServiceHint">Clicking a place opens it in this service in the browser.</text>
+    <text key="settings.nameDayCalendar">Name day calendar:</text>
+    <text key="settings.nameDaysHint">Name days are entered per person in "Edit person" and\nappear in the person view and in the calendar.</text>
+    <text key="settings.windows">Windows</text>
+    <text key="settings.fileAssociationHint">Chronicles get their own icon in Explorer, a double-click opens them.\nUncheck it to remove the association from Windows again.</text>
+    <text key="settings.fileAssociationUnavailable">Only available when FamilyTreeViewer runs as a program (FamilyTreeViewer.exe).</text>
+    <text key="settings.editing">Editing</text>
+    <text key="settings.maxUndo">Maximum "Undo" steps:</text>
+    <text key="settings.disableNameDaysButton">Disable and delete</text>
+    <text key="settings.disableNameDaysTitle">Disable name days</text>
+    <text key="settings.disableNameDaysHeader">Disable name days?</text>
+    <text key="settings.disableNameDaysText.one">This deletes all name days in the open chronicle (for one person).\nThey can be restored with "Undo".</text>
+    <text key="settings.disableNameDaysText.other">This deletes all name days in the open chronicle (for {0} persons).\nThey can be restored with "Undo".</text>
+    <text key="settings.fileAssociationError">Windows file association</text>
+    <text key="settings.registerFailed">Could not register ".chronik" with Windows.</text>
+    <text key="settings.unregisterFailed">Could not remove the association from Windows.</text>
+
+    <!-- Portraits -->
+    <text key="portrait.noneTooltip">No portrait yet.\nRight-click an image below: "Use as portrait …"</text>
+    <text key="portrait.tooltip">Click to open the image\nRight-click for more options</text>
+    <text key="portrait.changeCrop">Change crop …</text>
+    <text key="portrait.remove">Remove portrait</text>
+    <text key="portrait.loadFailed">The image could not be loaded.</text>
+    <text key="portrait.title">Portrait</text>
+    <text key="portrait.choosePhoto">Choose a photo for the portrait</text>
+
+    <!-- Main window -->
+    <text key="page.person">Person</text>
+    <text key="page.list">List</text>
+    <text key="page.media">Media</text>
+    <text key="page.tree">Family tree</text>
+    <text key="page.calendar">Calendar</text>
+    <text key="page.map">Map</text>
+    <text key="menu.chronik">Chronicle</text>
+    <text key="menu.new">New</text>
+    <text key="menu.open">Open …</text>
+    <text key="menu.saveAs">Save as …</text>
+    <text key="menu.settings">Settings …</text>
+    <text key="main.workingCopyFailed">Could not write the working copy</text>
+    <text key="main.workingCopyFailedText">The change exists in the program, but not in the automatic backup {0}.</text>
+    <text key="main.title">FamilyTreeViewer - {0}</text>
+    <text key="main.titleUnsaved">FamilyTreeViewer - {0} - UNSAVED</text>
+    <text key="main.undo">Undo ({0})</text>
+    <text key="main.undoWhat">Undo: {0} ({1})</text>
+    <text key="main.redo">Redo ({0})</text>
+    <text key="main.redoWhat">Redo: {0} ({1})</text>
+
+    <!-- Events -->
+    <text key="event.birth">Birth</text>
+    <text key="event.baptism">Baptism</text>
+    <text key="event.firstCommunion">First Communion</text>
+    <text key="event.confirmation">Confirmation</text>
+    <text key="event.death">Death</text>
+    <text key="event.engagement">Engagement</text>
+    <text key="event.marriage">Marriage</text>
+    <text key="event.divorce">Divorce</text>
+    <text key="event.divorced">divorced</text>
+
+    <!-- Person view -->
+    <text key="person.bornAs">née {0}</text>
+    <text key="age.living">{0} old</text>
+    <text key="personView.parentSaysNoChildren">according to {0}: "Has no children"</text>
+    <text key="personView.parentSaysMoreChildren">according to {0} there are more children</text>
+    <text key="personView.contradictsNoChildren">contradicts "Has no children"</text>
+    <text key="personView.childSaysNoSiblings">according to {0}: "Has no siblings"</text>
+    <text key="personView.conflict">⚠ Conflict: {0}</text>
+    <text key="personView.jumpTo">Go to {0}</text>
+    <text key="personView.none">none</text>
+    <text key="personView.siblings">Siblings</text>
+    <text key="personView.noPerson">No person selected.</text>
+    <text key="personView.personalData">Life events</text>
+    <text key="personView.education">Education</text>
+    <text key="personView.occupation">Occupation</text>
+    <text key="personView.parents">Parents</text>
+    <text key="personView.partnersAndChildren">Partners and children</text>
+    <text key="personView.notes">Notes</text>
+    <text key="personView.brother">Brother</text>
+    <text key="personView.sister">Sister</text>
+    <text key="personView.edit">Edit</text>
+    <text key="personView.sex">Sex</text>
+    <text key="personView.nameDay">Name day</text>
+    <text key="personView.noDetails">no details</text>
+    <text key="personView.noParents">No parents recorded.</text>
+    <text key="personView.father">Father</text>
+    <text key="personView.mother">Mother</text>
+    <text key="personView.noSiblings">No siblings recorded.</text>
+    <text key="personView.noPartners">No partners or children recorded.</text>
+    <text key="personView.partner">Partner</text>
+    <text key="personView.children">Children</text>
+    <text key="personView.unknown">unknown</text>
+
+    <!-- Edit person -->
+    <text key="personEdit.title">Edit person</text>
+    <text key="personEdit.deceased">deceased</text>
+    <text key="personEdit.educationTypes">Kindergarten,Primary school,Secondary school,High school,Grammar school,Vocational school,Apprenticeship,College,University,Doctorate</text>
+    <text key="personEdit.educationType">Type</text>
+    <text key="personEdit.institution">Institution, e.g. Goethe Grammar School</text>
+    <text key="personEdit.jobTitle">Occupation, e.g. carpenter</text>
+    <text key="personEdit.employer">Employer, e.g. Bosch</text>
+    <text key="personEdit.portraitTooltip">Portrait: click to choose an existing image of the chronicle or a new photo from disk</text>
+    <text key="personEdit.dateHint">Date e.g.: 14.03.1920 · March 1920 · 1920 · about 1980 · before 1900 · between 1900 and 1910</text>
+    <text key="personEdit.noPartnership">No partnership recorded. Adding partners is not possible yet.</text>
+    <text key="personEdit.addEducation">Add education</text>
+    <text key="personEdit.educationHint">Type freely or choose from the list; period e.g. "from 1990 to 1998", "since 2015" or "until 1975".</text>
+    <text key="personEdit.addOccupation">Add occupation</text>
+    <text key="personEdit.occupationHint">Several occupations one after another are possible; period as for education.</text>
+    <text key="personEdit.familyHint">Check if it is certain that there are none (instead of "not recorded").</text>
+    <text key="personEdit.invalidNameDay">The name day is invalid.</text>
+    <text key="personEdit.invalidNameDayText">Please enter day and month, e.g. 29.06. or 29 June, or clear the field.</text>
+    <text key="personEdit.partnershipUnknown">Partnership (partner not recorded)</text>
+    <text key="personEdit.partnershipWith">Partnership with {0}</text>
+    <text key="personEdit.appliesToFamily">Applies to this family.</text>
+    <text key="personEdit.appliesTo">Also applies to {0}.</text>
+    <text key="personEdit.noMedia">No media linked yet.</text>
+    <text key="personEdit.mediaLinked">{0} linked.</text>
+    <text key="personEdit.newMedia">Newly added ({0}): {1}</text>
+    <text key="personEdit.tagAfterOk">After "OK" the persons on the new images can be tagged.</text>
+    <text key="personEdit.birthNamePrompt">only if different, e.g. after marriage</text>
+    <text key="personEdit.addNote">Add note</text>
+    <text key="personEdit.date">Date</text>
+    <text key="personEdit.givenName">Given name</text>
+    <text key="personEdit.surname">Surname</text>
+    <text key="personEdit.birthName">Birth name</text>
+    <text key="personEdit.family">Family</text>
+    <text key="personEdit.period">Period</text>
+    <text key="personEdit.removeEntry">Remove entry</text>
+    <text key="personEdit.notePrompt">Empty notes are deleted.</text>
+
+    <!-- Family tree -->
+    <text key="tree.more.older">+ {0} older</text>
+    <text key="tree.more.younger">+ {0} younger</text>
+    <text key="tree.moreTooltip.older.one">{0} more older sibling\nReachable via the older sibling</text>
+    <text key="tree.moreTooltip.older.other">{0} more older siblings\nReachable via the older sibling</text>
+    <text key="tree.moreTooltip.younger.one">{0} more younger sibling\nReachable via the younger sibling</text>
+    <text key="tree.moreTooltip.younger.other">{0} more younger siblings\nReachable via the younger sibling</text>
+    <text key="tree.cardTooltip">{0}\nClick to put this person in the centre</text>
+    <text key="tree.showInMain">Show in person view</text>
+    <text key="tree.showInMainTooltip">Show the person in the centre in the main window</text>
+    <text key="tree.zoomOut">Zoom out (Ctrl+Minus, Ctrl+mouse wheel)</text>
+    <text key="tree.auto">Auto</text>
+    <text key="tree.autoTooltip">Zoom automatically: parents and children fully visible, grandparents and grandchildren cut off</text>
+    <text key="tree.zoomIn">Zoom in (Ctrl+Plus, Ctrl+mouse wheel)</text>
+    <text key="tree.fit">Fit</text>
+    <text key="tree.fitTooltip">Fit the whole family tree into the window</text>
+    <text key="tree.zoomLabelTooltip">Double-click: 100 % (Ctrl+0)</text>
+
+    <!-- Relationships in the family tree -->
+    <text key="role.olderSibling.male">Older brother</text>
+    <text key="role.olderSibling.female">Older sister</text>
+    <text key="role.olderSibling.unknown">Older sibling</text>
+    <text key="role.youngerSibling.male">Younger brother</text>
+    <text key="role.youngerSibling.female">Younger sister</text>
+    <text key="role.youngerSibling.unknown">Younger sibling</text>
+    <text key="role.spouse.male">Husband</text>
+    <text key="role.spouse.female">Wife</text>
+    <text key="role.spouse.unknown">Spouse</text>
+    <text key="role.partner.male">Partner</text>
+    <text key="role.partner.female">Partner</text>
+    <text key="role.partner.unknown">Partner</text>
+    <text key="role.exSpouse.male">Ex-husband</text>
+    <text key="role.exSpouse.female">Ex-wife</text>
+    <text key="role.exSpouse.unknown">Ex-spouse</text>
+    <text key="role.exPartner.male">Ex-partner</text>
+    <text key="role.exPartner.female">Ex-partner</text>
+    <text key="role.exPartner.unknown">Ex-partner</text>
+    <text key="role.child.male">Son</text>
+    <text key="role.child.female">Daughter</text>
+    <text key="role.child.unknown">Child</text>
+    <text key="role.grandparent.male">Grandfather</text>
+    <text key="role.grandparent.female">Grandmother</text>
+    <text key="role.grandparent.unknown">Grandparent</text>
+    <text key="role.grandchild.male">Grandson</text>
+    <text key="role.grandchild.female">Granddaughter</text>
+    <text key="role.grandchild.unknown">Grandchild</text>
+
+    <!-- Image window -->
+    <text key="imageWindow.hint">Click into the image to link a spot (e.g. a face) with a person. Tags can be moved with the mouse; clicking one opens more options.</text>
+    <text key="imageWindow.title">Image – {0}</text>
+    <text key="imageWindow.position">Image {0} of {1}</text>
+    <text key="imageWindow.jumpTo">Go to "{0}"</text>
+    <text key="imageWindow.remove">Remove image</text>
+    <text key="imageWindow.removeHeader">Remove the image from the chronicle?</text>
+    <text key="imageWindow.removeText">The image, all its tags and the portraits taken from it are removed from the chronicle. This can be undone with "Undo".</text>
+    <text key="imageWindow.whoIsThis">Who is this?</text>
+    <text key="imageWindow.titlePrompt">Title of the image</text>
+    <text key="imageWindow.linkWithoutSpot">Link person without a spot …</text>
+    <text key="imageWindow.linkPerson">Link person</text>
+    <text key="imageWindow.persons">Persons in this image</text>
+    <text key="imageWindow.removeButton">Remove image …</text>
+    <text key="imageWindow.otherPerson">Choose another person …</text>
+    <text key="imageWindow.removeTag">Remove tag</text>
+    <text key="imageWindow.noneTagged">No person tagged yet.</text>
+    <text key="imageWindow.withoutSpot">without a tagged spot</text>
+    <text key="media.previous">◀ Previous</text>
+    <text key="media.next">Next ▶</text>
+    <text key="media.titleLabel">Title</text>
+    <text key="media.jumpToPerson">Go to this person</text>
+
+    <!-- Media player -->
+    <text key="player.volume">Volume</text>
+    <text key="player.hint">Link all persons who appear in the recording here – without a point in time.</text>
+    <text key="player.title">{0} – {1}</text>
+    <text key="player.position">{0} {1} of {2}</text>
+    <text key="player.removeButton">Remove {0} …</text>
+    <text key="player.unplayable">{0}\nWith "Open with default program" it can be played in the matching Windows program.</text>
+    <text key="player.remove">Remove {0}</text>
+    <text key="player.removeHeader">Remove {0} from the chronicle?</text>
+    <text key="player.removeText">The file and all links with persons are removed from the chronicle. This can be undone with "Undo".</text>
+    <text key="player.playPause">Play / Pause</text>
+    <text key="player.addPerson">Add person …</text>
+    <text key="player.whoAppears">Who appears?</text>
+    <text key="player.openExternal">Open with default program</text>
+    <text key="player.unsupportedFormat">The app cannot play this format itself.</text>
+    <text key="player.playFailed">The file could not be played.</text>
+    <text key="player.noneLinked">No person linked yet.</text>
+    <text key="player.removeLink">Remove link</text>
+</texts>

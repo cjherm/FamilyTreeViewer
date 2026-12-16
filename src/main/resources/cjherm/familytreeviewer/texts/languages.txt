@@ -1,2 +1,3 @@
-# Language files in this folder, one per line. german.xml is the default and always available.
+# Language files in this folder, one per line. default.xml (English) is the default and always available.
+default.xml
 german.xml

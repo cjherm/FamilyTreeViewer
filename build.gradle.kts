@@ -20,6 +20,8 @@ tasks.test {
     useJUnitPlatform()
     // Automatische Sicherungen der Tests nicht im echten %LOCALAPPDATA% ablegen
     systemProperty("familytreeviewer.autosave", layout.buildDirectory.dir("tmp/test-autosave").get().asFile.absolutePath)
+    // The tests check the German texts and formats
+    systemProperty("familytreeviewer.language", "german.xml")
 }
 
 java {
