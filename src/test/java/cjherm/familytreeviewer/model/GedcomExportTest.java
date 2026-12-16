@@ -66,7 +66,7 @@ class GedcomExportTest {
         GedcomNode person = out.stream().filter(r -> r.getTag().equals("INDI")).findFirst().orElseThrow();
         assertTrue(person.child("_NAMEDAY").isEmpty());
         assertTrue(person.child("_NOSIBLINGS").isEmpty());
-        assertEquals("bleibt", person.childValue("_FREMD"), "Angaben anderer Programme bleiben");
+        assertEquals("bleibt", person.childValue("_FREMD"), "data of other programs is kept");
         assertEquals("TRLR", out.get(out.size() - 1).getTag());
 
         // original unchanged
@@ -91,10 +91,10 @@ class GedcomExportTest {
             GedcomExport.Result result = doc.exportGedcom(target, false);
             assertEquals(11, result.persons());
             assertNull(result.mediaDir());
-            assertTrue(doc.isModified(), "Export speichert die Chronik nicht");
+            assertTrue(doc.isModified(), "exporting does not save the chronik");
         }
         byte[] bytes = Files.readAllBytes(target);
-        assertFalse(bytes[0] == (byte) 0xEF, "kein BOM");
+        assertFalse(bytes[0] == (byte) 0xEF, "no BOM");
         String content = new String(bytes, StandardCharsets.UTF_8);
         assertTrue(content.startsWith("0 HEAD\r\n"));
         assertTrue(content.endsWith("0 TRLR\r\n"));
@@ -148,7 +148,7 @@ class GedcomExportTest {
         List<GedcomNode> objects = heinrich.children("OBJE");
         assertEquals(3, objects.size());
         GedcomNode first = objects.get(0).child("FILE").orElseThrow();
-        assertEquals("export_Medien/Porträt.png", first.getValue(), "Porträt-Bild zuerst");
+        assertEquals("export_Medien/Porträt.png", first.getValue(), "portrait image first");
         assertEquals("png", first.childValue("FORM"));
         assertEquals("Porträt", objects.get(0).childValue("TITL"));
     }

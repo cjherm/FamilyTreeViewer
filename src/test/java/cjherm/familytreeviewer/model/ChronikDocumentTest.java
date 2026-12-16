@@ -118,11 +118,11 @@ class ChronikDocumentTest {
 
         try (ChronikDocument restored = open(chronik, recovery.get())) {
             assertEquals("Karl-Heinz", restored.getTree().getPerson("@I3@").getGivenName());
-            assertTrue(restored.isModified(), "Wiederhergestelltes gilt als ungespeichert");
+            assertTrue(restored.isModified(), "restored state counts as unsaved");
             assertFalse(restored.getTree().canUndo());
             restored.save();
         }
-        assertTrue(Autosave.find(autosaveRoot, chronik).isEmpty(), "nach Speichern und Schließen aufgeräumt");
+        assertTrue(Autosave.find(autosaveRoot, chronik).isEmpty(), "cleaned up after saving and closing");
         try (ChronikDocument reopened = open(chronik, null)) {
             assertEquals("Karl-Heinz", reopened.getTree().getPerson("@I3@").getGivenName());
         }
@@ -155,7 +155,7 @@ class ChronikDocumentTest {
         Files.setLastModifiedTime(chronik, FileTime.from(Instant.now().plus(1, ChronoUnit.HOURS)));
         assertTrue(Autosave.find(autosaveRoot, chronik).isEmpty());
         try (var dirs = Files.list(autosaveRoot)) {
-            assertEquals(0, dirs.count(), "veraltete Sicherungen werden gelöscht");
+            assertEquals(0, dirs.count(), "stale backups are deleted");
         }
     }
 

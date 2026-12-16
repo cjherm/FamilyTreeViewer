@@ -33,7 +33,7 @@ class NameDayTest {
         assertEquals(366, days);
         assertTrue(calendar.daysOf("Piotr").contains(MonthDay.of(6, 29)));
         assertTrue(calendar.daysOf("Józef").contains(MonthDay.of(3, 19)));
-        assertTrue(calendar.daysOf("Piotr").size() > 1, "Piotr hat mehrere Namenstage");
+        assertTrue(calendar.daysOf("Piotr").size() > 1, "Piotr has several name days");
     }
 
     @Test
@@ -64,7 +64,7 @@ class NameDayTest {
 
         assertTrue(tree.removeNameDays());
         assertEquals(0, tree.countNameDays());
-        assertFalse(tree.removeNameDays(), "nichts mehr zu entfernen");
+        assertFalse(tree.removeNameDays(), "nothing left to remove");
 
         tree.undo();
         assertEquals(MonthDay.of(11, 4), tree.getPerson("@I3@").getNameDay());

@@ -133,7 +133,7 @@ class ChronikFormatTest {
             doc.save();
         }
         try (ZipFile zip = new ZipFile(chronik.toFile())) {
-            assertNull(zip.getEntry("stammbaum.ged"), "neues Format: Stammbaum steckt in chronik.xml");
+            assertNull(zip.getEntry("stammbaum.ged"), "new format: the family tree is inside chronik.xml");
             String xml = new String(zip.getInputStream(zip.getEntry("chronik.xml")).readAllBytes(), StandardCharsets.UTF_8);
             assertTrue(xml.contains("<chronik version=\"4\">"));
             assertTrue(xml.contains("<stammbaum>"));

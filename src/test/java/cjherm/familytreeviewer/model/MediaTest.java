@@ -104,8 +104,8 @@ class MediaTest {
         try (ZipFile file = new ZipFile(zip.toFile())) {
             ZipEntry video = file.getEntry("media/v.mp4");
             ZipEntry xml = file.getEntry("chronik.xml");
-            assertTrue(video.getCompressedSize() >= repetitive.length, "Video nicht komprimiert");
-            assertTrue(xml.getCompressedSize() < repetitive.length / 10, "XML komprimiert");
+            assertTrue(video.getCompressedSize() >= repetitive.length, "video not compressed");
+            assertTrue(xml.getCompressedSize() < repetitive.length / 10, "XML compressed");
         }
     }
 

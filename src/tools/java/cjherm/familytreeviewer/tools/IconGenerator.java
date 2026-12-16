@@ -62,7 +62,7 @@ public final class IconGenerator {
     public static void main(String[] args) throws Exception {
         if (args.length != 2 && args.length != 3) {
             throw new IllegalArgumentException(
-                    "Aufruf: IconGenerator <icon.svg> [<png-ordner>] <icon.ico>");
+                    "Usage: IconGenerator <icon.svg> [<png folder>] <icon.ico>");
         }
         Path svg = Path.of(args[0]);
         Path pngDir = args.length == 3 ? Path.of(args[1]) : null;
@@ -96,7 +96,7 @@ public final class IconGenerator {
         }
         Files.createDirectories(ico.toAbsolutePath().getParent());
         Files.write(ico, ico(pngs));
-        System.out.println("Icons erzeugt: " + (pngDir != null ? pngDir + ", " : "") + ico);
+        System.out.println("Icons generated: " + (pngDir != null ? pngDir + ", " : "") + ico);
     }
 
     // --- Reading SVG ------------------------------------------------------------------
@@ -119,7 +119,7 @@ public final class IconGenerator {
                     case "g" -> group(e);
                     case "path" -> style(new SVGPath(), e);
                     case "rect" -> rect(e);
-                    default -> throw new IllegalArgumentException("Nicht unterstütztes SVG-Element: " + e.getTagName());
+                    default -> throw new IllegalArgumentException("Unsupported SVG element: " + e.getTagName());
                 };
                 target.getChildren().add(node);
             }
