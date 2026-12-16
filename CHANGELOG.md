@@ -32,6 +32,10 @@ released version as its release notes, which the program shows when it offers th
   - Sections and rows without data are no longer shown (no "unknown" or "none recorded").
   - Only an explicit "no siblings" or "no children" is shown, and "deceased" for a death without date or place.
   - Education and occupations without details show only their name.
+- Added a build check for every push.
+  - New workflow build.yml runs the tests and builds the exe on every push and pull request.
+  - Compiler warnings are errors now (-Xlint:all -Werror); fixed the four there were.
+  - Added .editorconfig; .gitattributes in English and with CRLF for PowerShell scripts.
 
 ## 0.1.1 – 2026-12-16
 

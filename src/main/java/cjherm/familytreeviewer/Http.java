@@ -49,6 +49,8 @@ public final class Http {
 
     /** Thrown instead of a connection when the online function is switched off. */
     public static final class NotAllowedException extends IOException {
+        private static final long serialVersionUID = 1L;
+
         NotAllowedException() {
             super(Texts.get("online.notAllowed"));
         }

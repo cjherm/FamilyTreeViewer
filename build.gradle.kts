@@ -71,6 +71,8 @@ java {
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
+    // All compiler warnings are errors, so the code stays free of them (it had none on 2026-12-17)
+    options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
 }
 
 javafx {

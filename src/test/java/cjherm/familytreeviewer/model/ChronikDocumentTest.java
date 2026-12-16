@@ -160,6 +160,7 @@ class ChronikDocumentTest {
     }
 
     @Test
+    @SuppressWarnings("try") // "first" only keeps the file locked
     void sameFileCannotBeOpenedTwice() throws Exception {
         Path chronik = sampleChronik();
         try (ChronikDocument first = open(chronik, null)) {

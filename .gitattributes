@@ -1,13 +1,16 @@
-# Zeilenenden automatisch normalisieren
+# Normalise line endings automatically
 * text=auto
 
-# Shell-Skripte immer mit LF, Windows-Skripte immer mit CRLF
+# Shell scripts always with LF, Windows scripts always with CRLF
 gradlew        text eol=lf
 *.sh           text eol=lf
 *.bat          text eol=crlf
 *.cmd          text eol=crlf
+# PowerShell scripts (update.ps1): CRLF; keep them ASCII-only, because Windows PowerShell 5.1
+# reads a file without BOM in the ANSI code page
+*.ps1          text eol=crlf
 
-# Binaerdateien
+# Binary files
 *.jar          binary
 *.ico          binary
 *.png          binary

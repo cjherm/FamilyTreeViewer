@@ -1,9 +1,9 @@
 package cjherm.familytreeviewer.model;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.stream.Stream;
 
 /**
  * Type of a media file of the chronik, determined from the file extension. Persons are tagged
@@ -71,6 +71,10 @@ public enum MediaType {
 
     @SafeVarargs
     private static Set<String> union(Set<String>... sets) {
-        return Set.copyOf(Stream.of(sets).flatMap(Set::stream).toList());
+        Set<String> all = new HashSet<>();
+        for (Set<String> set : sets) {
+            all.addAll(set);
+        }
+        return Set.copyOf(all);
     }
 }
