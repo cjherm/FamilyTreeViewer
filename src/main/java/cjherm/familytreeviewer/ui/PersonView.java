@@ -35,7 +35,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
-import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -467,8 +466,8 @@ public class PersonView extends BorderPane {
             place.setVisited(false);
         });
         String where = event.hasCoordinates()
-                ? "\n" + Texts.get("place.coordinates", String.format(Locale.GERMANY, "%.5f", event.latitude()),
-                        String.format(Locale.GERMANY, "%.5f", event.longitude()))
+                ? "\n" + Texts.get("place.coordinates", String.format(Texts.locale(), "%.5f", event.latitude()),
+                        String.format(Texts.locale(), "%.5f", event.longitude()))
                 : "";
         place.setTooltip(new Tooltip(Texts.get("place.showOnMapTooltip") + where));
         MenuItem show = new MenuItem(Texts.get("place.showOnMap"));

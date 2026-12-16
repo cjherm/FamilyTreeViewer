@@ -21,7 +21,6 @@ import javafx.stage.Popup;
 import java.time.Month;
 import java.time.MonthDay;
 import java.time.format.TextStyle;
-import java.util.Locale;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -110,9 +109,9 @@ class NameDayField extends HBox {
             }
             m = NAMED.matcher(s);
             if (m.matches()) {
-                String name = m.group(2).toLowerCase(Locale.GERMANY);
+                String name = m.group(2).toLowerCase(Texts.locale());
                 for (Month month : Month.values()) {
-                    String full = month.getDisplayName(TextStyle.FULL, Locale.GERMANY).toLowerCase(Locale.GERMANY);
+                    String full = month.getDisplayName(TextStyle.FULL, Texts.locale()).toLowerCase(Texts.locale());
                     if (full.startsWith(name)) {
                         return MonthDay.of(month, Integer.parseInt(m.group(1)));
                     }
@@ -151,7 +150,7 @@ class NameDayField extends HBox {
         });
         render[0] = () -> {
             Month m = Month.of(month[0]);
-            title.setText(m.getDisplayName(TextStyle.FULL_STANDALONE, Locale.GERMANY));
+            title.setText(m.getDisplayName(TextStyle.FULL_STANDALONE, Texts.locale()));
             days.getChildren().clear();
             for (int d = 1; d <= m.length(true); d++) {
                 MonthDay day = MonthDay.of(m, d);

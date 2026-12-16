@@ -2,6 +2,7 @@ package cjherm.familytreeviewer;
 
 import cjherm.familytreeviewer.model.EditHistory;
 import cjherm.familytreeviewer.model.NameDays;
+import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.MapService;
 import cjherm.familytreeviewer.ui.Theme;
 
@@ -29,6 +30,7 @@ public final class AppSettings {
     private static final String NAME_DAYS = "nameDays";
     private static final String NAME_DAY_CALENDAR = "nameDayCalendar";
     private static final String MAP_SERVICE = "mapService";
+    private static final String LANGUAGE = "language";
     private static final String FILE_ASSOCIATION = "fileAssociation";
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
     /** Child node: last selected person per chronik (key = hash of the file path). */
@@ -208,6 +210,15 @@ public final class AppSettings {
 
     public static void setMapService(MapService service) {
         PREFS.put(MAP_SERVICE, service.name());
+    }
+
+    /** File of the chosen language in the texts folder (default: German); takes effect at the next start. */
+    public static String getLanguage() {
+        return PREFS.get(LANGUAGE, Texts.DEFAULT_FILE);
+    }
+
+    public static void setLanguage(String file) {
+        PREFS.put(LANGUAGE, file);
     }
 
     /** ID of the person last selected in this chronik, or {@code null}. */

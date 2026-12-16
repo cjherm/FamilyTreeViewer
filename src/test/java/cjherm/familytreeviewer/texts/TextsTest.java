@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -50,6 +51,30 @@ class TextsTest {
     void germanFileDescribesItself() {
         assertEquals("Deutsch", Texts.attribute(Texts.DEFAULT_FILE, "name"));
         assertEquals("de", Texts.attribute(Texts.DEFAULT_FILE, "language"));
+    }
+
+    @Test
+    void germanIsListedFirstWithItsLocale() {
+        Texts.Language german = Texts.languages().get(0);
+        assertEquals(Texts.DEFAULT_FILE, german.file());
+        assertEquals("Deutsch", german.name());
+        assertEquals(Locale.GERMANY, german.locale());
+    }
+
+    @Test
+    void unknownLanguageFallsBackToGerman() {
+        Texts.use("klingon.xml");
+        assertEquals(Texts.DEFAULT_FILE, Texts.language().file());
+        assertEquals("Abbrechen", Texts.get("common.cancel"));
+    }
+
+    @Test
+    void everyListedLanguageHasAllTexts() {
+        for (Texts.Language language : Texts.languages()) {
+            Map<String, String> texts = Texts.load(language.file());
+            List<String> missing = GERMAN.keySet().stream().filter(k -> !texts.containsKey(k)).toList();
+            assertTrue(missing.isEmpty(), language.file() + " lacks " + missing);
+        }
     }
 
     @Test

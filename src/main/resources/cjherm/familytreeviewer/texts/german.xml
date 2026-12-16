@@ -361,6 +361,11 @@
     <text key="settings.addCalendar">Hinzufügen</text>
     <text key="settings.general">Allgemein</text>
     <text key="settings.autoOpenHint">Ist der Haken gesetzt, wird das Hauptmenü beim Start übersprungen.\nHaken entfernen, um es wieder anzuzeigen.</text>
+    <text key="settings.language">Sprache:</text>
+    <text key="settings.languageHint">Eine andere Sprache wird beim nächsten Start der App übernommen.</text>
+    <text key="settings.languageTitle">Sprache</text>
+    <text key="settings.languageChanged">Sprache auf „{0}“ umgestellt.</text>
+    <text key="settings.languageRestart">Die neue Sprache wird beim nächsten Start der App verwendet.</text>
     <text key="settings.appearance">Darstellung</text>
     <text key="settings.theme">Farbschema:</text>
     <text key="settings.places">Orte</text>

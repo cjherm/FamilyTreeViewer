@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import java.util.Locale;
 
 /**
@@ -15,9 +17,10 @@ public final class Launcher {
     }
 
     public static void main(String[] args) {
-        // UI always in German, even on English Windows: affects, among others, the
-        // standard dialog buttons („Abbrechen“) and the context menu in text fields.
-        Locale.setDefault(Locale.GERMANY);
+        // The chosen language decides all texts; its locale also sets the standard dialog
+        // buttons and the context menu in text fields, independent of the Windows language.
+        Texts.use(AppSettings.getLanguage());
+        Locale.setDefault(Texts.locale());
         FamilyTreeViewerApp.main(args);
     }
 }

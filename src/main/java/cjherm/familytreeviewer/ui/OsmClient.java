@@ -32,7 +32,7 @@ final class OsmClient {
     static byte[] get(String url) throws IOException {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .header("User-Agent", USER_AGENT)
-                .header("Accept-Language", "de")
+                .header("Accept-Language", Texts.locale().getLanguage())
                 .timeout(Duration.ofSeconds(20))
                 .GET()
                 .build();

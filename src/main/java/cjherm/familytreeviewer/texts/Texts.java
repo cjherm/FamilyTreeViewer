@@ -6,9 +6,15 @@ import org.w3c.dom.NodeList;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.BufferedReader;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -16,7 +22,7 @@ import java.util.Map;
  * (e.g. {@code german.xml}):
  *
  * <pre>{@code
- * <texts language="de" name="Deutsch">
+ * <texts language="de" name="Deutsch" locale="de-DE">
  *   <text key="common.cancel">Abbrechen</text>
  *   <text key="anniversary.birth">{0} ({1}ter)</text>
  * </texts>
@@ -25,21 +31,94 @@ import java.util.Map;
  * {@link #get(String, Object...)}; {@code \n} in a text is a line break. Texts missing in the
  * chosen language fall back to German; unknown keys show the key itself, so a gap is visible
  * but never crashes the program.
+ * <p>
+ * Available languages are listed in {@code languages.txt} (one file name per line); adding a
+ * language means adding its file and one line there.
  */
 public final class Texts {
 
     /** File of the default language; every key must exist in it. */
     public static final String DEFAULT_FILE = "german.xml";
 
+    /** Index of the available language files. */
+    private static final String LANGUAGES_FILE = "languages.txt";
+
+    /** A selectable language: its file, its name in that language and its locale. */
+    public record Language(String file, String name, Locale locale) {
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
     private static Map<String, String> fallback;
     private static Map<String, String> texts;
+    private static Language language;
 
     private Texts() {
     }
 
-    /** Switches to the language in {@code file} (a file in this package); call before building the UI. */
+    /**
+     * Switches to the language in {@code file} (a file in this package); call before building the UI.
+     * An unknown or unreadable file keeps German.
+     */
     public static synchronized void use(String file) {
-        texts = DEFAULT_FILE.equals(file) ? defaults() : load(file);
+        Language chosen = languages().stream().filter(l -> l.file().equals(file)).findFirst()
+                .orElse(defaultLanguage());
+        try {
+            texts = DEFAULT_FILE.equals(chosen.file()) ? defaults() : load(chosen.file());
+            language = chosen;
+        } catch (RuntimeException e) {
+            texts = defaults();
+            language = defaultLanguage();
+        }
+    }
+
+    /** The language in use. */
+    public static synchronized Language language() {
+        if (language == null) {
+            language = defaultLanguage();
+        }
+        return language;
+    }
+
+    /** Locale of the language in use, for number and date formats and the standard dialog buttons. */
+    public static Locale locale() {
+        return language().locale();
+    }
+
+    /** All languages listed in {@code languages.txt} whose file exists, German first. */
+    public static List<Language> languages() {
+        List<Language> result = new ArrayList<>();
+        result.add(defaultLanguage());
+        try (InputStream in = Texts.class.getResourceAsStream(LANGUAGES_FILE)) {
+            if (in == null) {
+                return result;
+            }
+            BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            for (String line; (line = reader.readLine()) != null; ) {
+                String file = line.strip();
+                if (file.isEmpty() || file.startsWith("#") || file.equals(DEFAULT_FILE)
+                        || Texts.class.getResource(file) == null) {
+                    continue;
+                }
+                result.add(describe(file));
+            }
+        } catch (Exception e) {
+            // keep the languages found so far
+        }
+        return result;
+    }
+
+    private static Language defaultLanguage() {
+        return describe(DEFAULT_FILE);
+    }
+
+    private static Language describe(String file) {
+        String name = attribute(file, "name");
+        String locale = attribute(file, "locale");
+        return new Language(file, name.isEmpty() ? file : name,
+                locale.isEmpty() ? Locale.GERMANY : Locale.forLanguageTag(locale));
     }
 
     /** The text for {@code key} with the placeholders replaced by {@code args}. */

@@ -54,7 +54,7 @@ public final class NameDays {
 
         @Override
         public String toString() {
-            return title;
+            return title();
         }
     }
 

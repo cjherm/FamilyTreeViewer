@@ -35,6 +35,7 @@ public class SettingsDialog extends Dialog<Boolean> {
     private final Spinner<Integer> maxUndoSteps = new Spinner<>();
     private final ComboBox<Theme> theme = new ComboBox<>();
     private final ComboBox<MapService> mapService = new ComboBox<>();
+    private final ComboBox<Texts.Language> language = new ComboBox<>();
     private final CheckBox nameDays = new CheckBox(Texts.get("settings.useNameDays"));
     private final ComboBox<NameDays.Calendar> nameDayCalendar = new ComboBox<>();
     private final CheckBox fileAssociation = new CheckBox(Texts.get("settings.fileAssociation"));
@@ -64,6 +65,10 @@ public class SettingsDialog extends Dialog<Boolean> {
         theme.getItems().setAll(Theme.values());
         theme.setValue(AppSettings.getTheme());
         mapService.getItems().setAll(MapService.values());
+        language.getItems().setAll(Texts.languages());
+        language.setValue(language.getItems().stream()
+                .filter(l -> l.file().equals(AppSettings.getLanguage())).findFirst()
+                .orElse(Texts.language()));
         mapService.setValue(AppSettings.getMapService());
         nameDays.setSelected(AppSettings.isNameDaysEnabled());
         nameDayCalendar.getItems().setAll(NameDays.Calendar.values());
@@ -75,6 +80,9 @@ public class SettingsDialog extends Dialog<Boolean> {
         section(Texts.get("settings.general"));
         grid.add(openLastFile, 0, row++, 2, 1);
         grid.add(Styles.hint(Texts.get("settings.autoOpenHint")), 0, row++, 2, 1);
+        grid.add(new Label(Texts.get("settings.language")), 0, row);
+        grid.add(language, 1, row++);
+        grid.add(Styles.hint(Texts.get("settings.languageHint")), 0, row++, 2, 1);
 
         section(Texts.get("settings.appearance"));
         grid.add(new Label(Texts.get("settings.theme")), 0, row);
@@ -142,10 +150,23 @@ public class SettingsDialog extends Dialog<Boolean> {
         AppSettings.setMaxUndoSteps(undoStepsInput());
         AppSettings.setTheme(theme.getValue());
         AppSettings.setMapService(mapService.getValue());
+        applyLanguage();
         AppSettings.setNameDaysEnabled(nameDays.isSelected());
         AppSettings.setNameDayCalendar(nameDayCalendar.getValue());
         applyFileAssociation();
         Theme.apply(theme.getValue());
+    }
+
+    /** Stores a changed language and tells the user that it applies after a restart. */
+    private void applyLanguage() {
+        Texts.Language chosen = language.getValue();
+        if (chosen == null || chosen.file().equals(AppSettings.getLanguage())) {
+            return;
+        }
+        AppSettings.setLanguage(chosen.file());
+        Dialogs.ask(getOwner(), Alert.AlertType.INFORMATION, Texts.get("settings.languageTitle"),
+                Texts.get("settings.languageChanged", chosen.name()), Texts.get("settings.languageRestart"),
+                ButtonType.OK);
     }
 
     /** Registers or unregisters {@code .chronik} with Windows if the check box was changed. */
