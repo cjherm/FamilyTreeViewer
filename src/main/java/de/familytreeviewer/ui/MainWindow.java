@@ -71,9 +71,12 @@ public class MainWindow {
     private final PersonListWindow personListWindow;
     private FamilyTreeWindow familyTree;
 
-    /** Was die rechte Seite zeigt; gewählt über die Lesezeichen an ihrer rechten Kante. */
+    /**
+     * Was eine Seite zeigt; gewählt über die Lesezeichen an ihrer Außenkante, in dieser
+     * Reihenfolge von oben nach unten (Wunsch des Nutzers).
+     */
     private enum Page {
-        PERSON("Person"), MAP("Karte"), CALENDAR("Kalender"), MEDIA("Medien");
+        PERSON("Person"), LIST("Liste"), MEDIA("Medien"), TREE("Stammbaum"), CALENDAR("Kalender"), MAP("Karte");
 
         private final String title;
 
@@ -82,13 +85,28 @@ public class MainWindow {
         }
     }
 
-    private final StackPane rightPage = new StackPane();
-    private final Map<Page, ToggleButton> bookmarks = new EnumMap<>(Page.class);
-    private Page page = Page.PERSON;
+    /** Eine der beiden Buchseiten mit ihren Lesezeichen. */
+    private static final class Side {
+        private final StackPane holder = new StackPane();
+        private final Map<Page, ToggleButton> bookmarks = new EnumMap<>(Page.class);
+        private final boolean left;
+        private Page page;
+
+        Side(boolean left, Page page) {
+            this.left = left;
+            this.page = page;
+        }
+    }
+
+    private final Side leftSide = new Side(true, Page.TREE);
+    private final Side rightSide = new Side(false, Page.PERSON);
     // erst beim ersten Aufschlagen erzeugt (die Karte lädt erst dann etwas aus dem Internet)
     private MapPane mapPane;
     private CalendarView calendarView;
     private GalleryView galleryView;
+    /** Personenliste der Seite „Liste“ (eigene Instanz neben der im Personenfenster). */
+    private PersonListPane listPage;
+    private boolean syncingListPage;
 
     private MenuItem saveItem;
     private MenuItem undoItem;
@@ -111,7 +129,10 @@ public class MainWindow {
                 personList::select);
         this.personView = new PersonView(personList::select, this::edit, images);
         personView.setOnShowPlace((what, event) -> {
-            showPage(Page.MAP);
+            // die Karte möglichst auf der anderen Seite aufschlagen, damit die Person sichtbar bleibt
+            if (sideShowing(Page.MAP) == null) {
+                showPage(leftSide.page == Page.PERSON ? rightSide : leftSide, Page.MAP);
+            }
             mapPane.showPlace(personList.getSelected(), what, event);
         });
         this.treeView = new FamilyTreeView(tree, images, personList::select, true);
@@ -121,8 +142,10 @@ public class MainWindow {
 
     public void show() {
         tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
-        rightPage.getChildren().setAll(personView);
-        BorderPane root = new BorderPane(new PagesPane(treeView, rightPage, createBookmarks()));
+        leftSide.holder.getChildren().setAll(treeView);
+        rightSide.holder.getChildren().setAll(personView);
+        BorderPane root = new BorderPane(new PagesPane(leftSide.holder, rightSide.holder,
+                createBookmarks(leftSide), createBookmarks(rightSide)));
         root.setTop(createMenuBar());
         updateTitle();
         // Seiten so hoch, wie der Bildschirm es erlaubt (Platz für Titel- und Menüleiste lassen)
@@ -161,13 +184,14 @@ public class MainWindow {
         return all.get(ThreadLocalRandom.current().nextInt(all.size()));
     }
 
-    /** Zeigt die Person rechts und stellt sie links im Stammbaum in die Mitte. */
+    /** Zeigt die Person (Personenansicht, Mitte des Stammbaums, Karte, Liste). */
     private void showPerson(Person person) {
         personView.show(person);
         treeView.show(person);
-        if (page == Page.MAP) {
+        if (sideShowing(Page.MAP) != null) {
             mapPane.update(person);
         }
+        syncListPage(person);
         if (person != null) {
             AppSettings.setLastPerson(file.getFile(), person.getId());
         }
@@ -204,10 +228,12 @@ public class MainWindow {
         personListWindow.showingProperty().addListener((obs, old, showing) -> personListItem.setSelected(showing));
         Menu view = new Menu("Ansicht");
         view.getItems().addAll(personListItem, new SeparatorMenuItem(),
-                item("Person", null, () -> showPage(Page.PERSON)),
-                item("Karte", GermanShortcut.of(KeyCode.K), () -> showPage(Page.MAP)),
-                item("Kalender", null, () -> showPage(Page.CALENDAR)),
-                item("Alle Medien", null, () -> showPage(Page.MEDIA)),
+                item("Person", null, () -> showPage(rightSide, Page.PERSON)),
+                item("Liste", null, () -> showPage(rightSide, Page.LIST)),
+                item("Alle Medien", null, () -> showPage(rightSide, Page.MEDIA)),
+                item("Stammbaum", null, () -> showPage(leftSide, Page.TREE)),
+                item("Kalender", null, () -> showPage(rightSide, Page.CALENDAR)),
+                item("Karte", GermanShortcut.of(KeyCode.K), () -> showPage(rightSide, Page.MAP)),
                 new SeparatorMenuItem(),
                 item("Stammbaum in eigenem Fenster …", GermanShortcut.of(KeyCode.T), this::showFamilyTree));
 
@@ -255,17 +281,20 @@ public class MainWindow {
         }
     }
 
-    // --- Rechte Seite: Person, Karte, Kalender, Medien ---------------------------
+    // --- Buchseiten: Person, Liste, Medien, Stammbaum, Kalender, Karte ------------
 
-    /** Lesezeichen wie bei einem Buch: um 90° gedreht an der rechten Kante der rechten Seite. */
-    private Node createBookmarks() {
+    /**
+     * Lesezeichen wie bei einem Buch, um 90° gedreht an der Außenkante der Seite: rechts
+     * Schrift von oben nach unten, links von unten nach oben.
+     */
+    private Node createBookmarks(Side side) {
         ToggleGroup group = new ToggleGroup();
         VBox box = new VBox(4);
         for (Page p : Page.values()) {
             ToggleButton button = new ToggleButton(p.title);
             button.setToggleGroup(group);
             button.setFocusTraversable(false);
-            button.setRotate(90); // Schrift von oben nach unten, wie bei Registern
+            button.setRotate(side.left ? -90 : 90); // die abgerundete Kante zeigt nach außen
             Styles.style(button, "bookmark");
             // das gewählte Lesezeichen bleibt gewählt (kein „Abwählen“ per Klick)
             button.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
@@ -273,23 +302,54 @@ public class MainWindow {
                     e.consume();
                 }
             });
-            button.setOnAction(e -> showPage(p));
-            bookmarks.put(p, button);
+            button.setOnAction(e -> showPage(side, p));
+            side.bookmarks.put(p, button);
             box.getChildren().add(new Group(button)); // Group: die Drehung zählt für das Layout
         }
-        bookmarks.get(Page.PERSON).setSelected(true);
+        side.bookmarks.get(side.page).setSelected(true);
         return box;
     }
 
-    /** Schlägt die rechte Seite auf: Person, Karte, Kalender oder Medien. */
-    private void showPage(Page newPage) {
-        page = newPage;
-        bookmarks.get(newPage).setSelected(true);
+    /** Die Seite, die gerade {@code page} zeigt, oder {@code null}. */
+    private Side sideShowing(Page page) {
+        return leftSide.page == page ? leftSide : rightSide.page == page ? rightSide : null;
+    }
+
+    /**
+     * Schlägt eine Seite auf. Zeigt die andere Seite schon diesen Inhalt, tauschen die beiden
+     * Seiten ihren Inhalt (jeder Inhalt kann nur auf einer Seite stehen).
+     */
+    private void showPage(Side side, Page newPage) {
+        if (side.page == newPage) {
+            side.bookmarks.get(newPage).setSelected(true);
+            return;
+        }
+        Side other = side == leftSide ? rightSide : leftSide;
+        Page previous = side.page;
+        side.page = newPage;
+        if (other.page == newPage) {
+            other.page = previous;
+            other.holder.getChildren().clear(); // erst freigeben, dann auf der anderen Seite einsetzen
+            side.holder.getChildren().setAll(content(newPage));
+            other.holder.getChildren().setAll(content(previous));
+            other.bookmarks.get(previous).setSelected(true);
+        } else {
+            side.holder.getChildren().setAll(content(newPage));
+        }
+        side.bookmarks.get(newPage).setSelected(true);
+    }
+
+    /** Inhalt einer Seite, auf den aktuellen Stand gebracht (beim ersten Mal erzeugt). */
+    private Node content(Page page) {
         Person person = personList.getSelected();
-        Node content = switch (newPage) {
+        return switch (page) {
             case PERSON -> {
                 personView.show(person);
                 yield personView;
+            }
+            case TREE -> {
+                treeView.show(person);
+                yield treeView;
             }
             case MAP -> {
                 if (mapPane == null) {
@@ -304,27 +364,57 @@ public class MainWindow {
             }
             case CALENDAR -> {
                 if (calendarView == null) {
-                    calendarView = new CalendarView(personList::getPersons, images, this::jumpToPerson);
+                    calendarView = new CalendarView(personList::getPersons, images,
+                            p -> jumpToPerson(Page.CALENDAR, p));
                 } else {
                     calendarView.refresh();
                 }
                 yield calendarView;
             }
+            case LIST -> {
+                if (listPage == null) {
+                    listPage = new PersonListPane(tree);
+                    // Auswahl wählt die Person (z. B. im Stammbaum); die Liste bleibt aufgeschlagen
+                    listPage.setOnSelect(p -> {
+                        if (!syncingListPage && p != null) {
+                            personList.select(p);
+                        }
+                    });
+                } else {
+                    listPage.reload();
+                }
+                syncListPage(person);
+                yield listPage;
+            }
             case MEDIA -> {
                 if (galleryView == null) {
-                    galleryView = images.galleryView(this::jumpToPerson);
+                    galleryView = images.galleryView(p -> jumpToPerson(Page.MEDIA, p));
                 } else {
                     galleryView.refresh();
                 }
                 yield galleryView;
             }
         };
-        rightPage.getChildren().setAll(content);
     }
 
-    /** Aus Kalender oder Medien zu einer Person springen: die Seite „Person“ aufschlagen. */
-    private void jumpToPerson(Person person) {
-        showPage(Page.PERSON);
+    /** Markiert in der Seite „Liste“ die gewählte Person, ohne die Auswahl erneut zu melden. */
+    private void syncListPage(Person person) {
+        if (listPage != null && person != null && listPage.getSelected() != person) {
+            syncingListPage = true;
+            listPage.select(person);
+            syncingListPage = false;
+        }
+    }
+
+    /**
+     * Aus Kalender oder Medien zu einer Person springen: ist „Person“ nirgends aufgeschlagen,
+     * wird sie auf der Seite von Kalender bzw. Medien aufgeschlagen.
+     */
+    private void jumpToPerson(Page from, Person person) {
+        Side side = sideShowing(from);
+        if (sideShowing(Page.PERSON) == null && side != null) {
+            showPage(side, Page.PERSON);
+        }
         personList.select(person);
     }
 
@@ -340,19 +430,22 @@ public class MainWindow {
     }
 
     /**
-     * Aktualisiert den Stammbaum, das Stammbaumfenster und die aufgeschlagene rechte Seite nach
-     * Änderungen (die anderen Seiten werden beim Aufschlagen aktualisiert).
+     * Aktualisiert das Stammbaumfenster und die aufgeschlagenen Seiten nach Änderungen (die
+     * anderen werden beim Aufschlagen aktualisiert).
      */
     private void refreshSideWindows() {
-        treeView.refresh();
         if (familyTree != null && familyTree.isShowing()) {
             familyTree.refresh();
         }
-        switch (page) {
-            case MAP -> mapPane.refresh();
-            case CALENDAR -> calendarView.refresh();
-            case MEDIA -> galleryView.refresh();
-            default -> { }
+        for (Side side : List.of(leftSide, rightSide)) {
+            switch (side.page) {
+                case TREE -> treeView.refresh();
+                case MAP -> mapPane.refresh();
+                case CALENDAR -> calendarView.refresh();
+                case MEDIA -> galleryView.refresh();
+                case LIST -> listPage.reload();
+                default -> { }
+            }
         }
     }
 
