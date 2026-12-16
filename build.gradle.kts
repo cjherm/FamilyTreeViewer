@@ -6,6 +6,10 @@ plugins {
 group = "cjherm.familytreeviewer"
 version = "0.1.0"
 
+// Language files: only English (default.xml) goes into the jar as the fallback; the others are
+// copied as XML files into the folder "texts" next to the exe (see the jpackage task).
+val languageSources = layout.projectDirectory.dir("src/main/resources/cjherm/familytreeviewer/texts")
+
 repositories {
     mavenCentral()
 }
@@ -24,6 +28,15 @@ tasks.test {
     systemProperty("familytreeviewer.language", "german.xml")
     // Languages added in tests not in the real %LOCALAPPDATA%
     systemProperty("familytreeviewer.languages", layout.buildDirectory.dir("tmp/test-languages").get().asFile.absolutePath)
+    systemProperty("familytreeviewer.texts", languageSources.asFile.absolutePath)
+}
+
+tasks.named<JavaExec>("run") {
+    systemProperty("familytreeviewer.texts", languageSources.asFile.absolutePath)
+}
+
+tasks.jar {
+    exclude { it.path.startsWith("cjherm/familytreeviewer/texts/") && it.name.endsWith(".xml") && it.name != "default.xml" }
 }
 
 java {
@@ -124,4 +137,14 @@ tasks.register<Exec>("jpackage") {
         "--icon", appIcon.asFile.absolutePath,
         "--dest", outputDir.absolutePath
     )
+
+    doLast {
+        copy {
+            from(languageSources) {
+                include("*.xml")
+                exclude("default.xml")
+            }
+            into(File(outputDir, "FamilyTreeViewer/texts"))
+        }
+    }
 }

@@ -604,4 +604,9 @@
     <text key="language.removeHeader">Sprache „{0}“ entfernen?</text>
     <text key="language.removeText">Die hinzugefügte Datei wird gelöscht. Ist diese Sprache eingestellt, startet die App danach auf Englisch.</text>
     <text key="language.removeFailed">Die Sprachdatei konnte nicht gelöscht werden.</text>
+    <text key="language.unreadable">„{0}“ kann nicht gelesen werden.</text>
+    <text key="language.incompleteLine">„{0}“: {1} von {2} Texten fehlen oder sind unbrauchbar; sie erscheinen auf Englisch.</text>
+    <text key="language.problemsTitle">Sprachdateien</text>
+    <text key="language.problemsHeader">Einige Sprachdateien passen nicht zu dieser Programmversion.</text>
+    <text key="language.unavailableHeader">Die Sprache kann nicht übernommen werden.</text>
 </texts>

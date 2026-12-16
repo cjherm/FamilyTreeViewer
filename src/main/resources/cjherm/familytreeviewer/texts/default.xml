@@ -605,4 +605,9 @@
     <text key="language.removeHeader">Remove the language "{0}"?</text>
     <text key="language.removeText">The added file is deleted. If this language is selected, the app starts in English afterwards.</text>
     <text key="language.removeFailed">The language file could not be deleted.</text>
+    <text key="language.unreadable">"{0}" cannot be read.</text>
+    <text key="language.incompleteLine">"{0}": {1} of {2} texts are missing or unusable; they appear in English.</text>
+    <text key="language.problemsTitle">Language files</text>
+    <text key="language.problemsHeader">Some language files do not fit this version of the program.</text>
+    <text key="language.unavailableHeader">The language cannot be used.</text>
 </texts>

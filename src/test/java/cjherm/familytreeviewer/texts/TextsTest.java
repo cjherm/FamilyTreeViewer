@@ -101,7 +101,7 @@ class TextsTest {
             if (language.isImported()) {
                 continue;
             }
-            Map<String, String> texts = Texts.load(language.id());
+            Map<String, String> texts = Texts.load(language);
             List<String> missing = DEFAULTS.keySet().stream().filter(k -> !texts.containsKey(k)).toList();
             assertTrue(missing.isEmpty(), language.id() + " lacks " + missing);
         }
@@ -163,6 +163,44 @@ class TextsTest {
         }
         assertFalse(Texts.isImported(file));
         assertTrue(Texts.languages().stream().noneMatch(l -> l.id().equals(added.id())));
+    }
+
+    @Test
+    void filesChangedByHandAreReportedAndBrokenOnesNotOffered() throws IOException {
+        Path dir = Files.createDirectories(Texts.directory());
+        Path broken = write(dir, "zz-broken.xml", "<texts><text key=\"common.cancel\">x</texts>");
+        Path partial = write(dir, "zz-partial.xml", "<texts name=\"Teil\"><text key=\"common.cancel\">x</text></texts>");
+        try {
+            List<String> problems = Texts.problems();
+            assertTrue(problems.stream().anyMatch(p -> p.contains("zz-broken.xml")), problems.toString());
+            assertTrue(problems.stream().anyMatch(p -> p.contains("zz-partial.xml")), problems.toString());
+            List<String> offered = Texts.languages().stream().map(Texts.Language::id).toList();
+            assertFalse(offered.contains("user:zz-broken.xml"));
+            assertTrue(offered.contains("user:zz-partial.xml"));
+        } finally {
+            Files.deleteIfExists(broken);
+            Files.deleteIfExists(partial);
+        }
+    }
+
+    @Test
+    void deletedLanguageFileDoesNotCrash() throws IOException {
+        Texts.Language before = Texts.language();
+        Path file = write(Files.createDirectories(Texts.directory()), "zz-gone.xml",
+                "<texts name=\"Weg\"><text key=\"common.cancel\">x</text></texts>");
+        Texts.Language gone = Texts.languages().stream().filter(l -> l.id().equals("user:zz-gone.xml"))
+                .findFirst().orElseThrow();
+        Files.delete(file);
+        try {
+            assertThrows(IOException.class, () -> Texts.inspect(file));
+            assertTrue(Texts.problems().stream().noneMatch(p -> p.contains("zz-gone.xml")));
+            Texts.use(gone.id());
+            assertEquals(Texts.DEFAULT_FILE, Texts.language().id());
+            assertEquals("Cancel", Texts.get("common.cancel"));
+            Texts.removeLanguage(gone); // already gone: no error
+        } finally {
+            Texts.use(before.id());
+        }
     }
 
     private static Path write(Path dir, String name, String content) throws IOException {

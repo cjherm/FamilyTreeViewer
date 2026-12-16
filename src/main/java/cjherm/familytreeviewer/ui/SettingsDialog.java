@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.FileAssociation;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
@@ -27,6 +28,7 @@ import javafx.stage.Window;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * Settings of the application, grouped by section. New settings are added as another row in
@@ -125,6 +127,8 @@ public class SettingsDialog extends Dialog<Boolean> {
         grid.add(maxUndoSteps, 1, row++);
 
         getDialogPane().setContent(grid);
+        // language files in the texts folder may have been changed by hand: point out the ones that do not fit
+        setOnShown(e -> Platform.runLater(this::showLanguageProblems));
         getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
             boolean disabling = AppSettings.isNameDaysEnabled() && !nameDays.isSelected();
@@ -217,6 +221,16 @@ public class SettingsDialog extends Dialog<Boolean> {
         }
     }
 
+    /** Lists language files that are rejected or incomplete (they are read anew each time the settings open). */
+    private void showLanguageProblems() {
+        List<String> problems = Texts.problems();
+        if (!problems.isEmpty()) {
+            Dialogs.ask(getDialogPane().getScene().getWindow(), Alert.AlertType.WARNING,
+                    Texts.get("language.problemsTitle"), Texts.get("language.problemsHeader"),
+                    String.join("\n\n", problems), ButtonType.OK);
+        }
+    }
+
     /** Removes the selected added language; if it was the stored language, the default language is stored. */
     private void removeLanguage() {
         Window owner = getDialogPane().getScene().getWindow();
@@ -246,6 +260,15 @@ public class SettingsDialog extends Dialog<Boolean> {
         Texts.Language chosen = language.getValue();
         if (chosen == null || chosen.id().equals(AppSettings.getLanguage())) {
             return;
+        }
+        if (chosen.path() != null) {
+            try {
+                Texts.inspect(chosen.path()); // may have been deleted or changed since the settings opened
+            } catch (IOException e) {
+                Dialogs.error(getOwner(), Texts.get("settings.languageTitle"),
+                        Texts.get("language.unavailableHeader"), e);
+                return;
+            }
         }
         AppSettings.setLanguage(chosen.id());
         Dialogs.ask(getOwner(), Alert.AlertType.INFORMATION, Texts.get("settings.languageTitle"),

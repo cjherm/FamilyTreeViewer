@@ -614,4 +614,9 @@
     <text key="language.removeHeader">Usunąć język „{0}”?</text>
     <text key="language.removeText">Dodany plik zostanie usunięty. Jeśli ten język jest ustawiony, aplikacja uruchomi się potem po angielsku.</text>
     <text key="language.removeFailed">Nie udało się usunąć pliku językowego.</text>
+    <text key="language.unreadable">Nie można odczytać „{0}”.</text>
+    <text key="language.incompleteLine">„{0}”: brakuje {1} z {2} tekstów lub są one nieprzydatne; zostaną wyświetlone po angielsku.</text>
+    <text key="language.problemsTitle">Pliki językowe</text>
+    <text key="language.problemsHeader">Niektóre pliki językowe nie pasują do tej wersji programu.</text>
+    <text key="language.unavailableHeader">Nie można użyć tego języka.</text>
 </texts>

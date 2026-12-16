@@ -6,11 +6,8 @@ import org.w3c.dom.NodeList;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -42,9 +39,10 @@ import java.util.stream.Stream;
  * chosen language fall back to English ({@code default.xml}); unknown keys show the key itself,
  * so a gap is visible but never crashes the program.
  * <p>
- * Built-in languages are listed in {@code languages.txt} (one file name per line). The user can
- * add own language files ({@link #importLanguage}); they are copied to
- * {@code %LOCALAPPDATA%\FamilyTreeViewer\languages}. Texts of other languages that do not fit
+ * Only English ({@code default.xml}) is part of the program itself. The other languages are
+ * XML files in the folder {@code texts} next to {@code FamilyTreeViewer.exe} (copied there by the
+ * build); every {@code *.xml} there is offered. The user can also add own language files
+ * ({@link #importLanguage}); they are copied to {@code %LOCALAPPDATA%\FamilyTreeViewer\languages}. Texts of other languages that do not fit
  * the program (placeholders the English text does not have, lists with the wrong number of
  * entries) are dropped when loading and shown in English; keys the program does not know are
  * ignored.
@@ -63,8 +61,14 @@ public final class Texts {
     /** System property with the folder of added languages (set by the tests). */
     private static final String DIRECTORY_PROPERTY = "familytreeviewer.languages";
 
-    /** Index of the built-in language files. */
-    private static final String LANGUAGES_FILE = "languages.txt";
+    /**
+     * System property with the folder of the languages shipped with the program (set for
+     * {@code gradle run} and the tests); without it the folder {@code texts} next to the exe is used.
+     */
+    private static final String TEXTS_PROPERTY = "familytreeviewer.texts";
+
+    /** Folder of the shipped languages next to the exe. */
+    private static final String TEXTS_FOLDER = "texts";
 
     /** Larger files are certainly no language files. */
     private static final long MAX_FILE_SIZE = 5L * 1024 * 1024;
@@ -77,16 +81,16 @@ public final class Texts {
     /**
      * A selectable language.
      *
-     * @param id     file name of a built-in language, or {@code user:<file name>} for an added one
+     * @param id     file name of a shipped language, or {@code user:<file name>} for an added one
      * @param name   name of the language in that language, e.g. "Deutsch"
      * @param locale locale for number formats and the standard dialog buttons
-     * @param path   file of an added language, {@code null} for built-in ones
+     * @param path   language file, {@code null} for English inside the program
      */
     public record Language(String id, String name, Locale locale, Path path) {
 
         /** Whether the user added this language (it can be removed again). */
         public boolean isImported() {
-            return path != null;
+            return id.startsWith(IMPORTED_PREFIX);
         }
 
         @Override
@@ -139,26 +143,30 @@ public final class Texts {
         return language().locale();
     }
 
-    /** The built-in languages (the default language first), then the ones added by the user. */
+    /** English first, then the languages shipped in the {@code texts} folder, then the ones added by the user. */
     public static List<Language> languages() {
         List<Language> result = new ArrayList<>();
         result.add(defaultLanguage());
-        try (InputStream in = Texts.class.getResourceAsStream(LANGUAGES_FILE)) {
-            if (in != null) {
-                BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-                for (String line; (line = reader.readLine()) != null; ) {
-                    String file = line.strip();
-                    if (!file.isEmpty() && !file.startsWith("#") && !file.equals(DEFAULT_FILE)
-                            && Texts.class.getResource(file) != null) {
-                        result.add(describe(file, null));
-                    }
-                }
-            }
-        } catch (Exception e) {
-            // keep the languages found so far
+        Path shipped = textsDirectory();
+        if (shipped != null) {
+            result.addAll(languagesIn(shipped, ""));
         }
-        result.addAll(importedLanguages());
+        result.addAll(languagesIn(directory(), IMPORTED_PREFIX));
         return result;
+    }
+
+    /** Folder of the languages shipped with the program, or {@code null} if it is unknown. */
+    public static Path textsDirectory() {
+        String configured = System.getProperty(TEXTS_PROPERTY);
+        if (configured != null && !configured.isBlank()) {
+            return Path.of(configured);
+        }
+        String exe = System.getProperty("jpackage.app-path");
+        if (exe != null && !exe.isBlank()) {
+            Path parent = Path.of(exe).toAbsolutePath().getParent();
+            return parent == null ? null : parent.resolve(TEXTS_FOLDER);
+        }
+        return null;
     }
 
     /** Folder of the languages added by the user. */
@@ -180,14 +188,20 @@ public final class Texts {
      */
     public static Check inspect(Path file) throws IOException {
         String fileName = file.getFileName().toString();
-        if (Files.size(file) > MAX_FILE_SIZE) {
+        long size;
+        try {
+            size = Files.size(file);
+        } catch (IOException | RuntimeException e) {
+            throw new IOException(get("language.unreadable", fileName), e);
+        }
+        if (size > MAX_FILE_SIZE) {
             throw new IOException(get("language.tooLarge", fileName));
         }
         Element root;
         try (InputStream in = Files.newInputStream(file)) {
             root = parse(in).getDocumentElement();
         } catch (IOException e) {
-            throw e;
+            throw new IOException(get("language.unreadable", fileName), e);
         } catch (Exception e) {
             throw new IOException(get("language.notLanguageFile", fileName), e);
         }
@@ -201,6 +215,28 @@ public final class Texts {
         List<String> missing = defaults().keySet().stream().filter(k -> !usable.containsKey(k)).toList();
         String name = root.getAttribute("name").strip();
         return new Check(name.isEmpty() ? withoutExtension(fileName) : name, defaults().size(), missing);
+    }
+
+    /**
+     * Messages for the language files in the {@code texts} folder and among the added languages
+     * that do not fit this program version: rejected files (not offered) and incomplete ones
+     * (offered, missing texts appear in English). Reads the folders anew, so files deleted, copied
+     * or changed while the program runs are taken into account.
+     */
+    public static List<String> problems() {
+        List<String> result = new ArrayList<>();
+        for (Path file : languageFiles()) {
+            try {
+                Check check = inspect(file);
+                if (!check.missing().isEmpty()) {
+                    result.add(get("language.incompleteLine", file.getFileName(), check.missing().size(),
+                            check.total()));
+                }
+            } catch (IOException e) {
+                result.add(e.getMessage());
+            }
+        }
+        return result;
     }
 
     /** Whether an added language with the same file name as {@code file} exists already. */
@@ -257,7 +293,16 @@ public final class Texts {
         return get(key + (n == 1 ? ".one" : ".other"), all);
     }
 
-    /** All texts of a built-in language file in file order, unchecked (for tests). */
+    /** All texts of a language in file order, unchecked (for tests). */
+    public static Map<String, String> load(Language language) {
+        try {
+            return read(language);
+        } catch (Exception e) {
+            throw new IllegalStateException("Language " + language.id() + " cannot be read", e);
+        }
+    }
+
+    /** All texts of a language file inside the program ({@code default.xml}) in file order, unchecked. */
     public static Map<String, String> load(String file) {
         try (InputStream in = Texts.class.getResourceAsStream(file)) {
             if (in == null) {
@@ -312,26 +357,45 @@ public final class Texts {
         return result;
     }
 
-    private static List<Language> importedLanguages() {
-        Path dir = directory();
-        if (!Files.isDirectory(dir)) {
-            return List.of();
-        }
+    /** The readable language files in {@code dir} (sorted by file name), with IDs {@code prefix + file name}. */
+    private static List<Language> languagesIn(Path dir, String prefix) {
         List<Language> result = new ArrayList<>();
-        try (Stream<Path> files = Files.list(dir)) {
-            for (Path file : files.filter(f -> f.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".xml"))
-                    .sorted(Comparator.comparing(f -> f.getFileName().toString().toLowerCase(Locale.ROOT)))
-                    .toList()) {
-                try {
-                    result.add(describe(IMPORTED_PREFIX + file.getFileName(), file));
-                } catch (Exception e) {
-                    // unreadable file: not offered
-                }
+        for (Path file : xmlFiles(dir)) {
+            try {
+                inspect(file); // files that are no language file for this program are not offered
+                result.add(describe(prefix + file.getFileName(), file));
+            } catch (Exception e) {
+                // rejected, deleted meanwhile or unreadable: not offered (see problems())
             }
-        } catch (IOException e) {
-            // no added languages
         }
         return result;
+    }
+
+    /** The language files of the {@code texts} folder and the added languages. */
+    private static List<Path> languageFiles() {
+        List<Path> result = new ArrayList<>();
+        Path shipped = textsDirectory();
+        if (shipped != null) {
+            result.addAll(xmlFiles(shipped));
+        }
+        result.addAll(xmlFiles(directory()));
+        return result;
+    }
+
+    /** The {@code *.xml} files in {@code dir} except {@code default.xml}, sorted by name; empty if unreadable. */
+    private static List<Path> xmlFiles(Path dir) {
+        if (dir == null || !Files.isDirectory(dir)) {
+            return List.of();
+        }
+        try (Stream<Path> files = Files.list(dir)) {
+            return files.filter(f -> f.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".xml"))
+                    .filter(f -> !f.getFileName().toString().equalsIgnoreCase(DEFAULT_FILE))
+                    .filter(Files::isRegularFile)
+                    .sorted(Comparator.comparing(f -> f.getFileName().toString().toLowerCase(Locale.ROOT)))
+                    .toList();
+        } catch (IOException | RuntimeException e) {
+            return List.of();
+        }
     }
 
     private static Language defaultLanguage() {
