@@ -646,12 +646,12 @@
     <text key="settings.onlineMap">Show the map (map tiles from OpenStreetMap)</text>
     <text key="map.disabled">The map is switched off.\nIt can be switched on in the settings under "Online functions".</text>
     <text key="settings.online">Online functions</text>
-    <text key="settings.onlineAllowed">Allow online functions:</text>
-    <text key="settings.onlineOn">On</text>
-    <text key="settings.onlineOff">Off</text>
+    <text key="settings.onlineAllowed">Allow online functions</text>
     <text key="settings.placeSearch">Look up places without coordinates for the map (Nominatim; only the place name is sent)</text>
     <text key="settings.onlineHint">Switched off, the program does not connect to the internet at all.\nLinks such as "Open in browser" only open in your browser when you click them.</text>
     <text key="online.notAllowed">Online functions are switched off in the settings.</text>
     <text key="map.placeSearchOff.one">{0} place without coordinates (place search switched off)</text>
     <text key="map.placeSearchOff.other">{0} places without coordinates (place search switched off)</text>
+    <text key="online.disabledToast">Online functions are switched off. Go to Settings to switch them on.</text>
+    <text key="map.disabledToast">The map is switched off. Go to Settings to switch it on.</text>
 </texts>

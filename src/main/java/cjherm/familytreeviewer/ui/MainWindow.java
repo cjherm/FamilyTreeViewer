@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.AppSettings;
+import cjherm.familytreeviewer.Http;
 import cjherm.familytreeviewer.model.ChronikData;
 import cjherm.familytreeviewer.model.ChronikDocument;
 import cjherm.familytreeviewer.model.ChronikImage;
@@ -134,6 +135,9 @@ public class MainWindow {
                 personList::select);
         this.personView = new PersonView(personList::select, this::edit, images);
         personView.setOnShowPlace((what, event) -> {
+            if (!mapAvailable()) {
+                return;
+            }
             // open the map on the other page if possible, so the person stays visible
             if (sideShowing(Page.MAP) == null) {
                 showPage(leftSide.page == Page.PERSON ? rightSide : leftSide, Page.MAP);
@@ -158,6 +162,7 @@ public class MainWindow {
         Styles.style(toolbar, "pages"); // same background as the "table" under the pages
         PagesPane pages = new PagesPane(leftSide.holder, rightSide.holder,
                 createBookmarks(leftSide), createBookmarks(rightSide));
+        updateMapBookmarks();
         VBox.setVgrow(pages, Priority.ALWAYS);
         BorderPane root = new BorderPane(new VBox(toolbar, pages));
         updateTitle();
@@ -308,6 +313,7 @@ public class MainWindow {
                 refreshSideWindows();
             }
             updateTitle();
+            updateMapBookmarks();
         }
     }
 
@@ -332,12 +338,52 @@ public class MainWindow {
                     e.consume();
                 }
             });
+            if (p == Page.MAP) {
+                // switched off: greyed out (CSS class "unavailable"), a click only explains why
+                button.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
+                    if (!mapAvailable()) {
+                        e.consume();
+                    }
+                });
+            }
             button.setOnAction(e -> showPage(side, p));
             side.bookmarks.put(p, button);
             box.getChildren().add(new Group(button)); // Group: the rotation counts for the layout
         }
         side.bookmarks.get(side.page).setSelected(true);
         return box;
+    }
+
+    /**
+     * Whether the map may be shown (online functions and the map allowed in the settings); if not,
+     * a toast says where to switch it on.
+     */
+    private boolean mapAvailable() {
+        if (Http.Feature.MAP_TILES.allowed()) {
+            return true;
+        }
+        Toast.show(stage, AppSettings.isOnlineAllowed() ? Texts.get("map.disabledToast") : Texts.get("online.disabledToast"));
+        return false;
+    }
+
+    /**
+     * Greys out the "Map" bookmarks while the map is switched off; a page showing the map then
+     * shows another content.
+     */
+    private void updateMapBookmarks() {
+        boolean available = Http.Feature.MAP_TILES.allowed();
+        for (Side side : List.of(leftSide, rightSide)) {
+            ToggleButton bookmark = side.bookmarks.get(Page.MAP);
+            bookmark.getStyleClass().remove("unavailable");
+            if (!available) {
+                bookmark.getStyleClass().add("unavailable");
+            }
+        }
+        Side showing = sideShowing(Page.MAP);
+        if (!available && showing != null) {
+            Side other = showing == leftSide ? rightSide : leftSide;
+            showPage(showing, other.page == Page.PERSON ? Page.TREE : Page.PERSON);
+        }
     }
 
     /** The page currently showing {@code page}, or {@code null}. */

@@ -645,12 +645,12 @@
     <text key="settings.onlineMap">Karte anzeigen (Kartenbilder von OpenStreetMap)</text>
     <text key="map.disabled">Die Karte ist ausgeschaltet.\nSie lässt sich in den Einstellungen unter „Online-Funktionen“ einschalten.</text>
     <text key="settings.online">Online-Funktionen</text>
-    <text key="settings.onlineAllowed">Online-Funktionen erlauben:</text>
-    <text key="settings.onlineOn">An</text>
-    <text key="settings.onlineOff">Aus</text>
+    <text key="settings.onlineAllowed">Online-Funktionen erlauben</text>
     <text key="settings.placeSearch">Orte ohne Koordinaten für die Karte suchen (Nominatim; nur der Ortsname wird gesendet)</text>
     <text key="settings.onlineHint">Ausgeschaltet stellt das Programm keinerlei Verbindung ins Internet her.\nLinks wie „Im Browser öffnen“ öffnen sich nur auf Klick in deinem Browser.</text>
     <text key="online.notAllowed">Online-Funktionen sind in den Einstellungen ausgeschaltet.</text>
     <text key="map.placeSearchOff.one">{0} Ort ohne Koordinaten (Ortssuche ausgeschaltet)</text>
     <text key="map.placeSearchOff.other">{0} Orte ohne Koordinaten (Ortssuche ausgeschaltet)</text>
+    <text key="online.disabledToast">Online-Funktionen sind deaktiviert. Gehe zu Einstellungen, um sie zu aktivieren.</text>
+    <text key="map.disabledToast">Die Karte ist deaktiviert. Gehe zu Einstellungen, um sie zu aktivieren.</text>
 </texts>

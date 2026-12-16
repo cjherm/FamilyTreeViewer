@@ -71,9 +71,12 @@ gradlew.bat jpackage   # build build\jpackage\FamilyTreeViewer\FamilyTreeViewer.
 
 ### Releases
 
-The version is set in `build.gradle.kts`. Pushing a tag `v<version>` (e.g. `git tag v0.1.0`,
-`git push origin v0.1.0`) starts the workflow `.github/workflows/release.yml`, which tests and
-builds the program on GitHub, zips the program folder, adds its checksum and publishes the release.
+The version is set in `build.gradle.kts`; the changes of each version are listed in
+[CHANGELOG.md](CHANGELOG.md). To release, rename the heading "Unreleased" there to the new version,
+then push a tag `v<version>` (e.g. `git tag v0.1.0`, `git push origin v0.1.0`). That starts the
+workflow `.github/workflows/release.yml`, which tests and builds the program on GitHub, zips the
+program folder, adds its checksum and publishes the release with the version's section of the
+changelog as release notes (it stops if that section is missing).
 
 ## Licence
 

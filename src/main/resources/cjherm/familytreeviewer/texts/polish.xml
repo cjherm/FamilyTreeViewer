@@ -655,13 +655,13 @@
     <text key="settings.onlineMap">Pokazuj mapę (fragmenty mapy z OpenStreetMap)</text>
     <text key="map.disabled">Mapa jest wyłączona.\nMożna ją włączyć w ustawieniach w sekcji „Funkcje online”.</text>
     <text key="settings.online">Funkcje online</text>
-    <text key="settings.onlineAllowed">Zezwalaj na funkcje online:</text>
-    <text key="settings.onlineOn">Wł.</text>
-    <text key="settings.onlineOff">Wył.</text>
+    <text key="settings.onlineAllowed">Zezwalaj na funkcje online</text>
     <text key="settings.placeSearch">Wyszukuj miejsca bez współrzędnych dla mapy (Nominatim; wysyłana jest tylko nazwa miejsca)</text>
     <text key="settings.onlineHint">Po wyłączeniu program w ogóle nie łączy się z internetem.\nLinki takie jak „Otwórz w przeglądarce” otwierają się w przeglądarce tylko po kliknięciu.</text>
     <text key="online.notAllowed">Funkcje online są wyłączone w ustawieniach.</text>
     <text key="map.placeSearchOff.one">{0} miejsce bez współrzędnych (wyszukiwanie miejsc wyłączone)</text>
     <text key="map.placeSearchOff.few">{0} miejsca bez współrzędnych (wyszukiwanie miejsc wyłączone)</text>
     <text key="map.placeSearchOff.other">{0} miejsc bez współrzędnych (wyszukiwanie miejsc wyłączone)</text>
+    <text key="online.disabledToast">Funkcje online są wyłączone. Przejdź do ustawień, aby je włączyć.</text>
+    <text key="map.disabledToast">Mapa jest wyłączona. Przejdź do ustawień, aby ją włączyć.</text>
 </texts>

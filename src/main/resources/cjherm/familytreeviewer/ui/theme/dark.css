@@ -37,6 +37,10 @@
     -ftv-map-attribution-background: #2b2b2bcc;
     -ftv-map-marker: #78909c;
     -ftv-map-marker-selected: #e53935;
+    -ftv-switch-off: #5c5c5c;
+    -ftv-switch-knob: #e6e6e6;
+    -ftv-toast-background: #e8e8e8ee;
+    -ftv-toast-text: #1e1e1e;
 }
 
 /* Modena's link blue is too dark on a dark background. */

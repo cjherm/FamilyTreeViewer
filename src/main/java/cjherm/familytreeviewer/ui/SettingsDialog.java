@@ -21,7 +21,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
-import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -52,7 +51,7 @@ public class SettingsDialog extends Dialog<Boolean> {
     private final ComboBox<NameDays.Calendar> nameDayCalendar = new ComboBox<>();
     private final CheckBox fileAssociation = new CheckBox(Texts.get("settings.fileAssociation"));
     private final CheckBox autoUpdateCheck = new CheckBox(Texts.get("settings.autoUpdateCheck"));
-    private final ToggleButton onlineAllowed = new ToggleButton();
+    private final ToggleSwitch onlineAllowed = new ToggleSwitch(Texts.get("settings.onlineAllowed"));
     private final CheckBox onlineMap = new CheckBox(Texts.get("settings.onlineMap"));
     private final CheckBox placeSearch = new CheckBox(Texts.get("settings.placeSearch"));
     /** A downloaded update the user wants to install; the dialog then closes without saving. */
@@ -191,9 +190,6 @@ public class SettingsDialog extends Dialog<Boolean> {
         section(Texts.get("settings.online"));
         boolean updates = Updater.isAvailable();
         onlineAllowed.setSelected(AppSettings.isOnlineAllowed());
-        onlineAllowed.setMinWidth(Region.USE_PREF_SIZE);
-        onlineAllowed.textProperty().bind(Bindings.when(onlineAllowed.selectedProperty())
-                .then(Texts.get("settings.onlineOn")).otherwise(Texts.get("settings.onlineOff")));
         onlineMap.setSelected(AppSettings.isOnlineMap());
         placeSearch.setSelected(AppSettings.isPlaceSearch());
         autoUpdateCheck.setSelected(AppSettings.isAutoUpdateCheck());
@@ -211,8 +207,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         checkUpdates.disableProperty().bind(onlineAllowed.selectedProperty().not().or(Bindings.createBooleanBinding(() -> !updates)));
         checkUpdates.setOnAction(e -> checkForUpdates());
 
-        grid.add(new Label(Texts.get("settings.onlineAllowed")), 0, row);
-        grid.add(onlineAllowed, 1, row++);
+        grid.add(onlineAllowed, 0, row++, 2, 1);
         grid.add(onlineMap, 0, row++, 2, 1);
         grid.add(placeSearch, 0, row++, 2, 1);
         HBox updateRow = new HBox(12, autoUpdateCheck, checkUpdates);

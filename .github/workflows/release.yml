@@ -38,6 +38,22 @@ jobs:
             throw "Tag $tag does not match version $declared in build.gradle.kts"
           }
           "VERSION=$declared" >> $env:GITHUB_ENV
+          # release notes: the section "## <version>" of CHANGELOG.md (up to the next "## ")
+          $notes = @()
+          $inside = $false
+          foreach ($line in Get-Content CHANGELOG.md -Encoding utf8) {
+            if ($line -match '^## ') {
+              if ($inside) { break }
+              $inside = $line -match "^## $([regex]::Escape($declared))( |$)"
+              continue
+            }
+            if ($inside) { $notes += $line }
+          }
+          $text = ($notes -join "`n").Trim()
+          if (-not $text) {
+            throw "CHANGELOG.md has no section '## $declared' with the changes of this version"
+          }
+          Set-Content -Path notes.md -Value $text -Encoding utf8
 
       - name: Test and build
         shell: pwsh
@@ -50,14 +66,6 @@ jobs:
           Compress-Archive -Path build\jpackage\FamilyTreeViewer -DestinationPath $zip
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
           Set-Content -Path "$zip.sha256" -Value "$hash  $zip" -NoNewline
-          # release notes: the commit subjects since the previous release
-          $previous = git describe --tags --abbrev=0 '${{ github.ref_name }}^' 2>$null
-          if ($LASTEXITCODE -ne 0 -or -not $previous) {
-            Set-Content -Path notes.md -Value 'First release.'
-          } else {
-            git log "$previous..${{ github.ref_name }}" --no-merges --format='- %s' | Set-Content -Path notes.md
-          }
-          exit 0
 
       - name: Publish
         shell: pwsh

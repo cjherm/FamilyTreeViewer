@@ -25,4 +25,8 @@
     -ftv-map-attribution-background: #ffffffcc;
     -ftv-map-marker: #546e7a;
     -ftv-map-marker-selected: #c62828;
+    -ftv-switch-off: #b4b4b4;
+    -ftv-switch-knob: #ffffff;
+    -ftv-toast-background: #323232ee;
+    -ftv-toast-text: #ffffff;
 }
