@@ -1,8 +1,8 @@
-# Polnischer Namenstagskalender (imieniny), ein Tag pro Zeile: MM-TT: Name, Name, ...
-# Quelle: Wikipedia, „Name days in Poland“ (https://en.wikipedia.org/wiki/Name_days_in_Poland),
-# Stand Dezember 2026, Lizenz CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
-# Bearbeitet: offensichtlich nicht-polnische Einträge, Koseformen und Tippfehler entfernt bzw.
-# korrigiert, Doppelungen innerhalb eines Tages zusammengefasst.
+# Polish name day calendar (imieniny), one day per line: MM-DD: Name, Name, ...
+# Source: Wikipedia, "Name days in Poland" (https://en.wikipedia.org/wiki/Name_days_in_Poland),
+# as of December 2026, licence CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+# Edited: obviously non-Polish entries, diminutives and typos removed or corrected,
+# duplicates within one day merged.
 01-01: Mieczysław, Mieczysława, Mieszko
 01-02: Abel, Achacy, Achacjusz, Aspazja, Bazyli, Izydor, Jakobina, Jakubina, Makary, Narcyz, Stefania, Strzeżysław, Sylwester, Sylwestra, Telesfor, Telesfora
 01-03: Danuta, Piotr, Genowefa

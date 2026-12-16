@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Datei-Symbol fuer .chronik-Dateien (Entwurf B): Blatt in Papierfarbe mit umgeknickter Ecke,
-  darauf der Blaetterbaum aus dem App-Icon, unten ein Einband-Streifen.
-  Quelle fuer "gradle generateIcons" (packaging/chronik.ico, kommt neben die .exe).
-  IconGenerator versteht nur: rect, path, g mit transform="translate(x y) rotate(w) scale(s)",
+  File icon for .chronik files (design B): a paper-coloured sheet with a folded corner,
+  on it the tree of leaves from the app icon, a binding stripe at the bottom.
+  Source for "gradle generateIcons" (packaging/chronik.ico, goes into the program folder as app/chronik.ico).
+  IconGenerator only understands: rect, path, g with transform="translate(x y) rotate(w) scale(s)",
   fill, stroke, stroke-width, stroke-linecap, stroke-linejoin.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <!-- Blatt und umgeknickte Ecke -->
+  <!-- Sheet and folded corner -->
   <path d="M52 12H164L212 60V244H52Z" fill="#F6EEDC" stroke="#7A5230" stroke-width="8" stroke-linejoin="round"/>
   <path d="M164 12V60H212Z" fill="#E0CFA9" stroke="#7A5230" stroke-width="8" stroke-linejoin="round"/>
-  <!-- Einband-Streifen -->
+  <!-- Binding stripe -->
   <path d="M56 204H208V240H56Z" fill="#8B5E34"/>
-  <!-- Baum aus dem App-Icon, verkleinert -->
+  <!-- Tree from the app icon, scaled down -->
   <g transform="translate(23 68.2) scale(0.85)">
     <path d="M128 140V96M128 104L100 86M128 104L156 86M128 96L96 62M128 96L160 62M128 96V44"
           fill="none" stroke="#7A5230" stroke-width="9" stroke-linecap="round"/>

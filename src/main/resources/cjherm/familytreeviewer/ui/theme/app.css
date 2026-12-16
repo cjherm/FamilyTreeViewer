@@ -1,36 +1,36 @@
 /*
- * Regeln der Anwendung. Farben nur über die Variablen -ftv-* aus light.css / dark.css,
- * damit beide Farbschemata funktionieren.
+ * Rules of the application. Colours only via the -ftv-* variables from light.css / dark.css,
+ * so that both colour schemes work.
  */
 
 .bold {
     -fx-font-weight: bold;
 }
 
-/* Rot: Eintrag ist Teil eines Konflikts. */
+/* Red: the entry is part of a conflict. */
 .conflict {
     -fx-text-fill: -ftv-conflict;
 }
 
-/* Rot und fett: Eintrag braucht Aufmerksamkeit. */
+/* Red and bold: the entry needs attention. */
 .conflict-bold {
     -fx-text-fill: -ftv-conflict;
     -fx-font-weight: bold;
 }
 
-/* Spezifischer als die Link-Farben der Farbschemata, damit Konflikt-Links rot bleiben. */
+/* More specific than the link colours of the colour schemes, so conflict links stay red. */
 .hyperlink.conflict-bold,
 .hyperlink.conflict-bold:visited {
     -fx-text-fill: -ftv-conflict;
 }
 
-/* Rot, klein: Hinweis auf etwas Fehlendes. */
+/* Red, small: hint at something missing. */
 .warning-small {
     -fx-text-fill: -ftv-conflict;
     -fx-font-size: 11px;
 }
 
-/* Grau: Beschriftungen und Nebeninformationen. */
+/* Grey: labels and secondary information. */
 .secondary {
     -fx-text-fill: -ftv-secondary;
 }
@@ -40,20 +40,20 @@
     -fx-font-size: 11px;
 }
 
-/* Hellgrau, klein: Eingabehilfen. */
+/* Light grey, small: input hints. */
 .hint {
     -fx-text-fill: -ftv-hint;
     -fx-font-size: 11px;
 }
 
-/* Hellgrau, kursiv: „nicht erfasst“, „keine …“. */
+/* Light grey, italic: placeholders such as "not recorded", "none …". */
 .placeholder {
     -fx-text-fill: -ftv-placeholder;
     -fx-font-style: italic;
 }
 
-/* Vorschaubild-Leiste unter der Personenansicht. */
-/* Medien in der Personenansicht: Scrollbereich ohne eigenen Rahmen und Hintergrund */
+/* Thumbnails of the media in the person view. */
+/* Media in the person view: scroll area without its own border and background */
 .media-scroll,
 .media-scroll:focused,
 .media-scroll > .viewport {
@@ -67,20 +67,20 @@
     -fx-border-color: -ftv-frame;
 }
 
-/* Kachel in „Alle Bilder“. */
+/* Tile in the media overview (GalleryView). */
 .gallery-tile {
     -fx-border-color: -ftv-frame;
     -fx-border-radius: 4;
 }
 
-/* Popup zur Personenauswahl im Bildfenster. */
+/* Popup for choosing a person in the image window. */
 .person-picker {
     -fx-background-color: -fx-background;
     -fx-border-color: -ftv-popup-border;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 10, 0, 0, 3);
 }
 
-/* Porträt in der Personenansicht und im Zuschnitt-Dialog. */
+/* Portrait in the person view and in the crop dialog. */
 .portrait {
     -fx-background-color: -ftv-portrait-background;
     -fx-border-color: -ftv-frame;
@@ -90,19 +90,19 @@
     -fx-fill: -ftv-placeholder;
 }
 
-/* Bild des aktuellen Porträts in „Porträt wählen“. */
+/* Image of the current portrait when choosing a portrait (PortraitSourceDialog). */
 .thumbnail-frame.current {
     -fx-border-color: -fx-accent;
     -fx-border-width: 3;
 }
 
-/* Bevorstehender Geburtstag in der Personenansicht. */
+/* Upcoming birthday in the person view. */
 .birthday {
     -fx-text-fill: -ftv-birthday;
     -fx-font-weight: bold;
 }
 
-/* Kalender (CalendarWindow). */
+/* Calendar (CalendarView). */
 .calendar-month {
     -fx-font-size: 16px;
     -fx-font-weight: bold;
@@ -152,20 +152,20 @@
     -fx-text-fill: -ftv-secondary;
 }
 
-/* Kleiner Kalender zur Wahl eines Namenstags (NameDayField). */
+/* Small calendar for choosing a name day (NameDayField). */
 .name-day-popup {
     -fx-background-color: -fx-background;
     -fx-border-color: -ftv-popup-border;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 10, 0, 0, 3);
 }
 
-/* Orte in der Personenansicht: Link ohne Innenabstand, damit er bündig hinter dem Datum steht. */
+/* Places in the person view: link without padding, so it sits flush after the date. */
 .hyperlink.place-link {
     -fx-padding: 0;
     -fx-border-width: 0;
 }
 
-/* Kacheln für Audio und Video (Vorschauleiste, Übersicht). */
+/* Tiles for audio and video (person view, media overview). */
 .media-tile {
     -fx-background-color: -ftv-portrait-background;
     -fx-background-radius: 3;
@@ -181,7 +181,7 @@
     -fx-text-alignment: center;
 }
 
-/* Abspielfläche (MediaPlayerWindow): wie die Bildfläche absichtlich immer dunkel. */
+/* Playback area (MediaPlayerWindow): like the image area deliberately always dark. */
 .media-area {
     -fx-background-color: #2b2b2b;
 }
@@ -197,7 +197,7 @@
     -fx-text-alignment: center;
 }
 
-/* Stammbaum (FamilyTreeView) */
+/* Family tree (FamilyTreeView) */
 .family-tree-card {
     -fx-background-color: -fx-control-inner-background;
     -fx-border-color: -ftv-frame;
@@ -252,7 +252,7 @@
     -fx-background-color: -ftv-tree-background;
 }
 
-/* Verläufe an den Rändern: zur Mitte hin durchsichtig */
+/* Gradients at the edges: transparent towards the middle */
 .family-tree-fade.left {
     -fx-background-color: linear-gradient(to right, -ftv-tree-background, -ftv-tree-background-clear);
 }
@@ -269,7 +269,7 @@
     -fx-background-color: linear-gradient(to top, -ftv-tree-background, -ftv-tree-background-clear);
 }
 
-/* Hauptfenster: zwei A4-Seiten (PagesPane) */
+/* Main window: two A4 pages (PagesPane) */
 .pages {
     -fx-background-color: -ftv-desk;
 }
@@ -280,7 +280,7 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 2);
 }
 
-/* Lesezeichen an der rechten Seite (um 90° gedreht: die obere Kante des Knopfs zeigt nach rechts) */
+/* Bookmarks on the right page (rotated by 90°: the top edge of the button points to the right) */
 .bookmark {
     -fx-background-color: -ftv-bookmark;
     -fx-background-radius: 6 6 0 0;
@@ -299,7 +299,7 @@
     -fx-font-weight: bold;
 }
 
-/* Personenansicht: Scrollbereich ohne eigenen Rahmen und Hintergrund (auch mit Fokus) */
+/* Person view: scroll area without its own border and background (also when focused) */
 .person-view-scroll,
 .person-view-scroll:focused,
 .person-view-scroll > .viewport {
@@ -309,12 +309,12 @@
     -fx-padding: 0;
 }
 
-/* Stift-Symbol des Buttons „Bearbeiten“ in der Personenansicht */
+/* Pencil icon of the "Edit" button in the person view */
 .edit-icon {
     -fx-fill: -fx-text-base-color;
 }
 
-/* Karte (OpenStreetMap) */
+/* Map (OpenStreetMap) */
 .map-view {
     -fx-background-color: -ftv-map-background;
 }
@@ -351,8 +351,8 @@
     -fx-padding: 0 4 0 4;
 }
 
-/* Hinweistexte in Eingabefeldern („Person suchen …“, „Ort“): Modena leitet die Farbe vom
-   Feldhintergrund ab, im dunklen Farbschema wird sie dadurch fast unsichtbar. */
+/* Prompt texts in input fields ("Search person…", "Place"): Modena derives their colour from the
+   field background, which makes them almost invisible in the dark colour scheme. */
 .text-input {
     -fx-prompt-text-fill: -ftv-prompt;
 }
@@ -360,7 +360,7 @@
     -fx-prompt-text-fill: transparent;
 }
 
-/* Personensuche in der Knopfleiste: Platz links für die Lupe */
+/* Person search in the toolbar: space on the left for the magnifier */
 .person-search {
     -fx-padding: 0.333333em 0.583em 0.333333em 26px;
 }

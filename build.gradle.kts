@@ -22,7 +22,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
-    // Automatische Sicherungen der Tests nicht im echten %LOCALAPPDATA% ablegen
+    // Don't put the tests' automatic backups into the real %LOCALAPPDATA%
     systemProperty("familytreeviewer.autosave", layout.buildDirectory.dir("tmp/test-autosave").get().asFile.absolutePath)
     // The tests check the German texts and formats
     systemProperty("familytreeviewer.language", "german.xml")
@@ -50,21 +50,21 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 javafx {
-    // JavaFX 21 ist die LTS-Version, die noch mit Java 17 laeuft.
+    // JavaFX 21 is the LTS version that still runs on Java 17.
     version = "21.0.5"
     modules = listOf("javafx.controls", "javafx.media")
 }
 
 application {
-    // Launcher (nicht von Application abgeleitet), damit JavaFX auch vom
-    // Classpath aus startet, wie im jpackage-Build.
+    // Launcher (not a subclass of Application), so JavaFX also starts from the
+    // classpath, as in the jpackage build.
     mainClass = "cjherm.familytreeviewer.Launcher"
 }
 
 // ---------------------------------------------------------------------------
-// App-Icon: aus packaging/icon.svg die PNGs (Fenster) und die .ico (exe) erzeugen.
-// Nur nach Aenderungen am Icon aufrufen: gradle generateIcons
-// Die erzeugten Dateien werden eingecheckt; der normale Build braucht das nicht.
+// App icon: generates the PNGs (windows) and the .ico (exe) from packaging/icon.svg.
+// Only run after changing the icon: gradle generateIcons
+// The generated files are committed; the normal build doesn't need this.
 // ---------------------------------------------------------------------------
 val tools by sourceSets.creating {
     compileClasspath += sourceSets.main.get().compileClasspath
@@ -72,12 +72,12 @@ val tools by sourceSets.creating {
 }
 
 val appIcon = layout.projectDirectory.file("packaging/FamilyTreeViewer.ico")
-// Symbol fuer .chronik-Dateien; liegt im Programmordner (app/chronik.ico), siehe FileAssociation
+// Icon for .chronik files; lies in the program folder (app/chronik.ico), see FileAssociation
 val chronikIcon = layout.projectDirectory.file("packaging/chronik.ico")
 
 val generateFileIcon by tasks.registering(JavaExec::class) {
     group = "build"
-    description = "Erzeugt packaging/chronik.ico (Datei-Symbol) aus packaging/chronik-file.svg."
+    description = "Generates packaging/chronik.ico (file icon) from packaging/chronik-file.svg."
     classpath = tools.runtimeClasspath
     mainClass = "cjherm.familytreeviewer.tools.IconGenerator"
     args(file("packaging/chronik-file.svg").absolutePath, chronikIcon.asFile.absolutePath)
@@ -85,7 +85,7 @@ val generateFileIcon by tasks.registering(JavaExec::class) {
 
 tasks.register<JavaExec>("generateIcons") {
     group = "build"
-    description = "Erzeugt die Icon-Dateien (PNGs und .ico) aus packaging/icon.svg und das Datei-Symbol."
+    description = "Generates the icon files (PNGs and .ico) from packaging/icon.svg, and the file icon."
     dependsOn(generateFileIcon)
     classpath = tools.runtimeClasspath
     mainClass = "cjherm.familytreeviewer.tools.IconGenerator"
@@ -97,8 +97,8 @@ tasks.register<JavaExec>("generateIcons") {
 }
 
 // ---------------------------------------------------------------------------
-// jpackage: eigenstaendiges Windows-Programm inkl. Java-Runtime erzeugen.
-// Ergebnis: build/jpackage/FamilyTreeViewer/FamilyTreeViewer.exe
+// jpackage: builds a standalone Windows program including the Java runtime.
+// Result: build/jpackage/FamilyTreeViewer/FamilyTreeViewer.exe (plus app/, runtime/ and texts/)
 // ---------------------------------------------------------------------------
 val jpackageLauncher = javaToolchains.launcherFor {
     languageVersion = JavaLanguageVersion.of(17)
@@ -116,7 +116,7 @@ val prepareJpackageInput by tasks.registering(Sync::class) {
 
 tasks.register<Exec>("jpackage") {
     group = "distribution"
-    description = "Baut eine ausfuehrbare Windows-.exe (App-Image) mit jpackage."
+    description = "Builds an executable Windows .exe (app image) with jpackage."
     dependsOn(prepareJpackageInput)
 
     val jdkHome = jpackageLauncher.get().metadata.installationPath.asFile
