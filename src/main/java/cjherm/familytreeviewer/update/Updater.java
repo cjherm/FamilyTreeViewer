@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.update;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.AppVersion;
 import cjherm.familytreeviewer.Http;
 import cjherm.familytreeviewer.chronik.ChronikArchive;
@@ -207,6 +208,7 @@ public final class Updater {
             Files.deleteIfExists(work.resolve(DOWNLOAD));
         } catch (IOException | RuntimeException e) {
             // leftovers are removed next time
+            Log.debug("update", "Update leftovers not removed: " + e);
         }
         return result;
     }

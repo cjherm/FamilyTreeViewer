@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
 
 import javafx.scene.control.Alert;
@@ -42,6 +43,8 @@ public final class Dialogs {
 
     /** Error message with an understandable text for the exception (see {@link ErrorText}). */
     public static void error(Window owner, String title, String header, Exception e) {
+        // every error the user sees is in the log too (with the stack trace)
+        Log.error("ui", "Error shown: " + title + " / " + header, e);
         Alert alert = new Alert(Alert.AlertType.ERROR);
         if (owner != null) {
             alert.initOwner(owner);

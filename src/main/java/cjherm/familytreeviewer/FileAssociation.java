@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.IOException;
@@ -60,9 +61,12 @@ public final class FileAssociation {
                 String exe = executable().toString();
                 if (!exe.equals(AppSettings.getRegisteredExecutable()) || !keyExists(PROG_KEY)) {
                     register();
+                    Log.info("app", ".chronik registered for " + Log.path(executable()));
+                } else {
+                    Log.debug("app", ".chronik registration is up to date");
                 }
             } catch (IOException | RuntimeException e) {
-                // try again on the next start
+                Log.warn("app", "Registering .chronik failed (tried again at the next start)", e);
             }
         }, "Register file type");
         thread.setDaemon(true);
@@ -137,6 +141,7 @@ public final class FileAssociation {
             run(List.of("ie4uinit.exe", "-show"));
         } catch (IOException e) {
             // cosmetic only: up to date after the next sign-in at the latest
+            Log.debug("app", "Refreshing the Explorer icons failed: " + e);
         }
     }
 

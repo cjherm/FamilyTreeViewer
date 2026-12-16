@@ -26,6 +26,7 @@ public final class AppSettings {
     private static final String OPEN_LAST_FILE_ON_STARTUP = "openLastFileOnStartup";
     private static final String MAX_UNDO_STEPS = "maxUndoSteps";
     private static final String MAX_LOG_FILES = "maxLogFiles";
+    private static final String DETAILED_LOGGING = "detailedLogging";
     private static final String THEME = "theme";
     private static final String NAME_DAYS = "nameDays";
     private static final String NAME_DAY_CALENDAR = "nameDayCalendar";
@@ -169,6 +170,26 @@ public final class AppSettings {
 
     public static void setMaxLogFiles(int value) {
         PREFS.putInt(MAX_LOG_FILES, value);
+    }
+
+    /** Detailed logging (also DEBUG entries); on by default, the user's wish, to find bugs early on. */
+    public static boolean isDetailedLogging() {
+        return PREFS.getBoolean(DETAILED_LOGGING, true);
+    }
+
+    public static void setDetailedLogging(boolean value) {
+        PREFS.putBoolean(DETAILED_LOGGING, value);
+    }
+
+    /** The settings in one line for the log (no file names or other personal data). */
+    public static String summary() {
+        return "language=" + getLanguage() + ", theme=" + getTheme()
+                + ", openLastFile=" + isOpenLastFileOnStartup() + ", maxUndo=" + getMaxUndoSteps()
+                + ", nameDays=" + isNameDaysEnabled() + "/" + getNameDayCalendar()
+                + ", fileAssociation=" + isFileAssociationEnabled()
+                + ", online=" + isOnlineAllowed() + " (map=" + isOnlineMap() + ", placeSearch=" + isPlaceSearch()
+                + ", autoUpdateCheck=" + isAutoUpdateCheck() + ")"
+                + ", maxLogFiles=" + getMaxLogFiles() + ", detailedLogging=" + isDetailedLogging();
     }
 
     /** Colour scheme of the UI (default: light; unknown values are light as well). */

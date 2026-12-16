@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.Http;
 import cjherm.familytreeviewer.AppVersion;
@@ -61,8 +62,10 @@ public final class UpdateFlow {
             return null;
         }
         if (release == null) {
+            Log.info("update", "Manual check cancelled");
             return null;
         }
+        Log.info("update", "Manual check: newest release " + release.version() + ", installed " + AppVersion.version());
         if (!Updater.isNewer(release)) {
             Dialogs.ask(owner, Alert.AlertType.INFORMATION, title, Texts.get("update.upToDateHeader"),
                     Texts.get("update.upToDateText", currentVersion()), ButtonType.OK);
@@ -86,6 +89,8 @@ public final class UpdateFlow {
         Thread thread = new Thread(() -> {
             try {
                 Release release = Updater.latest();
+                Log.info("update", "Automatic check: newest release " + release.version()
+                        + ", installed " + AppVersion.version());
                 if (Updater.isNewer(release)) {
                     Platform.runLater(() -> {
                         // on the UI thread, after the report of a failed update (showResult) has run
@@ -99,7 +104,7 @@ public final class UpdateFlow {
                     });
                 }
             } catch (IOException | RuntimeException e) {
-                // checked again at the next start
+                Log.warn("update", "Automatic check failed (tried again at the next start)", e); // no dialog
             }
         }, "update-check");
         thread.setDaemon(true);
@@ -131,11 +136,17 @@ public final class UpdateFlow {
         }
         alert.getDialogPane().setContent(content);
         if (alert.showAndWait().orElse(later) != install) {
+            Log.info("update", "Offer of " + release.version() + ": later");
             return null;
         }
+        Log.info("update", "Downloading " + release.version() + " (" + release.size() / (1024 * 1024) + " MB)");
+        long started = System.nanoTime();
         try {
-            return ProgressDialog.run(owner, title, Texts.get("update.downloading", release.version()),
+            Updater.Staged staged = ProgressDialog.run(owner, title, Texts.get("update.downloading", release.version()),
                     progress -> Updater.download(release, progress));
+            Log.info("update", staged == null ? "Download cancelled"
+                    : "Downloaded and checked in " + Log.millisSince(started) / 1000 + " s");
+            return staged;
         } catch (Exception e) {
             Dialogs.error(owner, title, Texts.get("update.downloadFailedHeader"), e);
             return null;
@@ -145,6 +156,8 @@ public final class UpdateFlow {
     /** Reports the outcome of the update that ran before this start (if there was one). */
     public static void showResult(Window owner) {
         Updater.takeResult().ifPresent(result -> {
+            Log.info("update", "Result of the update to " + result.version() + ": "
+                    + (result.ok() ? "ok" : "failed, " + result.message()));
             if (result.ok()) {
                 Dialogs.ask(owner, Alert.AlertType.INFORMATION, Texts.get("update.title"),
                         Texts.get("update.doneHeader", result.version()),

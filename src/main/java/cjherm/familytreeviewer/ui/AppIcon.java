@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.log.Log;
 import javafx.collections.ListChangeListener;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
@@ -62,6 +63,7 @@ public final class AppIcon {
                 }
             } catch (IOException e) {
                 // Carry on without an icon: Windows then shows the default icon.
+                Log.warn("ui", "App icon " + size + " px not loaded", e);
             }
         }
         return result;

@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
 
 import javax.net.ssl.SSLContext;
@@ -66,8 +67,11 @@ public final class Http {
     public static <T> HttpResponse<T> send(Feature feature, HttpRequest request, HttpResponse.BodyHandler<T> handler)
             throws IOException {
         if (!feature.allowed()) {
+            Log.debug("online", feature + " blocked (switched off): nothing sent");
             throw new NotAllowedException();
         }
+        Log.debug("online", feature + " " + request.method() + " " + request.uri().getHost()
+                + (feature == Feature.PLACE_SEARCH ? "" : request.uri().getPath())); // no place names
         try {
             return CLIENT.send(request, handler);
         } catch (InterruptedException e) {
@@ -94,6 +98,7 @@ public final class Http {
             builder.sslContext(context);
         } catch (Exception e) {
             // no Windows (or store not readable): use Java's default certificates
+            Log.warn("online", "Windows certificate store not usable, using Java's certificates: " + e);
         }
         return builder.build();
     }

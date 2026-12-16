@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.IOException;
@@ -268,6 +269,7 @@ public final class Autosave implements AutoCloseable {
             });
         } catch (IOException | UncheckedIOException e) {
             // Cleaning up is not critical; leftovers are removed the next time a file is opened.
+            Log.debug("file", "Working copy not fully removed: " + e);
         }
     }
 }

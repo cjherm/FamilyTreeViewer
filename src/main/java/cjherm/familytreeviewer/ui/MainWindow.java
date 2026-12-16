@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.Http;
 import cjherm.familytreeviewer.model.ChronikData;
@@ -201,6 +202,7 @@ public class MainWindow {
         stage.setMinHeight(stage.getHeight() - stage.getScene().getHeight()
                 + Math.max(MIN_CONTENT_HEIGHT, root.minHeight(-1)));
         personList.select(startPerson());
+        Log.info("ui", "Main window shown, " + (int) stage.getWidth() + "x" + (int) stage.getHeight());
         UpdateFlow.checkAutomatically(stage, this::installUpdate);
     }
 
@@ -217,6 +219,7 @@ public class MainWindow {
 
     /** Shows the person (person view, centre of the family tree, map, list). */
     private void showPerson(Person person) {
+        Log.debug("ui", "Person shown: " + (person == null ? "-" : person.getId()));
         personView.show(person);
         treeView.show(person);
         if (sideShowing(Page.MAP) != null) {
@@ -257,7 +260,10 @@ public class MainWindow {
     private static MenuItem item(String text, KeyCombination accelerator, Runnable action) {
         MenuItem item = new MenuItem(text);
         item.setAccelerator(accelerator);
-        item.setOnAction(e -> action.run());
+        item.setOnAction(e -> {
+            Log.info("ui", "Menu: " + text);
+            action.run();
+        });
         return item;
     }
 
@@ -280,6 +286,7 @@ public class MainWindow {
         if (!saver.confirmUnsavedChanges()) {
             return; // downloaded again next time
         }
+        Log.info("update", "Installing version " + staged.version() + "; the program exits");
         try {
             Updater.install(staged);
         } catch (IOException e) {
@@ -362,6 +369,7 @@ public class MainWindow {
         if (Http.Feature.MAP_TILES.allowed()) {
             return true;
         }
+        Log.info("ui", "Map requested while switched off: message shown");
         Toast.show(stage, AppSettings.isOnlineAllowed() ? Texts.get("map.disabledToast") : Texts.get("online.disabledToast"));
         return false;
     }
@@ -396,6 +404,7 @@ public class MainWindow {
      * content (each content can only be on one page).
      */
     private void showPage(Side side, Page newPage) {
+        Log.info("ui", "Page " + (side == leftSide ? "left" : "right") + ": " + newPage);
         if (side.page == newPage) {
             side.bookmarks.get(newPage).setSelected(true);
             return;
@@ -514,10 +523,17 @@ public class MainWindow {
 
     private void edit(Person person) {
         int imageCount = images.imagesOf(person).size();
-        new PersonEditDialog(stage, person, imageCount, images.portraitSupport(person)).showAndWait().ifPresent(result -> {
+        Log.info("edit", "Edit dialog opened for " + person.getId());
+        Optional<PersonEditDialog.Result> edited =
+                new PersonEditDialog(stage, person, imageCount, images.portraitSupport(person)).showAndWait();
+        if (edited.isEmpty()) {
+            Log.info("edit", "Edit dialog cancelled");
+        }
+        edited.ifPresent(result -> {
             Set<Conflict.Type> removeLinks = EnumSet.noneOf(Conflict.Type.class);
             Optional<PersonData> data = resolveConflicts(person, result.data(), removeLinks);
             if (data.isEmpty()) {
+                Log.info("edit", "Edit cancelled at a conflict question");
                 return; // cancel: change nothing at all
             }
             List<ChronikImage> newImages = images.importFor(person, result.newImages());
@@ -529,7 +545,11 @@ public class MainWindow {
                 Consumer<ChronikData> portraitEdit = ImageActions.portraitEdit(person, result.portrait());
                 imageEdit = imageEdit == null ? portraitEdit : imageEdit.andThen(portraitEdit);
             }
-            if (tree.updatePerson(person, data.get(), removeLinks, imageEdit)) {
+            boolean changed = tree.updatePerson(person, data.get(), removeLinks, imageEdit);
+            Log.info("edit", "Person " + person.getId() + (changed ? " changed" : " unchanged") + ": "
+                    + newImages.size() + " new media, portrait changed " + (result.portrait() != null)
+                    + ", conflicts resolved " + removeLinks);
+            if (changed) {
                 afterChange(person);
             }
             List<ChronikImage> newPictures = newImages.stream().filter(ChronikImage::isImage).toList();
@@ -575,13 +595,17 @@ public class MainWindow {
 
     private void undo() {
         if (tree.canUndo()) {
-            afterChange(tree.undo());
+            Person person = tree.undo();
+            Log.info("edit", "Undo" + (person == null ? "" : " (" + person.getId() + ")"));
+            afterChange(person);
         }
     }
 
     private void redo() {
         if (tree.canRedo()) {
-            afterChange(tree.redo());
+            Person person = tree.redo();
+            Log.info("edit", "Redo" + (person == null ? "" : " (" + person.getId() + ")"));
+            afterChange(person);
         }
     }
 
@@ -612,8 +636,10 @@ public class MainWindow {
     }
 
     private void writeWorkingCopy() {
+        long started = System.nanoTime();
         try {
             file.writeWorkingCopy();
+            Log.debug("file", "Working copy written in " + Log.millisSince(started) + " ms");
         } catch (IOException e) {
             Dialogs.error(stage, Texts.get("main.workingCopyFailed"),
                     Texts.get("main.workingCopyFailedText", file.getWorkingDirectory()), e);

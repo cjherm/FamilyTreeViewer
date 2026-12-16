@@ -1,6 +1,8 @@
 package cjherm.familytreeviewer;
 
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
+import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.log.Logging;
 import cjherm.familytreeviewer.model.Autosave;
 import cjherm.familytreeviewer.model.ChronikDocument;
 import cjherm.familytreeviewer.texts.Texts;
@@ -29,6 +31,8 @@ public class FamilyTreeViewerApp extends Application {
 
     @Override
     public void start(Stage stage) {
+        Logging.watchUserInterface(Platform::runLater);
+        logScreens();
         Theme.apply(AppSettings.getTheme());
         AppIcon.install();
         Browser.init(getHostServices());
@@ -40,6 +44,7 @@ public class FamilyTreeViewerApp extends Application {
         List<String> args = getParameters().getRaw();
         if (!args.isEmpty()) {
             File file = new File(args.get(0));
+            Log.info("app", "Started with a file (double-click in Explorer): " + Log.path(file.toPath()));
             if (file.isFile() && openFile(file, null)) {
                 return;
             }
@@ -48,7 +53,27 @@ public class FamilyTreeViewerApp extends Application {
         if (AppSettings.isOpenLastFileOnStartup() && lastFile != null && openFile(lastFile, null)) {
             return;
         }
+        Log.info("ui", "Start window shown");
         new StartWindow(stage, this::openFile).show();
+    }
+
+    @Override
+    public void stop() {
+        Logging.end();
+    }
+
+    /** Screens and their scaling, for layout problems. */
+    private static void logScreens() {
+        StringBuilder screens = new StringBuilder();
+        for (javafx.stage.Screen screen : javafx.stage.Screen.getScreens()) {
+            javafx.geometry.Rectangle2D b = screen.getBounds();
+            screens.append(screens.isEmpty() ? "" : "; ")
+                    .append((int) b.getWidth()).append('x').append((int) b.getHeight())
+                    .append(" at ").append((int) b.getMinX()).append(',').append((int) b.getMinY())
+                    .append(", scale ").append(screen.getOutputScaleX())
+                    .append(screen == javafx.stage.Screen.getPrimary() ? " (primary)" : "");
+        }
+        Log.info("app", "JavaFX " + System.getProperty("javafx.runtime.version") + ", screens: " + screens);
     }
 
     /**
@@ -57,11 +82,15 @@ public class FamilyTreeViewerApp extends Application {
      */
     private boolean openFile(File gedFile, Stage owner) {
         ChronikDocument file;
+        long started = System.nanoTime();
+        Log.info("file", "Opening " + Log.path(gedFile.toPath()) + " (" + gedFile.length() / 1024 + " KB)");
         try {
             Optional<Autosave.Recovery> recovery = ChronikDocument.findRecovery(gedFile.toPath());
             Autosave.Recovery restore = null;
             if (recovery.isPresent()) {
-                switch (RecoveryPrompt.ask(owner, gedFile.toPath(), recovery.get())) {
+                RecoveryPrompt.Choice choice = RecoveryPrompt.ask(owner, gedFile.toPath(), recovery.get());
+                Log.info("file", "Unsaved changes of an earlier session found; user chose " + choice);
+                switch (choice) {
                     case RESTORE -> restore = recovery.get();
                     case DISCARD -> Autosave.discard(recovery.get());
                     case CANCEL -> {
@@ -75,6 +104,9 @@ public class FamilyTreeViewerApp extends Application {
             return false;
         }
         AppSettings.setLastFile(gedFile);
+        Log.info("file", "Opened " + gedFile.getName() + " (" + file.getFormat() + "): "
+                + file.getTree().getPersons().size() + " persons, " + file.getTree().getFamilies().size()
+                + " families, " + file.getData().getImages().size() + " media, " + Log.millisSince(started) + " ms");
         new MainWindow(new Stage(), file, this::openFile).show();
         return true;
     }

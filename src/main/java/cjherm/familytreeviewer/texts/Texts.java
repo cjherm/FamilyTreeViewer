@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.texts;
 
+import cjherm.familytreeviewer.log.Log;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -127,6 +128,7 @@ public final class Texts {
             texts = DEFAULT_FILE.equals(chosen.id()) ? defaults() : usable(read(chosen));
             language = chosen;
         } catch (Exception e) {
+            Log.warn("app", "Language " + id + " not usable, English is used", e);
             texts = defaults();
             language = defaultLanguage();
         }

@@ -50,6 +50,15 @@ As with every web request, the servers see your IP address and the program name 
 Opening a place "in the browser" or a media file "with the default program" only happens when you
 choose it.
 
+## Log files
+
+Each start writes a log file to `%LOCALAPPDATA%\FamilyTreeViewer\logs` (Settings → Logs → "Open
+folder"). If the program crashed or stopped responding, please send the log of that start (its name
+is the start time, e.g. `2026_12_16__23_22_12.log`) and any `…_hs_err_pid….log` file. The logs stay
+on your computer and contain no personal data: no names, dates, places or notes of persons (only
+IDs such as `@I12@`), and the Windows user name is replaced by `%USERPROFILE%`. Only the newest 20
+are kept (adjustable).
+
 Map tiles are cached in `%LOCALAPPDATA%\FamilyTreeViewer\tiles`; the working copies of open
 chronicles (for crash recovery) are kept in `%LOCALAPPDATA%\FamilyTreeViewer\autosave`.
 

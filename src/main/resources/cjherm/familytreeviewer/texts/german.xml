@@ -658,4 +658,5 @@
     <text key="settings.openLogFolder">Ordner öffnen</text>
     <text key="settings.logsHint">Jeder Programmstart schreibt eine Log-Datei nach\n{0}\nNur die neuesten werden behalten, ältere werden gelöscht.\nSie helfen herauszufinden, warum das Programm abgestürzt ist oder hängt.</text>
     <text key="settings.openLogFolderFailed">Der Log-Ordner konnte nicht geöffnet werden.</text>
+    <text key="settings.detailedLogging">Ausführliches Logging (hilft bei der Fehlersuche)</text>
 </texts>

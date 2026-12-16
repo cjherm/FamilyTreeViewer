@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronikData;
 import cjherm.familytreeviewer.model.ChronikDocument;
 import cjherm.familytreeviewer.model.ChronikImage;
@@ -310,11 +311,20 @@ final class ImageActions implements PersonView.ImageSupport {
      * @param imagesOnly allow images only (e.g. for portraits)
      * @return the new media (without tags), or {@code null} on an error
      */
+    private static String extension(File f) {
+        String name = f.getName();
+        int dot = name.lastIndexOf('.');
+        return dot < 0 ? "(no extension)" : name.substring(dot).toLowerCase(java.util.Locale.ROOT);
+    }
+
     private List<ChronikImage> importFiles(List<File> files, boolean imagesOnly) {
         List<ChronikImage> imported = new ArrayList<>();
         for (File f : files) {
             try {
-                imported.add(imagesOnly ? file.importImage(f.toPath()) : file.importMedia(f.toPath()));
+                ChronikImage media = imagesOnly ? file.importImage(f.toPath()) : file.importMedia(f.toPath());
+                imported.add(media);
+                Log.info("media", "Added " + media.type() + " " + extension(f) + " (" + f.length() / 1024 + " KB) as "
+                        + media.file());
             } catch (IOException e) {
                 Dialogs.error(owner, Texts.get("media.addFailed"), f.getAbsolutePath(), e);
                 return null;

@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer;
 
-import cjherm.familytreeviewer.log.LogFiles;
+import cjherm.familytreeviewer.log.Logging;
 import cjherm.familytreeviewer.texts.Texts;
 
 import java.util.Locale;
@@ -18,7 +18,7 @@ public final class Launcher {
     }
 
     public static void main(String[] args) {
-        LogFiles.start(); // one log file per start; never stops the program
+        Logging.start(); // one log file per start; never stops the program
         // The chosen language decides all texts; its locale also sets the standard dialog
         // buttons and the context menu in text fields, independent of the Windows language.
         Texts.use(AppSettings.getLanguage());

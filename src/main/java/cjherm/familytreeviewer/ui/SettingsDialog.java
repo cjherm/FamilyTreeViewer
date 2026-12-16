@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.FileAssociation;
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.log.LogFiles;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
@@ -47,6 +48,7 @@ public class SettingsDialog extends Dialog<Boolean> {
     private final CheckBox openLastFile = new CheckBox(StartWindow.AUTO_OPEN_TEXT);
     private final Spinner<Integer> maxUndoSteps = new Spinner<>();
     private final Spinner<Integer> maxLogFiles = new Spinner<>();
+    private final CheckBox detailedLogging = new CheckBox(Texts.get("settings.detailedLogging"));
     private final ComboBox<Theme> theme = new ComboBox<>();
     private final ComboBox<Texts.Language> language = new ComboBox<>();
     private final CheckBox nameDays = new CheckBox(Texts.get("settings.useNameDays"));
@@ -150,6 +152,8 @@ public class SettingsDialog extends Dialog<Boolean> {
         HBox logRow = new HBox(12, maxLogFiles, openLogs);
         logRow.setAlignment(Pos.CENTER_LEFT);
         grid.add(logRow, 1, row++);
+        detailedLogging.setSelected(AppSettings.isDetailedLogging());
+        grid.add(detailedLogging, 0, row++, 2, 1);
         grid.add(Styles.hint(Texts.get("settings.logsHint", LogFiles.directory())), 0, row++, 2, 1);
 
         addOnlineSection();
@@ -254,6 +258,9 @@ public class SettingsDialog extends Dialog<Boolean> {
         AppSettings.setMaxLogFiles(spinnerInput(maxLogFiles, AppSettings.MIN_LOG_FILES_SETTING,
                 AppSettings.MAX_LOG_FILES_SETTING));
         LogFiles.prune(); // a lower limit takes effect at once
+        AppSettings.setDetailedLogging(detailedLogging.isSelected());
+        Log.setDebug(detailedLogging.isSelected());
+        Log.info("settings", "Saved: " + AppSettings.summary());
         AppSettings.setTheme(theme.getValue());
         applyLanguage();
         AppSettings.setNameDaysEnabled(nameDays.isSelected());

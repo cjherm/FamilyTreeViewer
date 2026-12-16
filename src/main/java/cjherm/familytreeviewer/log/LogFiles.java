@@ -47,13 +47,64 @@ public final class LogFiles {
         return base.resolve("FamilyTreeViewer").resolve("logs");
     }
 
-    /** Creates the log file of this program start and deletes the oldest ones above the limit. */
-    public static void start() {
+    /**
+     * Creates the log file of this program start and deletes the oldest ones above the limit.
+     *
+     * @return the new file, or {@code null} if it could not be created (the program runs anyway)
+     */
+    static Path start() {
         try {
             current = create(directory(), LocalDateTime.now());
             prune(directory(), AppSettings.getMaxLogFiles(), current);
         } catch (IOException | RuntimeException e) {
-            current = null; // no log file this time; the program runs anyway
+            current = null;
+        }
+        return current;
+    }
+
+    /** The newest log file started before {@code current} (the previous start), or {@code null}. */
+    static Path previous(Path dir, Path current) {
+        if (!Files.isDirectory(dir)) {
+            return null;
+        }
+        String currentKey = sortKey(current);
+        try (Stream<Path> list = Files.list(dir)) {
+            return list.filter(p -> OWN_FILE.matcher(p.getFileName().toString()).matches())
+                    .filter(p -> sortKey(p).compareTo(currentKey) < 0)
+                    .max(Comparator.comparing(LogFiles::sortKey))
+                    .orElse(null);
+        } catch (IOException | RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** How the program of a log file ended. */
+    enum End { NORMAL, ABNORMAL, UNKNOWN }
+
+    /**
+     * Whether the program that wrote {@code log} ended normally (its last line is the end marker);
+     * {@link End#UNKNOWN} for an empty file (written by a version without logging).
+     */
+    static End endOf(Path log) {
+        try {
+            long size = Files.size(log);
+            if (size == 0) {
+                return End.UNKNOWN;
+            }
+            byte[] tail;
+            try (var channel = Files.newByteChannel(log)) {
+                long from = Math.max(0, size - 512);
+                channel.position(from);
+                java.nio.ByteBuffer buffer = java.nio.ByteBuffer.allocate((int) (size - from));
+                while (buffer.hasRemaining() && channel.read(buffer) > 0) {
+                    // read the end of the file
+                }
+                tail = buffer.array();
+            }
+            String end = new String(tail, java.nio.charset.StandardCharsets.UTF_8).strip();
+            return end.endsWith(Log.END_MARKER) ? End.NORMAL : End.ABNORMAL;
+        } catch (IOException | RuntimeException e) {
+            return End.UNKNOWN;
         }
     }
 

@@ -20,6 +20,14 @@ released version as its release notes, which the program shows when it offers th
 - Added log files.
   - Each program start creates a log file in %LOCALAPPDATA%\FamilyTreeViewer\logs named after the start time (e.g. 2026_12_16__23_22_12.log); writing entries follows in the next step.
   - Only the newest log files are kept (20 by default, adjustable under Settings → Logs, which also opens the folder); older ones are deleted, other files in the folder are never touched.
+- Added logging to find and fix bugs.
+  - Each log starts with the program version, Windows, Java, screens and settings; entries have time, level, thread and area, errors their full stack trace.
+  - Logged: every uncaught exception on any thread, every error shown to the user, errors that were silently ignored before, Java and JavaFX warnings, and the user's actions (open, save, export, media, edit, undo/redo, pages, menu, settings, updates, map).
+  - A watchdog writes a snapshot of all threads when the user interface does not respond for 5 seconds, and how long it hung.
+  - A normal exit ends the log with a marker; the next start warns if the previous one did not end normally.
+  - Java crash reports (hs_err) are written into the program folder and moved into the log folder at the next start.
+  - Detailed logging (DEBUG) is on by default and can be switched off under Settings → Logs; a file stops at 10 MB.
+  - No personal data: only person IDs and counts, the Windows user name is replaced by %USERPROFILE%.
 
 ## 0.1.1 – 2026-12-16
 

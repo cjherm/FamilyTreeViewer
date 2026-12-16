@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronikDocument;
 import cjherm.familytreeviewer.model.ChronikImage;
 import cjherm.familytreeviewer.model.FamilyTree;
@@ -235,6 +236,7 @@ class MediaPlayerWindow {
             Media media = new Media(document.resolveImage(current).toUri().toString());
             player = new MediaPlayer(media);
         } catch (MediaException e) {
+            Log.warn("media", "Cannot play " + current.file(), e);
             showUnplayable(Texts.get("player.playFailed"));
             return;
         }

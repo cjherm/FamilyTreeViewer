@@ -35,6 +35,7 @@ tasks.test {
     systemProperty("familytreeviewer.texts", languageSources.asFile.absolutePath)
     // Settings of their own instead of the user's (registry HKCU\Software\JavaSoft\Prefs)
     systemProperty("familytreeviewer.prefs", "/cjherm/familytreeviewer-test")
+    systemProperty("familytreeviewer.logs", layout.buildDirectory.dir("tmp/test-logs").get().asFile.absolutePath)
 }
 
 tasks.named<JavaExec>("run") {
@@ -158,6 +159,9 @@ tasks.register<Exec>("jpackage") {
         "--main-jar", tasks.jar.get().archiveFileName.get(),
         "--main-class", application.mainClass.get(),
         "--icon", appIcon.asFile.absolutePath,
+        // Java crash reports into the program's app folder; the next start moves them into the
+        // log folder (CrashReports). The path can only be set when Java starts.
+        "--java-options", "-XX:ErrorFile=\$APPDIR/hs_err_pid%p.log",
         "--dest", outputDir.absolutePath
     )
 

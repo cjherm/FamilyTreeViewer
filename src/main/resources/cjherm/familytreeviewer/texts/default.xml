@@ -659,4 +659,5 @@
     <text key="settings.openLogFolder">Open folder</text>
     <text key="settings.logsHint">Each start of the program writes a log file to\n{0}\nOnly the newest ones are kept, older ones are deleted.\nThey help to find out why the program crashed or stopped responding.</text>
     <text key="settings.openLogFolderFailed">The log folder could not be opened.</text>
+    <text key="settings.detailedLogging">Detailed logging (helps to find errors)</text>
 </texts>

@@ -669,4 +669,5 @@
     <text key="settings.openLogFolder">Otwórz folder</text>
     <text key="settings.logsHint">Każde uruchomienie programu zapisuje plik logu w\n{0}\nZachowywane są tylko najnowsze, starsze są usuwane.\nPomagają ustalić, dlaczego program uległ awarii lub przestał odpowiadać.</text>
     <text key="settings.openLogFolderFailed">Nie udało się otworzyć folderu logów.</text>
+    <text key="settings.detailedLogging">Szczegółowe logowanie (pomaga w szukaniu błędów)</text>
 </texts>

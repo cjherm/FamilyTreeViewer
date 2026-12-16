@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.model.ChronikDocument;
 import cjherm.familytreeviewer.texts.Texts;
@@ -45,8 +46,10 @@ final class DocumentSaver {
                 return saveAs();
             }
         }
+        long started = System.nanoTime();
         try {
             file.save();
+            logSaved("Saved", file.getFile(), started);
         } catch (IOException e) {
             Dialogs.error(owner, Texts.get("save.failed"), Texts.get("save.failedText", file.getFile()), e);
             return false;
@@ -56,14 +59,26 @@ final class DocumentSaver {
         return true;
     }
 
+    private void logSaved(String what, java.nio.file.Path target, long started) {
+        long millis = Log.millisSince(started);
+        String text = what + " " + Log.path(target) + " (" + target.toFile().length() / 1024 + " KB) in " + millis + " ms";
+        if (millis > 5_000) {
+            Log.warn("file", "Slow: " + text);
+        } else {
+            Log.info("file", text);
+        }
+    }
+
     /** Saves as a new chronik, which is the open file from then on. */
     boolean saveAs() {
         File target = ChronikFileChooser.showSaveDialog(owner, suggestedNewFile());
         if (target == null) {
             return false;
         }
+        long started = System.nanoTime();
         try {
             file.saveAs(target.toPath());
+            logSaved("Saved as", target.toPath(), started);
         } catch (IOException e) {
             Dialogs.error(owner, Texts.get("save.failed"), Texts.get("save.failedText", target), e);
             return false;

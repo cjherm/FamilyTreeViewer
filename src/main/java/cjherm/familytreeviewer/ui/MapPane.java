@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.Http;
 import cjherm.familytreeviewer.model.Coordinates;
 import cjherm.familytreeviewer.model.Event;
@@ -319,6 +320,7 @@ class MapPane extends BorderPane {
 
     /** Looks up all places one after another; the ones found are stored together at the end. */
     private void search(List<String> places) {
+        Log.info("map", "Place search started for " + places.size() + " places without coordinates");
         searchTotal = places.size();
         searchDone = 0;
         Map<String, Coordinates> results = new HashMap<>();
@@ -326,6 +328,11 @@ class MapPane extends BorderPane {
             Geocoder.find(place).whenComplete((point, error) -> Platform.runLater(() -> {
                 searchDone++;
                 if (error != null) {
+                    if (!offline) { // only the first error (no place names: they are personal data)
+                        Throwable cause = error instanceof java.util.concurrent.CompletionException && error.getCause() != null
+                                ? error.getCause() : error;
+                        Log.warn("map", "Place search failed: " + cause.getClass().getSimpleName());
+                    }
                     offline = true;
                 } else if (point.isPresent()) {
                     found.put(place, point.get());
@@ -343,6 +350,8 @@ class MapPane extends BorderPane {
     }
 
     private void finishSearch(Map<String, Coordinates> results) {
+        Log.info("map", "Place search finished: " + results.size() + " found, " + notFound.size()
+                + " not found" + (offline ? ", service not reachable" : ""));
         rebuild();
         if (fitPending) {
             fitAll();

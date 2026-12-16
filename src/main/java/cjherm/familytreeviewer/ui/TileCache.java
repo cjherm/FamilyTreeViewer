@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.Http;
 import javafx.application.Platform;
 import javafx.scene.image.Image;
@@ -82,6 +83,18 @@ final class TileCache {
         });
     }
 
+    /** Logged tile errors: only the first ones, an offline map would otherwise fill the log. */
+    private static final java.util.concurrent.atomic.AtomicInteger FAILURES = new java.util.concurrent.atomic.AtomicInteger();
+    private static final int LOGGED_FAILURES = 10;
+
+    private static void logFailure(int zoom, int x, int y, IOException e) {
+        int n = FAILURES.incrementAndGet();
+        if (n <= LOGGED_FAILURES) {
+            Log.warn("map", "Map tile " + zoom + "/" + x + "/" + y + " not loaded: " + e
+                    + (n == LOGGED_FAILURES ? " (further tile errors are not logged)" : ""));
+        }
+    }
+
     private static Image read(int zoom, int x, int y) {
         Path file = directory().resolve(zoom + "/" + x + "/" + y + ".png");
         boolean fresh = false;
@@ -101,6 +114,7 @@ final class TileCache {
                 return image(bytes);
             } catch (IOException e) {
                 // offline or the like: an older tile from disk is better than none
+                logFailure(zoom, x, y, e);
             }
         }
         try {

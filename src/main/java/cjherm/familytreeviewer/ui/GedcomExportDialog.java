@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronikDocument;
 import cjherm.familytreeviewer.model.GedcomExport;
 import cjherm.familytreeviewer.texts.Texts;
@@ -57,8 +58,12 @@ final class GedcomExportDialog {
             return;
         }
         GedcomExport.Result result;
+        long started = System.nanoTime();
         try {
             result = file.exportGedcom(target.toPath(), withMedia.isSelected());
+            Log.info("file", "Exported GEDCOM to " + Log.path(target.toPath()) + ": " + result.persons() + " persons, "
+                    + (result.mediaDir() == null ? "no media" : result.mediaFiles() + " media files") + ", "
+                    + Log.millisSince(started) + " ms");
         } catch (IOException e) {
             Dialogs.error(owner, Texts.get("export.failed"), Texts.get("export.failedText", target), e);
             return;
