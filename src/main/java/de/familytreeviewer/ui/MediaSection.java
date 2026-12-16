@@ -2,63 +2,63 @@ package de.familytreeviewer.ui;
 
 import de.familytreeviewer.model.ChronikImage;
 import de.familytreeviewer.model.Person;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 
 import java.util.List;
 
 /**
- * Waagerechte Leiste „Medien“ mit allen Bildern, Audio- und Videodateien, auf denen eine Person
- * markiert bzw. mit denen sie verknüpft ist. Bilder erscheinen als Vorschau, Audio und Video als
- * Kachel mit Symbol. Ein Klick öffnet das Medium.
+ * Abschnitt „Medien“ der Personenansicht: alle Bilder, Audio- und Videodateien, auf denen die
+ * Person markiert bzw. mit denen sie verknüpft ist. Bilder erscheinen als Vorschau, Audio und
+ * Video als Kachel mit Symbol; ein Klick öffnet das Medium. Die Vorschauen stehen in Reihen, so
+ * viele nebeneinander, wie Platz ist; ab {@link #MAX_ROWS} Reihen lässt sich darin senkrecht scrollen.
  */
-final class ThumbnailStrip extends VBox {
+final class MediaSection {
 
     private static final double THUMB_HEIGHT = 72;
+    private static final double GAP = 8;
+    private static final int MAX_ROWS = 3;
+    /** Rahmen der Vorschau (1 px Rand aus {@code .thumbnail-frame}, oben und unten). */
+    private static final double FRAME_EXTRA = 2;
 
     private final PersonView.ImageSupport images;
 
-    ThumbnailStrip(PersonView.ImageSupport images) {
-        super(4);
+    MediaSection(PersonView.ImageSupport images) {
         this.images = images;
-        setPadding(new Insets(6, 12, 2, 12));
-        Styles.style(this, "thumbnail-strip");
     }
 
-    /** Zeigt die Bilder der Person; bei {@code null} bleibt die Leiste leer. */
-    void show(Person person) {
-        getChildren().clear();
-        if (person == null) {
-            return;
-        }
+    /** Inhalt des Abschnitts für die Person. */
+    Node content(Person person) {
         List<ChronikImage> list = images.imagesOf(person);
-        getChildren().add(Styles.bold(list.isEmpty() ? "Medien" : "Medien (" + list.size() + ")"));
         if (list.isEmpty()) {
-            getChildren().add(Styles.placeholder("Keine Medien verknüpft. "
-                    + "Bilder, Audio und Videos lassen sich über „Bearbeiten“ hinzufügen."));
-            return;
+            return Styles.placeholder("Keine Medien verknüpft. "
+                    + "Bilder, Audio und Videos lassen sich über „Bearbeiten“ hinzufügen.");
         }
-        HBox thumbs = new HBox(8);
-        thumbs.setAlignment(Pos.CENTER_LEFT);
+        FlowPane thumbs = new FlowPane(GAP, GAP);
+        thumbs.setAlignment(Pos.TOP_LEFT);
         for (int i = 0; i < list.size(); i++) {
             thumbs.getChildren().add(thumbnail(person, list, i));
         }
         ScrollPane scroll = new ScrollPane(thumbs);
-        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        scroll.setPrefViewportHeight(THUMB_HEIGHT + 4);
-        scroll.setStyle("-fx-background-color: transparent;");
-        getChildren().add(scroll);
+        scroll.setFitToWidth(true);
+        scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        Styles.style(scroll, "media-scroll");
+        // so hoch wie die Reihen, höchstens MAX_ROWS; darüber hinaus scrollen
+        double maxHeight = MAX_ROWS * (THUMB_HEIGHT + FRAME_EXTRA) + (MAX_ROWS - 1) * GAP;
+        thumbs.heightProperty().addListener((obs, old, height) ->
+                scroll.setPrefViewportHeight(Math.min(height.doubleValue(), maxHeight)));
+        scroll.setPrefViewportHeight(THUMB_HEIGHT + FRAME_EXTRA);
+        return scroll;
     }
 
     private StackPane thumbnail(Person person, List<ChronikImage> list, int index) {

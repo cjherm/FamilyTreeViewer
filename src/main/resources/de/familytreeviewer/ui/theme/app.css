@@ -53,9 +53,14 @@
 }
 
 /* Vorschaubild-Leiste unter der Personenansicht. */
-.thumbnail-strip {
-    -fx-background-color: -fx-background;
-    -fx-border-color: -ftv-separator transparent transparent transparent;
+/* Medien in der Personenansicht: Scrollbereich ohne eigenen Rahmen und Hintergrund */
+.media-scroll,
+.media-scroll:focused,
+.media-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
 }
 
 .thumbnail-frame {

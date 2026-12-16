@@ -84,7 +84,7 @@ public class PersonView extends BorderPane {
     private static final double PORTRAIT_HEIGHT = 140;
 
     private final ImageSupport images;
-    private final ThumbnailStrip imageStrip;
+    private final MediaSection media;
     private Person person;
     /** Zeigt einen Ort der Person auf der Karte in der App (Beschriftung wie „Geburt“, Ereignis). */
     private BiConsumer<String, Event> onShowPlace = (what, event) -> openInBrowser(event);
@@ -97,7 +97,7 @@ public class PersonView extends BorderPane {
     public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, ImageSupport images) {
         this.navigator = navigator;
         this.images = images;
-        this.imageStrip = new ThumbnailStrip(images);
+        this.media = new MediaSection(images);
 
         content.setPadding(new Insets(24));
         ScrollPane scroll = new ScrollPane(content);
@@ -112,7 +112,6 @@ public class PersonView extends BorderPane {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         setTop(navBar(spacer, editButton));
-        setBottom(imageStrip); // Bilderleiste ganz unten
         setLeft(sideBar(olderSiblingButton, -90));
         setRight(sideBar(youngerSiblingButton, 90));
 
@@ -127,7 +126,6 @@ public class PersonView extends BorderPane {
     public void showEmpty() {
         person = null;
         updateNavButtons();
-        imageStrip.show(null);
         content.getChildren().setAll(new Label("Keine Person ausgewählt."));
     }
 
@@ -138,7 +136,6 @@ public class PersonView extends BorderPane {
         }
         this.person = person;
         updateNavButtons();
-        imageStrip.show(person);
         List<Node> items = new ArrayList<>();
 
         Label name = new Label(person.getFullName());
@@ -181,6 +178,7 @@ public class PersonView extends BorderPane {
         if (!person.getNotes().isEmpty()) {
             items.add(section("Notizen", notes(person)));
         }
+        items.add(section("Medien", media.content(person))); // immer als letzter Abschnitt
 
         content.getChildren().setAll(items);
     }
