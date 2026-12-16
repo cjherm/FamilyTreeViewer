@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.Http;
 import javafx.application.Platform;
 import javafx.scene.image.Image;
 
@@ -92,7 +93,7 @@ final class TileCache {
         }
         if (!fresh) {
             try {
-                byte[] bytes = OsmClient.get("https://tile.openstreetmap.org/" + zoom + "/" + x + "/" + y + ".png");
+                byte[] bytes = OsmClient.get(Http.Feature.MAP_TILES, "https://tile.openstreetmap.org/" + zoom + "/" + x + "/" + y + ".png");
                 Files.createDirectories(file.getParent());
                 Path temp = Files.createTempFile(file.getParent(), "tile", ".tmp");
                 Files.write(temp, bytes);

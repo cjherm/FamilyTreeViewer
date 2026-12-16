@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.AppSettings;
+import cjherm.familytreeviewer.Http;
 import cjherm.familytreeviewer.AppVersion;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.update.Release;
@@ -77,7 +78,8 @@ public final class UpdateFlow {
      * @param install called with the downloaded update when the user wants to install it
      */
     static void checkAutomatically(Window owner, Consumer<Updater.Staged> install) {
-        if (checkedAutomatically || !Updater.isAvailable() || !AppSettings.isAutoUpdateCheck()) {
+        if (checkedAutomatically || !Updater.isAvailable() || !AppSettings.isAutoUpdateCheck()
+                || !Http.Feature.UPDATES.allowed()) {
             return;
         }
         checkedAutomatically = true;

@@ -21,6 +21,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -51,6 +52,9 @@ public class SettingsDialog extends Dialog<Boolean> {
     private final ComboBox<NameDays.Calendar> nameDayCalendar = new ComboBox<>();
     private final CheckBox fileAssociation = new CheckBox(Texts.get("settings.fileAssociation"));
     private final CheckBox autoUpdateCheck = new CheckBox(Texts.get("settings.autoUpdateCheck"));
+    private final ToggleButton onlineAllowed = new ToggleButton();
+    private final CheckBox onlineMap = new CheckBox(Texts.get("settings.onlineMap"));
+    private final CheckBox placeSearch = new CheckBox(Texts.get("settings.placeSearch"));
     /** A downloaded update the user wants to install; the dialog then closes without saving. */
     private Updater.Staged stagedUpdate;
 
@@ -107,19 +111,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         grid.add(new HBox(8, language, addLanguage, removeLanguage), 1, row++);
         grid.add(Styles.hint(Texts.get("settings.languageHint")), 0, row++, 2, 1);
         grid.add(new Label(Texts.get("settings.version")), 0, row);
-        Button checkUpdates = new Button(Texts.get("settings.checkUpdates"));
-        checkUpdates.setMinWidth(Region.USE_PREF_SIZE);
-        checkUpdates.setDisable(!Updater.isAvailable());
-        checkUpdates.setOnAction(e -> checkForUpdates());
-        HBox version = new HBox(12, new Label(UpdateFlow.currentVersion()), checkUpdates);
-        version.setAlignment(Pos.CENTER_LEFT);
-        grid.add(version, 1, row++);
-        autoUpdateCheck.setSelected(AppSettings.isAutoUpdateCheck());
-        autoUpdateCheck.setDisable(!Updater.isAvailable());
-        grid.add(autoUpdateCheck, 0, row++, 2, 1);
-        if (!Updater.isAvailable()) {
-            grid.add(Styles.hint(Texts.get("settings.updatesUnavailable")), 0, row++, 2, 1);
-        }
+        grid.add(new Label(UpdateFlow.currentVersion()), 1, row++);
 
         section(Texts.get("settings.appearance"));
         grid.add(new Label(Texts.get("settings.theme")), 0, row);
@@ -144,6 +136,8 @@ public class SettingsDialog extends Dialog<Boolean> {
         section(Texts.get("settings.editing"));
         grid.add(new Label(Texts.get("settings.maxUndo")), 0, row);
         grid.add(maxUndoSteps, 1, row++);
+
+        addOnlineSection();
 
         getDialogPane().setContent(grid);
         // language files in the texts folder may have been changed by hand: point out the ones that do not fit
@@ -170,6 +164,9 @@ public class SettingsDialog extends Dialog<Boolean> {
     }
 
     private void checkForUpdates() {
+        // the button is only enabled while online functions are allowed in this dialog: clicking it
+        // allows them for good, even if the dialog is cancelled afterwards
+        AppSettings.setOnlineAllowed(true);
         Updater.Staged staged = UpdateFlow.checkByUser(getDialogPane().getScene().getWindow());
         if (staged != null) {
             stagedUpdate = staged;
@@ -186,6 +183,47 @@ public class SettingsDialog extends Dialog<Boolean> {
                 remove, Dialogs.cancelButton()) == remove;
     }
 
+    /**
+     * "Online functions" at the bottom: the main switch turns all of them off or all of them on at
+     * once; switched off, the single functions cannot be ticked (see {@code Http.Feature}).
+     */
+    private void addOnlineSection() {
+        section(Texts.get("settings.online"));
+        boolean updates = Updater.isAvailable();
+        onlineAllowed.setSelected(AppSettings.isOnlineAllowed());
+        onlineAllowed.setMinWidth(Region.USE_PREF_SIZE);
+        onlineAllowed.textProperty().bind(Bindings.when(onlineAllowed.selectedProperty())
+                .then(Texts.get("settings.onlineOn")).otherwise(Texts.get("settings.onlineOff")));
+        onlineMap.setSelected(AppSettings.isOnlineMap());
+        placeSearch.setSelected(AppSettings.isPlaceSearch());
+        autoUpdateCheck.setSelected(AppSettings.isAutoUpdateCheck());
+        onlineAllowed.selectedProperty().addListener((obs, was, allowed) -> {
+            onlineMap.setSelected(allowed);
+            placeSearch.setSelected(allowed);
+            autoUpdateCheck.setSelected(allowed && updates);
+        });
+        onlineMap.disableProperty().bind(onlineAllowed.selectedProperty().not());
+        // the place search only serves the map
+        placeSearch.disableProperty().bind(onlineAllowed.selectedProperty().not().or(onlineMap.selectedProperty().not()));
+        autoUpdateCheck.disableProperty().bind(onlineAllowed.selectedProperty().not().or(Bindings.createBooleanBinding(() -> !updates)));
+        Button checkUpdates = new Button(Texts.get("settings.checkUpdates"));
+        checkUpdates.setMinWidth(Region.USE_PREF_SIZE);
+        checkUpdates.disableProperty().bind(onlineAllowed.selectedProperty().not().or(Bindings.createBooleanBinding(() -> !updates)));
+        checkUpdates.setOnAction(e -> checkForUpdates());
+
+        grid.add(new Label(Texts.get("settings.onlineAllowed")), 0, row);
+        grid.add(onlineAllowed, 1, row++);
+        grid.add(onlineMap, 0, row++, 2, 1);
+        grid.add(placeSearch, 0, row++, 2, 1);
+        HBox updateRow = new HBox(12, autoUpdateCheck, checkUpdates);
+        updateRow.setAlignment(Pos.CENTER_LEFT);
+        grid.add(updateRow, 0, row++, 2, 1);
+        if (!updates) {
+            grid.add(Styles.hint(Texts.get("settings.updatesUnavailable")), 0, row++, 2, 1);
+        }
+        grid.add(Styles.hint(Texts.get("settings.onlineHint")), 0, row++, 2, 1);
+    }
+
     private void section(String title) {
         if (row > 0) {
             grid.add(new Separator(), 0, row++, 2, 1);
@@ -198,6 +236,9 @@ public class SettingsDialog extends Dialog<Boolean> {
         if (Updater.isAvailable()) {
             AppSettings.setAutoUpdateCheck(autoUpdateCheck.isSelected());
         }
+        AppSettings.setOnlineAllowed(onlineAllowed.isSelected());
+        AppSettings.setOnlineMap(onlineMap.isSelected());
+        AppSettings.setPlaceSearch(placeSearch.isSelected());
         AppSettings.setMaxUndoSteps(undoStepsInput());
         AppSettings.setTheme(theme.getValue());
         applyLanguage();

@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.Http;
 import cjherm.familytreeviewer.model.Coordinates;
 import cjherm.familytreeviewer.texts.Texts;
 
@@ -73,7 +74,7 @@ final class Geocoder {
         lastRequest = System.currentTimeMillis();
         String url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="
                 + URLEncoder.encode(place, StandardCharsets.UTF_8);
-        String json = new String(OsmClient.get(url), StandardCharsets.UTF_8);
+        String json = new String(OsmClient.get(Http.Feature.PLACE_SEARCH, url), StandardCharsets.UTF_8);
         Matcher lat = LAT.matcher(json);
         Matcher lon = LON.matcher(json);
         if (!lat.find() || !lon.find()) {

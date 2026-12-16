@@ -33,6 +33,9 @@ public final class AppSettings {
     private static final String LANGUAGE = "language";
     private static final String FILE_ASSOCIATION = "fileAssociation";
     private static final String AUTO_UPDATE_CHECK = "autoUpdateCheck";
+    private static final String ONLINE_ALLOWED = "onlineAllowed";
+    private static final String ONLINE_MAP = "onlineMap";
+    private static final String PLACE_SEARCH = "placeSearch";
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
     /** Child node: last selected person per chronik (key = hash of the file path). */
     private static final String LAST_PERSONS = "lastPersons";
@@ -44,7 +47,12 @@ public final class AppSettings {
     /** Settings node of versions before the package was renamed (copied over once). */
     private static final String LEGACY_NODE = "/de/familytreeviewer";
 
-    private static final Preferences PREFS = migrated(Preferences.userNodeForPackage(AppSettings.class));
+    /** For tests: another settings node (path below the user root), so the real settings stay untouched. */
+    private static final String NODE_PROPERTY = "familytreeviewer.prefs";
+
+    private static final Preferences PREFS = System.getProperty(NODE_PROPERTY) != null
+            ? Preferences.userRoot().node(System.getProperty(NODE_PROPERTY))
+            : migrated(Preferences.userNodeForPackage(AppSettings.class));
 
     static {
         PREFS.remove(OBSOLETE_MAP_SERVICE);
@@ -177,6 +185,33 @@ public final class AppSettings {
 
     public static void setAutoUpdateCheck(boolean value) {
         PREFS.putBoolean(AUTO_UPDATE_CHECK, value);
+    }
+
+    /** Main switch for all online functions (see {@code Http.Feature}); off = the program goes online for nothing. */
+    public static boolean isOnlineAllowed() {
+        return PREFS.getBoolean(ONLINE_ALLOWED, true);
+    }
+
+    public static void setOnlineAllowed(boolean value) {
+        PREFS.putBoolean(ONLINE_ALLOWED, value);
+    }
+
+    /** Whether the map page loads map tiles from OpenStreetMap. */
+    public static boolean isOnlineMap() {
+        return PREFS.getBoolean(ONLINE_MAP, true);
+    }
+
+    public static void setOnlineMap(boolean value) {
+        PREFS.putBoolean(ONLINE_MAP, value);
+    }
+
+    /** Whether the map looks up places without coordinates via Nominatim. */
+    public static boolean isPlaceSearch() {
+        return PREFS.getBoolean(PLACE_SEARCH, true);
+    }
+
+    public static void setPlaceSearch(boolean value) {
+        PREFS.putBoolean(PLACE_SEARCH, value);
     }
 
     /** The .exe that {@code .chronik} was last registered for, or {@code null}. */

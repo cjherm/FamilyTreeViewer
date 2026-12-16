@@ -20,23 +20,21 @@ final class OsmClient {
     private OsmClient() {
     }
 
-    /** Loads the address; throws {@link IOException} on connection errors and HTTP error codes. */
-    static byte[] get(String url) throws IOException {
+    /**
+     * Loads the address; throws {@link IOException} on connection errors and HTTP error codes, and
+     * {@link Http.NotAllowedException} if the online function is switched off.
+     */
+    static byte[] get(Http.Feature feature, String url) throws IOException {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .header("User-Agent", Http.USER_AGENT)
                 .header("Accept-Language", Texts.locale().getLanguage())
                 .timeout(Duration.ofSeconds(20))
                 .GET()
                 .build();
-        try {
-            HttpResponse<byte[]> response = Http.client().send(request, HttpResponse.BodyHandlers.ofByteArray());
-            if (response.statusCode() != 200) {
-                throw new IOException(Texts.get("map.httpError", response.statusCode(), url));
-            }
-            return response.body();
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException(Texts.get("common.interrupted"), e);
+        HttpResponse<byte[]> response = Http.send(feature, request, HttpResponse.BodyHandlers.ofByteArray());
+        if (response.statusCode() != 200) {
+            throw new IOException(Texts.get("map.httpError", response.statusCode(), url));
         }
+        return response.body();
     }
 }

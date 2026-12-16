@@ -33,6 +33,8 @@ tasks.test {
     // Languages added in tests not in the real %LOCALAPPDATA%
     systemProperty("familytreeviewer.languages", layout.buildDirectory.dir("tmp/test-languages").get().asFile.absolutePath)
     systemProperty("familytreeviewer.texts", languageSources.asFile.absolutePath)
+    // Settings of their own instead of the user's (registry HKCU\Software\JavaSoft\Prefs)
+    systemProperty("familytreeviewer.prefs", "/cjherm/familytreeviewer-test")
 }
 
 tasks.named<JavaExec>("run") {

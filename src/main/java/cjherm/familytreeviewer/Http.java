@@ -1,12 +1,19 @@
 package cjherm.familytreeviewer;
 
+import cjherm.familytreeviewer.texts.Texts;
+
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
+import java.io.IOException;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.security.KeyStore;
 
 /**
- * The shared HTTP client (map, place search, updates).
+ * The only way of the program into the internet: every request goes through {@link #send}, which
+ * first checks whether the online function is allowed in the settings ("Online functions").
+ * The client itself is not handed out, so no request can bypass that check.
  * <p>
  * Certificates are checked against the Windows certificate store, so it also works with virus
  * scanners that inspect HTTPS connections (e.g. Norton).
@@ -17,13 +24,56 @@ public final class Http {
     public static final String USER_AGENT =
             "FamilyTreeViewer/" + AppVersion.version() + " (desktop application for family chronicles)";
 
+    /** The online functions of the program; each one can be switched off in the settings. */
+    public enum Feature {
+        /** Map tiles from OpenStreetMap for the "Map" page. */
+        MAP_TILES,
+        /** Coordinates of places without them (Nominatim); only used for the map. */
+        PLACE_SEARCH,
+        /** Looking for and downloading updates (GitHub), automatically or on request. */
+        UPDATES;
+
+        /** Whether the function may go online now: never if online functions are not allowed at all. */
+        public boolean allowed() {
+            if (!AppSettings.isOnlineAllowed()) {
+                return false;
+            }
+            return switch (this) {
+                case MAP_TILES -> AppSettings.isOnlineMap();
+                case PLACE_SEARCH -> AppSettings.isOnlineMap() && AppSettings.isPlaceSearch();
+                case UPDATES -> true; // the automatic check additionally needs AppSettings.isAutoUpdateCheck()
+            };
+        }
+    }
+
+    /** Thrown instead of a connection when the online function is switched off. */
+    public static final class NotAllowedException extends IOException {
+        NotAllowedException() {
+            super(Texts.get("online.notAllowed"));
+        }
+    }
+
     private static final HttpClient CLIENT = createClient();
 
     private Http() {
     }
 
-    public static HttpClient client() {
-        return CLIENT;
+    /**
+     * Sends the request for the given online function.
+     *
+     * @throws NotAllowedException if the function is switched off; nothing is sent then
+     */
+    public static <T> HttpResponse<T> send(Feature feature, HttpRequest request, HttpResponse.BodyHandler<T> handler)
+            throws IOException {
+        if (!feature.allowed()) {
+            throw new NotAllowedException();
+        }
+        try {
+            return CLIENT.send(request, handler);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException(Texts.get("common.interrupted"), e);
+        }
     }
 
     private static HttpClient createClient() {

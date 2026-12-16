@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
+import cjherm.familytreeviewer.Http;
 import cjherm.familytreeviewer.model.Coordinates;
 import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.FamilyTree;
@@ -56,6 +57,8 @@ class MapPane extends BorderPane {
     }
 
     private final MapView map = new MapView();
+    /** Shown instead of the map when the online map is switched off in the settings. */
+    private final VBox disabled = new VBox(Styles.hint(Texts.get("map.disabled")));
     private final Label status = new Label();
     private final FamilyTree tree;
     private final ImageActions images;
@@ -71,6 +74,8 @@ class MapPane extends BorderPane {
     private final Map<String, Coordinates> found = new HashMap<>();
     private final Set<String> notFound = new HashSet<>();
     private boolean offline;
+    /** Places without coordinates that are not looked up, because the place search is switched off. */
+    private int withoutCoordinates;
     private int searchTotal;
     private int searchDone;
     /** Fit after opening as soon as there are markers. */
@@ -92,6 +97,8 @@ class MapPane extends BorderPane {
         HBox bottom = new HBox(status);
         bottom.setAlignment(Pos.CENTER_LEFT);
         bottom.setPadding(new Insets(8, 10, 8, 10));
+        disabled.setAlignment(Pos.CENTER);
+        disabled.setPadding(new Insets(24));
         setCenter(map);
         setBottom(bottom);
         fitPending = true; // on first showing, fit all birthplaces
@@ -102,6 +109,11 @@ class MapPane extends BorderPane {
      * afterwards with the view shown last and the selected person highlighted.
      */
     void activate(Person person) {
+        if (!Http.Feature.MAP_TILES.allowed()) {
+            this.person = person;
+            rebuild(); // shows the hint; fitting waits until the map is switched on
+            return;
+        }
         offline = false; // try again in case the map service could not be reached last time
         if (fitPending) {
             this.person = person;
@@ -148,12 +160,26 @@ class MapPane extends BorderPane {
 
     /** After changes: rebuild the markers without moving the map view. */
     void refresh() {
+        if (fitPending && Http.Feature.MAP_TILES.allowed()) {
+            activate(person); // just switched on in the settings: show all birthplaces
+            return;
+        }
         rebuild();
     }
 
     // --- Markers ----------------------------------------------------------------
 
     private void rebuild() {
+        // switched off in the settings: no map tiles and no place lookups (nothing is sent)
+        if (!Http.Feature.MAP_TILES.allowed()) {
+            setCenter(disabled);
+            status.setText("");
+            status.setTooltip(null);
+            return;
+        }
+        if (getCenter() != map) {
+            setCenter(map);
+        }
         Map<String, Group> groups = new LinkedHashMap<>();
         Set<String> missing = new LinkedHashSet<>();
         for (Person p : tree.getPersons()) {
@@ -197,9 +223,11 @@ class MapPane extends BorderPane {
         }
         map.setMarkers(markers);
         int shown = groups.values().stream().mapToInt(g -> g.persons().size()).sum();
+        boolean searchAllowed = Http.Feature.PLACE_SEARCH.allowed();
+        withoutCoordinates = searchAllowed ? 0 : missing.size();
         updateStatus(shown);
 
-        if (!missing.isEmpty() && searchDone == searchTotal && !offline) {
+        if (searchAllowed && !missing.isEmpty() && searchDone == searchTotal && !offline) {
             search(new ArrayList<>(missing));
         }
     }
@@ -275,6 +303,9 @@ class MapPane extends BorderPane {
         }
         if (offline) {
             parts.add(Texts.get("map.offline"));
+        }
+        if (withoutCoordinates > 0) {
+            parts.add(Texts.count("map.placeSearchOff", withoutCoordinates));
         }
         if (!notFound.isEmpty()) {
             parts.add(Texts.count("map.notFoundCount", notFound.size()));

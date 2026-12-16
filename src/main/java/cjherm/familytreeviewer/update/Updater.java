@@ -297,12 +297,7 @@ public final class Updater {
     }
 
     private static <T> HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> handler) throws IOException {
-        try {
-            return Http.client().send(request, handler);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IOException(Texts.get("common.interrupted"), e);
-        }
+        return Http.send(Http.Feature.UPDATES, request, handler);
     }
 
     /** Deletes a file just written by the script; virus scanners may lock it for a moment. */
