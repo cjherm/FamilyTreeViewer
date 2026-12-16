@@ -649,4 +649,7 @@
     <text key="update.doneText">Zainstalowano: {0}.</text>
     <text key="update.failedHeader">Aktualizacja do wersji {0} nie powiodła się.</text>
     <text key="update.failedText">{0}\n\nNadal zainstalowana jest poprzednia wersja: {1}.</text>
+    <text key="update.problemStartFailed">Nie udało się uruchomić nowej wersji. Możliwe, że program antywirusowy ją zablokował lub usunął, ponieważ program nie jest podpisany.</text>
+    <text key="update.problemStillRunning">FamilyTreeViewer był nadal uruchomiony. Zamknij wszystkie jego okna i spróbuj ponownie.</text>
+    <text key="update.problemNoAdmin">Folder programu można zmienić tylko z uprawnieniami administratora, a nie zostały one przyznane.</text>
 </texts>

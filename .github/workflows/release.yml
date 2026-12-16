@@ -22,9 +22,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Oracle JDK like on the development machine: Norton flagged the jpackage launcher built
+      # with Temurin as IDP.HELU.PSD11 (heuristic false positive, 2026-12-16)
       - uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: oracle
           java-version: '17'
 
       - name: Check version

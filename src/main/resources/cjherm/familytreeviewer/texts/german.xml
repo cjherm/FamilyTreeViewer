@@ -639,4 +639,7 @@
     <text key="update.doneText">Jetzt installiert: {0}.</text>
     <text key="update.failedHeader">Das Update auf Version {0} ist fehlgeschlagen.</text>
     <text key="update.failedText">{0}\n\nDie bisherige Version ist weiterhin installiert: {1}.</text>
+    <text key="update.problemStartFailed">Die neue Version konnte nicht gestartet werden. Möglicherweise hat ein Virenscanner sie blockiert oder entfernt, weil das Programm nicht signiert ist.</text>
+    <text key="update.problemStillRunning">FamilyTreeViewer lief noch. Bitte alle Fenster schließen und es noch einmal versuchen.</text>
+    <text key="update.problemNoAdmin">Der Programmordner lässt sich nur mit Administratorrechten ändern, und diese wurden nicht erteilt.</text>
 </texts>

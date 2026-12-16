@@ -27,6 +27,8 @@ import java.util.function.Consumer;
 public final class UpdateFlow {
 
     private static boolean checkedAutomatically;
+    /** A version whose update just failed: not offered automatically again in this session. */
+    private static String failedVersion;
 
     private UpdateFlow() {
     }
@@ -84,6 +86,10 @@ public final class UpdateFlow {
                 Release release = Updater.latest();
                 if (Updater.isNewer(release)) {
                     Platform.runLater(() -> {
+                        // on the UI thread, after the report of a failed update (showResult) has run
+                        if (release.version().equals(failedVersion)) {
+                            return;
+                        }
                         Updater.Staged staged = offer(owner, release);
                         if (staged != null) {
                             install.accept(staged);
@@ -142,10 +148,21 @@ public final class UpdateFlow {
                         Texts.get("update.doneHeader", result.version()),
                         Texts.get("update.doneText", currentVersion()), ButtonType.OK);
             } else {
+                failedVersion = result.version();
                 Dialogs.ask(owner, Alert.AlertType.ERROR, Texts.get("update.title"),
                         Texts.get("update.failedHeader", result.version()),
-                        Texts.get("update.failedText", result.message(), currentVersion()), ButtonType.OK);
+                        Texts.get("update.failedText", problem(result.message()), currentVersion()), ButtonType.OK);
             }
         });
+    }
+
+    /** The update script reports known problems as {@code code:<name>}, other errors as system messages. */
+    private static String problem(String message) {
+        return switch (message) {
+            case "code:start-failed" -> Texts.get("update.problemStartFailed");
+            case "code:still-running" -> Texts.get("update.problemStillRunning");
+            case "code:no-admin" -> Texts.get("update.problemNoAdmin");
+            default -> message;
+        };
     }
 }

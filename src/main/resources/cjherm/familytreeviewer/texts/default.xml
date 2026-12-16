@@ -640,4 +640,7 @@
     <text key="update.doneText">Installed now: {0}.</text>
     <text key="update.failedHeader">The update to version {0} failed.</text>
     <text key="update.failedText">{0}\n\nThe previous version is still installed: {1}.</text>
+    <text key="update.problemStartFailed">The new version could not be started. A virus scanner may have blocked or removed it, because the program is not signed.</text>
+    <text key="update.problemStillRunning">FamilyTreeViewer was still running. Please close all its windows and try again.</text>
+    <text key="update.problemNoAdmin">The program folder can only be changed with administrator rights, and they were not granted.</text>
 </texts>

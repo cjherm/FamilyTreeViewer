@@ -5,8 +5,11 @@
 # 2. Renames the program folder to "<folder>.previous" (backup).
 # 3. Copies the new version to the program folder; language files that were copied into
 #    "texts" by hand and are not part of the new version are kept.
-# 4. On failure the backup is put back. Either way the program is started again and finds
-#    the outcome in the result file (line 1: ok/failed, line 2: version, then the error).
+# 4. Starts the new version and checks that it is still running after a few seconds (a virus
+#    scanner may block or remove a new program file). Only then the backup is deleted.
+# 5. On failure the backup is put back and the previous version is started. The program finds
+#    the outcome in the result file (line 1: ok/failed, line 2: version, then the error: either a
+#    code "code:<name>" that the program shows as a text of its own, or a system message).
 #
 # If the folder above the program folder is not writable (e.g. C:\Program Files), the script
 # starts itself again with administrator rights (Windows asks for permission).
@@ -33,6 +36,38 @@ function Write-Result([string] $status, [string] $message) {
 function Test-Elevated {
     $principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+# Processes of the program folder (launcher and Java).
+function Get-AppProcess {
+    Get-Process -Name 'FamilyTreeViewer' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }
+}
+
+# Starts the program and returns whether it is still running after a few seconds.
+function Test-AppStart {
+    try {
+        if (-not (Test-Path -LiteralPath $exe)) { return $false }
+        Start-App
+    } catch {
+        Write-Log "Start failed: $($_.Exception.Message)"
+        return $false
+    }
+    $deadline = (Get-Date).AddSeconds(20)
+    while (-not (Get-AppProcess)) {
+        if ((Get-Date) -gt $deadline) { return $false }
+        Start-Sleep -Milliseconds 500
+    }
+    Start-Sleep -Seconds 5
+    return [bool](Get-AppProcess) -and (Test-Path -LiteralPath $exe)
+}
+
+# Puts the backup back in place of the program folder.
+function Restore-Backup {
+    Get-AppProcess | Stop-Process -Force -ErrorAction SilentlyContinue
+    Invoke-Retry {
+        if (Test-Path -LiteralPath $AppDir) { Remove-Item -LiteralPath $AppDir -Recurse -Force }
+        Move-Item -LiteralPath $backup -Destination $AppDir
+    }
 }
 
 function Start-App {
@@ -73,10 +108,9 @@ try {
 
     # 1. wait until the program has ended (at most 2 minutes)
     $deadline = (Get-Date).AddMinutes(2)
-    while (Get-Process -Name 'FamilyTreeViewer' -ErrorAction SilentlyContinue |
-            Where-Object { $_.Path -eq $exe }) {
+    while (Get-AppProcess) {
         if ((Get-Date) -gt $deadline) {
-            throw 'FamilyTreeViewer is still running.'
+            throw 'code:still-running'
         }
         Start-Sleep -Milliseconds 500
     }
@@ -92,7 +126,7 @@ try {
         try {
             Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -ArgumentList $arguments
         } catch {
-            Write-Result 'failed' 'Administrator rights were not granted.'
+            Write-Result 'failed' 'code:no-admin'
             Start-App
         }
         exit 0
@@ -119,26 +153,30 @@ try {
                 ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $newTexts }
         }
     } catch {
-        # 4. failed: put the backup back
+        # 5. failed: put the backup back
         $problem = $_.Exception.Message
         Write-Log "Failed: $problem"
-        Invoke-Retry {
-            if (Test-Path -LiteralPath $AppDir) { Remove-Item -LiteralPath $AppDir -Recurse -Force }
-            Move-Item -LiteralPath $backup -Destination $AppDir
-        }
+        Restore-Backup
         Write-Result 'failed' $problem
         Start-App
         exit 1
     }
 
+    # 4. start the new version; the backup stays until it is running
+    Write-Result 'ok' ''
+    if (-not (Test-AppStart)) {
+        Write-Log 'The new version did not start: restoring the previous version'
+        Restore-Backup
+        Write-Result 'failed' 'code:start-failed'
+        Start-App
+        exit 1
+    }
     try {
         Remove-Item -LiteralPath $backup -Recurse -Force
     } catch {
         Write-Log "Backup not removed: $($_.Exception.Message)"
     }
-    Write-Result 'ok' ''
     Write-Log 'Done'
-    Start-App
 } catch {
     $problem = $_.Exception.Message
     try { Write-Log "Failed: $problem" } catch { }
