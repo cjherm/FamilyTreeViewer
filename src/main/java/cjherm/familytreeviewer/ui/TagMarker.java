@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
-import cjherm.familytreeviewer.model.ImageTag;
+import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.texts.Texts;
 import javafx.event.Event;
 import javafx.geometry.Pos;
@@ -37,8 +37,8 @@ final class TagMarker extends VBox {
      * @param onMoved receives the tag at the new spot after it was dragged
      * @param onClick called on a simple click
      */
-    TagMarker(ImageTag tag, String name, double width, double height,
-              Consumer<ImageTag> onMoved, Consumer<MouseEvent> onClick) {
+    TagMarker(MediaTag tag, String name, double width, double height,
+              Consumer<MediaTag> onMoved, Consumer<MouseEvent> onClick) {
         super(2);
         Circle ring = new Circle(RADIUS, Color.TRANSPARENT);
         ring.setStroke(Color.WHITE);
@@ -79,7 +79,7 @@ final class TagMarker extends VBox {
         setOnMouseReleased(e -> {
             e.consume();
             if (dragged) {
-                onMoved.accept(new ImageTag(tag.personId(),
+                onMoved.accept(new MediaTag(tag.personId(),
                         (px + getTranslateX()) / width, (py + getTranslateY()) / height));
             } else {
                 setTranslateX(0);

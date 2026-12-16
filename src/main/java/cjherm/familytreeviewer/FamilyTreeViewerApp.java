@@ -4,7 +4,7 @@ import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.log.Logging;
 import cjherm.familytreeviewer.model.Autosave;
-import cjherm.familytreeviewer.model.ChronikDocument;
+import cjherm.familytreeviewer.model.ChronicleDocument;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.AppIcon;
 import cjherm.familytreeviewer.ui.Browser;
@@ -77,15 +77,15 @@ public class FamilyTreeViewerApp extends Application {
     }
 
     /**
-     * Opens a chronik or imports a GEDCOM file. If there are unsaved changes from an earlier
+     * Opens a chronicle or imports a GEDCOM file. If there are unsaved changes from an earlier
      * session (crash), the user is asked first whether to restore them.
      */
     private boolean openFile(File gedFile, Stage owner) {
-        ChronikDocument file;
+        ChronicleDocument file;
         long started = System.nanoTime();
         Log.info("file", "Opening " + Log.path(gedFile.toPath()) + " (" + gedFile.length() / 1024 + " KB)");
         try {
-            Optional<Autosave.Recovery> recovery = ChronikDocument.findRecovery(gedFile.toPath());
+            Optional<Autosave.Recovery> recovery = ChronicleDocument.findRecovery(gedFile.toPath());
             Autosave.Recovery restore = null;
             if (recovery.isPresent()) {
                 RecoveryPrompt.Choice choice = RecoveryPrompt.ask(owner, gedFile.toPath(), recovery.get());
@@ -98,7 +98,7 @@ public class FamilyTreeViewerApp extends Application {
                     }
                 }
             }
-            file = ChronikDocument.open(gedFile.toPath(), restore);
+            file = ChronicleDocument.open(gedFile.toPath(), restore);
         } catch (IOException | GedcomParseException e) {
             Dialogs.error(owner, Texts.get("app.openFailed"), gedFile.getName(), e);
             return false;
@@ -106,7 +106,7 @@ public class FamilyTreeViewerApp extends Application {
         AppSettings.setLastFile(gedFile);
         Log.info("file", "Opened " + gedFile.getName() + " (" + file.getFormat() + "): "
                 + file.getTree().getPersons().size() + " persons, " + file.getTree().getFamilies().size()
-                + " families, " + file.getData().getImages().size() + " media, " + Log.millisSince(started) + " ms");
+                + " families, " + file.getData().getMediaItems().size() + " media, " + Log.millisSince(started) + " ms");
         new MainWindow(new Stage(), file, this::openFile).show();
         return true;
     }

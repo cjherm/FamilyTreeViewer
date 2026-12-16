@@ -39,7 +39,7 @@ public final class AppSettings {
     private static final String ONLINE_MAP = "onlineMap";
     private static final String PLACE_SEARCH = "placeSearch";
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
-    /** Child node: last selected person per chronik (key = hash of the file path). */
+    /** Child node: last selected person per chronicle (key = hash of the file path). */
     private static final String LAST_PERSONS = "lastPersons";
 
     /** Allowed range for the number of undo steps. */
@@ -143,7 +143,7 @@ public final class AppSettings {
 
     // --- Settings dialog ---------------------------------------------
 
-    /** Open the last chronik directly on startup (default: no). */
+    /** Open the last chronicle directly on startup (default: no). */
     public static boolean isOpenLastFileOnStartup() {
         return PREFS.getBoolean(OPEN_LAST_FILE_ON_STARTUP, false);
     }
@@ -294,7 +294,7 @@ public final class AppSettings {
         PREFS.put(LANGUAGE, file);
     }
 
-    /** ID of the person last selected in this chronik, or {@code null}. */
+    /** ID of the person last selected in this chronicle, or {@code null}. */
     public static String getLastPerson(Path file) {
         return PREFS.node(LAST_PERSONS).get(key(file), null);
     }

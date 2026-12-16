@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.AppSettings;
-import cjherm.familytreeviewer.model.ChronikImage;
+import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Activity;
 import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.Family;
@@ -44,7 +44,7 @@ import java.util.Optional;
 
 /**
  * Dialog for editing all data of a person.
- * Returns the changed data, or nothing on "Abbrechen".
+ * Returns the changed data, or nothing on "Cancel".
  */
 public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
 
@@ -63,9 +63,9 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
      *
      * @param portrait the new portrait, or {@code null} to remove it
      * @param newImage image from disk (already copied into the working copy) that has to be
-     *                 added to the chronik for it, or {@code null}
+     *                 added to the chronicle for it, or {@code null}
      */
-    public record PortraitChange(Portrait portrait, ChronikImage newImage) {
+    public record PortraitChange(Portrait portrait, MediaItem newImage) {
     }
 
     /** Preview and choice of the portrait. */
@@ -234,15 +234,15 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.add(noChildren, 1, row);
         grid.add(noSiblings, 2, row++, 2, 1);
         grid.add(Styles.hint(Texts.get("personEdit.familyHint")), 1, row++, 3, 1);
-        Button addImages = new Button(Texts.get("media.add"));
-        addImages.setOnAction(e -> {
-            newImages.addAll(ChronikFileChooser.showMediaDialog(getDialogPane().getScene().getWindow()));
+        Button addMedia = new Button(Texts.get("media.add"));
+        addMedia.setOnAction(e -> {
+            newImages.addAll(ChronicleFileChooser.showMediaDialog(getDialogPane().getScene().getWindow()));
             updateNewImagesLabel(imageCount);
         });
         updateNewImagesLabel(imageCount);
         newImagesLabel.setWrapText(true);
         grid.add(label(Texts.get("page.media")), 0, row);
-        grid.add(new VBox(4, addImages, newImagesLabel), 1, row++, 3, 1);
+        grid.add(new VBox(4, addMedia, newImagesLabel), 1, row++, 3, 1);
         Label notesLabel = label(Texts.get("personView.notes"));
         GridPane.setValignment(notesLabel, VPos.TOP);
         grid.add(notesLabel, 0, row);
@@ -305,7 +305,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 null).withOccupations(occupations.values());
     }
 
-    /** List of education stages or occupations with "… hinzufügen" and ✕ per entry. */
+    /** List of education stages or occupations with "Add …" and ✕ per entry. */
     private static final class ActivityList {
         private final List<String> suggestions;
         private final String namePrompt;

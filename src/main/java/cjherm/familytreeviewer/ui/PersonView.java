@@ -4,7 +4,7 @@ import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.model.Age;
 import cjherm.familytreeviewer.model.Activity;
 import cjherm.familytreeviewer.model.Event;
-import cjherm.familytreeviewer.model.ChronikImage;
+import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Family;
 import cjherm.familytreeviewer.model.Sex;
 import cjherm.familytreeviewer.model.Person;
@@ -52,22 +52,22 @@ import java.util.function.Consumer;
  */
 public class PersonView extends BorderPane {
 
-    /** Access to the images of the chronik for the media section. */
-    public interface ImageSupport {
+    /** Access to the images of the chronicle for the media section. */
+    public interface MediaSupport {
         /** All images on which the person is tagged or with which they are linked. */
-        List<ChronikImage> imagesOf(Person person);
+        List<MediaItem> mediaOf(Person person);
 
         /** Thumbnail at the given height. */
-        Image thumbnail(ChronikImage image, double height);
+        Image thumbnail(MediaItem image, double height);
 
         /** Opens the images for viewing and tagging, starting at {@code index}. */
-        void open(List<ChronikImage> images, int index);
+        void open(List<MediaItem> images, int index);
 
         /** Portrait of the person (or a placeholder) at the given height, with click and context menu actions. */
         Node portrait(Person person, double height);
 
         /** Sets a crop of the image as the person's portrait (with the crop dialog). */
-        void usePortrait(Person person, ChronikImage image);
+        void usePortrait(Person person, MediaItem image);
     }
 
     private static final double NAV_BUTTON_WIDTH = 110;
@@ -84,18 +84,18 @@ public class PersonView extends BorderPane {
     /** Height of the portrait; width in passport format. */
     private static final double PORTRAIT_HEIGHT = 140;
 
-    private final ImageSupport images;
+    private final MediaSupport images;
     private final MediaSection media;
     private Person person;
-    /** Shows a place of the person on the in-app map (label such as Texts.get("event.birth"), event). */
+    /** Shows a place of the person on the in-app map (label such as "Birth", event). */
     private BiConsumer<String, Event> onShowPlace = (what, event) -> openInBrowser(event);
 
     /**
      * @param navigator called when jumping to a relative
-     * @param onEdit    called with the shown person when Texts.get("personView.edit") is clicked
+     * @param onEdit    called with the shown person when "Edit" is clicked
      * @param images    portrait on top and images for the media section
      */
-    public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, ImageSupport images) {
+    public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, MediaSupport images) {
         this.navigator = navigator;
         this.images = images;
         this.media = new MediaSection(images);
@@ -143,7 +143,7 @@ public class PersonView extends BorderPane {
         name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
         LocalDate today = LocalDate.now();
         Optional<Age> age = Age.of(person, today);
-        // one line, e.g. "geb. Müller, 1923–2008, wurde 84 Jahre alt" or "* 1976, 50 Jahre alt"
+        // one line, e.g. "née Müller, 1923–2008, died at the age of 84" or "* 1976, 50 years old"
         List<String> parts = new ArrayList<>();
         if (person.getBirthSurname() != null) {
             parts.add(Texts.get("person.bornAs", person.getBirthSurname()));
@@ -197,7 +197,7 @@ public class PersonView extends BorderPane {
     /**
      * Hides the button if there is no target; its space stays free.
      *
-     * @param text label, or {@code null} for Texts.get("personView.brother")/Texts.get("personView.sister") depending on the target
+     * @param text label, or {@code null} for "Brother"/"Sister" depending on the target
      */
     private static void showIfPresent(Button button, Person target, String text) {
         button.setVisible(target != null);
@@ -229,7 +229,7 @@ public class PersonView extends BorderPane {
     private static final String PENCIL = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
             + "M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
 
-    /** Texts.get("personView.edit") button as a pencil symbol; the text is in the tooltip. */
+    /** "Edit" button as a pencil symbol; the text is in the tooltip. */
     private static Button editButton() {
         SVGPath pencil = Styles.style(new SVGPath(), "edit-icon");
         pencil.setContent(PENCIL);
@@ -334,7 +334,7 @@ public class PersonView extends BorderPane {
         return row == 0 ? null : grid;
     }
 
-    /** Parent; red with a conflict link if they are flagged Texts.get("conflict.flag.children"). */
+    /** Parent; red with a conflict link if they are flagged "Has no children". */
     private Node parentEntry(Person parent) {
         if (!parent.hasNoChildrenFlag()) {
             return personLink(parent);
@@ -463,7 +463,7 @@ public class PersonView extends BorderPane {
      * Date and place; the place is a link that shows it on the in-app map
      * (right-click: also in the browser).
      *
-     * @param what type of event for the map, e.g. Texts.get("event.birth")
+     * @param what type of event for the map, e.g. "Birth"
      */
     private Node eventNode(String what, Event event) {
         if (event == null || event.place() == null || event.place().isBlank()) {

@@ -1,4 +1,4 @@
-package cjherm.familytreeviewer.chronik;
+package cjherm.familytreeviewer.chronicle;
 
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.texts.Texts;
@@ -15,23 +15,23 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Unpacks and packs a chronik (ZIP archive).
+ * Unpacks and packs a chronicle (ZIP archive).
  * <p>
  * Content: {@code chronik.xml} (family tree, media data, portraits) and {@code media/}
- * (images, audio, video). Older chroniks also contain the family tree as
+ * (images, audio, video). Older chronicles also contain the family tree as
  * {@code stammbaum.ged}.
  */
-public final class ChronikArchive {
+public final class ChronicleArchive {
 
-    /** Family tree in chroniks up to format version 3 (only read any more). */
+    /** Family tree in chronicles up to format version 3 (only read any more). */
     public static final String GEDCOM_ENTRY = "stammbaum.ged";
     public static final String XML_ENTRY = "chronik.xml";
     public static final String MEDIA_DIR = "media";
 
-    private ChronikArchive() {
+    private ChronicleArchive() {
     }
 
-    /** {@code true} if the file is a ZIP archive (that is, a chronik, not a GEDCOM file). */
+    /** {@code true} if the file is a ZIP archive (that is, a chronicle, not a GEDCOM file). */
     public static boolean isArchive(Path file) throws IOException {
         try (InputStream in = Files.newInputStream(file)) {
             byte[] magic = in.readNBytes(4);

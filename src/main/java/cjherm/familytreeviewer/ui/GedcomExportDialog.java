@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.log.Log;
-import cjherm.familytreeviewer.model.ChronikDocument;
+import cjherm.familytreeviewer.model.ChronicleDocument;
 import cjherm.familytreeviewer.model.GedcomExport;
 import cjherm.familytreeviewer.texts.Texts;
 import javafx.scene.control.Alert;
@@ -17,16 +17,16 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * "Chronik → Exportieren …": family tree as a GEDCOM file (5.5.1) for other programs,
- * optionally with the media in a folder next to it. The open chronik stays unchanged.
+ * "Chronicle → Export …": family tree as a GEDCOM file (5.5.1) for other programs,
+ * optionally with the media in a folder next to it. The open chronicle stays unchanged.
  */
 final class GedcomExportDialog {
 
     private GedcomExportDialog() {
     }
 
-    static void show(Window owner, ChronikDocument file) {
-        int mediaCount = file.getData().getImages().size();
+    static void show(Window owner, ChronicleDocument file) {
+        int mediaCount = file.getData().getMediaItems().size();
         String baseName = baseName(file);
 
         Label info = new Label(Texts.get("export.info"));
@@ -52,8 +52,8 @@ final class GedcomExportDialog {
             return;
         }
 
-        File suggestion = file.getFile().resolveSibling(baseName + ChronikDocument.GEDCOM_EXTENSION).toFile();
-        File target = ChronikFileChooser.showExportDialog(owner, suggestion);
+        File suggestion = file.getFile().resolveSibling(baseName + ChronicleDocument.GEDCOM_EXTENSION).toFile();
+        File target = ChronicleFileChooser.showExportDialog(owner, suggestion);
         if (target == null) {
             return;
         }
@@ -83,7 +83,7 @@ final class GedcomExportDialog {
         }
     }
 
-    private static String baseName(ChronikDocument file) {
+    private static String baseName(ChronicleDocument file) {
         String name = file.getFile().getFileName().toString();
         int dot = name.lastIndexOf('.');
         return dot > 0 ? name.substring(0, dot) : name;

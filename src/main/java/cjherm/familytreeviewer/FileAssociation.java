@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Registers the file type {@code .chronik} with Windows: own icon in Explorer, a double-click
- * opens the chronik in FamilyTreeViewer.
+ * opens the chronicle in FamilyTreeViewer.
  * <p>
  * Registered for the current user only ({@code HKEY_CURRENT_USER\Software\Classes}, no
  * administrator rights needed), via {@code reg import} of a {@code .reg} file. This only works

@@ -47,7 +47,7 @@ import java.util.function.Consumer;
  * The tree may be larger than the window; after every rebuild it scrolls so that the person
  * in the centre is visible. −/+ (or Ctrl+mouse wheel) zooms.
  * <p>
- * "Stammbaum" page of the main window: follows the selected person, a click selects the person.
+ * "Family tree" page of the main window: follows the selected person, a click selects the person.
  */
 class FamilyTreeView extends BorderPane {
 
@@ -76,7 +76,7 @@ class FamilyTreeView extends BorderPane {
     private static final double MAX_ZOOM = ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
 
     private final FamilyTree tree;
-    private final ImageActions images;
+    private final MediaActions images;
     private final Consumer<Person> jumpTo;
     /** In the main window: clicks select the person there, the zoom level is stored. */
     private final boolean embedded;
@@ -119,7 +119,7 @@ class FamilyTreeView extends BorderPane {
      * @param jumpTo   shows a person in the main window
      * @param embedded {@code true} for the view in the main window
      */
-    FamilyTreeView(FamilyTree tree, ImageActions images, Consumer<Person> jumpTo, boolean embedded) {
+    FamilyTreeView(FamilyTree tree, MediaActions images, Consumer<Person> jumpTo, boolean embedded) {
         this.tree = tree;
         this.images = images;
         this.jumpTo = jumpTo;
@@ -232,7 +232,7 @@ class FamilyTreeView extends BorderPane {
 
     /**
      * Puts the person in the centre. If they are already there, nothing happens (rebuild:
-     * {@link #refresh()}); {@code null} shows "Keine Person ausgewählt".
+     * {@link #refresh()}); {@code null} shows "No person selected."
      */
     void show(Person person) {
         if (person == null) {
@@ -694,7 +694,7 @@ class FamilyTreeView extends BorderPane {
      * Landscape card of a person: the portrait on the left, on the right left-aligned name,
      * relationship (left out for the person in the centre) and life dates.
      *
-     * @param role  e.g. Texts.get("personView.father"), or {@code null} for the person in the centre
+     * @param role  e.g. "Father", or {@code null} for the person in the centre
      * @param focus belongs to the area that should be fully visible when zooming automatically
      *              (person, parents, children)
      */

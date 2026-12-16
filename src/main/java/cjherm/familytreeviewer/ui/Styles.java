@@ -21,7 +21,7 @@ final class Styles {
     static final String SECONDARY_SMALL = "secondary-small";
     /** Light grey, small: input hints. */
     static final String HINT = "hint";
-    /** Light grey, italic: "nicht erfasst", "keine …". */
+    /** Light grey, italic: placeholders and hints. */
     static final String PLACEHOLDER = "placeholder";
     static final String BOLD = "bold";
     /** Highlighted, warm: upcoming birthday. */

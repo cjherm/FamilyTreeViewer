@@ -2,7 +2,7 @@ package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.AppSettings;
-import cjherm.familytreeviewer.model.ChronikDocument;
+import cjherm.familytreeviewer.model.ChronicleDocument;
 import cjherm.familytreeviewer.texts.Texts;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
@@ -14,25 +14,25 @@ import java.io.IOException;
 
 /**
  * Saving an open file with all prompts: overwriting on the first save and unsaved changes.
- * It always saves as a chronik; an imported GEDCOM file becomes a chronik on the first save
+ * It always saves as a chronicle; an imported GEDCOM file becomes a chronicle on the first save
  * (GEDCOM is only created by export).
  */
 final class DocumentSaver {
 
     private final Window owner;
-    private final ChronikDocument file;
+    private final ChronicleDocument file;
     private final Runnable onSaved;
     /** Whether overwriting the file was already confirmed in this session. */
     private boolean overwriteConfirmed;
 
     /** @param onSaved called after a successful save */
-    DocumentSaver(Window owner, ChronikDocument file, Runnable onSaved) {
+    DocumentSaver(Window owner, ChronicleDocument file, Runnable onSaved) {
         this.owner = owner;
         this.file = file;
         this.onSaved = onSaved;
     }
 
-    /** Saves to the open chronik. @return {@code true} if it was saved */
+    /** Saves to the open chronicle. @return {@code true} if it was saved */
     boolean save() {
         if (file.isImported()) {
             return saveAs();
@@ -69,9 +69,9 @@ final class DocumentSaver {
         }
     }
 
-    /** Saves as a new chronik, which is the open file from then on. */
+    /** Saves as a new chronicle, which is the open file from then on. */
     boolean saveAs() {
-        File target = ChronikFileChooser.showSaveDialog(owner, suggestedNewFile());
+        File target = ChronicleFileChooser.showSaveDialog(owner, suggestedNewFile());
         if (target == null) {
             return false;
         }
@@ -92,10 +92,10 @@ final class DocumentSaver {
 
     /**
      * Asks whether to save when there are unsaved changes (or a GEDCOM file not yet saved as
-     * a chronik).
+     * a chronicle).
      *
      * @return {@code true} if it may continue (saved or discarded),
-     * {@code false} on "Abbrechen" or if saving failed
+     * {@code false} on "Cancel" or if saving failed
      */
     boolean confirmUnsavedChanges() {
         if (!file.isModified()) {
@@ -135,12 +135,12 @@ final class DocumentSaver {
     }
 
     /**
-     * Suggestion for "save as": for an imported GEDCOM file the same name as a chronik, for a
-     * chronik "…_bearbeitet.chronik", each in the same directory.
+     * Suggestion for "save as": for an imported GEDCOM file the same name as a chronicle, for a
+     * chronicle "…_bearbeitet.chronik", each in the same directory.
      */
     private File suggestedNewFile() {
         String suffix = file.isImported() ? "" : Texts.get("save.editedSuffix");
-        return file.getFile().resolveSibling(baseName() + suffix + ChronikDocument.CHRONIK_EXTENSION).toFile();
+        return file.getFile().resolveSibling(baseName() + suffix + ChronicleDocument.CHRONICLE_EXTENSION).toFile();
     }
 
     /** File name without extension. */

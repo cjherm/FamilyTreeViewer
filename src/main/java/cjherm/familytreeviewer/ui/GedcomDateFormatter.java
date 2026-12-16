@@ -161,7 +161,7 @@ public final class GedcomDateFormatter {
                 return MONTHS.get(month - 1) + " " + p[1];
             }
         }
-        // month name and year, optionally with a day: "März 1950" / "14. März 1950"
+        // month name and year, optionally with a day: "März 1950" / "14. März 1950" (German input)
         String[] parts = t.split(" ");
         if (parts.length >= 2 && parts.length <= 3 && parts[parts.length - 1].matches("\\d{3,4}")) {
             int month = monthNameIndex(parts[parts.length - 2]);

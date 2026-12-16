@@ -3,9 +3,9 @@ package cjherm.familytreeviewer.ui;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.Http;
-import cjherm.familytreeviewer.model.ChronikData;
-import cjherm.familytreeviewer.model.ChronikDocument;
-import cjherm.familytreeviewer.model.ChronikImage;
+import cjherm.familytreeviewer.model.ChronicleData;
+import cjherm.familytreeviewer.model.ChronicleDocument;
+import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Conflict;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
@@ -52,12 +52,12 @@ import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
 /**
- * Main window: on top "Chronik" (menu), the person search, undo and redo, below two pages in A4 portrait format
+ * Main window: on top "Chronicle" (menu), the person search, undo and redo, below two pages in A4 portrait format
  * ({@link PagesPane}) whose content is chosen by the bookmarks (initially the family tree around the
  * selected person on the left, their details on the right). On opening, the person last selected in
- * the chronik is shown, otherwise a random one.
+ * the chronicle is shown, otherwise a random one.
  * <p>
- * Changes go straight into the working copy of the file; "Speichern" transfers them into the
+ * Changes go straight into the working copy of the file; "Save" transfers them into the
  * original (see {@link DocumentSaver}). Before closing and before opening another file, the user
  * is asked about unsaved changes.
  */
@@ -68,11 +68,11 @@ public class MainWindow {
     private static final double MIN_CONTENT_HEIGHT = 960;
 
     private final Stage stage;
-    private final ChronikDocument file;
+    private final ChronicleDocument file;
     private final FamilyTree tree;
     private final BiPredicate<File, Stage> onOpenFile;
     private final DocumentSaver saver;
-    private final ImageActions images;
+    private final MediaActions images;
 
     private final PersonListPane personList;
     private final PersonView personView;
@@ -112,7 +112,7 @@ public class MainWindow {
     private MapPane mapPane;
     private CalendarView calendarView;
     private GalleryView galleryView;
-    /** Person list of the "Liste" page (own instance besides the one in the person view). */
+    /** Person list of the "List" page (own instance besides the one in the person view). */
     private PersonListPane listPage;
     private boolean syncingListPage;
 
@@ -124,7 +124,7 @@ public class MainWindow {
      * @param onOpenFile opens another file (second argument: this window as owner for error
      *                   messages); returns {@code true} on success, then this window closes
      */
-    public MainWindow(Stage stage, ChronikDocument file, BiPredicate<File, Stage> onOpenFile) {
+    public MainWindow(Stage stage, ChronicleDocument file, BiPredicate<File, Stage> onOpenFile) {
         this.stage = stage;
         this.file = file;
         this.tree = file.getTree();
@@ -132,7 +132,7 @@ public class MainWindow {
         this.saver = new DocumentSaver(stage, file, this::updateTitle);
 
         this.personList = new PersonListPane(tree);
-        this.images = new ImageActions(stage, file, personList::getPersons, this::afterImageChange,
+        this.images = new MediaActions(stage, file, personList::getPersons, this::afterMediaChange,
                 personList::select);
         this.personView = new PersonView(personList::select, this::edit, images);
         personView.setOnShowPlace((what, event) -> {
@@ -155,9 +155,9 @@ public class MainWindow {
         rightSide.holder.getChildren().setAll(personView);
         undoButton.setOnAction(e -> undo());
         redoButton.setOnAction(e -> redo());
-        MenuButton chronik = createChronikMenu();
+        MenuButton chronicle = createChronicleMenu();
         PersonSearchField search = new PersonSearchField(personList::getPersons, personList::select);
-        HBox toolbar = new HBox(6, chronik, search.withIcon(), undoButton, redoButton);
+        HBox toolbar = new HBox(6, chronicle, search.withIcon(), undoButton, redoButton);
         toolbar.setAlignment(Pos.CENTER);
         toolbar.setPadding(new Insets(8, 0, 0, 0));
         Styles.style(toolbar, "pages"); // same background as the "table" under the pages
@@ -174,7 +174,7 @@ public class MainWindow {
         double height = Math.max(MIN_CONTENT_HEIGHT, size[1] + 45); // + toolbar
         Scene scene = new Scene(root, width, height);
         // shortcuts: a menu button does not register those of its items itself (unlike a menu bar)
-        for (MenuItem item : chronik.getItems()) {
+        for (MenuItem item : chronicle.getItems()) {
             if (item.getAccelerator() != null) {
                 scene.getAccelerators().put(item.getAccelerator(), () -> {
                     if (!item.isDisable()) {
@@ -183,8 +183,8 @@ public class MainWindow {
                 });
             }
         }
-        scene.getAccelerators().put(GermanShortcut.of(KeyCode.Z), this::undo);
-        scene.getAccelerators().put(GermanShortcut.of(KeyCode.Y), this::redo);
+        scene.getAccelerators().put(Shortcuts.of(KeyCode.Z), this::undo);
+        scene.getAccelerators().put(Shortcuts.of(KeyCode.Y), this::redo);
         stage.setScene(scene);
         stage.setOnCloseRequest(e -> {
             if (!saver.confirmUnsavedChanges()) {
@@ -206,7 +206,7 @@ public class MainWindow {
         UpdateFlow.checkAutomatically(stage, this::installUpdate);
     }
 
-    /** The person last selected in this chronik, otherwise a random one (or {@code null}). */
+    /** The person last selected in this chronicle, otherwise a random one (or {@code null}). */
     private Person startPerson() {
         String last = AppSettings.getLastPerson(file.getFile());
         Person person = last == null ? null : tree.getPerson(last);
@@ -233,28 +233,28 @@ public class MainWindow {
 
     // --- Menu ----------------------------------------------------------------------
 
-    /** "Chronik" button left of undo/redo, with the commands of the former menu bar. */
-    private MenuButton createChronikMenu() {
-        MenuItem newItem = item(Texts.get("menu.new"), GermanShortcut.of(KeyCode.N), () -> { });
+    /** "Chronicle" button left of undo/redo, with the commands of the former menu bar. */
+    private MenuButton createChronicleMenu() {
+        MenuItem newItem = item(Texts.get("menu.new"), Shortcuts.of(KeyCode.N), () -> { });
         newItem.setDisable(true); // not implemented yet
-        saveItem = item(Texts.get("save.save"), GermanShortcut.of(KeyCode.S), saver::save);
+        saveItem = item(Texts.get("save.save"), Shortcuts.of(KeyCode.S), saver::save);
 
-        MenuButton chronik = new MenuButton(Texts.get("menu.chronik"));
-        chronik.setFocusTraversable(false);
-        chronik.getItems().addAll(
+        MenuButton chronicle = new MenuButton(Texts.get("menu.chronik"));
+        chronicle.setFocusTraversable(false);
+        chronicle.getItems().addAll(
                 newItem,
-                item(Texts.get("menu.open"), GermanShortcut.of(KeyCode.O), this::openFile),
+                item(Texts.get("menu.open"), Shortcuts.of(KeyCode.O), this::openFile),
                 saveItem,
-                item(Texts.get("menu.saveAs"), GermanShortcut.withShift(KeyCode.S), saver::saveAs),
-                item(Texts.get("export.button"), GermanShortcut.of(KeyCode.E), () -> GedcomExportDialog.show(stage, file)),
+                item(Texts.get("menu.saveAs"), Shortcuts.withShift(KeyCode.S), saver::saveAs),
+                item(Texts.get("export.button"), Shortcuts.of(KeyCode.E), () -> GedcomExportDialog.show(stage, file)),
                 new SeparatorMenuItem(),
-                item(Texts.get("media.add"), null, images::addImages),
+                item(Texts.get("media.add"), null, images::addMedia),
                 new SeparatorMenuItem(),
                 item(Texts.get("menu.settings"), null, this::openSettings),
                 new SeparatorMenuItem(),
                 item(Texts.get("start.exit"), null, this::exit));
 
-        return chronik;
+        return chronicle;
     }
 
     private static MenuItem item(String text, KeyCombination accelerator, Runnable action) {
@@ -268,7 +268,7 @@ public class MainWindow {
     }
 
     private void openFile() {
-        File selected = ChronikFileChooser.showOpenDialog(stage);
+        File selected = ChronicleFileChooser.showOpenDialog(stage);
         if (selected == null || !saver.confirmUnsavedChanges()) {
             return;
         }
@@ -482,7 +482,7 @@ public class MainWindow {
         };
     }
 
-    /** Marks the selected person in the "Liste" page without reporting the selection again. */
+    /** Marks the selected person in the "List" page without reporting the selection again. */
     private void syncListPage(Person person) {
         if (listPage != null && person != null && listPage.getSelected() != person) {
             syncingListPage = true;
@@ -522,7 +522,7 @@ public class MainWindow {
     // --- Editing ------------------------------------------------------------------
 
     private void edit(Person person) {
-        int imageCount = images.imagesOf(person).size();
+        int imageCount = images.mediaOf(person).size();
         Log.info("edit", "Edit dialog opened for " + person.getId());
         Optional<PersonEditDialog.Result> edited =
                 new PersonEditDialog(stage, person, imageCount, images.portraitSupport(person)).showAndWait();
@@ -536,13 +536,13 @@ public class MainWindow {
                 Log.info("edit", "Edit cancelled at a conflict question");
                 return; // cancel: change nothing at all
             }
-            List<ChronikImage> newImages = images.importFor(person, result.newImages());
+            List<MediaItem> newImages = images.importFor(person, result.newImages());
             if (newImages == null) {
                 return; // error while copying the media: change nothing
             }
-            Consumer<ChronikData> imageEdit = newImages.isEmpty() ? null : d -> newImages.forEach(d::addImage);
+            Consumer<ChronicleData> imageEdit = newImages.isEmpty() ? null : d -> newImages.forEach(d::addMediaItem);
             if (portraitChanged(person, result.portrait())) {
-                Consumer<ChronikData> portraitEdit = ImageActions.portraitEdit(person, result.portrait());
+                Consumer<ChronicleData> portraitEdit = MediaActions.portraitEdit(person, result.portrait());
                 imageEdit = imageEdit == null ? portraitEdit : imageEdit.andThen(portraitEdit);
             }
             boolean changed = tree.updatePerson(person, data.get(), removeLinks, imageEdit);
@@ -552,7 +552,7 @@ public class MainWindow {
             if (changed) {
                 afterChange(person);
             }
-            List<ChronikImage> newPictures = newImages.stream().filter(ChronikImage::isImage).toList();
+            List<MediaItem> newPictures = newImages.stream().filter(MediaItem::isImage).toList();
             if (!newPictures.isEmpty()) {
                 images.open(newPictures, 0); // tag the person's spot on the new images
             }
@@ -564,7 +564,7 @@ public class MainWindow {
         if (change == null) {
             return false;
         }
-        return !Objects.equals(change.portrait(), tree.getChronikData().getPortrait(person.getId()))
+        return !Objects.equals(change.portrait(), tree.getChronicleData().getPortrait(person.getId()))
                 || change.newImage() != null;
     }
 
@@ -573,7 +573,7 @@ public class MainWindow {
      *
      * @param removeLinks receives the conflict types whose contradicting links should be
      *                    removed
-     * @return the possibly adjusted data, or empty on "Abbrechen"
+     * @return the possibly adjusted data, or empty on "Cancel"
      */
     private Optional<PersonData> resolveConflicts(Person person, PersonData data, Set<Conflict.Type> removeLinks) {
         for (Conflict conflict : tree.findNewConflicts(person, data)) {
@@ -628,7 +628,7 @@ public class MainWindow {
     }
 
     /** After changes to media: write the working copy, update the display. */
-    private void afterImageChange() {
+    private void afterMediaChange() {
         writeWorkingCopy();
         personView.refresh();
         refreshSideWindows();
@@ -647,8 +647,8 @@ public class MainWindow {
     }
 
     /**
-     * Title with file name and a hint at unsaved changes; also updates "Speichern" in the
-     * menu and the "Rückgängig" and "Wiederholen" buttons.
+     * Title with file name and a hint at unsaved changes; also updates "Save" in the
+     * menu and the "Undo" and "Redo" buttons.
      */
     private void updateTitle() {
         String fileName = file.getFile().getFileName().toString();
@@ -656,12 +656,12 @@ public class MainWindow {
         saveItem.setDisable(!file.isModified());
 
         undoButton.setDisable(!tree.canUndo());
-        String undoShortcut = GermanShortcut.of(KeyCode.Z).getDisplayText();
+        String undoShortcut = Shortcuts.of(KeyCode.Z).getDisplayText();
         undoButton.getTooltip().setText(tree.canUndo()
                 ? Texts.get("main.undoWhat", tree.getUndoDescription(), undoShortcut)
                 : Texts.get("main.undo", undoShortcut));
         redoButton.setDisable(!tree.canRedo());
-        String redoShortcut = GermanShortcut.of(KeyCode.Y).getDisplayText();
+        String redoShortcut = Shortcuts.of(KeyCode.Y).getDisplayText();
         redoButton.getTooltip().setText(tree.canRedo()
                 ? Texts.get("main.redoWhat", tree.getRedoDescription(), redoShortcut)
                 : Texts.get("main.redo", redoShortcut));

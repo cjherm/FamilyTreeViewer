@@ -30,7 +30,7 @@ import java.util.function.Supplier;
 
 /**
  * Calendar with birthdays and death days (only dates known to the day), month by month.
- * Right page of the main window (bookmark "Kalender"); clicking an entry shows the person.
+ * Right page of the main window (bookmark "Calendar"); clicking an entry shows the person.
  */
 class CalendarView extends BorderPane {
 
@@ -38,7 +38,7 @@ class CalendarView extends BorderPane {
     private static final double PORTRAIT_HEIGHT = 30;
 
     private final Supplier<List<Person>> persons;
-    private final ImageActions images;
+    private final MediaActions images;
     private final Consumer<Person> jumpTo;
 
     private final Label monthLabel = Styles.style(new Label(), "calendar-month");
@@ -58,7 +58,7 @@ class CalendarView extends BorderPane {
      * @param persons all persons, sorted as in the person list
      * @param jumpTo  shows a person in the main window
      */
-    CalendarView(Supplier<List<Person>> persons, ImageActions images, Consumer<Person> jumpTo) {
+    CalendarView(Supplier<List<Person>> persons, MediaActions images, Consumer<Person> jumpTo) {
         this.persons = persons;
         this.images = images;
         this.jumpTo = jumpTo;

@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
-import cjherm.familytreeviewer.model.ChronikImage;
+import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
@@ -28,16 +28,16 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Overview of all media of the chronik (images, audio, video), including those without
+ * Overview of all media of the chronicle (images, audio, video), including those without
  * persons. A filter by type sits on top. A click opens the medium. Right page of the main
- * window (bookmark "Medien").
+ * window (bookmark "Media").
  */
 public class GalleryView extends BorderPane {
 
     /** Opens media; may return a person to jump to. */
     @FunctionalInterface
-    interface ImageOpener {
-        Person open(Window owner, List<ChronikImage> images, int index);
+    interface MediaOpener {
+        Person open(Window owner, List<MediaItem> images, int index);
     }
 
     private static final double THUMB_SIZE = 150;
@@ -45,22 +45,22 @@ public class GalleryView extends BorderPane {
 
     private final FamilyTree tree;
     private final ImageCache cache;
-    private final ImageOpener openImages;
+    private final MediaOpener mediaOpener;
     private final FlowPane tiles = new FlowPane(12, 12);
     private final Label countLabel = new Label();
     private final ComboBox<String> typeFilter = new ComboBox<>();
     private final Consumer<Person> jumpTo;
 
     /**
-     * @param openImages opens images (list, start index) and may return a person to jump to
-     * @param addImages  adds images (owner window) and may return a person to jump to
+     * @param mediaOpener opens images (list, start index) and may return a person to jump to
+     * @param addMedia  adds images (owner window) and may return a person to jump to
      * @param jumpTo     shows a person
      */
-    GalleryView(FamilyTree tree, ImageCache cache, ImageOpener openImages,
-                Function<Window, Person> addImages, Consumer<Person> jumpTo) {
+    GalleryView(FamilyTree tree, ImageCache cache, MediaOpener mediaOpener,
+                Function<Window, Person> addMedia, Consumer<Person> jumpTo) {
         this.tree = tree;
         this.cache = cache;
-        this.openImages = openImages;
+        this.mediaOpener = mediaOpener;
         this.jumpTo = jumpTo;
 
         typeFilter.getItems().setAll(ALL, MediaTiles.typeName(MediaType.IMAGE), MediaTiles.typeName(MediaType.AUDIO),
@@ -69,7 +69,7 @@ public class GalleryView extends BorderPane {
         typeFilter.setOnAction(e -> refresh());
 
         Button addButton = new Button(Texts.get("media.add"));
-        addButton.setOnAction(e -> handleJump(addImages.apply(getScene().getWindow())));
+        addButton.setOnAction(e -> handleJump(addMedia.apply(getScene().getWindow())));
 
         FlowPane top = new FlowPane(12, 6, addButton, new HBox(8, new Label(Texts.get("gallery.show")), typeFilter), countLabel);
         top.setAlignment(Pos.CENTER_LEFT);
@@ -87,7 +87,7 @@ public class GalleryView extends BorderPane {
     /** Rebuilds, e.g. after media were added or changed. */
     void refresh() {
         String filter = typeFilter.getValue();
-        List<ChronikImage> images = tree.getChronikData().getImages().stream()
+        List<MediaItem> images = tree.getChronicleData().getMediaItems().stream()
                 .filter(i -> ALL.equals(filter) || MediaTiles.typeName(i.type()).equals(filter))
                 .toList();
         countLabel.setText(Texts.count("count.mediaFiles", images.size()));
@@ -101,8 +101,8 @@ public class GalleryView extends BorderPane {
         }
     }
 
-    private Node tile(List<ChronikImage> images, int index) {
-        ChronikImage image = images.get(index);
+    private Node tile(List<MediaItem> images, int index) {
+        MediaItem image = images.get(index);
         StackPane frame;
         if (image.isImage()) {
             ImageView view = new ImageView(cache.thumbnail(image, THUMB_SIZE));
@@ -128,11 +128,11 @@ public class GalleryView extends BorderPane {
         tile.setCursor(Cursor.HAND);
         Styles.style(tile, "gallery-tile");
         Tooltip.install(tile, new Tooltip(tagNames(image)));
-        tile.setOnMouseClicked(e -> handleJump(openImages.open(getScene().getWindow(), images, index)));
+        tile.setOnMouseClicked(e -> handleJump(mediaOpener.open(getScene().getWindow(), images, index)));
         return tile;
     }
 
-    private String tagNames(ChronikImage image) {
+    private String tagNames(MediaItem image) {
         if (image.tags().isEmpty()) {
             return Texts.get(image.isImage() ? "gallery.clickToTag" : "gallery.clickToLink");
         }

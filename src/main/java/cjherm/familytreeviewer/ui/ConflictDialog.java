@@ -21,7 +21,7 @@ final class ConflictDialog {
     private ConflictDialog() {
     }
 
-    /** @return the chosen resolution, or empty on "Abbrechen" */
+    /** @return the chosen resolution, or empty on "Cancel" */
     static Optional<Conflict.Resolution> ask(Window owner, Conflict conflict) {
         Person person = conflict.person();
         boolean children = conflict.type() == Conflict.Type.NO_CHILDREN;

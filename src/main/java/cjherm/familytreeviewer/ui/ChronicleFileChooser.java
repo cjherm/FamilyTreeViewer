@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.AppSettings;
-import cjherm.familytreeviewer.model.ChronikDocument;
+import cjherm.familytreeviewer.model.ChronicleDocument;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.texts.Texts;
 import javafx.stage.FileChooser;
@@ -13,28 +13,28 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * File dialogs: open a chronik or import a GEDCOM file, save a chronik, export as GEDCOM,
+ * File dialogs: open a chronicle or import a GEDCOM file, save a chronicle, export as GEDCOM,
  * choose media. They remember the directory used last.
  */
-final class ChronikFileChooser {
+final class ChronicleFileChooser {
 
     private static final FileChooser.ExtensionFilter ALL_SUPPORTED = new FileChooser.ExtensionFilter(
             Texts.get("fileChooser.chronikAndGedcom"), "*.chronik", "*.ged", "*.GED");
-    private static final FileChooser.ExtensionFilter CHRONIK = new FileChooser.ExtensionFilter(
+    private static final FileChooser.ExtensionFilter CHRONICLE = new FileChooser.ExtensionFilter(
             Texts.get("fileChooser.chronik"), "*.chronik");
     private static final FileChooser.ExtensionFilter GEDCOM = new FileChooser.ExtensionFilter(
             Texts.get("fileChooser.gedcom"), "*.ged", "*.GED");
     private static final FileChooser.ExtensionFilter ALL_FILES = new FileChooser.ExtensionFilter(
             Texts.get("fileChooser.allFiles"), "*.*");
 
-    private ChronikFileChooser() {
+    private ChronicleFileChooser() {
     }
 
     /** @return the chosen file, or {@code null} if the dialog was cancelled */
     static File showOpenDialog(Window owner) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(Texts.get("fileChooser.openTitle"));
-        chooser.getExtensionFilters().addAll(ALL_SUPPORTED, CHRONIK, GEDCOM, ALL_FILES);
+        chooser.getExtensionFilters().addAll(ALL_SUPPORTED, CHRONICLE, GEDCOM, ALL_FILES);
         chooser.setInitialDirectory(AppSettings.getLastDirectory());
 
         File file = chooser.showOpenDialog(owner);
@@ -98,19 +98,19 @@ final class ChronikFileChooser {
     }
 
     /**
-     * Save dialog for chroniks. Starts in the directory of {@code suggestion} with its name;
+     * Save dialog for chronicles. Starts in the directory of {@code suggestion} with its name;
      * if the extension is missing, {@code .chronik} is added. Windows itself asks whether an
      * existing file should be replaced.
      *
      * @return the target file, or {@code null} on cancel
      */
     static File showSaveDialog(Window owner, File suggestion) {
-        return showTargetDialog(owner, Texts.get("fileChooser.saveAsTitle"), suggestion, CHRONIK, ChronikDocument.CHRONIK_EXTENSION);
+        return showTargetDialog(owner, Texts.get("fileChooser.saveAsTitle"), suggestion, CHRONICLE, ChronicleDocument.CHRONICLE_EXTENSION);
     }
 
     /** Like {@link #showSaveDialog}, but for the export as a GEDCOM file ({@code .ged}). */
     static File showExportDialog(Window owner, File suggestion) {
-        return showTargetDialog(owner, Texts.get("export.title"), suggestion, GEDCOM, ChronikDocument.GEDCOM_EXTENSION);
+        return showTargetDialog(owner, Texts.get("export.title"), suggestion, GEDCOM, ChronicleDocument.GEDCOM_EXTENSION);
     }
 
     private static File showTargetDialog(Window owner, String title, File suggestion,

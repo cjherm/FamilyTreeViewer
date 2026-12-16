@@ -8,9 +8,9 @@ package cjherm.familytreeviewer.model;
  *                 or {@code null} if no spot is marked
  * @param y        vertical position relative to the image height (0 = top, 1 = bottom), or {@code null}
  */
-public record ImageTag(String personId, Double x, Double y) {
+public record MediaTag(String personId, Double x, Double y) {
 
-    public ImageTag {
+    public MediaTag {
         if ((x == null) != (y == null)) {
             throw new IllegalArgumentException("x and y must both be set or both be empty");
         }
@@ -21,8 +21,8 @@ public record ImageTag(String personId, Double x, Double y) {
     }
 
     /** Link without a marked spot. */
-    public static ImageTag withoutPosition(String personId) {
-        return new ImageTag(personId, null, null);
+    public static MediaTag withoutPosition(String personId) {
+        return new MediaTag(personId, null, null);
     }
 
     /** {@code true} if a spot in the image is marked. */

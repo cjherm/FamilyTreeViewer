@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Type of a media file of the chronik, determined from the file extension. Persons are tagged
+ * Type of a media file of the chronicle, determined from the file extension. Persons are tagged
  * at a spot on images; on audio and video they are only linked ("appears in it").
  */
 public enum MediaType {

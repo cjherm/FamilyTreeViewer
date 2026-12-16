@@ -14,7 +14,7 @@ public final class Dialogs {
     private Dialogs() {
     }
 
-    /** Button "Abbrechen"; also chosen when the window is closed. */
+    /** Button "Cancel"; also chosen when the window is closed. */
     static ButtonType cancelButton() {
         return new ButtonType(Texts.get("common.cancel"), ButtonBar.ButtonData.CANCEL_CLOSE);
     }

@@ -38,7 +38,7 @@ final class PersonFormat {
 
     /**
      * "Hat heute Geburtstag!", "Hat morgen Geburtstag!" or "Hat in 5 Tagen Geburtstag!";
-     * for deceased persons "Hätte heute Geburtstag" or "Hätte morgen Geburtstag".
+     * for deceased persons "Would have had a birthday today" or "… tomorrow".
      */
     static String birthday(int daysUntil, boolean deceased) {
         if (deceased) {
@@ -64,7 +64,7 @@ final class PersonFormat {
         return given + " " + surname.charAt(0) + ".";
     }
 
-    /** Calendar entry, e.g. "Peter M. (23ter)", "† Heinrich M. (31ter Todestag)", "Peter M. (Namenstag)". */
+    /** Calendar entry, e.g. "Peter M. (turns 23)", "† Heinrich M. (…)", "Peter M. (name day)" (wording from the texts). */
     static String anniversary(Anniversary a) {
         String name = shortName(a.person());
         return switch (a.type()) {

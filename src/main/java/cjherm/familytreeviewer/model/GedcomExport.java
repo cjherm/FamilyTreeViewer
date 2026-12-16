@@ -62,12 +62,12 @@ public final class GedcomExport {
         return gedFile.resolveSibling(Texts.get("export.mediaFolder", dot > 0 ? name.substring(0, dot) : name));
     }
 
-    static Result export(List<GedcomNode> records, ChronikData data, Function<ChronikImage, Path> resolve,
+    static Result export(List<GedcomNode> records, ChronicleData data, Function<MediaItem, Path> resolve,
                          Path target, boolean withMedia) throws IOException {
         Path absolute = target.toAbsolutePath().normalize();
         Map<String, String> mediaPaths = new LinkedHashMap<>();
         Path mediaDir = null;
-        if (withMedia && !data.getImages().isEmpty()) {
+        if (withMedia && !data.getMediaItems().isEmpty()) {
             mediaDir = mediaDirFor(absolute);
             mediaPaths = copyMedia(data, resolve, mediaDir);
         }
@@ -171,14 +171,14 @@ public final class GedcomExport {
     /**
      * Copies all media with readable names (titles) into {@code dir}.
      *
-     * @return file in the chronik → path relative to the GEDCOM file (with "/")
+     * @return file in the chronicle → path relative to the GEDCOM file (with "/")
      */
-    private static Map<String, String> copyMedia(ChronikData data, Function<ChronikImage, Path> resolve, Path dir)
+    private static Map<String, String> copyMedia(ChronicleData data, Function<MediaItem, Path> resolve, Path dir)
             throws IOException {
         Files.createDirectories(dir);
         Map<String, String> paths = new LinkedHashMap<>();
         Set<String> used = new HashSet<>();
-        for (ChronikImage image : data.getImages()) {
+        for (MediaItem image : data.getMediaItems()) {
             Path source = resolve.apply(image);
             if (!Files.isRegularFile(source)) {
                 continue;
@@ -206,22 +206,22 @@ public final class GedcomExport {
     }
 
     /** Appends one {@code OBJE} per linked medium to every person (portrait image first). */
-    private static void addMediaLinks(List<GedcomNode> records, ChronikData data, Map<String, String> paths) {
+    private static void addMediaLinks(List<GedcomNode> records, ChronicleData data, Map<String, String> paths) {
         for (GedcomNode record : records) {
             if (!record.getTag().equals("INDI") || record.getXref() == null) {
                 continue;
             }
             String id = record.getXref();
-            List<ChronikImage> media = new ArrayList<>(data.getImages().stream().filter(i -> i.shows(id)).toList());
+            List<MediaItem> media = new ArrayList<>(data.getMediaItems().stream().filter(i -> i.shows(id)).toList());
             Portrait portrait = data.getPortrait(id);
             if (portrait != null) {
-                ChronikImage source = data.getImage(portrait.file());
+                MediaItem source = data.getMediaItem(portrait.file());
                 if (source != null) {
                     media.remove(source);
                     media.add(0, source);
                 }
             }
-            for (ChronikImage image : media) {
+            for (MediaItem image : media) {
                 String path = paths.get(image.file());
                 if (path == null) {
                     continue;

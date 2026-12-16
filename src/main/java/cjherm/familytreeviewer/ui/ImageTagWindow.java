@@ -1,8 +1,8 @@
 package cjherm.familytreeviewer.ui;
 
-import cjherm.familytreeviewer.model.ChronikImage;
+import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.FamilyTree;
-import cjherm.familytreeviewer.model.ImageTag;
+import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
 import javafx.application.Platform;
@@ -56,7 +56,7 @@ public class ImageTagWindow {
     /** Sets a crop of the image as the person's portrait (with the crop dialog). */
     @FunctionalInterface
     interface PortraitChooser {
-        void choose(Window owner, String personId, ChronikImage image);
+        void choose(Window owner, String personId, MediaItem image);
     }
 
     private static final double MAX_UPSCALE = 3;
@@ -88,16 +88,16 @@ public class ImageTagWindow {
      * @param index     the image shown first
      * @param persons   persons for the choice list (sorted)
      * @param onChanged called after every change
-     * @param portraitChooser for Texts.get("portrait.use") in a tag's menu
+     * @param portraitChooser for "Use as portrait …" in a tag's menu
      */
-    ImageTagWindow(Window owner, FamilyTree tree, ImageCache cache, List<ChronikImage> images, int index,
+    ImageTagWindow(Window owner, FamilyTree tree, ImageCache cache, List<MediaItem> images, int index,
                    Supplier<List<Person>> persons, Runnable onChanged, PortraitChooser portraitChooser) {
         this.tree = tree;
         this.cache = cache;
         this.persons = persons;
         this.onChanged = onChanged;
         this.portraitChooser = portraitChooser;
-        this.files = new ArrayList<>(images.stream().map(ChronikImage::file).toList());
+        this.files = new ArrayList<>(images.stream().map(MediaItem::file).toList());
         this.index = index;
 
         stage.initOwner(owner);
@@ -111,7 +111,7 @@ public class ImageTagWindow {
                 double x = e.getX() / imageView.getFitWidth();
                 double y = e.getY() / imageView.getFitHeight();
                 PersonPicker.show(imageView, e.getScreenX(), e.getScreenY(), Texts.get("imageWindow.whoIsThis"),
-                        persons.get(), p -> setTag(new ImageTag(p.getId(), x, y), null));
+                        persons.get(), p -> setTag(new MediaTag(p.getId(), x, y), null));
             }
         });
         errorLabel.setStyle("-fx-text-fill: white;");
@@ -157,7 +157,7 @@ public class ImageTagWindow {
             PersonPicker.show(addWithoutPosition, bounds.getMinX(), bounds.getMaxY(), Texts.get("imageWindow.linkPerson"),
                     persons.get(), p -> {
                         if (!current().shows(p.getId())) {
-                            setTag(ImageTag.withoutPosition(p.getId()), null);
+                            setTag(MediaTag.withoutPosition(p.getId()), null);
                         }
                     });
         });
@@ -201,8 +201,8 @@ public class ImageTagWindow {
     // --- Display ---------------------------------------------------------------
 
     /** The shown image, or {@code null} if there is none (any more). */
-    private ChronikImage current() {
-        return files.isEmpty() ? null : tree.getChronikData().getImage(files.get(index));
+    private MediaItem current() {
+        return files.isEmpty() ? null : tree.getChronicleData().getMediaItem(files.get(index));
     }
 
     private void show(int newIndex) {
@@ -212,7 +212,7 @@ public class ImageTagWindow {
     }
 
     private void loadCurrent() {
-        ChronikImage current = current();
+        MediaItem current = current();
         image = cache.full(current);
         imageView.setImage(image);
         errorLabel.setText(image.isError() ? Texts.get("portrait.loadFailed") : "");
@@ -247,7 +247,7 @@ public class ImageTagWindow {
 
     private void drawMarkers(double w, double h) {
         canvas.getChildren().setAll(imageView);
-        for (ImageTag tag : current().tags()) {
+        for (MediaTag tag : current().tags()) {
             if (tag.isPositioned()) {
                 canvas.getChildren().add(new TagMarker(tag, personName(tag.personId()), w, h,
                         moved -> setTag(moved, tag),
@@ -257,12 +257,12 @@ public class ImageTagWindow {
     }
 
     /** Menu of a tag: choose another person, use as portrait, remove, jump to the person. */
-    private ContextMenu tagMenu(ImageTag tag) {
+    private ContextMenu tagMenu(MediaTag tag) {
         MenuItem change = new MenuItem(Texts.get("imageWindow.otherPerson"));
         change.setOnAction(e -> {
             var bounds = imageView.localToScreen(tag.x() * imageView.getFitWidth(), tag.y() * imageView.getFitHeight());
             PersonPicker.show(imageView, bounds.getX(), bounds.getY(), Texts.get("imageWindow.whoIsThis"), persons.get(),
-                    p -> setTag(new ImageTag(p.getId(), tag.x(), tag.y()), tag));
+                    p -> setTag(new MediaTag(p.getId(), tag.x(), tag.y()), tag));
         });
         MenuItem portrait = new MenuItem(Texts.get("portrait.use"));
         portrait.setDisable(tree.getPerson(tag.personId()) == null);
@@ -281,12 +281,12 @@ public class ImageTagWindow {
     /** List of the tagged persons with a remove button. */
     private void refreshTags() {
         tagList.getChildren().clear();
-        List<ImageTag> tags = current().tags();
+        List<MediaTag> tags = current().tags();
         if (tags.isEmpty()) {
             tagList.getChildren().add(Styles.placeholder(Texts.get("imageWindow.noneTagged")));
             return;
         }
-        for (ImageTag tag : tags) {
+        for (MediaTag tag : tags) {
             Person person = tree.getPerson(tag.personId());
             Hyperlink link = new Hyperlink(personName(tag.personId()));
             link.setPadding(Insets.EMPTY);
@@ -315,9 +315,9 @@ public class ImageTagWindow {
      * Sets a tag. {@code replaced} is removed (moving or another person); an existing tag of
      * the same person on this image is replaced.
      */
-    private void setTag(ImageTag tag, ImageTag replaced) {
-        ChronikImage image = current();
-        ChronikImage updated = replaced == null ? image.withTag(tag) : image.withTagReplaced(replaced, tag);
+    private void setTag(MediaTag tag, MediaTag replaced) {
+        MediaItem image = current();
+        MediaItem updated = replaced == null ? image.withTag(tag) : image.withTagReplaced(replaced, tag);
         String name = personName(tag.personId());
         String description;
         if (replaced == null) {
@@ -330,12 +330,12 @@ public class ImageTagWindow {
         apply(description, updated);
     }
 
-    private void removeTag(ImageTag tag) {
+    private void removeTag(MediaTag tag) {
         apply(Texts.get("undo.removeTag", personName(tag.personId())), current().withoutTag(tag));
     }
 
     private void commitTitle() {
-        ChronikImage image = current();
+        MediaItem image = current();
         if (image == null) {
             return;
         }
@@ -347,8 +347,8 @@ public class ImageTagWindow {
         }
     }
 
-    private void apply(String description, ChronikImage updated) {
-        if (tree.editImages(description, d -> d.replaceImage(updated))) {
+    private void apply(String description, MediaItem updated) {
+        if (tree.editMedia(description, d -> d.replaceMediaItem(updated))) {
             onChanged.run();
         }
         refreshTags();
@@ -364,7 +364,7 @@ public class ImageTagWindow {
             return;
         }
         String file = files.get(index);
-        if (tree.editImages(Texts.get("imageWindow.remove"), d -> d.removeImage(file))) {
+        if (tree.editMedia(Texts.get("imageWindow.remove"), d -> d.removeMediaItem(file))) {
             onChanged.run();
         }
         files.remove(index);

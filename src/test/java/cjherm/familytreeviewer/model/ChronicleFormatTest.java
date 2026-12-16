@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.model;
 
-import cjherm.familytreeviewer.chronik.ChronikArchive;
-import cjherm.familytreeviewer.chronik.ChronikXml;
+import cjherm.familytreeviewer.chronicle.ChronicleArchive;
+import cjherm.familytreeviewer.chronicle.ChronicleXml;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
 import cjherm.familytreeviewer.gedcom.GedcomWriter;
@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ChronikFormatTest {
+class ChronicleFormatTest {
 
     @TempDir
     Path dir;
@@ -42,19 +42,19 @@ class ChronikFormatTest {
     }
 
     /**
-     * Builds a chronik in the old format (up to version 3) by hand: {@code stammbaum.ged} +
+     * Builds a chronicle in the old format (up to version 3) by hand: {@code stammbaum.ged} +
      * {@code chronik.xml} + an image of Heinrich.
      */
-    private Path sampleChronik() throws IOException {
-        Path chronik = dir.resolve("familie.chronik");
+    private Path sampleChronicle() throws IOException {
+        Path chronicle = dir.resolve("familie.chronik");
         String xml = "<chronik version=\"1\"><images><image file=\"media/heinrich.png\" title=\"Heinrich 1950\">"
                 + "<tag person=\"@I1@\" x=\"0.5\" y=\"0.25\"/></image></images></chronik>";
-        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(chronik))) {
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(chronicle))) {
             put(zip, "stammbaum.ged", Files.readAllBytes(Path.of("src/test/resources/familie-mueller.ged")));
             put(zip, "chronik.xml", xml.getBytes(StandardCharsets.UTF_8));
             put(zip, "media/heinrich.png", FAKE_IMAGE);
         }
-        return chronik;
+        return chronicle;
     }
 
     private static void put(ZipOutputStream zip, String name, byte[] content) throws IOException {
@@ -65,17 +65,17 @@ class ChronikFormatTest {
 
     @Test
     void xmlRoundTrip() throws Exception {
-        ChronikData data = new ChronikData();
-        data.addImage(new ChronikImage("media/a.jpg", "Hochzeit & Feier <1946>",
-                List.of(new ImageTag("@I1@", 0.4213, 0.3102), ImageTag.withoutPosition("@I2@"))));
-        data.addImage(new ChronikImage("media/b.jpg", null, List.of()));
+        ChronicleData data = new ChronicleData();
+        data.addMediaItem(new MediaItem("media/a.jpg", "Hochzeit & Feier <1946>",
+                List.of(new MediaTag("@I1@", 0.4213, 0.3102), MediaTag.withoutPosition("@I2@"))));
+        data.addMediaItem(new MediaItem("media/b.jpg", null, List.of()));
         List<GedcomNode> records = new GedcomParser().parse(Path.of("src/test/resources/familie-mueller.ged"));
         GedcomNode note = new GedcomNode(0, "@N9@", "NOTE", " Zeile 1\nZeile 2\tmit Tab  und <&> \"Zeichen\" ");
         records.add(records.size() - 1, note);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        ChronikXml.write(records, data, out);
-        ChronikXml.Content read = ChronikXml.read(new ByteArrayInputStream(out.toByteArray()));
+        ChronicleXml.write(records, data, out);
+        ChronicleXml.Content read = ChronicleXml.read(new ByteArrayInputStream(out.toByteArray()));
 
         assertEquals(data, read.data());
         assertEquals(new GedcomWriter().format(records), new GedcomWriter().format(read.records()));
@@ -86,27 +86,27 @@ class ChronikFormatTest {
     void controlCharactersNotAllowedInXmlAreDropped() throws Exception {
         List<GedcomNode> records = List.of(new GedcomNode(0, "@N1@", "NOTE", "a\u0001b\u0008c"));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        ChronikXml.write(records, new ChronikData(), out);
-        ChronikXml.Content read = ChronikXml.read(new ByteArrayInputStream(out.toByteArray()));
+        ChronicleXml.write(records, new ChronicleData(), out);
+        ChronicleXml.Content read = ChronicleXml.read(new ByteArrayInputStream(out.toByteArray()));
         assertEquals("abc", read.records().get(0).getValue());
     }
 
     @Test
     void rejectsNewerFormatVersionAndDoctype() {
-        assertThrows(IOException.class, () -> ChronikXml.read(new ByteArrayInputStream(
+        assertThrows(IOException.class, () -> ChronicleXml.read(new ByteArrayInputStream(
                 "<chronik version=\"99\"/>".getBytes(StandardCharsets.UTF_8))));
-        assertThrows(IOException.class, () -> ChronikXml.read(new ByteArrayInputStream(
+        assertThrows(IOException.class, () -> ChronicleXml.read(new ByteArrayInputStream(
                 "<!DOCTYPE x [<!ENTITY e SYSTEM \"file:///c:/windows/win.ini\">]><chronik version=\"1\">&e;</chronik>"
                         .getBytes(StandardCharsets.UTF_8))));
     }
 
     @Test
-    void opensChronikWithMedia() throws Exception {
-        try (ChronikDocument doc = ChronikDocument.open(sampleChronik())) {
-            assertEquals(ChronikDocument.Format.CHRONIK, doc.getFormat());
+    void opensChronicleWithMedia() throws Exception {
+        try (ChronicleDocument doc = ChronicleDocument.open(sampleChronicle())) {
+            assertEquals(ChronicleDocument.Format.CHRONICLE, doc.getFormat());
             assertEquals(11, doc.getTree().getPersons().size());
-            assertEquals(List.of(new ChronikImage("media/heinrich.png", "Heinrich 1950",
-                    List.of(new ImageTag("@I1@", 0.5, 0.25)))), doc.getData().getImagesOf("@I1@"));
+            assertEquals(List.of(new MediaItem("media/heinrich.png", "Heinrich 1950",
+                    List.of(new MediaTag("@I1@", 0.5, 0.25)))), doc.getData().getMediaOf("@I1@"));
             assertFalse(doc.isImported());
             assertFalse(doc.isModified());
         }
@@ -114,17 +114,17 @@ class ChronikFormatTest {
 
     @Test
     void gedcomFileIsImported() throws Exception {
-        try (ChronikDocument doc = ChronikDocument.open(sampleGed())) {
-            assertEquals(ChronikDocument.Format.GEDCOM, doc.getFormat());
+        try (ChronicleDocument doc = ChronicleDocument.open(sampleGed())) {
+            assertEquals(ChronicleDocument.Format.GEDCOM, doc.getFormat());
             assertTrue(doc.isImported());
             assertTrue(doc.getData().isEmpty());
         }
     }
 
     @Test
-    void savingChronikKeepsEditsDataAndMedia() throws Exception {
-        Path chronik = sampleChronik();
-        try (ChronikDocument doc = ChronikDocument.open(chronik)) {
+    void savingChronicleKeepsEditsDataAndMedia() throws Exception {
+        Path chronicle = sampleChronicle();
+        try (ChronicleDocument doc = ChronicleDocument.open(chronicle)) {
             Person karl = doc.getTree().getPerson("@I3@");
             PersonData d = PersonData.of(karl);
             doc.getTree().updatePerson(karl, new PersonData("Carl", d.surname(), d.sex(), d.birthDate(),
@@ -132,32 +132,32 @@ class ChronikFormatTest {
                     false, false));
             doc.save();
         }
-        try (ZipFile zip = new ZipFile(chronik.toFile())) {
+        try (ZipFile zip = new ZipFile(chronicle.toFile())) {
             assertNull(zip.getEntry("stammbaum.ged"), "new format: the family tree is inside chronik.xml");
             String xml = new String(zip.getInputStream(zip.getEntry("chronik.xml")).readAllBytes(), StandardCharsets.UTF_8);
             assertTrue(xml.contains("<chronik version=\"4\">"));
             assertTrue(xml.contains("<stammbaum>"));
             assertArrayEquals(FAKE_IMAGE, zip.getInputStream(zip.getEntry("media/heinrich.png")).readAllBytes());
         }
-        try (ChronikDocument reopened = ChronikDocument.open(chronik)) {
+        try (ChronicleDocument reopened = ChronicleDocument.open(chronicle)) {
             assertEquals("Carl", reopened.getTree().getPerson("@I3@").getGivenName());
-            assertEquals(1, reopened.getData().getImagesOf("@I1@").size());
+            assertEquals(1, reopened.getData().getMediaOf("@I1@").size());
         }
     }
 
     @Test
-    void gedcomCanBeSavedAsChronik() throws Exception {
+    void gedcomCanBeSavedAsChronicle() throws Exception {
         Path ged = sampleGed();
-        Path chronik = dir.resolve("neu.chronik");
-        try (ChronikDocument doc = ChronikDocument.open(ged)) {
-            doc.saveAs(chronik);
-            assertEquals(ChronikDocument.Format.CHRONIK, doc.getFormat());
-            assertEquals(chronik.toAbsolutePath(), doc.getFile());
+        Path chronicle = dir.resolve("neu.chronik");
+        try (ChronicleDocument doc = ChronicleDocument.open(ged)) {
+            doc.saveAs(chronicle);
+            assertEquals(ChronicleDocument.Format.CHRONICLE, doc.getFormat());
+            assertEquals(chronicle.toAbsolutePath(), doc.getFile());
             assertFalse(doc.isImported());
         }
-        assertTrue(ChronikArchive.isArchive(chronik));
-        assertFalse(ChronikArchive.isArchive(ged));
-        try (ChronikDocument reopened = ChronikDocument.open(chronik)) {
+        assertTrue(ChronicleArchive.isArchive(chronicle));
+        assertFalse(ChronicleArchive.isArchive(ged));
+        try (ChronicleDocument reopened = ChronicleDocument.open(chronicle)) {
             assertEquals(11, reopened.getTree().getPersons().size());
         }
     }
@@ -169,7 +169,7 @@ class ChronikFormatTest {
             put(zip, "stammbaum.ged", "0 HEAD\n0 TRLR\n".getBytes(StandardCharsets.UTF_8));
             put(zip, "../ausserhalb.txt", "x".getBytes(StandardCharsets.UTF_8));
         }
-        assertThrows(IOException.class, () -> ChronikDocument.open(evil));
+        assertThrows(IOException.class, () -> ChronicleDocument.open(evil));
         assertFalse(Files.exists(dir.getParent().resolve("ausserhalb.txt")));
     }
 
@@ -179,7 +179,7 @@ class ChronikFormatTest {
         try (OutputStream out = Files.newOutputStream(broken); ZipOutputStream zip = new ZipOutputStream(out)) {
             put(zip, "chronik.xml", "<chronik version=\"1\"/>".getBytes(StandardCharsets.UTF_8));
         }
-        IOException e = assertThrows(IOException.class, () -> ChronikDocument.open(broken));
+        IOException e = assertThrows(IOException.class, () -> ChronicleDocument.open(broken));
         assertTrue(e.getMessage().contains("Stammbaum"));
     }
 }

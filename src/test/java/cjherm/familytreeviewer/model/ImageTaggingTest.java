@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.model;
 
-import cjherm.familytreeviewer.chronik.ChronikArchive;
+import cjherm.familytreeviewer.chronicle.ChronicleArchive;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -24,10 +24,10 @@ class ImageTaggingTest {
     @TempDir
     Path dir;
 
-    private ChronikDocument open() throws Exception {
+    private ChronicleDocument open() throws Exception {
         Path ged = dir.resolve("familie.ged");
         Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
-        return ChronikDocument.open(ged);
+        return ChronicleDocument.open(ged);
     }
 
     private Path image(String name) throws IOException {
@@ -40,148 +40,148 @@ class ImageTaggingTest {
 
     @Test
     void tagReplacesExistingTagOfSamePerson() {
-        ChronikImage image = new ChronikImage("media/a.jpg", null, List.of(ImageTag.withoutPosition("@I1@")));
-        ChronikImage tagged = image.withTag(new ImageTag("@I1@", 0.3, 0.4)).withTag(new ImageTag("@I2@", 0.6, 0.4));
+        MediaItem image = new MediaItem("media/a.jpg", null, List.of(MediaTag.withoutPosition("@I1@")));
+        MediaItem tagged = image.withTag(new MediaTag("@I1@", 0.3, 0.4)).withTag(new MediaTag("@I2@", 0.6, 0.4));
 
-        assertEquals(List.of(new ImageTag("@I1@", 0.3, 0.4), new ImageTag("@I2@", 0.6, 0.4)), tagged.tags());
+        assertEquals(List.of(new MediaTag("@I1@", 0.3, 0.4), new MediaTag("@I2@", 0.6, 0.4)), tagged.tags());
         assertTrue(tagged.shows("@I2@"));
         assertFalse(tagged.shows("@I3@"));
     }
 
     @Test
     void tagPositionIsClampedAndMustBeComplete() {
-        assertEquals(new ImageTag("@I1@", 1.0, 0.0), new ImageTag("@I1@", 1.7, -0.2));
-        assertThrows(IllegalArgumentException.class, () -> new ImageTag("@I1@", 0.5, null));
+        assertEquals(new MediaTag("@I1@", 1.0, 0.0), new MediaTag("@I1@", 1.7, -0.2));
+        assertThrows(IllegalArgumentException.class, () -> new MediaTag("@I1@", 0.5, null));
     }
 
     @Test
     void imagesOfPersonIncludesTagsWithAndWithoutPosition() {
-        ChronikData data = new ChronikData();
-        data.addImage(new ChronikImage("media/a.jpg", null, List.of(new ImageTag("@I1@", 0.1, 0.1))));
-        data.addImage(new ChronikImage("media/b.jpg", null, List.of(ImageTag.withoutPosition("@I1@"))));
-        data.addImage(new ChronikImage("media/c.jpg", null, List.of(new ImageTag("@I2@", 0.1, 0.1))));
+        ChronicleData data = new ChronicleData();
+        data.addMediaItem(new MediaItem("media/a.jpg", null, List.of(new MediaTag("@I1@", 0.1, 0.1))));
+        data.addMediaItem(new MediaItem("media/b.jpg", null, List.of(MediaTag.withoutPosition("@I1@"))));
+        data.addMediaItem(new MediaItem("media/c.jpg", null, List.of(new MediaTag("@I2@", 0.1, 0.1))));
 
         assertEquals(List.of("media/a.jpg", "media/b.jpg"),
-                data.getImagesOf("@I1@").stream().map(ChronikImage::file).toList());
+                data.getMediaOf("@I1@").stream().map(MediaItem::file).toList());
     }
 
     // --- Import, undo ----------------------------------------------
 
     @Test
-    void importCopiesImageIntoChronik() throws Exception {
-        try (ChronikDocument doc = open()) {
-            ChronikImage image = doc.importImage(image("Hochzeit 1946.JPG"));
+    void importCopiesImageIntoChronicle() throws Exception {
+        try (ChronicleDocument doc = open()) {
+            MediaItem image = doc.importImage(image("Hochzeit 1946.JPG"));
 
             assertTrue(image.file().startsWith("media/"));
             assertTrue(image.file().endsWith(".jpg"));
             assertEquals("Hochzeit 1946", image.title());
-            assertTrue(Files.exists(doc.resolveImage(image)));
-            assertTrue(doc.getData().isEmpty()); // only used through editImages
+            assertTrue(Files.exists(doc.resolveMedia(image)));
+            assertTrue(doc.getData().isEmpty()); // only used through editMedia
             assertThrows(IOException.class, () -> doc.importImage(image("notiz.txt")));
         }
     }
 
     @Test
     void taggingIsUndoable() throws Exception {
-        try (ChronikDocument doc = open()) {
+        try (ChronicleDocument doc = open()) {
             FamilyTree tree = doc.getTree();
-            ChronikImage image = doc.importImage(image("a.png"));
-            tree.editImages("Bild hinzufügen", d -> d.addImage(image));
-            ChronikImage tagged = image.withTag(new ImageTag("@I1@", 0.5, 0.5));
-            tree.editImages("„Heinrich Müller“ auf Bild markieren", d -> d.replaceImage(tagged));
+            MediaItem image = doc.importImage(image("a.png"));
+            tree.editMedia("Bild hinzufügen", d -> d.addMediaItem(image));
+            MediaItem tagged = image.withTag(new MediaTag("@I1@", 0.5, 0.5));
+            tree.editMedia("„Heinrich Müller“ auf Bild markieren", d -> d.replaceMediaItem(tagged));
 
             assertEquals("„Heinrich Müller“ auf Bild markieren", tree.getUndoDescription());
-            assertEquals(1, tree.getChronikData().getImagesOf("@I1@").size());
+            assertEquals(1, tree.getChronicleData().getMediaOf("@I1@").size());
             assertTrue(tree.isModified());
 
             assertNull(tree.undo()); // does not concern a particular person
-            assertTrue(tree.getChronikData().getImagesOf("@I1@").isEmpty());
-            assertNotNull(tree.getChronikData().getImage(image.file()));
+            assertTrue(tree.getChronicleData().getMediaOf("@I1@").isEmpty());
+            assertNotNull(tree.getChronicleData().getMediaItem(image.file()));
 
             tree.undo();
-            assertTrue(tree.getChronikData().isEmpty());
+            assertTrue(tree.getChronicleData().isEmpty());
             assertFalse(tree.isModified());
 
             tree.redo();
             tree.redo();
-            assertEquals(List.of(tagged), tree.getChronikData().getImages());
+            assertEquals(List.of(tagged), tree.getChronicleData().getMediaItems());
         }
     }
 
     @Test
     void unchangedImageEditIsNotRecorded() throws Exception {
-        try (ChronikDocument doc = open()) {
-            assertFalse(doc.getTree().editImages("nichts", d -> { }));
+        try (ChronicleDocument doc = open()) {
+            assertFalse(doc.getTree().editMedia("nichts", d -> { }));
             assertFalse(doc.getTree().canUndo());
         }
     }
 
     @Test
     void personEditWithNewImagesIsOneUndoStep() throws Exception {
-        try (ChronikDocument doc = open()) {
+        try (ChronicleDocument doc = open()) {
             FamilyTree tree = doc.getTree();
             Person karl = tree.getPerson("@I3@");
-            ChronikImage image = doc.importImage(image("karl.jpg")).withTag(ImageTag.withoutPosition("@I3@"));
+            MediaItem image = doc.importImage(image("karl.jpg")).withTag(MediaTag.withoutPosition("@I3@"));
 
-            tree.updatePerson(karl, PersonData.of(karl), Set.of(), d -> d.addImage(image));
+            tree.updatePerson(karl, PersonData.of(karl), Set.of(), d -> d.addMediaItem(image));
 
-            assertEquals(List.of(image), tree.getChronikData().getImagesOf("@I3@"));
+            assertEquals(List.of(image), tree.getChronicleData().getMediaOf("@I3@"));
             assertSame(karl, tree.undo());
-            assertTrue(tree.getChronikData().isEmpty());
+            assertTrue(tree.getChronicleData().isEmpty());
             assertFalse(tree.canUndo());
         }
     }
 
     @Test
     void removingImageIsUndoable() throws Exception {
-        try (ChronikDocument doc = open()) {
+        try (ChronicleDocument doc = open()) {
             FamilyTree tree = doc.getTree();
-            ChronikImage image = doc.importImage(image("a.png")).withTag(new ImageTag("@I1@", 0.2, 0.2));
-            tree.editImages("Bild hinzufügen", d -> d.addImage(image));
-            tree.editImages("Bild entfernen", d -> d.removeImage(image.file()));
-            assertTrue(tree.getChronikData().isEmpty());
+            MediaItem image = doc.importImage(image("a.png")).withTag(new MediaTag("@I1@", 0.2, 0.2));
+            tree.editMedia("Bild hinzufügen", d -> d.addMediaItem(image));
+            tree.editMedia("Bild entfernen", d -> d.removeMediaItem(image.file()));
+            assertTrue(tree.getChronicleData().isEmpty());
 
             tree.undo();
 
-            assertEquals(List.of(image), tree.getChronikData().getImages());
-            assertTrue(Files.exists(doc.resolveImage(image))); // file was kept
+            assertEquals(List.of(image), tree.getChronicleData().getMediaItems());
+            assertTrue(Files.exists(doc.resolveMedia(image))); // file was kept
         }
     }
 
     // --- Saving ---------------------------------------------------------------
 
     @Test
-    void savedChronikContainsOnlyImagesStillInUse() throws Exception {
-        Path chronik = dir.resolve("familie.chronik");
+    void savedChronicleContainsOnlyMediaStillInUse() throws Exception {
+        Path chronicle = dir.resolve("familie.chronik");
         String kept;
         String removed;
-        try (ChronikDocument doc = open()) {
+        try (ChronicleDocument doc = open()) {
             FamilyTree tree = doc.getTree();
-            ChronikImage a = doc.importImage(image("a.png")).withTag(new ImageTag("@I1@", 0.3, 0.3));
-            ChronikImage b = doc.importImage(image("b.png"));
-            tree.editImages("Bilder hinzufügen", d -> {
-                d.addImage(a);
-                d.addImage(b);
+            MediaItem a = doc.importImage(image("a.png")).withTag(new MediaTag("@I1@", 0.3, 0.3));
+            MediaItem b = doc.importImage(image("b.png"));
+            tree.editMedia("Bilder hinzufügen", d -> {
+                d.addMediaItem(a);
+                d.addMediaItem(b);
             });
-            tree.editImages("Bild entfernen", d -> d.removeImage(b.file()));
-            doc.saveAs(chronik);
+            tree.editMedia("Bild entfernen", d -> d.removeMediaItem(b.file()));
+            doc.saveAs(chronicle);
             kept = a.file();
             removed = b.file();
         }
-        try (ZipFile zip = new ZipFile(chronik.toFile())) {
+        try (ZipFile zip = new ZipFile(chronicle.toFile())) {
             assertNotNull(zip.getEntry(kept));
             assertNull(zip.getEntry(removed));
         }
-        try (ChronikDocument reopened = ChronikDocument.open(chronik)) {
-            ChronikImage image = reopened.getData().getImage(kept);
-            assertEquals(List.of(new ImageTag("@I1@", 0.3, 0.3)), image.tags());
-            assertTrue(Files.exists(reopened.resolveImage(image)));
+        try (ChronicleDocument reopened = ChronicleDocument.open(chronicle)) {
+            MediaItem image = reopened.getData().getMediaItem(kept);
+            assertEquals(List.of(new MediaTag("@I1@", 0.3, 0.3)), image.tags());
+            assertTrue(Files.exists(reopened.resolveMedia(image)));
         }
     }
 
     @Test
-    void importedGedcomIsUnsavedUntilSavedAsChronik() throws Exception {
-        try (ChronikDocument doc = open()) {
+    void importedGedcomIsUnsavedUntilSavedAsChronicle() throws Exception {
+        try (ChronicleDocument doc = open()) {
             assertTrue(doc.isImported());
             assertTrue(doc.isModified());
             assertThrows(IllegalStateException.class, doc::save);
@@ -189,15 +189,15 @@ class ImageTaggingTest {
             doc.saveAs(dir.resolve("familie.chronik"));
             assertFalse(doc.isImported());
             assertFalse(doc.isModified());
-            assertTrue(ChronikArchive.isArchive(doc.getFile()));
+            assertTrue(ChronicleArchive.isArchive(doc.getFile()));
         }
     }
 
     @Test
     void rejectsImagePathOutsideWorkingDirectory() throws Exception {
-        try (ChronikDocument doc = open()) {
+        try (ChronicleDocument doc = open()) {
             assertThrows(IllegalArgumentException.class,
-                    () -> doc.resolveImage(new ChronikImage("../../geheim.png", null, List.of())));
+                    () -> doc.resolveMedia(new MediaItem("../../geheim.png", null, List.of())));
         }
     }
 }

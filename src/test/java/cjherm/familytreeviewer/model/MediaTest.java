@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.model;
 
-import cjherm.familytreeviewer.chronik.ChronikArchive;
-import cjherm.familytreeviewer.chronik.ChronikXml;
+import cjherm.familytreeviewer.chronicle.ChronicleArchive;
+import cjherm.familytreeviewer.chronicle.ChronicleXml;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -45,8 +45,8 @@ class MediaTest {
     void importAcceptsAudioAndVideoButImportImageOnlyImages() throws Exception {
         Path ged = dir.resolve("familie.ged");
         Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
-        try (ChronikDocument doc = ChronikDocument.open(ged)) {
-            ChronikImage video = doc.importMedia(file("Goldene Hochzeit.mp4"));
+        try (ChronicleDocument doc = ChronicleDocument.open(ged)) {
+            MediaItem video = doc.importMedia(file("Goldene Hochzeit.mp4"));
             assertEquals(MediaType.VIDEO, video.type());
             assertEquals("Goldene Hochzeit", video.title());
             assertTrue(video.file().endsWith(".mp4"));
@@ -59,20 +59,20 @@ class MediaTest {
 
     @Test
     void xmlWritesMediaElements() throws Exception {
-        ChronikData data = new ChronikData();
-        data.addImage(new ChronikImage("media/a.jpg", "Foto", List.of(new ImageTag("@I1@", 0.2, 0.3))));
+        ChronicleData data = new ChronicleData();
+        data.addMediaItem(new MediaItem("media/a.jpg", "Foto", List.of(new MediaTag("@I1@", 0.2, 0.3))));
         assertFalse(xml(data).contains("<media"));
 
-        data.addImage(new ChronikImage("media/b.mp4", "Feier", List.of(ImageTag.withoutPosition("@I2@"))));
+        data.addMediaItem(new MediaItem("media/b.mp4", "Feier", List.of(MediaTag.withoutPosition("@I2@"))));
         String xml = xml(data);
         assertTrue(xml.contains("version=\"4\""));
         assertTrue(xml.contains("<media file=\"media/b.mp4\""));
         assertTrue(xml.contains("<image file=\"media/a.jpg\""));
 
-        ChronikData read = ChronikXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).data();
+        ChronicleData read = ChronicleXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).data();
         assertEquals(data, read);
         assertEquals(List.of("media/a.jpg", "media/b.mp4"),
-                read.getImages().stream().map(ChronikImage::file).toList(), "Reihenfolge bleibt erhalten");
+                read.getMediaItems().stream().map(MediaItem::file).toList(), "Reihenfolge bleibt erhalten");
     }
 
     @Test
@@ -83,8 +83,8 @@ class MediaTest {
                 </images><portraits>
                   <portrait person="@I1@" image="media/b.mp4" x="0.5" y="0.5" size="0.5"/>
                 </portraits></chronik>""";
-        ChronikData data = ChronikXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).data();
-        assertFalse(data.getImage("media/b.mp4").tags().get(0).isPositioned());
+        ChronicleData data = ChronicleXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).data();
+        assertFalse(data.getMediaItem("media/b.mp4").tags().get(0).isPositioned());
         assertTrue(data.getPortraits().isEmpty());
         assertThrows(IllegalArgumentException.class,
                 () -> data.setPortrait(new Portrait("@I1@", "media/b.mp4", 0.5, 0.5, 0.5)));
@@ -99,7 +99,7 @@ class MediaTest {
         Files.write(source.resolve("chronik.xml"), repetitive);
         Path zip = dir.resolve("a.zip");
         try (var out = Files.newOutputStream(zip)) {
-            ChronikArchive.create(source, List.of("media/v.mp4", "chronik.xml"), out);
+            ChronicleArchive.create(source, List.of("media/v.mp4", "chronik.xml"), out);
         }
         try (ZipFile file = new ZipFile(zip.toFile())) {
             ZipEntry video = file.getEntry("media/v.mp4");
@@ -115,9 +115,9 @@ class MediaTest {
         return file;
     }
 
-    private static String xml(ChronikData data) throws IOException {
+    private static String xml(ChronicleData data) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        ChronikXml.write(null, data, out);
+        ChronicleXml.write(null, data, out);
         return out.toString(StandardCharsets.UTF_8);
     }
 }

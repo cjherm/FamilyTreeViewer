@@ -24,10 +24,10 @@ class GedcomExportTest {
     @TempDir
     Path dir;
 
-    private ChronikDocument open() throws Exception {
+    private ChronicleDocument open() throws Exception {
         Path ged = dir.resolve("familie.ged");
         Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
-        return ChronikDocument.open(ged);
+        return ChronicleDocument.open(ged);
     }
 
     @Test
@@ -84,7 +84,7 @@ class GedcomExportTest {
     @Test
     void exportWritesUtf8WithCrlfWithoutBomOrAppTags() throws Exception {
         Path target = dir.resolve("export.ged");
-        try (ChronikDocument doc = open()) {
+        try (ChronicleDocument doc = open()) {
             Person anna = doc.getTree().getPerson("@I2@");
             doc.getTree().updatePerson(anna, PersonData.of(anna).withNameDay(MonthDay.of(7, 26)));
 
@@ -126,14 +126,14 @@ class GedcomExportTest {
         Files.write(photo1, new byte[]{1});
         Files.write(photo2, new byte[]{2});
         Files.write(audio, new byte[]{3});
-        try (ChronikDocument doc = open()) {
-            ChronikImage a = doc.importMedia(photo1).withTag(new ImageTag("@I1@", 0.5, 0.5));
-            ChronikImage b = doc.importMedia(photo2).withTag(ImageTag.withoutPosition("@I1@"));
-            ChronikImage c = doc.importMedia(audio).withTitle("Oma: erzählt").withTag(ImageTag.withoutPosition("@I1@"));
-            doc.getTree().editImages("Medien", d -> {
-                d.addImage(a);
-                d.addImage(b);
-                d.addImage(c);
+        try (ChronicleDocument doc = open()) {
+            MediaItem a = doc.importMedia(photo1).withTag(new MediaTag("@I1@", 0.5, 0.5));
+            MediaItem b = doc.importMedia(photo2).withTag(MediaTag.withoutPosition("@I1@"));
+            MediaItem c = doc.importMedia(audio).withTitle("Oma: erzählt").withTag(MediaTag.withoutPosition("@I1@"));
+            doc.getTree().editMedia("Medien", d -> {
+                d.addMediaItem(a);
+                d.addMediaItem(b);
+                d.addMediaItem(c);
                 d.setPortrait(new Portrait("@I1@", b.file(), 0.5, 0.5, 0.5));
             });
             GedcomExport.Result result = doc.exportGedcom(target, true);

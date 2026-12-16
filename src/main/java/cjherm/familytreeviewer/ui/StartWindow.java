@@ -19,8 +19,8 @@ import java.io.File;
 import java.util.function.BiPredicate;
 
 /**
- * Start window ("Hauptmenü") with logo and the actions continue, open, new and quit.
- * At the bottom the user can choose to open the last chronik directly on the next start and
+ * Start window ("main menu") with logo and the actions continue, open, new and quit.
+ * At the bottom the user can choose to open the last chronicle directly on the next start and
  * skip the start window (can be undone in the settings).
  */
 public class StartWindow {
@@ -99,7 +99,7 @@ public class StartWindow {
     }
 
     private void openGedFile() {
-        File file = ChronikFileChooser.showOpenDialog(stage);
+        File file = ChronicleFileChooser.showOpenDialog(stage);
         if (file != null) {
             open(file);
         }

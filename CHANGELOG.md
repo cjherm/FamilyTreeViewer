@@ -36,6 +36,11 @@ released version as its release notes, which the program shows when it offers th
   - New workflow build.yml runs the tests and builds the exe on every push and pull request.
   - Compiler warnings are errors now (-Xlint:all -Werror); fixed the four there were.
   - Added .editorconfig; .gitattributes in English and with CRLF for PowerShell scripts.
+- Renamed classes whose names no longer fit.
+  - In code the file type is called "chronicle", as in the English UI (ChronicleDocument, package chronicle, …); the .chronik file format stays unchanged.
+  - ChronikImage is now MediaItem and ImageTag is now MediaTag, because they stand for images, audio and video; ImageActions is now MediaActions.
+  - GermanShortcut is now Shortcuts.
+  - Comments with German UI wording or Texts.get calls rewritten in plain English.
 
 ## 0.1.1 – 2026-12-16
 

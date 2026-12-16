@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
-import cjherm.familytreeviewer.model.ChronikImage;
+import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Pos;
@@ -18,7 +18,7 @@ import javafx.scene.layout.StackPane;
 import java.util.List;
 
 /**
- * "Medien" section of the person view: all images, audio and video files on which the person
+ * "Media" section of the person view: all images, audio and video files on which the person
  * is tagged or with which they are linked. Images appear as thumbnails, audio and video as a
  * tile with a symbol; a click opens the medium. The thumbnails are laid out in rows, as many
  * side by side as fit; from {@link #MAX_ROWS} rows on, the section scrolls vertically.
@@ -31,15 +31,15 @@ final class MediaSection {
     /** Frame of the thumbnail (1 px border from {@code .thumbnail-frame}, top and bottom). */
     private static final double FRAME_EXTRA = 2;
 
-    private final PersonView.ImageSupport images;
+    private final PersonView.MediaSupport images;
 
-    MediaSection(PersonView.ImageSupport images) {
+    MediaSection(PersonView.MediaSupport images) {
         this.images = images;
     }
 
     /** Content of the section for the person, or {@code null} without media (the section is left out). */
     Node content(Person person) {
-        List<ChronikImage> list = images.imagesOf(person);
+        List<MediaItem> list = images.mediaOf(person);
         if (list.isEmpty()) {
             return null;
         }
@@ -61,8 +61,8 @@ final class MediaSection {
         return scroll;
     }
 
-    private StackPane thumbnail(Person person, List<ChronikImage> list, int index) {
-        ChronikImage image = list.get(index);
+    private StackPane thumbnail(Person person, List<MediaItem> list, int index) {
+        MediaItem image = list.get(index);
         StackPane frame;
         if (image.isImage()) {
             ImageView view = new ImageView(images.thumbnail(image, THUMB_HEIGHT));

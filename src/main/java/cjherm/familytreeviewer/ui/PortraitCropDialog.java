@@ -24,9 +24,9 @@ import javafx.scene.shape.Shape;
 import javafx.stage.Window;
 
 /**
- * "Porträt zuschneiden": a crop in passport format ({@link Portrait#ASPECT}) is moved with the
+ * "Crop portrait": a crop in passport format ({@link Portrait#ASPECT}) is moved with the
  * mouse (drag or click into the image) and enlarged or reduced with the slider or the mouse
- * wheel. Returns the new portrait, or nothing on "Abbrechen".
+ * wheel. Returns the new portrait, or nothing on "Cancel".
  */
 final class PortraitCropDialog extends Dialog<Portrait> {
 

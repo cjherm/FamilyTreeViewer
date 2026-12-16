@@ -26,7 +26,7 @@ public final class EditHistory {
      * One change.
      *
      * @param id          unique number of the state after this change
-     * @param description description for the UI, e.g. "„Karl Müller“ bearbeiten"
+     * @param description description for the UI, e.g. {@code Edit "Karl Müller"}
      * @param person      the edited person (shown afterwards), or {@code null} for changes
      *                    that do not concern a particular person
      * @param affected    all persons whose data changed (they are reloaded)
@@ -34,7 +34,7 @@ public final class EditHistory {
      * @param dataAfter   additional data after the change, or {@code null} if unchanged
      */
     record Change(long id, String description, List<NodeChange> nodes, Person person, List<Person> affected,
-                  ChronikData dataBefore, ChronikData dataAfter) {
+                  ChronicleData dataBefore, ChronicleData dataAfter) {
     }
 
     private final Deque<Change> undoStack = new ArrayDeque<>();
@@ -49,7 +49,7 @@ public final class EditHistory {
      * discards all redo steps.
      */
     void record(String description, List<NodeChange> nodes, Person person, List<Person> affected,
-                ChronikData dataBefore, ChronikData dataAfter) {
+                ChronicleData dataBefore, ChronicleData dataAfter) {
         Change change = new Change(nextId++, description, nodes, person, affected, dataBefore, dataAfter);
         undoStack.push(change);
         redoStack.clear();

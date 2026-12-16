@@ -4,18 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A media file of the chronik (image, audio or video; the name dates from the time when there
- * were only images) with its person tags. On images, tags can have a spot; for audio and
+ * A media file of the chronicle (image, audio or video) with its person tags. On images, tags can have a spot; for audio and
  * video, persons are only linked ("appears in it"). Immutable; changes create a new instance
  * (important for undo).
  *
- * @param file  path inside the chronik, e.g. {@code media/3f2a….jpg}; unique
+ * @param file  path inside the chronicle, e.g. {@code media/3f2a….jpg}; unique
  * @param title optional title, or {@code null}
  * @param tags  tags, at most one per person
  */
-public record ChronikImage(String file, String title, List<ImageTag> tags) {
+public record MediaItem(String file, String title, List<MediaTag> tags) {
 
-    public ChronikImage {
+    public MediaItem {
         tags = List.copyOf(tags);
     }
 
@@ -34,30 +33,30 @@ public record ChronikImage(String file, String title, List<ImageTag> tags) {
         return tags.stream().anyMatch(t -> t.personId().equals(personId));
     }
 
-    public ChronikImage withTitle(String newTitle) {
-        return new ChronikImage(file, newTitle == null || newTitle.isBlank() ? null : newTitle.trim(), tags);
+    public MediaItem withTitle(String newTitle) {
+        return new MediaItem(file, newTitle == null || newTitle.isBlank() ? null : newTitle.trim(), tags);
     }
 
     /** Adds the tag; an existing tag of the same person is replaced. */
-    public ChronikImage withTag(ImageTag tag) {
-        List<ImageTag> result = new ArrayList<>();
-        for (ImageTag t : tags) {
+    public MediaItem withTag(MediaTag tag) {
+        List<MediaTag> result = new ArrayList<>();
+        for (MediaTag t : tags) {
             if (!t.personId().equals(tag.personId())) {
                 result.add(t);
             }
         }
         result.add(tag);
-        return new ChronikImage(file, title, result);
+        return new MediaItem(file, title, result);
     }
 
     /** Replaces a tag (e.g. another person or a new position). */
-    public ChronikImage withTagReplaced(ImageTag oldTag, ImageTag newTag) {
+    public MediaItem withTagReplaced(MediaTag oldTag, MediaTag newTag) {
         return withoutTag(oldTag).withTag(newTag);
     }
 
-    public ChronikImage withoutTag(ImageTag tag) {
-        List<ImageTag> result = new ArrayList<>(tags);
+    public MediaItem withoutTag(MediaTag tag) {
+        List<MediaTag> result = new ArrayList<>(tags);
         result.remove(tag);
-        return new ChronikImage(file, title, result);
+        return new MediaItem(file, title, result);
     }
 }

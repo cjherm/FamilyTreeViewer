@@ -4,11 +4,11 @@ import java.util.Objects;
 
 /**
  * Portrait of a person: a crop in passport format (35 × 45 mm, see {@link #ASPECT})
- * of an image of the chronik. All values are relative, so they apply regardless of the
+ * of an image of the chronicle. All values are relative, so they apply regardless of the
  * image resolution.
  *
  * @param personId GEDCOM identifier of the person, e.g. {@code @I3@}
- * @param file     path of the image inside the chronik (see {@link ChronikImage#file()})
+ * @param file     path of the image inside the chronicle (see {@link MediaItem#file()})
  * @param x        centre of the crop relative to the image width (0..1)
  * @param y        centre of the crop relative to the image height (0..1)
  * @param size     height of the crop relative to the largest possible height in the image ({@link #MIN_SIZE}..1)

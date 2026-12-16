@@ -9,12 +9,12 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Additional data of a chronik that GEDCOM cannot represent
- * (stored in {@code chronik.xml}): images with their person tags and
+ * Additional data of a chronicle that GEDCOM cannot represent
+ * (stored in {@code chronik.xml}): media files with their person tags and
  * portraits (at most one per person, always a crop of one of the images).
  * Persons are linked by their GEDCOM identifier (e.g. {@code @I3@}).
  */
-public final class ChronikData {
+public final class ChronicleData {
 
     /**
      * Version of the XML format; older versions (1–3, family tree still as a separate GEDCOM
@@ -22,52 +22,52 @@ public final class ChronikData {
      */
     public static final int FORMAT_VERSION = 4;
 
-    private final List<ChronikImage> images = new ArrayList<>();
+    private final List<MediaItem> media = new ArrayList<>();
     private final Map<String, Portrait> portraits = new LinkedHashMap<>();
 
     /** {@code true} if there is no additional data. */
     public boolean isEmpty() {
-        return images.isEmpty() && portraits.isEmpty();
+        return media.isEmpty() && portraits.isEmpty();
     }
 
-    // --- Images ----------------------------------------------------------------
+    // --- Media -----------------------------------------------------------------
 
-    /** All images in the order they were added. */
-    public List<ChronikImage> getImages() {
-        return Collections.unmodifiableList(images);
+    /** All media files in the order they were added. */
+    public List<MediaItem> getMediaItems() {
+        return Collections.unmodifiableList(media);
     }
 
-    /** Image with this path, or {@code null}. */
-    public ChronikImage getImage(String file) {
-        return images.stream().filter(i -> i.file().equals(file)).findFirst().orElse(null);
+    /** Media file with this path, or {@code null}. */
+    public MediaItem getMediaItem(String file) {
+        return media.stream().filter(i -> i.file().equals(file)).findFirst().orElse(null);
     }
 
-    /** All images on which the person is tagged or with which they are linked. */
-    public List<ChronikImage> getImagesOf(String personId) {
-        return images.stream().filter(i -> i.shows(personId)).toList();
+    /** All media files on which the person is tagged or with which they are linked. */
+    public List<MediaItem> getMediaOf(String personId) {
+        return media.stream().filter(i -> i.shows(personId)).toList();
     }
 
-    public void addImage(ChronikImage image) {
-        if (getImage(image.file()) != null) {
-            throw new IllegalArgumentException("Image already exists: " + image.file());
+    public void addMediaItem(MediaItem item) {
+        if (getMediaItem(item.file()) != null) {
+            throw new IllegalArgumentException("Media file already exists: " + item.file());
         }
-        images.add(image);
+        media.add(item);
     }
 
-    /** Replaces the image with the same path. */
-    public void replaceImage(ChronikImage image) {
-        for (int i = 0; i < images.size(); i++) {
-            if (images.get(i).file().equals(image.file())) {
-                images.set(i, image);
+    /** Replaces the media file with the same path. */
+    public void replaceMediaItem(MediaItem item) {
+        for (int i = 0; i < media.size(); i++) {
+            if (media.get(i).file().equals(item.file())) {
+                media.set(i, item);
                 return;
             }
         }
-        throw new IllegalArgumentException("Image not found: " + image.file());
+        throw new IllegalArgumentException("Media file not found: " + item.file());
     }
 
-    /** Removes the image and all portraits that show a crop of it. */
-    public void removeImage(String file) {
-        images.removeIf(i -> i.file().equals(file));
+    /** Removes the media file and all portraits that show a crop of it. */
+    public void removeMediaItem(String file) {
+        media.removeIf(i -> i.file().equals(file));
         portraits.values().removeIf(p -> p.file().equals(file));
     }
 
@@ -83,16 +83,16 @@ public final class ChronikData {
     }
 
     /**
-     * Sets or replaces the portrait of the person. The image must belong to the chronik; if the
+     * Sets or replaces the portrait of the person. The image must belong to the chronicle; if the
      * person is not linked to it yet, they are linked (without a spot).
      */
     public void setPortrait(Portrait portrait) {
-        ChronikImage image = getImage(portrait.file());
+        MediaItem image = getMediaItem(portrait.file());
         if (image == null || !image.isImage()) {
             throw new IllegalArgumentException("Image not found: " + portrait.file());
         }
         if (!image.shows(portrait.personId())) {
-            replaceImage(image.withTag(ImageTag.withoutPosition(portrait.personId())));
+            replaceMediaItem(image.withTag(MediaTag.withoutPosition(portrait.personId())));
         }
         portraits.put(portrait.personId(), portrait);
     }
@@ -104,32 +104,32 @@ public final class ChronikData {
     // --- Whole state -----------------------------------------------------------
 
     public void clear() {
-        images.clear();
+        media.clear();
         portraits.clear();
     }
 
     /** Copy of the current state (for undo). */
-    ChronikData copy() {
-        ChronikData copy = new ChronikData();
+    ChronicleData copy() {
+        ChronicleData copy = new ChronicleData();
         copy.restoreFrom(this);
         return copy;
     }
 
     /** Sets the content to the state of {@code other}. */
-    void restoreFrom(ChronikData other) {
-        images.clear();
-        images.addAll(other.images);
+    void restoreFrom(ChronicleData other) {
+        media.clear();
+        media.addAll(other.media);
         portraits.clear();
         portraits.putAll(other.portraits);
     }
 
     @Override
     public boolean equals(Object o) {
-        return o instanceof ChronikData other && images.equals(other.images) && portraits.equals(other.portraits);
+        return o instanceof ChronicleData other && media.equals(other.media) && portraits.equals(other.portraits);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(images, portraits);
+        return Objects.hash(media, portraits);
     }
 }

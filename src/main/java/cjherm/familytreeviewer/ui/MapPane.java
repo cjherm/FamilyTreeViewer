@@ -34,13 +34,13 @@ import java.util.stream.Collectors;
 
 /**
  * Map (OpenStreetMap) with the birthplaces of all persons; right page of the main window
- * (bookmark "Karte"). Each
+ * (bookmark "Map"). Each
  * marker consists of the portraits of the persons born there and an arrow pointing at the place;
  * the person selected in the main window is highlighted, clicking a portrait selects the person.
  * Another place clicked in the person view (e.g. marriage) is shown in addition.
  * <p>
  * Places without coordinates are looked up via {@link Geocoder} (one request per second); the
- * ones found are stored together in the chronik at the end via {@code onCoordinates}
+ * ones found are stored together in the chronicle at the end via {@code onCoordinates}
  * (one undo step) and never looked up again.
  */
 class MapPane extends BorderPane {
@@ -62,7 +62,7 @@ class MapPane extends BorderPane {
     private final VBox disabled = new VBox(Styles.hint(Texts.get("map.disabled")));
     private final Label status = new Label();
     private final FamilyTree tree;
-    private final ImageActions images;
+    private final MediaActions images;
     private final Consumer<Person> jumpTo;
     private final Consumer<Map<String, Coordinates>> onCoordinates;
 
@@ -71,7 +71,7 @@ class MapPane extends BorderPane {
     private String focusWhat;
     private Event focusEvent;
 
-    /** Coordinates found in this session (until they are stored in the chronik). */
+    /** Coordinates found in this session (until they are stored in the chronicle). */
     private final Map<String, Coordinates> found = new HashMap<>();
     private final Set<String> notFound = new HashSet<>();
     private boolean offline;
@@ -88,7 +88,7 @@ class MapPane extends BorderPane {
      * @param jumpTo        selects a person in the main window
      * @param onCoordinates stores the coordinates found (place → coordinates)
      */
-    MapPane(FamilyTree tree, ImageActions images, Consumer<Person> jumpTo,
+    MapPane(FamilyTree tree, MediaActions images, Consumer<Person> jumpTo,
               Consumer<Map<String, Coordinates>> onCoordinates) {
         this.tree = tree;
         this.images = images;
@@ -374,7 +374,7 @@ class MapPane extends BorderPane {
         return event == null || event.place() == null || event.place().isBlank() ? null : event.place().trim();
     }
 
-    /** Coordinates from the chronik, otherwise those found in this session. */
+    /** Coordinates from the chronicle, otherwise those found in this session. */
     private Coordinates coordinates(Event event) {
         if (event == null) {
             return null;

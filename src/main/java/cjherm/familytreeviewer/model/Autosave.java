@@ -26,7 +26,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
- * Working directory of an open chronik, which doubles as an automatic backup.
+ * Working directory of an open chronicle, which doubles as an automatic backup.
  * <p>
  * Every open file gets its own directory below {@link #defaultRoot()}
  * ({@code %LOCALAPPDATA%\FamilyTreeViewer\autosave\<random id>}). It holds

@@ -21,7 +21,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * Person list ("Liste" page and selection in the main window): search field, alphabetically
+ * Person list ("List" page and selection in the main window): search field, alphabetically
  * sorted person list (persons with a conflict in red) and the number of persons and families.
  */
 final class PersonListPane extends VBox {

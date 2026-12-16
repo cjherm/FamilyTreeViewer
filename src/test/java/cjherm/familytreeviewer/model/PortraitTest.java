@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.model;
 
-import cjherm.familytreeviewer.chronik.ChronikXml;
+import cjherm.familytreeviewer.chronicle.ChronicleXml;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -24,20 +24,20 @@ class PortraitTest {
     @TempDir
     Path dir;
 
-    private static ChronikData dataWithImage() {
-        ChronikData data = new ChronikData();
-        data.addImage(new ChronikImage("media/a.jpg", "Hochzeit", List.of(new ImageTag("@I1@", 0.4, 0.3))));
+    private static ChronicleData dataWithImage() {
+        ChronicleData data = new ChronicleData();
+        data.addMediaItem(new MediaItem("media/a.jpg", "Hochzeit", List.of(new MediaTag("@I1@", 0.4, 0.3))));
         return data;
     }
 
-    private static String xml(ChronikData data) throws IOException {
+    private static String xml(ChronicleData data) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        ChronikXml.write(null, data, out);
+        ChronicleXml.write(null, data, out);
         return out.toString(StandardCharsets.UTF_8);
     }
 
-    private static ChronikData read(String xml) throws IOException {
-        return ChronikXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).data();
+    private static ChronicleData read(String xml) throws IOException {
+        return ChronicleXml.read(new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8))).data();
     }
 
     // --- Model ------------------------------------------------------------------
@@ -68,7 +68,7 @@ class PortraitTest {
 
     @Test
     void portraitRequiresExistingImageAndIsRemovedWithIt() {
-        ChronikData data = dataWithImage();
+        ChronicleData data = dataWithImage();
         assertThrows(IllegalArgumentException.class,
                 () -> data.setPortrait(new Portrait("@I1@", "media/fehlt.jpg", 0.5, 0.5, 0.3)));
 
@@ -77,28 +77,28 @@ class PortraitTest {
         assertEquals(1, data.getPortraits().size());
         assertEquals(0.2, data.getPortrait("@I1@").size());
 
-        data.removeImage("media/a.jpg");
+        data.removeMediaItem("media/a.jpg");
         assertNull(data.getPortrait("@I1@"));
         assertTrue(data.isEmpty());
     }
 
     @Test
     void settingPortraitLinksPersonToImage() {
-        ChronikData data = dataWithImage();
+        ChronicleData data = dataWithImage();
         data.setPortrait(new Portrait("@I2@", "media/a.jpg", 0.5, 0.5, 0.3));
 
-        assertTrue(data.getImage("media/a.jpg").shows("@I2@"));
+        assertTrue(data.getMediaItem("media/a.jpg").shows("@I2@"));
         // an existing tag with a spot stays unchanged
         data.setPortrait(new Portrait("@I1@", "media/a.jpg", 0.4, 0.3, 0.3));
-        assertEquals(List.of(new ImageTag("@I1@", 0.4, 0.3), ImageTag.withoutPosition("@I2@")),
-                data.getImage("media/a.jpg").tags());
+        assertEquals(List.of(new MediaTag("@I1@", 0.4, 0.3), MediaTag.withoutPosition("@I2@")),
+                data.getMediaItem("media/a.jpg").tags());
     }
 
     // --- Format ------------------------------------------------------------------
 
     @Test
     void xmlRoundTripWithPortraits() throws Exception {
-        ChronikData data = dataWithImage();
+        ChronicleData data = dataWithImage();
         data.setPortrait(new Portrait("@I1@", "media/a.jpg", 0.4213, 0.3102, 0.25));
 
         String xml = xml(data);
@@ -108,14 +108,14 @@ class PortraitTest {
     }
 
     @Test
-    void chronikWithoutPortraitsHasNoPortraitsElement() throws Exception {
+    void chronicleWithoutPortraitsHasNoPortraitsElement() throws Exception {
         String xml = xml(dataWithImage());
         assertFalse(xml.contains("portraits"));
     }
 
     @Test
     void invalidPortraitEntriesAreSkipped() throws Exception {
-        ChronikData data = read("""
+        ChronicleData data = read("""
                 <chronik version="2">
                   <images><image file="media/a.jpg"/></images>
                   <portraits>
@@ -129,7 +129,7 @@ class PortraitTest {
         assertEquals("@I3@", data.getPortraits().iterator().next().personId());
     }
 
-    // --- Chronik ------------------------------------------------------------------
+    // --- Chronicle ------------------------------------------------------------------
 
     @Test
     void portraitCanBeUndoneAndIsSaved() throws Exception {
@@ -137,24 +137,24 @@ class PortraitTest {
         Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
         Path source = dir.resolve("foto.jpg");
         Files.write(source, new byte[] {1, 2, 3});
-        Path chronik = dir.resolve("familie.chronik");
+        Path chronicle = dir.resolve("familie.chronik");
 
-        try (ChronikDocument doc = ChronikDocument.open(ged)) {
+        try (ChronicleDocument doc = ChronicleDocument.open(ged)) {
             FamilyTree tree = doc.getTree();
-            ChronikImage image = doc.importImage(source);
-            tree.editImages("Bild hinzufügen", d -> d.addImage(image));
+            MediaItem image = doc.importImage(source);
+            tree.editMedia("Bild hinzufügen", d -> d.addMediaItem(image));
             Portrait portrait = new Portrait("@I1@", image.file(), 0.5, 0.4, 0.3);
 
-            assertTrue(tree.editImages("Porträt festlegen", d -> d.setPortrait(portrait)));
+            assertTrue(tree.editMedia("Porträt festlegen", d -> d.setPortrait(portrait)));
             tree.undo();
-            assertNull(tree.getChronikData().getPortrait("@I1@"));
+            assertNull(tree.getChronicleData().getPortrait("@I1@"));
             tree.redo();
-            assertEquals(portrait, tree.getChronikData().getPortrait("@I1@"));
+            assertEquals(portrait, tree.getChronicleData().getPortrait("@I1@"));
 
-            doc.saveAs(chronik);
+            doc.saveAs(chronicle);
         }
-        try (ChronikDocument reopened = ChronikDocument.open(chronik)) {
-            assertEquals(new Portrait("@I1@", reopened.getData().getImages().get(0).file(), 0.5, 0.4, 0.3),
+        try (ChronicleDocument reopened = ChronicleDocument.open(chronicle)) {
+            assertEquals(new Portrait("@I1@", reopened.getData().getMediaItems().get(0).file(), 0.5, 0.4, 0.3),
                     reopened.getData().getPortrait("@I1@"));
         }
     }

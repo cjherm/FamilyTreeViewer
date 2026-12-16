@@ -1,9 +1,9 @@
-package cjherm.familytreeviewer.chronik;
+package cjherm.familytreeviewer.chronicle;
 
 import cjherm.familytreeviewer.gedcom.GedcomNode;
-import cjherm.familytreeviewer.model.ChronikData;
-import cjherm.familytreeviewer.model.ChronikImage;
-import cjherm.familytreeviewer.model.ImageTag;
+import cjherm.familytreeviewer.model.ChronicleData;
+import cjherm.familytreeviewer.model.MediaItem;
+import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.texts.Texts;
 import org.w3c.dom.Document;
@@ -64,17 +64,17 @@ import java.util.Locale;
  * does not evaluate is kept as well. Up to format version 3 it was stored as
  * {@code stammbaum.ged} next to {@code chronik.xml}; then {@code <stammbaum>} is missing here.
  */
-public final class ChronikXml {
+public final class ChronicleXml {
 
     /**
      * Content of {@code chronik.xml}.
      *
-     * @param records family tree, or {@code null} for older chroniks (format version up to 3)
+     * @param records family tree, or {@code null} for older chronicles (format version up to 3)
      */
-    public record Content(List<GedcomNode> records, ChronikData data) {
+    public record Content(List<GedcomNode> records, ChronicleData data) {
     }
 
-    private ChronikXml() {
+    private ChronicleXml() {
     }
 
     public static Content read(Path file) throws IOException {
@@ -95,7 +95,7 @@ public final class ChronikXml {
             throw new IOException(Texts.get("chronik.invalidXml", Texts.get("chronik.noRoot")));
         }
         int version = parseVersion(root.getAttribute("version"));
-        if (version > ChronikData.FORMAT_VERSION) {
+        if (version > ChronicleData.FORMAT_VERSION) {
             throw new IOException(Texts.get("chronik.newerVersion", version));
         }
 
@@ -108,13 +108,13 @@ public final class ChronikXml {
             }
         }
 
-        ChronikData data = new ChronikData();
+        ChronicleData data = new ChronicleData();
         for (Element image : elements(root, "images", "image", "media")) {
             String file = image.getAttribute("file");
-            if (file.isBlank() || data.getImage(file) != null) {
+            if (file.isBlank() || data.getMediaItem(file) != null) {
                 continue;
             }
-            List<ImageTag> tags = new ArrayList<>();
+            List<MediaTag> tags = new ArrayList<>();
             for (Element tag : children(image, "tag")) {
                 String person = tag.getAttribute("person");
                 if (person.isBlank()) {
@@ -124,10 +124,10 @@ public final class ChronikXml {
                 boolean spot = image.getTagName().equals("image");
                 Double x = spot ? parseCoordinate(tag.getAttribute("x")) : null;
                 Double y = spot ? parseCoordinate(tag.getAttribute("y")) : null;
-                tags.add(x != null && y != null ? new ImageTag(person, x, y) : ImageTag.withoutPosition(person));
+                tags.add(x != null && y != null ? new MediaTag(person, x, y) : MediaTag.withoutPosition(person));
             }
             String title = image.getAttribute("title");
-            data.addImage(new ChronikImage(file, title.isEmpty() ? null : title, tags));
+            data.addMediaItem(new MediaItem(file, title.isEmpty() ? null : title, tags));
         }
         for (Element portrait : elements(root, "portraits", "portrait")) {
             String person = portrait.getAttribute("person");
@@ -136,7 +136,7 @@ public final class ChronikXml {
             Double y = parseCoordinate(portrait.getAttribute("y"));
             Double size = parseCoordinate(portrait.getAttribute("size"));
             // Incomplete entries and portraits of missing images are skipped.
-            ChronikImage source = data.getImage(file);
+            MediaItem source = data.getMediaItem(file);
             if (!person.isBlank() && source != null && source.isImage() && x != null && y != null && size != null) {
                 data.setPortrait(new Portrait(person, file, x, y, size));
             }
@@ -148,7 +148,7 @@ public final class ChronikXml {
      * Writes to a temporary file first and then replaces {@code file} in one step, so that a
      * crash while writing never leaves half a file behind.
      */
-    public static void write(List<GedcomNode> records, ChronikData data, Path file) throws IOException {
+    public static void write(List<GedcomNode> records, ChronicleData data, Path file) throws IOException {
         Path temp = file.resolveSibling(file.getFileName() + ".tmp");
         try (OutputStream out = Files.newOutputStream(temp)) {
             write(records, data, out);
@@ -161,11 +161,11 @@ public final class ChronikXml {
     }
 
     /** @param records family tree, or {@code null} for a file without {@code <stammbaum>} */
-    public static void write(List<GedcomNode> records, ChronikData data, OutputStream out) throws IOException {
+    public static void write(List<GedcomNode> records, ChronicleData data, OutputStream out) throws IOException {
         try {
             Document doc = secureBuilder().newDocument();
             Element root = doc.createElement("chronik");
-            root.setAttribute("version", String.valueOf(ChronikData.FORMAT_VERSION));
+            root.setAttribute("version", String.valueOf(ChronicleData.FORMAT_VERSION));
             doc.appendChild(root);
 
             if (records != null) {
@@ -178,13 +178,13 @@ public final class ChronikXml {
 
             Element images = doc.createElement("images");
             root.appendChild(images);
-            for (ChronikImage image : data.getImages()) {
+            for (MediaItem image : data.getMediaItems()) {
                 Element element = doc.createElement(image.isImage() ? "image" : "media");
                 element.setAttribute("file", image.file());
                 if (image.title() != null) {
                     element.setAttribute("title", image.title());
                 }
-                for (ImageTag tag : image.tags()) {
+                for (MediaTag tag : image.tags()) {
                     Element t = doc.createElement("tag");
                     t.setAttribute("person", tag.personId());
                     if (tag.isPositioned() && image.isImage()) {

@@ -1,10 +1,10 @@
 package cjherm.familytreeviewer.ui;
 
 import cjherm.familytreeviewer.log.Log;
-import cjherm.familytreeviewer.model.ChronikDocument;
-import cjherm.familytreeviewer.model.ChronikImage;
+import cjherm.familytreeviewer.model.ChronicleDocument;
+import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.FamilyTree;
-import cjherm.familytreeviewer.model.ImageTag;
+import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
@@ -52,7 +52,7 @@ class MediaPlayerWindow {
 
     private final Stage stage = new Stage();
     private final FamilyTree tree;
-    private final ChronikDocument document;
+    private final ChronicleDocument document;
     private final Supplier<List<Person>> persons;
     private final Runnable onChanged;
     private final List<String> files;
@@ -81,13 +81,13 @@ class MediaPlayerWindow {
      * @param persons   persons for the choice list (sorted)
      * @param onChanged called after every change
      */
-    MediaPlayerWindow(Window owner, FamilyTree tree, ChronikDocument document, List<ChronikImage> media, int index,
+    MediaPlayerWindow(Window owner, FamilyTree tree, ChronicleDocument document, List<MediaItem> media, int index,
                       Supplier<List<Person>> persons, Runnable onChanged) {
         this.tree = tree;
         this.document = document;
         this.persons = persons;
         this.onChanged = onChanged;
-        this.files = new ArrayList<>(media.stream().map(ChronikImage::file).toList());
+        this.files = new ArrayList<>(media.stream().map(MediaItem::file).toList());
         this.index = index;
 
         stage.initOwner(owner);
@@ -163,7 +163,7 @@ class MediaPlayerWindow {
             PersonPicker.show(add, bounds.getMinX(), bounds.getMaxY(), Texts.get("player.whoAppears"), persons.get(), p -> {
                 if (!current().shows(p.getId())) {
                     apply(Texts.get("undo.linkWithMedia", personName(p.getId()), typeName()),
-                            current().withTag(ImageTag.withoutPosition(p.getId())));
+                            current().withTag(MediaTag.withoutPosition(p.getId())));
                 }
             });
         });
@@ -190,7 +190,7 @@ class MediaPlayerWindow {
         Button external = new Button(Texts.get("player.openExternal"));
         external.setOnAction(e -> {
             pause();
-            Browser.openFile(document.resolveImage(current()));
+            Browser.openFile(document.resolveMedia(current()));
         });
         removeButton.setOnAction(e -> removeCurrent());
         Button close = new Button(Texts.get("common.close"));
@@ -207,8 +207,8 @@ class MediaPlayerWindow {
 
     // --- Display ---------------------------------------------------------------
 
-    private ChronikImage current() {
-        return files.isEmpty() ? null : tree.getChronikData().getImage(files.get(index));
+    private MediaItem current() {
+        return files.isEmpty() ? null : tree.getChronicleData().getMediaItem(files.get(index));
     }
 
     private void show(int newIndex) {
@@ -219,7 +219,7 @@ class MediaPlayerWindow {
 
     private void loadCurrent() {
         disposePlayer();
-        ChronikImage current = current();
+        MediaItem current = current();
         titleField.setText(current.title() == null ? "" : current.title());
         stage.setTitle(Texts.get("player.title", typeName(), MediaTiles.title(current)));
         positionLabel.setText(Texts.get("player.position", typeName(), index + 1, files.size()));
@@ -233,7 +233,7 @@ class MediaPlayerWindow {
             return;
         }
         try {
-            Media media = new Media(document.resolveImage(current).toUri().toString());
+            Media media = new Media(document.resolveMedia(current).toUri().toString());
             player = new MediaPlayer(media);
         } catch (MediaException e) {
             Log.warn("media", "Cannot play " + current.file(), e);
@@ -268,7 +268,7 @@ class MediaPlayerWindow {
     }
 
     /** Large symbol with title (for audio and unplayable files). */
-    private Node symbolView(ChronikImage item) {
+    private Node symbolView(MediaItem item) {
         Label symbol = Styles.style(new Label(MediaTiles.symbol(item.type())), "media-area-symbol");
         Label title = Styles.style(new Label(MediaTiles.title(item)), "media-area-text");
         title.setWrapText(true);
@@ -285,7 +285,7 @@ class MediaPlayerWindow {
         text.setWrapText(true);
         text.setMaxWidth(460);
         Button external = new Button(Texts.get("player.openExternal"));
-        external.setOnAction(e -> Browser.openFile(document.resolveImage(current())));
+        external.setOnAction(e -> Browser.openFile(document.resolveMedia(current())));
         VBox box = new VBox(12, symbolView(current()), text, external);
         box.setAlignment(Pos.CENTER);
         mediaArea.getChildren().setAll(box);
@@ -343,12 +343,12 @@ class MediaPlayerWindow {
     /** List of the linked persons with a remove button. */
     private void refreshPersons() {
         personList.getChildren().clear();
-        List<ImageTag> tags = current().tags();
+        List<MediaTag> tags = current().tags();
         if (tags.isEmpty()) {
             personList.getChildren().add(Styles.placeholder(Texts.get("player.noneLinked")));
             return;
         }
-        for (ImageTag tag : tags) {
+        for (MediaTag tag : tags) {
             Person person = tree.getPerson(tag.personId());
             Hyperlink link = new Hyperlink(personName(tag.personId()));
             link.setPadding(Insets.EMPTY);
@@ -371,7 +371,7 @@ class MediaPlayerWindow {
     // --- Changes -------------------------------------------------------------
 
     private void commitTitle() {
-        ChronikImage item = current();
+        MediaItem item = current();
         if (item == null) {
             return;
         }
@@ -383,8 +383,8 @@ class MediaPlayerWindow {
         }
     }
 
-    private void apply(String description, ChronikImage updated) {
-        if (tree.editImages(description, d -> d.replaceImage(updated))) {
+    private void apply(String description, MediaItem updated) {
+        if (tree.editMedia(description, d -> d.replaceMediaItem(updated))) {
             onChanged.run();
         }
         refreshPersons();
@@ -402,7 +402,7 @@ class MediaPlayerWindow {
         }
         String file = files.get(index);
         disposePlayer();
-        if (tree.editImages(Texts.get("player.remove", kind), d -> d.removeImage(file))) {
+        if (tree.editMedia(Texts.get("player.remove", kind), d -> d.removeMediaItem(file))) {
             onChanged.run();
         }
         files.remove(index);
@@ -423,7 +423,7 @@ class MediaPlayerWindow {
 
     /** "Audio" or "Video" for titles, buttons and undo descriptions. */
     private String typeName() {
-        ChronikImage item = current();
+        MediaItem item = current();
         return item == null ? Texts.get("export.mediumName") : MediaTiles.typeName(item.type());
     }
 

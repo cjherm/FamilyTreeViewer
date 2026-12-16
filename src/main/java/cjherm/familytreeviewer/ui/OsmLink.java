@@ -9,7 +9,7 @@ import java.util.Locale;
 /** Links to openstreetmap.org for opening a place in the browser. */
 final class OsmLink {
 
-    /** Name shown in the menu ("Im Browser öffnen (OpenStreetMap)"). */
+    /** Name shown in the menu ("Open in browser (OpenStreetMap)"). */
     static final String SERVICE_NAME = "OpenStreetMap";
 
     private OsmLink() {

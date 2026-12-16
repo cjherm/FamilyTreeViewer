@@ -27,8 +27,8 @@ public final class FamilyTree {
     private final Map<String, Family> families = new LinkedHashMap<>();
     private final Map<String, GedcomNode> noteRecords = new HashMap<>();
     private final EditHistory history = new EditHistory();
-    /** Additional data of the chronik (images); part of the undo history. */
-    private final ChronikData chronikData = new ChronikData();
+    /** Additional data of the chronicle (images); part of the undo history. */
+    private final ChronicleData chronicleData = new ChronicleData();
     /** State (see {@link EditHistory#currentState()}) of the last saved version. */
     private long savedState = 0;
 
@@ -154,7 +154,7 @@ public final class FamilyTree {
     public Person undo() {
         EditHistory.Change change = history.undo();
         if (change.dataBefore() != null) {
-            chronikData.restoreFrom(change.dataBefore());
+            chronicleData.restoreFrom(change.dataBefore());
         }
         reload(change.affected());
         return change.person();
@@ -164,7 +164,7 @@ public final class FamilyTree {
     public Person redo() {
         EditHistory.Change change = history.redo();
         if (change.dataAfter() != null) {
-            chronikData.restoreFrom(change.dataAfter());
+            chronicleData.restoreFrom(change.dataAfter());
         }
         reload(change.affected());
         return change.person();
@@ -172,9 +172,9 @@ public final class FamilyTree {
 
     // --- Images -------------------------------------------------------------
 
-    /** Additional data of the chronik (images with tags). Only change it via {@link #editImages}. */
-    public ChronikData getChronikData() {
-        return chronikData;
+    /** Additional data of the chronicle (images with tags). Only change it via {@link #editMedia}. */
+    public ChronicleData getChronicleData() {
+        return chronicleData;
     }
 
     /**
@@ -183,13 +183,13 @@ public final class FamilyTree {
      * @param description description for the UI, e.g. "Markierung entfernen"
      * @return {@code false} if nothing changed
      */
-    public boolean editImages(String description, Consumer<ChronikData> edit) {
-        ChronikData before = chronikData.copy();
-        edit.accept(chronikData);
-        if (chronikData.equals(before)) {
+    public boolean editMedia(String description, Consumer<ChronicleData> edit) {
+        ChronicleData before = chronicleData.copy();
+        edit.accept(chronicleData);
+        if (chronicleData.equals(before)) {
             return false;
         }
-        history.record(description, List.of(), null, List.of(), before, chronikData.copy());
+        history.record(description, List.of(), null, List.of(), before, chronicleData.copy());
         return true;
     }
 
@@ -266,11 +266,11 @@ public final class FamilyTree {
      * @param imageEdit change to the images, or {@code null}
      */
     public boolean updatePerson(Person person, PersonData data, Set<Conflict.Type> removeConflictingLinks,
-                                Consumer<ChronikData> imageEdit) {
+                                Consumer<ChronicleData> imageEdit) {
         if (PersonData.of(person).equals(data) && removeConflictingLinks.isEmpty() && imageEdit == null) {
             return false;
         }
-        ChronikData dataBefore = imageEdit != null ? chronikData.copy() : null;
+        ChronicleData dataBefore = imageEdit != null ? chronicleData.copy() : null;
         List<LinkRemoval> removals = linkRemovals(person, removeConflictingLinks);
 
         List<GedcomNode> touched = nodesOf(person);
@@ -289,7 +289,7 @@ public final class FamilyTree {
             removeLink(r.child().getNode(), "FAMC", r.family().getId());
         }
         if (imageEdit != null) {
-            imageEdit.accept(chronikData);
+            imageEdit.accept(chronicleData);
         }
 
         reload(affected);
@@ -299,7 +299,7 @@ public final class FamilyTree {
             changes.add(new EditHistory.NodeChange(touched.get(i), before.get(i), touched.get(i).deepCopy()));
         }
         history.record(Texts.get("undo.editPerson", person.getFullName()), changes, person, List.copyOf(affected),
-                dataBefore, dataBefore != null ? chronikData.copy() : null);
+                dataBefore, dataBefore != null ? chronicleData.copy() : null);
         return true;
     }
 

@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
-import cjherm.familytreeviewer.model.ChronikImage;
+import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -22,8 +22,8 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * "Porträt wählen": shows all images of the chronik (the person's first) for selection,
- * plus "Neues Foto von der Festplatte …" and "Kein Porträt".
+ * "Choose portrait": shows all images of the chronicle (the person's first) for selection,
+ * plus "New photo from disk …" and "No portrait".
  */
 final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
 
@@ -31,8 +31,8 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
     sealed interface Choice {
     }
 
-    /** An existing image of the chronik. */
-    record Existing(ChronikImage image) implements Choice {
+    /** An existing image of the chronicle. */
+    record Existing(MediaItem image) implements Choice {
     }
 
     /** A new photo from disk (chosen afterwards). */
@@ -47,13 +47,13 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
 
     /**
      * @param ownImages    images the person is linked to
-     * @param otherImages  all other images of the chronik
+     * @param otherImages  all other images of the chronicle
      * @param currentFile  image of the current portrait (highlighted), or {@code null}
      * @param thumbnails   supplies thumbnails at the given height
      */
-    PortraitSourceDialog(Window owner, String personName, List<ChronikImage> ownImages,
-                         List<ChronikImage> otherImages, String currentFile,
-                         Function<ChronikImage, Image> thumbnails) {
+    PortraitSourceDialog(Window owner, String personName, List<MediaItem> ownImages,
+                         List<MediaItem> otherImages, String currentFile,
+                         Function<MediaItem, Image> thumbnails) {
         initOwner(owner);
         setTitle(Texts.get("portraitSource.title"));
         setHeaderText(Texts.get("portraitSource.header", personName));
@@ -95,11 +95,11 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
         });
     }
 
-    private Node tiles(List<ChronikImage> images, String currentFile,
-                       Function<ChronikImage, Image> thumbnails) {
+    private Node tiles(List<MediaItem> images, String currentFile,
+                       Function<MediaItem, Image> thumbnails) {
         FlowPane pane = new FlowPane(8, 8);
         pane.setAlignment(Pos.TOP_LEFT);
-        for (ChronikImage image : images) {
+        for (MediaItem image : images) {
             ImageView view = new ImageView(thumbnails.apply(image));
             view.setFitHeight(THUMB_HEIGHT);
             view.setPreserveRatio(true);

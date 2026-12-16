@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.ui;
 
-import cjherm.familytreeviewer.model.ChronikImage;
+import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
@@ -34,7 +34,7 @@ final class MediaTiles {
     }
 
     /** Title of the medium, or "ohne Titel". */
-    static String title(ChronikImage item) {
+    static String title(MediaItem item) {
         return item.title() != null ? item.title() : Texts.get("media.untitled");
     }
 
@@ -43,7 +43,7 @@ final class MediaTiles {
      *
      * @param showTitle show the title in the tile (in the overview it is already below)
      */
-    static Node tile(ChronikImage item, double width, double height, boolean showTitle) {
+    static Node tile(MediaItem item, double width, double height, boolean showTitle) {
         Label symbol = Styles.style(new Label(symbol(item.type())), "media-symbol");
         symbol.setStyle("-fx-font-size: " + Math.round(height * 0.38) + "px;");
         VBox box = new VBox(2, symbol);

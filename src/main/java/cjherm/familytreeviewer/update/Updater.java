@@ -3,7 +3,7 @@ package cjherm.familytreeviewer.update;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.AppVersion;
 import cjherm.familytreeviewer.Http;
-import cjherm.familytreeviewer.chronik.ChronikArchive;
+import cjherm.familytreeviewer.chronicle.ChronicleArchive;
 import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.IOException;
@@ -142,7 +142,7 @@ public final class Updater {
         }
         Path unpacked = work.resolve(UNPACKED);
         try {
-            ChronikArchive.extract(zip, unpacked);
+            ChronicleArchive.extract(zip, unpacked);
         } catch (IOException e) {
             throw new IOException(Texts.get("update.badArchive"), e);
         } finally {

@@ -65,7 +65,7 @@ public class SettingsDialog extends Dialog<Boolean> {
     private int row;
 
     /**
-     * @param nameDaysInFile number of persons with a name day in the open chronik; when name
+     * @param nameDaysInFile number of persons with a name day in the open chronicle; when name
      *                       days are disabled, the user is warned that they will be deleted
      */
     public SettingsDialog(Window owner, long nameDaysInFile) {
