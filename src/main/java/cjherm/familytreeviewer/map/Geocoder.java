@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.map;
 
+import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.model.Coordinates;
 import cjherm.familytreeviewer.net.Http;
 import cjherm.familytreeviewer.net.OsmClient;
@@ -28,11 +29,7 @@ public final class Geocoder {
     private static final Pattern LAT = Pattern.compile("\"lat\"\\s*:\\s*\"(-?[0-9.]+)\"");
     private static final Pattern LON = Pattern.compile("\"lon\"\\s*:\\s*\"(-?[0-9.]+)\"");
 
-    private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
-        Thread thread = new Thread(r, "Place search");
-        thread.setDaemon(true);
-        return thread;
-    });
+    private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(Background.threads("Place search", "map"));
     private static final Map<String, Optional<Coordinates>> RESULTS = new ConcurrentHashMap<>();
     private static long lastRequest;
 
@@ -55,8 +52,8 @@ public final class Geocoder {
                 Optional<Coordinates> point = RESULTS.containsKey(key) ? RESULTS.get(key) : request(key);
                 RESULTS.put(key, point);
                 result.complete(point);
-            } catch (IOException e) {
-                result.completeExceptionally(e);
+            } catch (IOException | RuntimeException e) {
+                result.completeExceptionally(e); // the caller reports it
             }
         });
         return result;

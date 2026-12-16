@@ -51,6 +51,10 @@ released version as its release notes, which the program shows when it offers th
   - The GEDCOM export gets its words (media folder, unknown submitter, medium) from the UI.
   - Error messages in the log name the problem instead of repeating the text, so no line of the family tree ends up in a log.
   - New tests check that these layers never use the UI, the settings or the texts.
+- Made background work go one way.
+  - New class Background: named daemon threads whose failures always end up in the log.
+  - Registering the file type, the automatic update check, progress dialogs, map tiles and the place search use it.
+  - A place search that fails unexpectedly now reports the error instead of never finishing.
 
 ## 0.1.1 – 2026-12-16
 

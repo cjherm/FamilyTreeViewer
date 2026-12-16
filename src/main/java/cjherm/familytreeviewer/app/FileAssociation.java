@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.app;
 
+import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
 
@@ -56,21 +57,15 @@ public final class FileAssociation {
         if (!isAvailable() || !AppSettings.isFileAssociationEnabled()) {
             return;
         }
-        Thread thread = new Thread(() -> {
-            try {
-                String exe = executable().toString();
-                if (!exe.equals(AppSettings.getRegisteredExecutable()) || !keyExists(PROG_KEY)) {
-                    register();
-                    Log.info("app", ".chronik registered for " + Log.path(executable()));
-                } else {
-                    Log.debug("app", ".chronik registration is up to date");
-                }
-            } catch (IOException | RuntimeException e) {
-                Log.warn("app", "Registering .chronik failed (tried again at the next start)", e);
+        Background.run("Register file type", "app", "Registering .chronik failed (tried again at the next start)", () -> {
+            String exe = executable().toString();
+            if (!exe.equals(AppSettings.getRegisteredExecutable()) || !keyExists(PROG_KEY)) {
+                register();
+                Log.info("app", ".chronik registered for " + Log.path(executable()));
+            } else {
+                Log.debug("app", ".chronik registration is up to date");
             }
-        }, "Register file type");
-        thread.setDaemon(true);
-        thread.start();
+        });
     }
 
     /** Registers {@code .chronik} with icon and open command for the running .exe. */

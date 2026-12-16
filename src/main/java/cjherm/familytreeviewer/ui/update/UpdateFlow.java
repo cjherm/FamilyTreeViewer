@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui.update;
 
 import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.app.AppVersion;
+import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.net.Http;
 import cjherm.familytreeviewer.texts.Texts;
@@ -18,7 +19,6 @@ import javafx.scene.control.TextArea;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -88,29 +88,24 @@ public final class UpdateFlow {
             return;
         }
         checkedAutomatically = true;
-        Thread thread = new Thread(() -> {
-            try {
-                Release release = Updater.latest();
-                Log.info("update", "Automatic check: newest release " + release.version()
-                        + ", installed " + AppVersion.version());
-                if (Updater.isNewer(release)) {
-                    Platform.runLater(() -> {
-                        // on the UI thread, after the report of a failed update (showResult) has run
-                        if (release.version().equals(failedVersion)) {
-                            return;
-                        }
-                        Updater.Staged staged = offer(owner, release);
-                        if (staged != null) {
-                            install.accept(staged);
-                        }
-                    });
-                }
-            } catch (IOException | RuntimeException e) {
-                Log.warn("update", "Automatic check failed (tried again at the next start)", e); // no dialog
+        // errors (e.g. no internet) are only logged, no dialog
+        Background.run("update-check", "update", "Automatic check failed (tried again at the next start)", () -> {
+            Release release = Updater.latest();
+            Log.info("update", "Automatic check: newest release " + release.version()
+                    + ", installed " + AppVersion.version());
+            if (Updater.isNewer(release)) {
+                Platform.runLater(() -> {
+                    // on the UI thread, after the report of a failed update (showResult) has run
+                    if (release.version().equals(failedVersion)) {
+                        return;
+                    }
+                    Updater.Staged staged = offer(owner, release);
+                    if (staged != null) {
+                        install.accept(staged);
+                    }
+                });
             }
-        }, "update-check");
-        thread.setDaemon(true);
-        thread.start();
+        });
     }
 
     /** Shows the new version with its changes and downloads it if the user wants. */

@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.map;
 
+import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.net.Http;
 import cjherm.familytreeviewer.net.OsmClient;
@@ -34,11 +35,7 @@ final class TileCache {
     private static final Duration MAX_AGE = Duration.ofDays(14);
     private static final int MEMORY_TILES = 300;
 
-    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2, r -> {
-        Thread thread = new Thread(r, "Map tiles");
-        thread.setDaemon(true);
-        return thread;
-    });
+    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2, Background.threads("Map tiles", "map"));
     private static final Map<String, Image> MEMORY = new LinkedHashMap<>(64, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Image> eldest) {

@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.common;
 
+import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.update.Updater;
 import javafx.concurrent.Task;
@@ -89,9 +90,7 @@ public final class ProgressDialog {
         task.setOnSucceeded(e -> stage.close());
         task.setOnFailed(e -> stage.close());
         task.setOnCancelled(e -> stage.close());
-        Thread thread = new Thread(task, "progress");
-        thread.setDaemon(true);
-        thread.start();
+        Background.threads("progress", "ui").newThread(task).start();
         stage.showAndWait();
 
         if (cancelled.get() || task.isCancelled()) {
