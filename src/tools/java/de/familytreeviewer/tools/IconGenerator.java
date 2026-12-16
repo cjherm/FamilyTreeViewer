@@ -36,24 +36,24 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Erzeugt aus {@code packaging/icon.svg} die Icon-Dateien der Anwendung:
- * PNGs in mehreren Größen (Fenster, Taskleiste) und eine {@code .ico} (für die {@code .exe}).
+ * Generates the application's icon files from {@code packaging/icon.svg}:
+ * PNGs in several sizes (windows, taskbar) and an {@code .ico} (for the {@code .exe}).
  * <p>
- * Wird nur bei Änderungen am Icon über {@code gradle generateIcons} aufgerufen; die erzeugten
- * Dateien werden eingecheckt. Das SVG wird mit JavaFX gezeichnet; unterstützt wird nur der
- * Teil von SVG, den die Icons brauchen ({@code rect}, {@code path}, {@code g} mit
+ * Only run via {@code gradle generateIcons} when the icon changes; the generated files are
+ * committed. The SVG is drawn with JavaFX; only the part of SVG the icons need is supported
+ * ({@code rect}, {@code path}, {@code g} with
  * {@code translate}/{@code rotate}/{@code scale}).
  * <p>
- * Aufruf: {@code IconGenerator <icon.svg> <png-ordner> <icon.ico>}, oder nur eine
- * {@code .ico} (z. B. das Datei-Symbol): {@code IconGenerator <icon.svg> <icon.ico>}
+ * Usage: {@code IconGenerator <icon.svg> <png-folder> <icon.ico>}, or only an
+ * {@code .ico} (e.g. the file icon): {@code IconGenerator <icon.svg> <icon.ico>}
  */
 public final class IconGenerator {
 
-    /** Größen für PNGs und .ico (Windows: 16/24/32/48 für Titel- und Taskleiste, 256 für den Explorer). */
+    /** Sizes for PNGs and .ico (Windows: 16/24/32/48 for title bar and taskbar, 256 for Explorer). */
     static final int[] SIZES = {16, 24, 32, 48, 64, 128, 256};
     private static final double VIEWBOX = 256;
 
-    /** Eine Transformation, z. B. {@code translate(10 20)}, {@code rotate(-50)} oder {@code scale(0.85)}. */
+    /** A transformation, e.g. {@code translate(10 20)}, {@code rotate(-50)} or {@code scale(0.85)}. */
     private static final Pattern TRANSFORM = Pattern.compile("(translate|rotate|scale)\\(([^)]*)\\)");
 
     private IconGenerator() {
@@ -99,7 +99,7 @@ public final class IconGenerator {
         System.out.println("Icons erzeugt: " + (pngDir != null ? pngDir + ", " : "") + ico);
     }
 
-    // --- SVG lesen ------------------------------------------------------------------
+    // --- Reading SVG ------------------------------------------------------------------
 
     private static Group parse(Path svg) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -129,7 +129,7 @@ public final class IconGenerator {
     private static Group group(Element e) {
         Group group = new Group();
         String transform = e.getAttribute("transform");
-        // In der Reihenfolge des Attributs (von außen nach innen), wie die Liste in JavaFX
+        // in the order of the attribute (outside to inside), like the list in JavaFX
         Matcher m = TRANSFORM.matcher(transform);
         while (m.find()) {
             String[] v = m.group(2).trim().split("[\\s,]+");
@@ -157,7 +157,7 @@ public final class IconGenerator {
             path.setContent(e.getAttribute("d"));
         }
         String fill = e.getAttribute("fill");
-        // SVG: ohne fill-Angabe schwarz, "none" = keine Füllung
+        // SVG: black without a fill attribute, "none" = no fill
         shape.setFill(fill.isEmpty() ? Color.BLACK : fill.equals("none") ? null : Color.web(fill));
         String stroke = e.getAttribute("stroke");
         shape.setStroke(stroke.isEmpty() || stroke.equals("none") ? null : Color.web(stroke));
@@ -180,9 +180,9 @@ public final class IconGenerator {
         return value.isEmpty() ? 0 : Double.parseDouble(value);
     }
 
-    // --- Zeichnen ------------------------------------------------------------------
+    // --- Drawing ------------------------------------------------------------------
 
-    /** Zeichnet das Icon in der angegebenen Größe (Vektoren, nicht herunterskaliert) als PNG. */
+    /** Draws the icon at the given size (vectors, not scaled down) as a PNG. */
     private static byte[] render(Group icon, int size) throws IOException {
         Group scaled = new Group(icon);
         scaled.getTransforms().setAll(new Scale(size / VIEWBOX, size / VIEWBOX));
@@ -190,7 +190,7 @@ public final class IconGenerator {
         params.setFill(Color.TRANSPARENT);
         params.setViewport(new Rectangle2D(0, 0, size, size));
         WritableImage image = scaled.snapshot(params, new WritableImage(size, size));
-        scaled.getChildren().clear(); // icon wieder freigeben für die nächste Größe
+        scaled.getChildren().clear(); // release the icon again for the next size
 
         BufferedImage buffered = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
         PixelReader reader = image.getPixelReader();
@@ -206,23 +206,23 @@ public final class IconGenerator {
 
     // --- .ico ---------------------------------------------------------------------
 
-    /** .ico mit PNG-Einträgen (von Windows ab Vista in allen Größen unterstützt). */
+    /** .ico with PNG entries (supported by Windows from Vista on in all sizes). */
     static byte[] ico(List<byte[]> pngs) {
         int headerSize = 6 + 16 * pngs.size();
         int total = headerSize + pngs.stream().mapToInt(p -> p.length).sum();
         ByteBuffer buffer = ByteBuffer.allocate(total).order(ByteOrder.LITTLE_ENDIAN);
-        buffer.putShort((short) 0);            // reserviert
-        buffer.putShort((short) 1);            // Typ: Icon
+        buffer.putShort((short) 0);            // reserved
+        buffer.putShort((short) 1);            // type: icon
         buffer.putShort((short) pngs.size());
         int offset = headerSize;
         for (int i = 0; i < pngs.size(); i++) {
             int size = SIZES[i];
-            buffer.put((byte) (size >= 256 ? 0 : size)); // 0 bedeutet 256
+            buffer.put((byte) (size >= 256 ? 0 : size)); // 0 means 256
             buffer.put((byte) (size >= 256 ? 0 : size));
-            buffer.put((byte) 0);              // keine Palette
-            buffer.put((byte) 0);              // reserviert
-            buffer.putShort((short) 1);        // Farbebenen
-            buffer.putShort((short) 32);       // Bits pro Pixel
+            buffer.put((byte) 0);              // no palette
+            buffer.put((byte) 0);              // reserved
+            buffer.putShort((short) 1);        // colour planes
+            buffer.putShort((short) 32);       // bits per pixel
             buffer.putInt(pngs.get(i).length);
             buffer.putInt(offset);
             offset += pngs.get(i).length;

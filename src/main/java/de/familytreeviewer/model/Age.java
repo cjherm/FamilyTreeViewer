@@ -9,30 +9,30 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * Alter einer Person, berechnet aus Geburts- und ggf. Sterbedatum (nie gespeichert).
- * Lebende Personen bekommen ihr Alter am Stichtag, Verstorbene ihr Alter beim Tod.
+ * Age of a person, computed from the birth date and, if any, the death date (never stored).
+ * Living persons get their age on the reference day, deceased persons their age at death.
  * <p>
- * Ungenaue GEDCOM-Daten werden als Zeitraum gerechnet („1920“ = irgendwann 1920), daraus ergibt
- * sich ein kleinstes und ein größtes mögliches Alter.
+ * Imprecise GEDCOM dates are treated as a span ("1920" = some time in 1920), which yields a
+ * smallest and a largest possible age.
  *
- * @param min       kleinstmögliches Alter, oder {@code null}, wenn unbekannt (z. B. „nach 1920“ geboren)
- * @param max       größtmögliches Alter, oder {@code null}, wenn unbekannt (z. B. „vor 1920“ geboren)
- * @param approx    {@code true}, wenn ein Datum nur ungefähr ist („ca.“); dann gilt {@link #estimate()}
- * @param deceased  {@code true}: Alter beim Tod
+ * @param min       smallest possible age, or {@code null} if unknown (e.g. born "after 1920")
+ * @param max       largest possible age, or {@code null} if unknown (e.g. born "before 1920")
+ * @param approx    {@code true} if a date is only approximate ("ca."); then {@link #estimate()} applies
+ * @param deceased  {@code true}: age at death
  */
 public record Age(Integer min, Integer max, boolean approx, boolean deceased) {
 
-    /** Lebende, die rechnerisch älter wären, haben vermutlich nur kein Sterbedatum. */
+    /** Living persons who would be older than this probably just lack a death date. */
     public static final int MAX_PLAUSIBLE_AGE = 110;
-    /** So viele Tage vorher wird ein bevorstehender Geburtstag angezeigt. */
+    /** An upcoming birthday is shown this many days in advance. */
     public static final int BIRTHDAY_LEAD_DAYS = 14;
-    /** Bei Verstorbenen nur am Vortag und am Geburtstag selbst. */
+    /** For deceased persons only on the day before and on the birthday itself. */
     public static final int BIRTHDAY_LEAD_DAYS_DECEASED = 1;
 
     private static final List<String> MONTHS = List.of(
             "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC");
 
-    /** Wie genau das Alter bekannt ist. */
+    /** How precisely the age is known. */
     public enum Kind { EXACT, RANGE, APPROX, AT_LEAST, AT_MOST }
 
     public Kind kind() {
@@ -45,7 +45,7 @@ public record Age(Integer min, Integer max, boolean approx, boolean deceased) {
         return min != null ? Kind.AT_LEAST : Kind.AT_MOST;
     }
 
-    /** Geschätztes Alter bei ungefähren Daten (Mitte des möglichen Bereichs, aufgerundet). */
+    /** Estimated age for approximate dates (middle of the possible range, rounded up). */
     public int estimate() {
         return (min + max + 1) / 2;
     }
@@ -55,12 +55,12 @@ public record Age(Integer min, Integer max, boolean approx, boolean deceased) {
     }
 
     /**
-     * @param birth    Geburtsdatum im GEDCOM-Format, oder {@code null}
-     * @param deceased ob die Person verstorben ist (auch ohne Sterbedatum)
-     * @param death    Sterbedatum im GEDCOM-Format, oder {@code null}
-     * @return das Alter, oder leer, wenn es sich nicht sinnvoll angeben lässt (kein Geburtsdatum,
-     *         verstorben ohne Sterbedatum, Daten widersprüchlich, angeblich Lebende über
-     *         {@link #MAX_PLAUSIBLE_AGE} Jahre)
+     * @param birth    birth date in GEDCOM format, or {@code null}
+     * @param deceased whether the person is deceased (even without a death date)
+     * @param death    death date in GEDCOM format, or {@code null}
+     * @return the age, or empty if it cannot be given sensibly (no birth date, deceased
+     *         without death date, contradicting dates, supposedly living persons over
+     *         {@link #MAX_PLAUSIBLE_AGE} years)
      */
     public static Optional<Age> of(String birth, boolean deceased, String death, LocalDate today) {
         Span born = Span.parse(birth);
@@ -83,10 +83,10 @@ public record Age(Integer min, Integer max, boolean approx, boolean deceased) {
     }
 
     /**
-     * Tage bis zum nächsten Geburtstag (0 = heute), wenn er nah genug ist: bei Lebenden höchstens
-     * {@link #BIRTHDAY_LEAD_DAYS} Tage, bei Verstorbenen nur Vortag und Geburtstag
-     * ({@link #BIRTHDAY_LEAD_DAYS_DECEASED}). Nur bei genau bekanntem Geburtstag; am 29. Februar
-     * Geborene feiern in Nicht-Schaltjahren am 28. Februar.
+     * Days until the next birthday (0 = today) if it is close enough: for living persons at most
+     * {@link #BIRTHDAY_LEAD_DAYS} days, for deceased persons only the day before and the birthday
+     * ({@link #BIRTHDAY_LEAD_DAYS_DECEASED}). Only with an exactly known birthday; persons born on
+     * 29 February celebrate on 28 February in common years.
      */
     public static OptionalInt daysUntilBirthday(Person person, LocalDate today) {
         return daysUntilBirthday(date(person.getBirth()), person.isDeceased(), today);
@@ -99,7 +99,7 @@ public record Age(Integer min, Integer max, boolean approx, boolean deceased) {
             return OptionalInt.empty();
         }
         MonthDay day = MonthDay.from(born.earliest);
-        LocalDate next = day.atYear(today.getYear()); // 29.02. wird in Nicht-Schaltjahren zum 28.02.
+        LocalDate next = day.atYear(today.getYear()); // 29 Feb becomes 28 Feb in common years
         if (next.isBefore(today)) {
             next = day.atYear(today.getYear() + 1);
         }
@@ -116,11 +116,11 @@ public record Age(Integer min, Integer max, boolean approx, boolean deceased) {
         return event == null ? null : event.date();
     }
 
-    // --- GEDCOM-Datum als Zeitraum -----------------------------------------------------
+    // --- GEDCOM date as a span -----------------------------------------------------
 
     /**
-     * Frühester und spätester möglicher Tag eines GEDCOM-Datums; {@code null} = offen
-     * (z. B. bei „vor 1920“ gibt es keinen frühesten Tag).
+     * Earliest and latest possible day of a GEDCOM date; {@code null} = open
+     * (e.g. "before 1920" has no earliest day).
      */
     record Span(LocalDate earliest, LocalDate latest, boolean approx) {
 
@@ -128,7 +128,7 @@ public record Age(Integer min, Integer max, boolean approx, boolean deceased) {
             return new Span(day, day, false);
         }
 
-        /** @return der Zeitraum, oder {@code null}, wenn kein Datum erkennbar ist */
+        /** @return the span, or {@code null} if no date can be recognised */
         static Span parse(String gedcomDate) {
             if (gedcomDate == null || gedcomDate.isBlank()) {
                 return null;
@@ -171,7 +171,7 @@ public record Age(Integer min, Integer max, boolean approx, boolean deceased) {
             }
         }
 
-        /** Einfaches Datum: {@code [[Tag] Monat] Jahr}. */
+        /** Simple date: {@code [[day] month] year}. */
         private static Span simple(String text) {
             int day = 0;
             int month = 0;
@@ -199,7 +199,7 @@ public record Age(Integer min, Integer max, boolean approx, boolean deceased) {
                 }
                 return exact(LocalDate.of(year, month, day));
             } catch (DateTimeException e) {
-                return null; // z. B. 31 FEB
+                return null; // e.g. 31 FEB
             }
         }
     }

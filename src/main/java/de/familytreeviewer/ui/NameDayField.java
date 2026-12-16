@@ -26,21 +26,21 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Eingabe eines Namenstags: von Hand („29.06.“), per Doppelklick über einen kleinen Kalender oder
- * aus der Liste des eingestellten Namenstagskalenders.
+ * Input of a name day: by hand ("29.06."), by double-click via a small calendar, or from
+ * the list of the chosen name day calendar.
  */
 class NameDayField extends HBox {
 
     private static final Pattern NUMERIC = Pattern.compile("(\\d{1,2})\\s*\\.\\s*(\\d{1,2})\\.?");
     private static final Pattern NAMED = Pattern.compile("(\\d{1,2})\\.?\\s*([\\p{L}]{3,})\\.?");
-    /** Schaltjahr, damit der 29. Februar wählbar ist. */
+    /** Leap year, so that 29 February can be chosen. */
     private static final int LEAP_YEAR = 2024;
 
     private final TextField text = new TextField();
     private final Supplier<String> givenNames;
 
     /**
-     * @param givenNames liefert die aktuell eingetragenen Vornamen (für die Suche in der Liste)
+     * @param givenNames supplies the currently entered given names (for the search in the list)
      */
     NameDayField(MonthDay initial, Supplier<String> givenNames) {
         super(6);
@@ -64,12 +64,12 @@ class NameDayField extends HBox {
         getChildren().addAll(text, list);
     }
 
-    /** {@code true}, wenn das Feld leer ist oder einen gültigen Tag enthält. */
+    /** {@code true} if the field is empty or contains a valid day. */
     boolean isValid() {
         return text.getText().isBlank() || parse(text.getText()) != null;
     }
 
-    /** Der eingegebene Tag, oder {@code null} (leer oder ungültig, siehe {@link #isValid()}). */
+    /** The entered day, or {@code null} (empty or invalid, see {@link #isValid()}). */
     MonthDay getValue() {
         return parse(text.getText());
     }
@@ -87,19 +87,19 @@ class NameDayField extends HBox {
         return names == null || names.isBlank() ? "" : names.trim().split("\\s+")[0];
     }
 
-    // --- Texte -------------------------------------------------------------------------
+    // --- Texts -------------------------------------------------------------------------
 
-    /** „29.06.“ */
+    /** "29.06." */
     static String shortText(MonthDay day) {
         return String.format("%02d.%02d.", day.getDayOfMonth(), day.getMonthValue());
     }
 
-    /** „29. Juni“ */
+    /** "29. Juni" */
     static String longText(MonthDay day) {
         return day.getDayOfMonth() + ". " + day.getMonth().getDisplayName(TextStyle.FULL, Locale.GERMANY);
     }
 
-    /** Liest „29.06.“, „29.6“, „29. Juni“ oder „29 Jun“; {@code null}, wenn kein gültiger Tag. */
+    /** Reads "29.06.", "29.6", "29. Juni" or "29 Jun"; {@code null} if it is not a valid day. */
     static MonthDay parse(String input) {
         String s = input == null ? "" : input.trim();
         try {
@@ -118,12 +118,12 @@ class NameDayField extends HBox {
                 }
             }
         } catch (java.time.DateTimeException e) {
-            return null; // z. B. 31.02.
+            return null; // e.g. 31.02.
         }
         return null;
     }
 
-    // --- Kleiner Kalender ------------------------------------------------------------------
+    // --- Small calendar ------------------------------------------------------------------
 
     private void showCalendar(Node anchor) {
         MonthDay current = getValue();
@@ -184,7 +184,7 @@ class NameDayField extends HBox {
         popup.show(anchor, bounds.getMinX(), bounds.getMaxY() + 2);
     }
 
-    /** Zelle für Listeneinträge „Piotr – 29. Juni“. */
+    /** Cell for list entries "Piotr – 29. Juni". */
     static ListCell<NameDays.Entry> entryCell() {
         return new ListCell<>() {
             @Override

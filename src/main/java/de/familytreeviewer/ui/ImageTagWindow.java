@@ -41,18 +41,18 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Fenster zum Ansehen eines Bildes und Markieren von Personen darauf.
+ * Window for viewing an image and tagging persons on it.
  * <ul>
- *   <li>Klick ins Bild: Person für diese Stelle wählen.</li>
- *   <li>Markierung ziehen: Stelle verschieben.</li>
- *   <li>Klick auf eine Markierung: andere Person wählen, als Porträt verwenden, entfernen oder
- *       zur Person springen.</li>
+ *   <li>Click into the image: choose a person for this spot.</li>
+ *   <li>Drag a tag: move the spot.</li>
+ *   <li>Click on a tag: choose another person, use as portrait, remove or jump to the
+ *       person.</li>
  * </ul>
- * Jede Änderung ist ein eigener Rückgängig-Schritt. Bei mehreren Bildern kann geblättert werden.
+ * Every change is an undo step of its own. With several images you can page through them.
  */
 public class ImageTagWindow {
 
-    /** Legt einen Ausschnitt des Bildes als Porträt der Person fest (mit Zuschnitt-Dialog). */
+    /** Sets a crop of the image as the person's portrait (with the crop dialog). */
     @FunctionalInterface
     interface PortraitChooser {
         void choose(Window owner, String personId, ChronikImage image);
@@ -83,11 +83,11 @@ public class ImageTagWindow {
     private Person jumpTarget;
 
     /**
-     * @param images    die Bilder, durch die geblättert werden kann
-     * @param index     das zuerst angezeigte Bild
-     * @param persons   Personen für die Auswahlliste (sortiert)
-     * @param onChanged wird nach jeder Änderung aufgerufen
-     * @param portraitChooser für „Als Porträt verwenden …“ im Menü einer Markierung
+     * @param images    the images to page through
+     * @param index     the image shown first
+     * @param persons   persons for the choice list (sorted)
+     * @param onChanged called after every change
+     * @param portraitChooser for "Als Porträt verwenden …" in a tag's menu
      */
     ImageTagWindow(Window owner, FamilyTree tree, ImageCache cache, List<ChronikImage> images, int index,
                    Supplier<List<Person>> persons, Runnable onChanged, PortraitChooser portraitChooser) {
@@ -130,16 +130,16 @@ public class ImageTagWindow {
     }
 
     /**
-     * Zeigt das Fenster und wartet, bis es geschlossen wird.
+     * Shows the window and waits until it is closed.
      *
-     * @return die Person, zu der gesprungen werden soll, oder {@code null}
+     * @return the person to jump to, or {@code null}
      */
     Person showAndWait() {
         stage.showAndWait();
         return jumpTarget;
     }
 
-    // --- Aufbau ---------------------------------------------------------------
+    // --- Layout ---------------------------------------------------------------
 
     private Node sidePanel() {
         titleField.setPromptText("Titel des Bildes");
@@ -199,9 +199,9 @@ public class ImageTagWindow {
         return bar;
     }
 
-    // --- Anzeige ---------------------------------------------------------------
+    // --- Display ---------------------------------------------------------------
 
-    /** Das angezeigte Bild, oder {@code null}, wenn keines (mehr) da ist. */
+    /** The shown image, or {@code null} if there is none (any more). */
     private ChronikImage current() {
         return files.isEmpty() ? null : tree.getChronikData().getImage(files.get(index));
     }
@@ -226,7 +226,7 @@ public class ImageTagWindow {
         Platform.runLater(this::relayout);
     }
 
-    /** Skaliert das Bild auf den verfügbaren Platz und zeichnet die Markierungen neu. */
+    /** Scales the image to the available space and redraws the tags. */
     private void relayout() {
         if (image == null || image.isError() || image.getWidth() <= 0) {
             return;
@@ -257,7 +257,7 @@ public class ImageTagWindow {
         }
     }
 
-    /** Menü einer Markierung: andere Person wählen, als Porträt verwenden, entfernen, zur Person springen. */
+    /** Menu of a tag: choose another person, use as portrait, remove, jump to the person. */
     private ContextMenu tagMenu(ImageTag tag) {
         MenuItem change = new MenuItem("Andere Person wählen …");
         change.setOnAction(e -> {
@@ -279,7 +279,7 @@ public class ImageTagWindow {
         return new ContextMenu(change, portrait, remove, jump);
     }
 
-    /** Liste der markierten Personen mit Entfernen-Knopf. */
+    /** List of the tagged persons with a remove button. */
     private void refreshTags() {
         tagList.getChildren().clear();
         List<ImageTag> tags = current().tags();
@@ -310,11 +310,11 @@ public class ImageTagWindow {
         }
     }
 
-    // --- Änderungen -------------------------------------------------------------
+    // --- Changes -------------------------------------------------------------
 
     /**
-     * Setzt eine Markierung. {@code replaced} wird dabei entfernt (Verschieben bzw. andere Person);
-     * eine vorhandene Markierung derselben Person auf diesem Bild wird ersetzt.
+     * Sets a tag. {@code replaced} is removed (moving or another person); an existing tag of
+     * the same person on this image is replaced.
      */
     private void setTag(ImageTag tag, ImageTag replaced) {
         ChronikImage image = current();

@@ -17,8 +17,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Kleines Auswahlfenster mit Suchfeld und Personenliste. Ein Klick auf eine Person
- * wählt sie aus und schließt das Fenster.
+ * Small choice window with a search field and a person list. Clicking a person selects
+ * them and closes the window.
  */
 final class PersonPicker {
 

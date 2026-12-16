@@ -14,15 +14,15 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Packt eine Chronik (ZIP-Archiv) aus bzw. ein.
+ * Unpacks and packs a chronik (ZIP archive).
  * <p>
- * Inhalt: {@code chronik.xml} (Stammbaum, Medienangaben, Porträts) und {@code media/}
- * (Bilder, Audio, Video). Ältere Chroniken enthalten den Stammbaum zusätzlich als
+ * Content: {@code chronik.xml} (family tree, media data, portraits) and {@code media/}
+ * (images, audio, video). Older chroniks also contain the family tree as
  * {@code stammbaum.ged}.
  */
 public final class ChronikArchive {
 
-    /** Stammbaum in Chroniken bis Formatversion 3 (wird nur noch gelesen). */
+    /** Family tree in chroniks up to format version 3 (only read any more). */
     public static final String GEDCOM_ENTRY = "stammbaum.ged";
     public static final String XML_ENTRY = "chronik.xml";
     public static final String MEDIA_DIR = "media";
@@ -30,7 +30,7 @@ public final class ChronikArchive {
     private ChronikArchive() {
     }
 
-    /** {@code true}, wenn die Datei ein ZIP-Archiv ist (also eine Chronik, keine GEDCOM-Datei). */
+    /** {@code true} if the file is a ZIP archive (that is, a chronik, not a GEDCOM file). */
     public static boolean isArchive(Path file) throws IOException {
         try (InputStream in = Files.newInputStream(file)) {
             byte[] magic = in.readNBytes(4);
@@ -39,8 +39,8 @@ public final class ChronikArchive {
     }
 
     /**
-     * Entpackt das Archiv nach {@code targetDir}. Einträge, die außerhalb des Zielordners
-     * landen würden (z. B. {@code ../}), werden abgelehnt.
+     * Unpacks the archive into {@code targetDir}. Entries that would end up outside the target
+     * folder (e.g. {@code ../}) are rejected.
      */
     public static void extract(Path archive, Path targetDir) throws IOException {
         Path root = targetDir.toAbsolutePath().normalize();
@@ -62,10 +62,10 @@ public final class ChronikArchive {
     }
 
     /**
-     * Packt die angegebenen Dateien aus {@code sourceDir} in ein neues Archiv.
+     * Packs the given files from {@code sourceDir} into a new archive.
      *
-     * @param entries Pfade relativ zu {@code sourceDir} mit „/“ als Trenner; fehlende
-     *                Dateien werden übersprungen
+     * @param entries paths relative to {@code sourceDir} with "/" as separator; missing
+     *                files are skipped
      */
     public static void create(Path sourceDir, List<String> entries, OutputStream out) throws IOException {
         try (ZipOutputStream zip = new ZipOutputStream(out)) {
@@ -74,8 +74,8 @@ public final class ChronikArchive {
                 if (!Files.isRegularFile(file)) {
                     continue;
                 }
-                // Bereits komprimierte Medien (Fotos, Audio, Video) nicht erneut komprimieren:
-                // spart kaum Platz und macht das Speichern großer Videos langsam.
+                // Do not compress already compressed media (photos, audio, video) again:
+                // it saves hardly any space and makes saving large videos slow.
                 zip.setLevel(MediaType.COMPRESSED_EXTENSIONS.contains(MediaType.extension(name))
                         ? Deflater.NO_COMPRESSION : Deflater.DEFAULT_COMPRESSION);
                 zip.putNextEntry(new ZipEntry(name));

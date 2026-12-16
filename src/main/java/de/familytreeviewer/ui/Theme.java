@@ -8,9 +8,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Farbschema der Oberfläche. Jede Scene der Anwendung (auch Dialoge, Popups und
- * Kontextmenüs) bekommt {@code app.css} mit den Regeln und dazu die Datei des Schemas,
- * die nur die Farbvariablen festlegt. Modena bleibt das Grund-Stylesheet.
+ * Colour scheme of the UI. Every scene of the application (also dialogs, popups and context
+ * menus) gets {@code app.css} with the rules plus the scheme's file, which only defines the
+ * colour variables. Modena stays the base stylesheet.
  */
 public enum Theme {
 
@@ -29,8 +29,8 @@ public enum Theme {
     }
 
     /**
-     * Wendet das Schema auf alle offenen und künftigen Fenster an. Beim ersten Aufruf
-     * wird dafür die Fensterliste beobachtet; danach genügt ein erneuter Aufruf zum Umschalten.
+     * Applies the scheme to all open and future windows. On the first call the window list is
+     * observed for this; afterwards calling it again is enough to switch.
      */
     public static void apply(Theme theme) {
         boolean firstCall = current == null;
@@ -76,7 +76,7 @@ public enum Theme {
         return Objects.requireNonNull(Theme.class.getResource("theme/" + file), file).toExternalForm();
     }
 
-    /** Name für Auswahllisten. */
+    /** Name for choice lists. */
     @Override
     public String toString() {
         return label;

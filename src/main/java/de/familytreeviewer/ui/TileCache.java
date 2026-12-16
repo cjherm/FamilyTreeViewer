@@ -19,11 +19,11 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
- * Kartenkacheln von OpenStreetMap: werden erst geladen, wenn sie sichtbar sind, und in
- * {@code %LOCALAPPDATA%\FamilyTreeViewer\tiles} zwischengespeichert. So sind schon
- * angesehene Gegenden auch ohne Internet sichtbar; nach {@link #MAX_AGE} wird online
- * erneuert (offline bleibt die alte Kachel). Ganze Gegenden vorab zu laden, verbieten die
- * OSM-Nutzungsregeln. Höchstens zwei Downloads gleichzeitig.
+ * Map tiles from OpenStreetMap: only loaded when they are visible, and cached in
+ * {@code %LOCALAPPDATA%\FamilyTreeViewer\tiles}. This way areas viewed before are visible
+ * without internet too; after {@link #MAX_AGE} they are renewed online (offline the old tile
+ * stays). The OSM usage policies forbid preloading whole areas. At most two downloads at
+ * the same time.
  */
 final class TileCache {
 
@@ -42,23 +42,23 @@ final class TileCache {
             return size() > MEMORY_TILES;
         }
     };
-    /** Gerade ladende Kacheln (nur im JavaFX-Thread benutzt). */
+    /** Tiles currently loading (only used on the JavaFX thread). */
     private static final Set<String> LOADING = new HashSet<>();
-    /** Zuletzt erfolglos versuchte Kacheln mit Zeitpunkt; erst nach {@link #RETRY_MILLIS} erneut. */
+    /** Tiles that failed last with the time; only retried after {@link #RETRY_MILLIS}. */
     private static final Map<String, Long> FAILED = new HashMap<>();
     private static final long RETRY_MILLIS = 30_000;
 
     private TileCache() {
     }
 
-    /** Die Kachel, falls sie schon im Speicher ist, sonst {@code null}. */
+    /** The tile if it is already in memory, otherwise {@code null}. */
     static Image cached(int zoom, int x, int y) {
         return MEMORY.get(key(zoom, x, y));
     }
 
     /**
-     * Lädt die Kachel im Hintergrund (Festplatte, sonst Internet) und meldet sie im
-     * JavaFX-Thread; meldet nichts, wenn sie nicht zu bekommen ist.
+     * Loads the tile in the background (disk, otherwise internet) and reports it on the
+     * JavaFX thread; reports nothing if it cannot be obtained.
      */
     static void load(int zoom, int x, int y, Consumer<Image> onLoaded) {
         String key = key(zoom, x, y);
@@ -88,7 +88,7 @@ final class TileCache {
             fresh = Files.isRegularFile(file)
                     && Files.getLastModifiedTime(file).toMillis() > System.currentTimeMillis() - MAX_AGE.toMillis();
         } catch (IOException ignored) {
-            // wie nicht vorhanden behandeln
+            // treat as missing
         }
         if (!fresh) {
             try {
@@ -99,7 +99,7 @@ final class TileCache {
                 Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
                 return image(bytes);
             } catch (IOException e) {
-                // offline o. Ä.: eine ältere Kachel von der Festplatte ist besser als keine
+                // offline or the like: an older tile from disk is better than none
             }
         }
         try {

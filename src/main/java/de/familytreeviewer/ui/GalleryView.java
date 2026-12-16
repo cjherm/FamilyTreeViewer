@@ -27,13 +27,13 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * Übersicht über alle Medien der Chronik (Bilder, Audio, Video) – auch solche ohne Personen.
- * Oben lässt sich nach der Art filtern. Ein Klick öffnet das Medium. Rechte Seite des
- * Hauptfensters (Lesezeichen „Medien“).
+ * Overview of all media of the chronik (images, audio, video), including those without
+ * persons. A filter by type sits on top. A click opens the medium. Right page of the main
+ * window (bookmark "Medien").
  */
 public class GalleryView extends BorderPane {
 
-    /** Öffnet Medien; liefert ggf. eine Person, zu der gesprungen werden soll. */
+    /** Opens media; may return a person to jump to. */
     @FunctionalInterface
     interface ImageOpener {
         Person open(Window owner, List<ChronikImage> images, int index);
@@ -51,10 +51,9 @@ public class GalleryView extends BorderPane {
     private final Consumer<Person> jumpTo;
 
     /**
-     * @param openImages öffnet Bilder (Liste, Startindex) und liefert ggf. eine Person, zu der
-     *                   gesprungen werden soll
-     * @param addImages  fügt Bilder hinzu (Besitzerfenster) und liefert ggf. eine Sprung-Person
-     * @param jumpTo     zeigt eine Person an
+     * @param openImages opens images (list, start index) and may return a person to jump to
+     * @param addImages  adds images (owner window) and may return a person to jump to
+     * @param jumpTo     shows a person
      */
     GalleryView(FamilyTree tree, ImageCache cache, ImageOpener openImages,
                 Function<Window, Person> addImages, Consumer<Person> jumpTo) {
@@ -84,7 +83,7 @@ public class GalleryView extends BorderPane {
         refresh();
     }
 
-    /** Neu aufbauen, z. B. nachdem Medien hinzugefügt oder geändert wurden. */
+    /** Rebuilds, e.g. after media were added or changed. */
     void refresh() {
         String filter = typeFilter.getValue();
         List<ChronikImage> images = tree.getChronikData().getImages().stream()

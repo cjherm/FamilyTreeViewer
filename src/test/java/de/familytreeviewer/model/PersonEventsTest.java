@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Taufe, Erstkommunion, Konfirmation, Geburtsname sowie Verlobung, Heirat und Scheidung. */
+/** Baptism, first communion, confirmation, birth name as well as engagement, marriage and divorce. */
 class PersonEventsTest {
 
     private FamilyTree tree;
@@ -77,7 +77,7 @@ class PersonEventsTest {
         assertEquals("Ingrid /Schulz/", names.get(1).getValue());
         assertEquals("birth", names.get(1).childValue("TYPE"));
         assertEquals("Schulz", names.get(1).childValue("SURN"));
-        // direkt nach dem Hauptnamen
+        // right after the main name
         assertEquals(ingrid.getNode().getChildren().indexOf(names.get(0)) + 1,
                 ingrid.getNode().getChildren().indexOf(names.get(1)));
 
@@ -87,7 +87,7 @@ class PersonEventsTest {
         tree.redo();
         assertEquals("Schulz", ingrid.getBirthSurname());
 
-        // gleich wie der Nachname = kein abweichender Geburtsname
+        // same as the surname = no differing birth name
         tree.updatePerson(ingrid, PersonData.of(ingrid).withBirthSurname("Weber"));
         assertNull(ingrid.getBirthSurname());
         assertEquals(1, ingrid.getNode().children("NAME").size());
@@ -122,7 +122,7 @@ class PersonEventsTest {
         assertEquals("Ulm", family.getMarriage().place());
         assertTrue(family.isDivorced());
         assertEquals("1990", family.getDivorce().date());
-        assertEquals(changed, PersonData.of(ingrid).partnerships().get(0)); // gilt auch für die Partnerin
+        assertEquals(changed, PersonData.of(ingrid).partnerships().get(0)); // applies to the partner as well
 
         tree.undo();
         assertNull(family.getEngagement());
@@ -164,15 +164,15 @@ class PersonEventsTest {
         List<Activity> entries = List.of(
                 new Activity("Grundschule", "Eichendorffschule", "FROM 2012 TO 2016", "Ulm"),
                 new Activity("Gymnasium", "Goethe-Gymnasium", "FROM 2016", "Ulm"),
-                new Activity(null, null, null, null)); // leer: wird nicht gespeichert
+                new Activity(null, null, null, null)); // empty: not saved
         other.updatePerson(lena, PersonData.of(lena).withEducation(entries));
 
         assertEquals(entries.subList(0, 2), lena.getEducation());
         List<GedcomNode> educ = lena.getNode().children("EDUC");
         assertEquals("Eichendorffschule", educ.get(0).childValue("AGNC"));
-        assertEquals("@S1@", educ.get(0).childValue("SOUR")); // Quelle bleibt erhalten
+        assertEquals("@S1@", educ.get(0).childValue("SOUR")); // source is kept
 
-        // ohne Bildungsangaben (ältere Konstruktoren): bleibt unverändert
+        // without education data (older constructors): stays unchanged
         PersonData old = PersonData.of(lena);
         other.updatePerson(lena, new PersonData(old.givenName(), old.surname(), old.sex(), old.birthDate(),
                 old.birthPlace(), old.deceased(), old.deathDate(), old.deathPlace(), "Schülerin", old.notes(),
@@ -239,7 +239,7 @@ class PersonEventsTest {
                 .child("MAP").orElseThrow();
         assertEquals("N48.39841", map.childValue("LATI"));
         assertEquals("E9.99155", map.childValue("LONG"));
-        assertFalse(other.setPlaceCoordinates("Ulm, Deutschland", 1, 1)); // schon vorhanden
+        assertFalse(other.setPlaceCoordinates("Ulm, Deutschland", 1, 1)); // already present
 
         other.undo();
         assertFalse(lena.getBirth().hasCoordinates());
@@ -247,7 +247,7 @@ class PersonEventsTest {
         other.redo();
         assertTrue(lena.getBirth().hasCoordinates());
 
-        // gleicher Ort bleibt mit Koordinaten, anderer Ort verliert sie, kein Ort entfernt PLAC
+        // same place keeps its coordinates, another place loses them, no place removes PLAC
         other.updatePerson(lena, PersonData.of(lena));
         assertTrue(lena.getBirth().hasCoordinates());
         PersonData d = PersonData.of(lena);

@@ -8,15 +8,15 @@ import de.familytreeviewer.model.Sex;
 
 import java.util.Locale;
 
-/** Einheitliche Textdarstellung von Personen in der Oberfläche. */
+/** Uniform text representation of persons in the UI. */
 final class PersonFormat {
 
     private PersonFormat() {
     }
 
     /**
-     * Alter als Text: lebend z. B. „76 Jahre“, „74–75 Jahre“, „ca. 75 Jahre“, „mindestens 75 Jahre“;
-     * verstorben „Wurde 75 Jahre alt“ (bzw. „wurde …“ mitten im Satz).
+     * Age as text: living e.g. "76 Jahre", "74–75 Jahre", "ca. 75 Jahre", "mindestens 75 Jahre";
+     * deceased "Wurde 75 Jahre alt" (or "wurde …" in the middle of a sentence).
      */
     static String age(Age age, boolean sentenceStart) {
         String years = switch (age.kind()) {
@@ -36,8 +36,8 @@ final class PersonFormat {
     }
 
     /**
-     * „Hat heute Geburtstag!“, „Hat morgen Geburtstag!“ oder „Hat in 5 Tagen Geburtstag!“;
-     * bei Verstorbenen „Hätte heute Geburtstag“ bzw. „Hätte morgen Geburtstag“.
+     * "Hat heute Geburtstag!", "Hat morgen Geburtstag!" or "Hat in 5 Tagen Geburtstag!";
+     * for deceased persons "Hätte heute Geburtstag" or "Hätte morgen Geburtstag".
      */
     static String birthday(int daysUntil, boolean deceased) {
         if (deceased) {
@@ -50,7 +50,7 @@ final class PersonFormat {
         };
     }
 
-    /** Vorname und Initial des Nachnamens, z. B. „Peter M.“. */
+    /** Given name and initial of the surname, e.g. "Peter M.". */
     static String shortName(Person person) {
         String given = person.getGivenName().trim();
         String surname = person.getSurname().trim();
@@ -63,7 +63,7 @@ final class PersonFormat {
         return given + " " + surname.charAt(0) + ".";
     }
 
-    /** Kalendereintrag, z. B. „Peter M. (23ter)“, „† Heinrich M. (31ter Todestag)“, „Peter M. (Namenstag)“. */
+    /** Calendar entry, e.g. "Peter M. (23ter)", "† Heinrich M. (31ter Todestag)", "Peter M. (Namenstag)". */
     static String anniversary(Anniversary a) {
         String name = shortName(a.person());
         return switch (a.type()) {
@@ -77,7 +77,7 @@ final class PersonFormat {
         return n == 1 ? "1 Jahr" : n + " Jahre";
     }
 
-    /** z. B. „1920–1995“, „* 1948“, „† 2019“ oder leer. */
+    /** E.g. "1920–1995", "* 1948", "† 2019" or empty. */
     static String lifespan(Person person) {
         String birth = person.getBirthYear();
         String death = person.getDeathYear();
@@ -93,13 +93,13 @@ final class PersonFormat {
         return "";
     }
 
-    /** z. B. „Heinrich Müller (1920–1995)“. */
+    /** E.g. "Heinrich Müller (1920–1995)". */
     static String nameWithLifespan(Person person) {
         String span = lifespan(person);
         return span.isEmpty() ? person.getFullName() : person.getFullName() + " (" + span + ")";
     }
 
-    /** z. B. „Müller, Heinrich (1920–1995)“ – für sortierte Listen. */
+    /** E.g. "Müller, Heinrich (1920–1995)", for sorted lists. */
     static String listEntry(Person person) {
         String name;
         if (person.getSurname().isEmpty()) {
@@ -124,13 +124,13 @@ final class PersonFormat {
         };
     }
 
-    /** Name der Person mit dieser Kennung; auch für Kennungen ohne Person (z. B. gelöscht). */
+    /** Name of the person with this identifier; also for identifiers without a person (e.g. deleted). */
     static String name(FamilyTree tree, String personId) {
         Person person = tree.getPerson(personId);
         return person != null ? person.getFullName() : "Unbekannte Person (" + personId + ")";
     }
 
-    /** Suche in Personenlisten: Name oder Listeneintrag enthält den Suchtext (ohne Groß/klein). */
+    /** Search in person lists: name or list entry contains the search text (ignoring case). */
     static boolean matches(Person person, String query) {
         String q = query.trim().toLowerCase(Locale.ROOT);
         return q.isEmpty()

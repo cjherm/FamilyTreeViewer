@@ -5,13 +5,13 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Window;
 
-/** Einheitliche Meldungen und Rückfragen. */
+/** Uniform messages and questions. */
 public final class Dialogs {
 
     private Dialogs() {
     }
 
-    /** Schaltfläche „Abbrechen“; wird auch beim Schließen des Fensters gewählt. */
+    /** Button "Abbrechen"; also chosen when the window is closed. */
     static ButtonType cancelButton() {
         return new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
     }
@@ -21,11 +21,11 @@ public final class Dialogs {
     }
 
     /**
-     * Zeigt eine Rückfrage und wartet auf die Antwort.
+     * Shows a question and waits for the answer.
      *
-     * @param owner   Besitzerfenster, oder {@code null}
-     * @param buttons Schaltflächen; eine davon sollte {@link ButtonBar.ButtonData#CANCEL_CLOSE} sein
-     * @return die gewählte Schaltfläche; beim Schließen des Fensters die Abbrechen-Schaltfläche
+     * @param owner   owner window, or {@code null}
+     * @param buttons buttons; one of them should be {@link ButtonBar.ButtonData#CANCEL_CLOSE}
+     * @return the chosen button; the cancel button when the window is closed
      */
     static ButtonType ask(Window owner, Alert.AlertType type, String title, String header, String text,
                           ButtonType... buttons) {
@@ -38,7 +38,7 @@ public final class Dialogs {
         return alert.showAndWait().orElse(fallback(buttons));
     }
 
-    /** Fehlermeldung mit verständlichem Text zur Ausnahme (siehe {@link ErrorText}). */
+    /** Error message with an understandable text for the exception (see {@link ErrorText}). */
     public static void error(Window owner, String title, String header, Exception e) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         if (owner != null) {

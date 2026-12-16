@@ -16,17 +16,17 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Ein Namenstagskalender (Name → mögliche Tage), geladen aus einer Textdatei der Anwendung
- * ({@code MM-TT: Name, Name, ...}). Viele Namen haben mehrere Namenstage; welcher gilt,
- * wählt der Nutzer pro Person selbst.
+ * A name day calendar (name → possible days), loaded from a text file of the application
+ * ({@code MM-DD: Name, Name, ...}). Many names have several name days; the user picks the
+ * one that applies per person.
  */
 public final class NameDays {
 
-    /** Ein Name an einem Tag. */
+    /** One name on one day. */
     public record Entry(String name, MonthDay day) {
     }
 
-    /** Die mitgelieferten Namenstagskalender. */
+    /** The bundled name day calendars. */
     public enum Calendar {
         POLISH("Polnisch", "/de/familytreeviewer/namedays/pl.txt",
                 "Wikipedia, „Name days in Poland“ (CC BY-SA 4.0), bereinigt");
@@ -45,7 +45,7 @@ public final class NameDays {
             return title;
         }
 
-        /** Quellenangabe für die Anzeige. */
+        /** Source attribution for display. */
         public String source() {
             return source;
         }
@@ -66,12 +66,12 @@ public final class NameDays {
                 .toList();
     }
 
-    /** Ein mitgelieferter Kalender (Quelle jeweils im Kopf der Datei unter {@code namedays/}). */
+    /** A bundled calendar (source in the header of each file under {@code namedays/}). */
     public static synchronized NameDays of(Calendar calendar) {
         return LOADED.computeIfAbsent(calendar, c -> load(c.resource));
     }
 
-    /** Der polnische Kalender. */
+    /** The Polish calendar. */
     public static NameDays polish() {
         return of(Calendar.POLISH);
     }
@@ -103,14 +103,14 @@ public final class NameDays {
         return new NameDays(entries);
     }
 
-    /** Alle Einträge, nach Name (ohne Akzente) und Tag sortiert. */
+    /** All entries, sorted by name (without accents) and day. */
     public List<Entry> entries() {
         return entries;
     }
 
     /**
-     * Einträge, deren Name mit dem Suchtext beginnt; Groß-/Kleinschreibung und polnische
-     * Sonderzeichen werden ignoriert („jozef“ findet „Józef“, „lukasz“ findet „Łukasz“).
+     * Entries whose name starts with the search text; case and Polish special characters are
+     * ignored ("jozef" finds "Józef", "lukasz" finds "Łukasz").
      */
     public List<Entry> search(String query) {
         String q = normalize(query == null ? "" : query.strip());
@@ -120,7 +120,7 @@ public final class NameDays {
         return entries.stream().filter(e -> normalize(e.name()).startsWith(q)).toList();
     }
 
-    /** Die Tage, an denen genau dieser Name im Kalender steht (ohne Akzente verglichen). */
+    /** The days on which exactly this name is in the calendar (compared without accents). */
     public List<MonthDay> daysOf(String name) {
         String n = normalize(name);
         return entries.stream().filter(e -> normalize(e.name()).equals(n)).map(Entry::day).toList();

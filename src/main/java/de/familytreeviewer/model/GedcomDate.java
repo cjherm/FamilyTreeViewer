@@ -5,7 +5,7 @@ import java.time.MonthDay;
 import java.util.List;
 import java.util.Set;
 
-/** Hilfsfunktionen zum Vergleichen von GEDCOM-Datumsangaben. */
+/** Helpers for comparing GEDCOM dates. */
 public final class GedcomDate {
 
     private static final List<String> MONTHS = List.of(
@@ -16,17 +16,17 @@ public final class GedcomDate {
     private GedcomDate() {
     }
 
-    /** Vollständiges Datum im GEDCOM-Stil, z. B. {@code 10 DEC 2026}. */
+    /** Full date in GEDCOM style, e.g. {@code 10 DEC 2026}. */
     public static String format(LocalDate date) {
         return formatDayMonth(MonthDay.from(date)) + " " + date.getYear();
     }
 
-    /** Tag und Monat ohne Jahr im GEDCOM-Stil, z. B. {@code 29 JUN} (für Namenstage). */
+    /** Day and month without year in GEDCOM style, e.g. {@code 29 JUN} (for name days). */
     public static String formatDayMonth(MonthDay day) {
         return day.getDayOfMonth() + " " + MONTHS.get(day.getMonthValue() - 1);
     }
 
-    /** Liest {@code 29 JUN}; {@code null}, wenn der Text kein gültiger Tag ist. */
+    /** Reads {@code 29 JUN}; {@code null} if the text is not a valid day. */
     public static MonthDay parseDayMonth(String text) {
         if (text == null) {
             return null;
@@ -43,9 +43,9 @@ public final class GedcomDate {
     }
 
     /**
-     * Der Tag eines GEDCOM-Datums, wenn er genau bekannt ist (z. B. {@code 14 MAR 1920});
-     * {@code null} bei ungenauen Angaben wie {@code 1920}, {@code MAR 1920}, {@code ABT …},
-     * {@code BEF …} oder Zeiträumen.
+     * The day of a GEDCOM date if it is known exactly (e.g. {@code 14 MAR 1920});
+     * {@code null} for imprecise dates such as {@code 1920}, {@code MAR 1920}, {@code ABT …},
+     * {@code BEF …} or ranges.
      */
     public static LocalDate exactDay(String gedcomDate) {
         Age.Span span = Age.Span.parse(gedcomDate);
@@ -56,11 +56,11 @@ public final class GedcomDate {
     }
 
     /**
-     * Sortierschlüssel JJJJMMTT; fehlender Monat oder Tag zählt als 0.
-     * Bei Zeiträumen ({@code BET … AND …}, {@code FROM … TO …}) zählt das erste Datum,
-     * Zusätze wie {@code ABT} werden ignoriert.
+     * Sort key YYYYMMDD; a missing month or day counts as 0.
+     * For ranges ({@code BET … AND …}, {@code FROM … TO …}) the first date counts,
+     * qualifiers such as {@code ABT} are ignored.
      *
-     * @return der Schlüssel, oder {@code null}, wenn kein Jahr erkennbar ist
+     * @return the key, or {@code null} if no year can be recognised
      */
     public static Integer sortKey(String gedcomDate) {
         if (gedcomDate == null || gedcomDate.isBlank()) {

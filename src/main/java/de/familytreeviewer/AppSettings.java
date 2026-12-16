@@ -15,7 +15,7 @@ import java.util.Locale;
 import java.util.prefs.Preferences;
 
 /**
- * Dauerhaft gespeicherte Benutzereinstellungen (unter Windows in der Registry,
+ * Persistent user settings (on Windows in the registry,
  * HKEY_CURRENT_USER\Software\JavaSoft\Prefs\de\familytreeviewer).
  */
 public final class AppSettings {
@@ -31,10 +31,10 @@ public final class AppSettings {
     private static final String MAP_SERVICE = "mapService";
     private static final String FILE_ASSOCIATION = "fileAssociation";
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
-    /** Unterknoten: zuletzt gewählte Person je Chronik (Schlüssel = Hash des Dateipfads). */
+    /** Child node: last selected person per chronik (key = hash of the file path). */
     private static final String LAST_PERSONS = "lastPersons";
 
-    /** Erlaubter Bereich für die Anzahl der Rückgängig-Schritte. */
+    /** Allowed range for the number of undo steps. */
     public static final int MIN_UNDO_STEPS_SETTING = 1;
     public static final int MAX_UNDO_STEPS_SETTING = 500;
 
@@ -43,7 +43,7 @@ public final class AppSettings {
     private AppSettings() {
     }
 
-    /** Zuletzt im Öffnen-Dialog verwendetes Verzeichnis, falls es noch existiert. */
+    /** Directory last used in the open dialog, if it still exists. */
     public static File getLastDirectory() {
         String path = PREFS.get(LAST_DIRECTORY, null);
         if (path == null) {
@@ -59,7 +59,7 @@ public final class AppSettings {
         }
     }
 
-    /** Zuletzt erfolgreich geöffnete GEDCOM-Datei, falls sie noch existiert. */
+    /** GEDCOM file last opened successfully, if it still exists. */
     public static File getLastFile() {
         String path = PREFS.get(LAST_FILE, null);
         if (path == null) {
@@ -75,7 +75,7 @@ public final class AppSettings {
         }
     }
 
-    /** Zuletzt beim Hinzufügen von Bildern verwendetes Verzeichnis, falls es noch existiert. */
+    /** Directory last used when adding images, if it still exists. */
     public static File getLastImageDirectory() {
         String path = PREFS.get(LAST_IMAGE_DIRECTORY, null);
         File dir = path == null ? null : new File(path);
@@ -88,9 +88,9 @@ public final class AppSettings {
         }
     }
 
-    // --- Einstellungen-Dialog ---------------------------------------------
+    // --- Settings dialog ---------------------------------------------
 
-    /** Beim Programmstart die zuletzt geöffnete Chronik direkt öffnen (Standard: nein). */
+    /** Open the last chronik directly on startup (default: no). */
     public static boolean isOpenLastFileOnStartup() {
         return PREFS.getBoolean(OPEN_LAST_FILE_ON_STARTUP, false);
     }
@@ -99,7 +99,7 @@ public final class AppSettings {
         PREFS.putBoolean(OPEN_LAST_FILE_ON_STARTUP, value);
     }
 
-    /** Maximale Anzahl Rückgängig-Schritte (Standard: {@link EditHistory#MAX_UNDO_STEPS}). */
+    /** Maximum number of undo steps (default: {@link EditHistory#MAX_UNDO_STEPS}). */
     public static int getMaxUndoSteps() {
         int value = PREFS.getInt(MAX_UNDO_STEPS, EditHistory.MAX_UNDO_STEPS);
         return Math.max(MIN_UNDO_STEPS_SETTING, Math.min(MAX_UNDO_STEPS_SETTING, value));
@@ -109,7 +109,7 @@ public final class AppSettings {
         PREFS.putInt(MAX_UNDO_STEPS, value);
     }
 
-    /** Farbschema der Oberfläche (Standard: hell; unbekannte Werte ebenfalls hell). */
+    /** Colour scheme of the UI (default: light; unknown values are light as well). */
     public static Theme getTheme() {
         try {
             return Theme.valueOf(PREFS.get(THEME, Theme.LIGHT.name()));
@@ -122,8 +122,8 @@ public final class AppSettings {
         PREFS.put(THEME, theme.name());
     }
 
-    /** Namenstage verwenden (Standard: ja). */
-    /** Ob {@code .chronik} bei Windows angemeldet sein soll (Standard: ja), siehe {@link FileAssociation}. */
+    /** Use name days (default: yes). */
+    /** Whether {@code .chronik} should be registered with Windows (default: yes), see {@link FileAssociation}. */
     public static boolean isFileAssociationEnabled() {
         return PREFS.getBoolean(FILE_ASSOCIATION, true);
     }
@@ -132,7 +132,7 @@ public final class AppSettings {
         PREFS.putBoolean(FILE_ASSOCIATION, value);
     }
 
-    /** Die .exe, für die {@code .chronik} zuletzt angemeldet wurde, oder {@code null}. */
+    /** The .exe that {@code .chronik} was last registered for, or {@code null}. */
     static String getRegisteredExecutable() {
         return PREFS.get(REGISTERED_EXECUTABLE, null);
     }
@@ -153,7 +153,7 @@ public final class AppSettings {
         PREFS.putBoolean(NAME_DAYS, value);
     }
 
-    /** Gewählter Namenstagskalender (Standard und bei unbekannten Werten: polnisch). */
+    /** Chosen name day calendar (default and for unknown values: Polish). */
     public static NameDays.Calendar getNameDayCalendar() {
         try {
             return NameDays.Calendar.valueOf(PREFS.get(NAME_DAY_CALENDAR, NameDays.Calendar.POLISH.name()));
@@ -166,7 +166,7 @@ public final class AppSettings {
         PREFS.put(NAME_DAY_CALENDAR, calendar.name());
     }
 
-    /** Kartendienst für Orte (Standard und bei unbekannten Werten: OpenStreetMap). */
+    /** Map service for places (default and for unknown values: OpenStreetMap). */
     public static MapService getMapService() {
         try {
             return MapService.valueOf(PREFS.get(MAP_SERVICE, MapService.OPENSTREETMAP.name()));
@@ -179,7 +179,7 @@ public final class AppSettings {
         PREFS.put(MAP_SERVICE, service.name());
     }
 
-    /** ID der zuletzt gewählten Person in dieser Chronik, oder {@code null}. */
+    /** ID of the person last selected in this chronik, or {@code null}. */
     public static String getLastPerson(Path file) {
         return PREFS.node(LAST_PERSONS).get(key(file), null);
     }
@@ -188,7 +188,7 @@ public final class AppSettings {
         PREFS.node(LAST_PERSONS).put(key(file), personId);
     }
 
-    /** Schlüssel für eine Datei: Preferences-Schlüssel dürfen höchstens 80 Zeichen lang sein. */
+    /** Key for a file: preferences keys must not be longer than 80 characters. */
     private static String key(Path file) {
         String path = file.toAbsolutePath().normalize().toString().toLowerCase(Locale.ROOT);
         try {

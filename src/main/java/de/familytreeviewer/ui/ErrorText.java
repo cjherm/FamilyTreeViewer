@@ -5,7 +5,7 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileSystemException;
 import java.nio.file.NoSuchFileException;
 
-/** Verständliche deutsche Fehlertexte statt Java-Ausnahmen in Fehlermeldungen. */
+/** Understandable German error texts instead of Java exceptions in error messages. */
 public final class ErrorText {
 
     private ErrorText() {

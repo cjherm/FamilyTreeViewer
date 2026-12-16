@@ -9,40 +9,40 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Zusätzliche Angaben einer Chronik, die GEDCOM nicht abbilden kann
- * (gespeichert in {@code chronik.xml}): Bilder mit ihren Personen-Markierungen und
- * Porträts (höchstens eines pro Person, immer ein Ausschnitt aus einem der Bilder).
- * Personen werden über ihre GEDCOM-Kennung (z. B. {@code @I3@}) verknüpft.
+ * Additional data of a chronik that GEDCOM cannot represent
+ * (stored in {@code chronik.xml}): images with their person tags and
+ * portraits (at most one per person, always a crop of one of the images).
+ * Persons are linked by their GEDCOM identifier (e.g. {@code @I3@}).
  */
 public final class ChronikData {
 
     /**
-     * Version des XML-Formats; ältere Versionen (1–3, Stammbaum noch als eigene GEDCOM-Datei
-     * im Archiv) werden weiterhin gelesen. Version 4 enthält den Stammbaum in {@code chronik.xml}.
+     * Version of the XML format; older versions (1–3, family tree still as a separate GEDCOM
+     * file in the archive) are still read. Version 4 contains the family tree in {@code chronik.xml}.
      */
     public static final int FORMAT_VERSION = 4;
 
     private final List<ChronikImage> images = new ArrayList<>();
     private final Map<String, Portrait> portraits = new LinkedHashMap<>();
 
-    /** {@code true}, wenn es keine zusätzlichen Angaben gibt. */
+    /** {@code true} if there is no additional data. */
     public boolean isEmpty() {
         return images.isEmpty() && portraits.isEmpty();
     }
 
-    // --- Bilder ----------------------------------------------------------------
+    // --- Images ----------------------------------------------------------------
 
-    /** Alle Bilder in der Reihenfolge, in der sie hinzugefügt wurden. */
+    /** All images in the order they were added. */
     public List<ChronikImage> getImages() {
         return Collections.unmodifiableList(images);
     }
 
-    /** Bild mit diesem Pfad, oder {@code null}. */
+    /** Image with this path, or {@code null}. */
     public ChronikImage getImage(String file) {
         return images.stream().filter(i -> i.file().equals(file)).findFirst().orElse(null);
     }
 
-    /** Alle Bilder, auf denen die Person markiert bzw. mit denen sie verknüpft ist. */
+    /** All images on which the person is tagged or with which they are linked. */
     public List<ChronikImage> getImagesOf(String personId) {
         return images.stream().filter(i -> i.shows(personId)).toList();
     }
@@ -54,7 +54,7 @@ public final class ChronikData {
         images.add(image);
     }
 
-    /** Ersetzt das Bild mit demselben Pfad. */
+    /** Replaces the image with the same path. */
     public void replaceImage(ChronikImage image) {
         for (int i = 0; i < images.size(); i++) {
             if (images.get(i).file().equals(image.file())) {
@@ -65,15 +65,15 @@ public final class ChronikData {
         throw new IllegalArgumentException("Bild nicht gefunden: " + image.file());
     }
 
-    /** Entfernt das Bild und alle Porträts, die einen Ausschnitt daraus zeigen. */
+    /** Removes the image and all portraits that show a crop of it. */
     public void removeImage(String file) {
         images.removeIf(i -> i.file().equals(file));
         portraits.values().removeIf(p -> p.file().equals(file));
     }
 
-    // --- Porträts ----------------------------------------------------------------
+    // --- Portraits ----------------------------------------------------------------
 
-    /** Porträt der Person, oder {@code null}. */
+    /** Portrait of the person, or {@code null}. */
     public Portrait getPortrait(String personId) {
         return portraits.get(personId);
     }
@@ -83,8 +83,8 @@ public final class ChronikData {
     }
 
     /**
-     * Setzt bzw. ersetzt das Porträt der Person. Das Bild muss zur Chronik gehören; ist die
-     * Person noch nicht damit verknüpft, wird sie (ohne Stelle) verknüpft.
+     * Sets or replaces the portrait of the person. The image must belong to the chronik; if the
+     * person is not linked to it yet, they are linked (without a spot).
      */
     public void setPortrait(Portrait portrait) {
         ChronikImage image = getImage(portrait.file());
@@ -101,21 +101,21 @@ public final class ChronikData {
         portraits.remove(personId);
     }
 
-    // --- Gesamtzustand -----------------------------------------------------------
+    // --- Whole state -----------------------------------------------------------
 
     public void clear() {
         images.clear();
         portraits.clear();
     }
 
-    /** Kopie des aktuellen Stands (für Rückgängig). */
+    /** Copy of the current state (for undo). */
     ChronikData copy() {
         ChronikData copy = new ChronikData();
         copy.restoreFrom(this);
         return copy;
     }
 
-    /** Setzt den Inhalt auf den Stand von {@code other}. */
+    /** Sets the content to the state of {@code other}. */
     void restoreFrom(ChronikData other) {
         images.clear();
         images.addAll(other.images);

@@ -59,7 +59,7 @@ class GedcomExportTest {
         assertEquals("5.5.1", gedc.childValue("VERS"));
         assertEquals("LINEAGE-LINKED", gedc.childValue("FORM"));
 
-        // Pflicht in 5.5.1: Einsender, der auch existiert
+        // required in 5.5.1: a submitter that also exists
         String subm = head.childValue("SUBM");
         assertTrue(out.stream().anyMatch(r -> r.getTag().equals("SUBM") && subm.equals(r.getXref())));
 
@@ -69,7 +69,7 @@ class GedcomExportTest {
         assertEquals("bleibt", person.childValue("_FREMD"), "Angaben anderer Programme bleiben");
         assertEquals("TRLR", out.get(out.size() - 1).getTag());
 
-        // Original unverändert
+        // original unchanged
         assertEquals("26 JUL", records.get(1).childValue("_NAMEDAY"));
     }
 

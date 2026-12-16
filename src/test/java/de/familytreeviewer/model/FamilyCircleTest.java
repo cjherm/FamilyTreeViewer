@@ -42,7 +42,7 @@ class FamilyCircleTest {
         assertTrue(partnership.married());
         assertEquals(List.of(thomas, tree.getPerson("@I8@")), partnership.children());
 
-        // Thomas' Großeltern väterlicherseits = Heinrich und Anna; Karls Enkelin = Lena
+        // Thomas' paternal grandparents = Heinrich and Anna; Karl's granddaughter = Lena
         assertEquals(List.of(tree.getPerson("@I1@"), tree.getPerson("@I2@")), FamilyCircle.grandparents(karl));
         assertEquals(List.of(tree.getPerson("@I11@")), FamilyCircle.grandchildren(thomas));
     }
@@ -90,7 +90,7 @@ class FamilyCircleTest {
         assertEquals(tree.getPerson("@Y@"), partnerships.get(1).partner());
         assertTrue(partnerships.get(1).married());
         assertTrue(partnerships.get(1).children().isEmpty());
-        assertNull(partnerships.get(2).partner()); // Kinder ohne bekannten Partner
+        assertNull(partnerships.get(2).partner()); // children without a known partner
         assertEquals(List.of(tree.getPerson("@K2@"), tree.getPerson("@K4@")), partnerships.get(2).children());
     }
 
@@ -102,12 +102,12 @@ class FamilyCircleTest {
         assertFalse(circle.hasParents());
         assertNull(circle.olderSibling());
         assertNull(circle.youngerSibling());
-        assertEquals(2, circle.children().size()); // Karl und Gertrud
+        assertEquals(2, circle.children().size()); // Karl and Gertrud
     }
 
     @Test
     void onlyNearestSiblingsAreShownAndTheRestCounted() throws Exception {
-        // Kinder bewusst nicht in Geburtsreihenfolge in der Datei
+        // children deliberately not in birth order in the file
         FamilyTree tree = FamilyTree.of(new GedcomParser().parse("""
                 0 HEAD
                 0 @A@ INDI

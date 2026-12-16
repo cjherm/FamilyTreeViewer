@@ -23,9 +23,9 @@ import javafx.scene.shape.Shape;
 import javafx.stage.Window;
 
 /**
- * „Porträt zuschneiden“: ein Ausschnitt im Passbild-Format ({@link Portrait#ASPECT}) wird mit
- * der Maus verschoben (ziehen oder ins Bild klicken) und mit dem Regler bzw. dem Mausrad
- * vergrößert oder verkleinert. Liefert das neue Porträt, oder nichts bei „Abbrechen“.
+ * "Porträt zuschneiden": a crop in passport format ({@link Portrait#ASPECT}) is moved with the
+ * mouse (drag or click into the image) and enlarged or reduced with the slider or the mouse
+ * wheel. Returns the new portrait, or nothing on "Abbrechen".
  */
 final class PortraitCropDialog extends Dialog<Portrait> {
 
@@ -44,7 +44,7 @@ final class PortraitCropDialog extends Dialog<Portrait> {
     private final Slider sizeSlider = new Slider();
     private Shape shade;
 
-    /** Ausschnitt in Pixeln des Bildes; die Breite ergibt sich aus der Höhe. */
+    /** Crop in image pixels; the width follows from the height. */
     private double left;
     private double top;
     private double height;
@@ -52,8 +52,8 @@ final class PortraitCropDialog extends Dialog<Portrait> {
     private double dragOffsetY;
 
     /**
-     * @param image   das vollständig geladene Bild
-     * @param initial Ausgangsausschnitt (bestimmt auch Person und Bilddatei des Ergebnisses)
+     * @param image   the fully loaded image
+     * @param initial initial crop (also determines person and image file of the result)
      */
     PortraitCropDialog(Window owner, String personName, Image image, Portrait initial) {
         this.image = image;
@@ -127,13 +127,13 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         return height * Portrait.ASPECT;
     }
 
-    // --- Maus -------------------------------------------------------------------
+    // --- Mouse -------------------------------------------------------------------
 
     private void onPress(MouseEvent e) {
         double x = e.getX() / scale;
         double y = e.getY() / scale;
         if (x < left || x > left + width() || y < top || y > top + height) {
-            // Klick außerhalb: Ausschnitt dorthin legen und gleich weiterziehen lassen
+            // click outside: put the crop there and let the user keep dragging right away
             moveTo(x - width() / 2, y - height / 2);
         }
         dragOffsetX = x - left;
@@ -150,7 +150,7 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         }
     }
 
-    // --- Ausschnitt ---------------------------------------------------------------
+    // --- Crop ---------------------------------------------------------------
 
     private void moveTo(double newLeft, double newTop) {
         left = newLeft;
@@ -158,7 +158,7 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         update();
     }
 
-    /** Ändert die Größe; der Mittelpunkt bleibt (soweit möglich) erhalten. */
+    /** Changes the size; the centre is kept (as far as possible). */
     private void resize(double newHeight) {
         double clamped = Math.max(minHeight, Math.min(maxHeight, newHeight));
         left += (height - clamped) * Portrait.ASPECT / 2;
@@ -167,7 +167,7 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         update();
     }
 
-    /** Hält den Ausschnitt im Bild und zeichnet Rahmen, Abdunklung und Vorschau neu. */
+    /** Keeps the crop inside the image and redraws frame, dimming and preview. */
     private void update() {
         double width = width();
         left = Math.max(0, Math.min(image.getWidth() - width, left));

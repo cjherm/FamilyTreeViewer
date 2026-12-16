@@ -42,46 +42,46 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Dialog zum Bearbeiten aller Angaben einer Person.
- * Liefert die geänderten Angaben, oder nichts bei „Abbrechen“.
+ * Dialog for editing all data of a person.
+ * Returns the changed data, or nothing on "Abbrechen".
  */
 public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
 
     /**
-     * Ergebnis des Dialogs.
+     * Result of the dialog.
      *
-     * @param data      die geänderten Angaben
-     * @param newImages neu ausgewählte Bilder, die mit der Person verknüpft werden sollen
-     * @param portrait  geändertes Porträt, oder {@code null}, wenn es unverändert bleibt
+     * @param data      the changed data
+     * @param newImages newly chosen images to be linked to the person
+     * @param portrait  changed portrait, or {@code null} if it stays unchanged
      */
     public record Result(PersonData data, List<File> newImages, PortraitChange portrait) {
     }
 
     /**
-     * Ein im Dialog gewähltes Porträt; wird erst mit „OK“ übernommen.
+     * A portrait chosen in the dialog; only applied on "OK".
      *
-     * @param portrait das neue Porträt, oder {@code null} zum Entfernen
-     * @param newImage Bild von der Festplatte (schon in die Arbeitskopie kopiert), das dafür
-     *                 zur Chronik hinzugefügt werden muss, oder {@code null}
+     * @param portrait the new portrait, or {@code null} to remove it
+     * @param newImage image from disk (already copied into the working copy) that has to be
+     *                 added to the chronik for it, or {@code null}
      */
     public record PortraitChange(Portrait portrait, ChronikImage newImage) {
     }
 
-    /** Vorschau und Auswahl des Porträts. */
+    /** Preview and choice of the portrait. */
     public interface PortraitSupport {
-        /** Vorschau des Porträts in der angegebenen Höhe; bei {@code change == null} das gespeicherte Porträt. */
+        /** Preview of the portrait at the given height; for {@code change == null} the stored portrait. */
         Node preview(PortraitChange change, double height);
 
         /**
-         * Lässt ein Porträt wählen und zuschneiden.
+         * Lets the user choose and crop a portrait.
          *
-         * @param current die bisherige Auswahl im Dialog, oder {@code null}
-         * @return die neue Auswahl, oder leer bei Abbruch
+         * @param current the previous choice in the dialog, or {@code null}
+         * @return the new choice, or empty on cancel
          */
         Optional<PortraitChange> choose(Window owner, PortraitChange current);
     }
 
-    /** Höhe des Porträts (etwa drei Zeilen); Breite im Passbild-Format. */
+    /** Height of the portrait (about three rows); width in passport format. */
     private static final double PORTRAIT_HEIGHT = 100;
 
     private final PortraitSupport portraits;
@@ -118,8 +118,8 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     private final PersonData original;
 
     /**
-     * @param imageCount Anzahl der Bilder, mit denen die Person bereits verknüpft ist
-     * @param portraits  Vorschau und Auswahl des Porträts
+     * @param imageCount number of images the person is already linked to
+     * @param portraits  preview and choice of the portrait
      */
     public PersonEditDialog(Window owner, Person person, int imageCount, PortraitSupport portraits) {
         this.portraits = portraits;
@@ -181,8 +181,8 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.setHgap(12);
         grid.setVgap(10);
         grid.setPadding(new Insets(16));
-        // Spalten: Beschriftung | Feld | Feld | Porträt (nur in den ersten vier Zeilen, darunter
-        // reichen die Felder bis zum rechten Rand)
+        // columns: label | field | field | portrait (only in the first four rows; below that
+        // the fields reach the right edge)
         ColumnConstraints portraitColumn = new ColumnConstraints(PortraitView.width(PORTRAIT_HEIGHT));
         grid.getColumnConstraints().addAll(
                 new ColumnConstraints(90),
@@ -295,7 +295,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 deceased.isSelected(),
                 date(deathDate, original.deathDate()),
                 deathPlace.getValue(),
-                original.occupation(), // ersetzt durch die Berufsliste (withOccupations)
+                original.occupation(), // replaced by the occupation list (withOccupations)
                 noteAreas.stream().map(TextArea::getText).toList(),
                 noChildren.isSelected(),
                 noSiblings.isSelected(),
@@ -309,7 +309,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 null).withOccupations(occupations.values());
     }
 
-    /** Liste von Bildungsabschnitten bzw. Berufen mit „… hinzufügen“ und ✕ je Eintrag. */
+    /** List of education stages or occupations with "… hinzufügen" and ✕ per entry. */
     private static final class ActivityList {
         private final List<String> suggestions;
         private final String namePrompt;
@@ -317,7 +317,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         private final VBox box = new VBox(10);
         private final List<ActivityFields> entries = new ArrayList<>();
 
-        /** @param suggestions Vorschläge für die Bezeichnung (frei änderbar); leer = einfaches Textfeld */
+        /** @param suggestions suggestions for the name (freely editable); empty = plain text field */
         ActivityList(List<String> suggestions, String namePrompt, String agencyPrompt) {
             this.suggestions = suggestions;
             this.namePrompt = namePrompt;
@@ -350,9 +350,9 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         }
     }
 
-    /** Ein Eintrag: Bezeichnung (Art bzw. Beruf), Einrichtung bzw. Arbeitgeber, Zeitraum, Ort. */
+    /** One entry: name (type or occupation), institution or employer, period, place. */
     private static final class ActivityFields {
-        /** Eingabefeld der Bezeichnung: ein ComboBox-Editor (mit Vorschlägen) oder ein Textfeld. */
+        /** Input field of the name: a ComboBox editor (with suggestions) or a text field. */
         private final TextField name;
         private final TextField agency = new TextField();
         private final TextField date = new TextField();
@@ -401,7 +401,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         }
     }
 
-    /** Datum und Ort eines Ereignisses (Taufe, Heirat, …). */
+    /** Date and place of an event (baptism, marriage, …). */
     private static final class EventFields {
         private final TextField date = new TextField();
         private final PlaceField place;
@@ -421,7 +421,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
             return row + 1;
         }
 
-        /** Die Eingabe, oder {@code null}, wenn Datum und Ort leer sind. */
+        /** The input, or {@code null} if date and place are empty. */
         Event value() {
             String d = date(date, originalDate);
             String p = place.getValue();
@@ -429,7 +429,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         }
     }
 
-    /** Verlobung, Heirat und Scheidung einer Partnerschaft (gelten für beide Partner). */
+    /** Engagement, marriage and divorce of a partnership (they apply to both partners). */
     private static final class PartnershipFields {
         private final String familyId;
         private final String partnerName;
@@ -472,8 +472,8 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     }
 
     /**
-     * Wandelt die Eingabe ins GEDCOM-Format. Wurde das Feld nicht verändert, bleibt die
-     * ursprüngliche Angabe exakt erhalten (auch bei Formaten, die die Anzeige vereinfacht).
+     * Converts the input to GEDCOM format. If the field was not changed, the original value
+     * is kept exactly (also for formats the display simplifies).
      */
     private static String date(TextField field, String originalDate) {
         if (field.getText().equals(GedcomDateFormatter.format(originalDate))) {

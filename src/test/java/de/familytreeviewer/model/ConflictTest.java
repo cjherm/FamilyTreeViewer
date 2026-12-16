@@ -70,12 +70,12 @@ class ConflictTest {
         assertEquals(List.of(thomas, sabine), karl.getNoChildrenConflicts());
         assertEquals(List.of(heinrich, anna), karl.getNoSiblingsConflicts());
         assertTrue(karl.hasConflict());
-        assertTrue(thomas.hasConflict());     // Elternteil sagt „keine Kinder“
-        assertTrue(heinrich.hasConflict());   // eigenes Kind sagt „keine Geschwister“
+        assertTrue(thomas.hasConflict());     // parent says "no children"
+        assertTrue(heinrich.hasConflict());   // own child says "no siblings"
         assertEquals(List.of(karl), heinrich.getSpouseFamilies().get(0).getNoSiblingsConflicts());
         assertFalse(lena.hasConflict());
 
-        // bereits gesetzte Angaben werden nicht erneut als neuer Konflikt gemeldet
+        // flags that were already set are not reported again as a new conflict
         assertTrue(tree.findNewConflicts(karl, PersonData.of(karl)).isEmpty());
     }
 
@@ -84,12 +84,12 @@ class ConflictTest {
         tree.updatePerson(karl, PersonData.of(karl).withNoChildren(true), Set.of(Conflict.Type.NO_CHILDREN));
 
         assertTrue(karl.getChildren().isEmpty());
-        assertTrue(ingrid.getChildren().isEmpty());      // auch beim Partner
+        assertTrue(ingrid.getChildren().isEmpty());      // for the partner as well
         assertTrue(thomas.getParentFamilies().isEmpty());
         assertTrue(thomas.getNode().child("FAMC").isEmpty());
         assertTrue(tree.getFamily("@F2@").getNode().children("CHIL").isEmpty());
         assertFalse(karl.hasConflict());
-        assertEquals(List.of(lena), thomas.getChildren()); // eigene Familie von Thomas bleibt
+        assertEquals(List.of(lena), thomas.getChildren()); // Thomas' own family stays
     }
 
     @Test

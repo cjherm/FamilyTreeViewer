@@ -5,11 +5,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Wandelt GEDCOM-Datumsangaben in deutsche Schreibweise um,
- * z. B. {@code 14 MAR 1920} → {@code 14.03.1920}, {@code ABT 1980} → {@code ca. 1980}.
- * Nicht erkannte Angaben werden unverändert zurückgegeben.
+ * Converts GEDCOM dates to German notation,
+ * e.g. {@code 14 MAR 1920} → {@code 14.03.1920}, {@code ABT 1980} → {@code ca. 1980}.
+ * Unrecognised values are returned unchanged.
  * <p>
- * {@link #toGedcom(String)} wandelt in umgekehrter Richtung Benutzereingaben zurück.
+ * {@link #toGedcom(String)} converts user input in the opposite direction.
  */
 public final class GedcomDateFormatter {
 
@@ -81,12 +81,12 @@ public final class GedcomDateFormatter {
                 }
             }
         } catch (NumberFormatException ignored) {
-            // Unbekanntes Format: Originaltext anzeigen
+            // unknown format: show the original text
         }
         return date.trim();
     }
 
-    // --- Eingabe → GEDCOM -------------------------------------------------
+    // --- Input → GEDCOM -------------------------------------------------
 
     private static final Map<String, String> INPUT_PREFIXES = Map.of(
             "ca.", "ABT", "ca", "ABT", "um", "ABT",
@@ -98,9 +98,9 @@ public final class GedcomDateFormatter {
             "bis", "TO");
 
     /**
-     * Wandelt eine Eingabe wie {@code 14.03.1920}, {@code März 1950}, {@code ca. 1980},
-     * {@code zwischen 1900 und 1910} in das GEDCOM-Format um. Nicht erkannte Eingaben
-     * werden unverändert (getrimmt) zurückgegeben, leere als {@code null}.
+     * Converts input such as {@code 14.03.1920}, {@code März 1950}, {@code ca. 1980},
+     * {@code zwischen 1900 und 1910} to GEDCOM format. Unrecognised input is returned
+     * unchanged (trimmed), empty input as {@code null}.
      */
     public static String toGedcom(String input) {
         if (input == null || input.isBlank()) {
@@ -158,7 +158,7 @@ public final class GedcomDateFormatter {
                 return gedcom;
             }
         }
-        // bereits GEDCOM (14 MAR 1920) oder nur Jahr
+        // already GEDCOM (14 MAR 1920) or year only
         return t.toUpperCase().matches("(\\d{1,2} )?([A-Z]{3} )?\\d{3,4}") ? t.toUpperCase() : t;
     }
 

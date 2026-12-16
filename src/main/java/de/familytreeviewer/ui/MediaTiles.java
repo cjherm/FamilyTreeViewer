@@ -8,13 +8,13 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
-/** Kacheln für Audio- und Videodateien (statt eines Vorschaubilds): Symbol und Titel. */
+/** Tiles for audio and video files (instead of a thumbnail): symbol and title. */
 final class MediaTiles {
 
     private MediaTiles() {
     }
 
-    /** Symbol der Medienart: ♪ für Audio, ▶ für Video. */
+    /** Symbol of the media type: ♪ for audio, ▶ for video. */
     static String symbol(MediaType type) {
         return switch (type) {
             case AUDIO -> "♪";
@@ -23,7 +23,7 @@ final class MediaTiles {
         };
     }
 
-    /** „Audio“ / „Video“ / „Bild“. */
+    /** "Audio" / "Video" / "Bild". */
     static String typeName(MediaType type) {
         return switch (type) {
             case AUDIO -> "Audio";
@@ -32,15 +32,15 @@ final class MediaTiles {
         };
     }
 
-    /** Titel des Mediums, oder „ohne Titel“. */
+    /** Title of the medium, or "ohne Titel". */
     static String title(ChronikImage item) {
         return item.title() != null ? item.title() : "ohne Titel";
     }
 
     /**
-     * Kachel mit großem Symbol und (bei ausreichender Höhe) dem Titel darunter.
+     * Tile with a large symbol and (if high enough) the title below it.
      *
-     * @param showTitle Titel in der Kachel anzeigen (in der Übersicht steht er schon darunter)
+     * @param showTitle show the title in the tile (in the overview it is already below)
      */
     static Node tile(ChronikImage item, double width, double height, boolean showTitle) {
         Label symbol = Styles.style(new Label(symbol(item.type())), "media-symbol");

@@ -11,11 +11,11 @@ import java.security.KeyStore;
 import java.time.Duration;
 
 /**
- * HTTP-Zugriff auf die OpenStreetMap-Dienste (Kartenkacheln, Ortssuche Nominatim).
+ * HTTP access to the OpenStreetMap services (map tiles, place search Nominatim).
  * <p>
- * Die OSM-Nutzungsregeln verlangen eine Kennung des Programms im User-Agent; persönliche
- * Daten werden nicht mitgeschickt. Zertifikate werden mit dem Windows-Zertifikatsspeicher
- * geprüft, damit es auch mit Virenscannern klappt, die HTTPS-Verbindungen prüfen (z. B. Norton).
+ * The OSM usage policies require an identification of the program in the User-Agent; no
+ * personal data is sent. Certificates are checked against the Windows certificate store, so
+ * it also works with virus scanners that inspect HTTPS connections (e.g. Norton).
  */
 final class OsmClient {
 
@@ -26,7 +26,7 @@ final class OsmClient {
     private OsmClient() {
     }
 
-    /** Lädt die Adresse; wirft {@link IOException} bei Verbindungsfehlern und HTTP-Fehlercodes. */
+    /** Loads the address; throws {@link IOException} on connection errors and HTTP error codes. */
     static byte[] get(String url) throws IOException {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .header("User-Agent", USER_AGENT)
@@ -59,7 +59,7 @@ final class OsmClient {
             context.init(null, trust.getTrustManagers(), null);
             builder.sslContext(context);
         } catch (Exception e) {
-            // kein Windows (oder Speicher nicht lesbar): Standardzertifikate von Java verwenden
+            // no Windows (or store not readable): use Java's default certificates
         }
         return builder.build();
     }

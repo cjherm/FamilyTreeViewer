@@ -4,14 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Eine Mediendatei der Chronik (Bild, Audio oder Video; der Name stammt aus der Zeit, als es nur
- * Bilder gab) mit ihren Personen-Markierungen. Auf Bildern können Markierungen eine Stelle haben;
- * bei Audio und Video sind Personen nur verknüpft („kommt vor“). Unveränderlich; Änderungen
- * erzeugen eine neue Instanz (wichtig für Rückgängig).
+ * A media file of the chronik (image, audio or video; the name dates from the time when there
+ * were only images) with its person tags. On images, tags can have a spot; for audio and
+ * video, persons are only linked ("appears in it"). Immutable; changes create a new instance
+ * (important for undo).
  *
- * @param file  Pfad innerhalb der Chronik, z. B. {@code media/3f2a….jpg}; eindeutig
- * @param title optionaler Titel, oder {@code null}
- * @param tags  Markierungen, höchstens eine pro Person
+ * @param file  path inside the chronik, e.g. {@code media/3f2a….jpg}; unique
+ * @param title optional title, or {@code null}
+ * @param tags  tags, at most one per person
  */
 public record ChronikImage(String file, String title, List<ImageTag> tags) {
 
@@ -19,7 +19,7 @@ public record ChronikImage(String file, String title, List<ImageTag> tags) {
         tags = List.copyOf(tags);
     }
 
-    /** Art der Datei (über die Endung bestimmt); {@code IMAGE} auch bei unbekannter Endung. */
+    /** Type of the file (determined from the extension); {@code IMAGE} also for unknown extensions. */
     public MediaType type() {
         MediaType type = MediaType.of(file);
         return type == null ? MediaType.IMAGE : type;
@@ -29,7 +29,7 @@ public record ChronikImage(String file, String title, List<ImageTag> tags) {
         return type() == MediaType.IMAGE;
     }
 
-    /** {@code true}, wenn die Person auf diesem Bild markiert bzw. verknüpft ist. */
+    /** {@code true} if the person is tagged on or linked to this medium. */
     public boolean shows(String personId) {
         return tags.stream().anyMatch(t -> t.personId().equals(personId));
     }
@@ -38,7 +38,7 @@ public record ChronikImage(String file, String title, List<ImageTag> tags) {
         return new ChronikImage(file, newTitle == null || newTitle.isBlank() ? null : newTitle.trim(), tags);
     }
 
-    /** Fügt die Markierung hinzu; eine vorhandene Markierung derselben Person wird ersetzt. */
+    /** Adds the tag; an existing tag of the same person is replaced. */
     public ChronikImage withTag(ImageTag tag) {
         List<ImageTag> result = new ArrayList<>();
         for (ImageTag t : tags) {
@@ -50,7 +50,7 @@ public record ChronikImage(String file, String title, List<ImageTag> tags) {
         return new ChronikImage(file, title, result);
     }
 
-    /** Ersetzt eine Markierung (z. B. andere Person oder neue Position). */
+    /** Replaces a tag (e.g. another person or a new position). */
     public ChronikImage withTagReplaced(ImageTag oldTag, ImageTag newTag) {
         return withoutTag(oldTag).withTag(newTag);
     }

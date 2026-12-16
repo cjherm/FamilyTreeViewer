@@ -7,14 +7,14 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Schreibt einen Baum aus {@link GedcomNode}s als GEDCOM-Datei (UTF-8, CRLF).
+ * Writes a tree of {@link GedcomNode}s as a GEDCOM file (UTF-8, CRLF).
  * <p>
- * Mehrzeilige Werte werden als {@code CONT}-Zeilen geschrieben, sehr lange Zeilen
- * mit {@code CONC} umbrochen, damit die GEDCOM-Zeilenlänge von 255 Zeichen eingehalten wird.
+ * Multi-line values are written as {@code CONT} lines, very long lines are wrapped with
+ * {@code CONC}, so the GEDCOM line length of 255 characters is respected.
  */
 public final class GedcomWriter {
 
-    /** Maximale Länge eines Werts pro Zeile (Rest der Zeile: Ebene, Tag, Leerzeichen). */
+    /** Maximum length of a value per line (rest of the line: level, tag, spaces). */
     static final int MAX_VALUE_LENGTH = 200;
 
     private static final String NEWLINE = "\r\n";
@@ -24,8 +24,8 @@ public final class GedcomWriter {
     }
 
     /**
-     * Liefert den Dateiinhalt. Die Kodierungsangabe im Kopf ({@code 1 CHAR}) wird dabei
-     * auf UTF-8 gesetzt, da immer in UTF-8 geschrieben wird.
+     * Returns the file content. The encoding entry in the header ({@code 1 CHAR}) is set to
+     * UTF-8, because the file is always written in UTF-8.
      */
     public String format(List<GedcomNode> records) {
         records.stream()
@@ -51,7 +51,7 @@ public final class GedcomWriter {
         }
     }
 
-    /** Schreibt eine Zeile; ist der Wert zu lang, folgen CONC-Zeilen. */
+    /** Writes one line; if the value is too long, CONC lines follow. */
     private static void writeLine(StringBuilder out, int level, String xref, String tag, String value) {
         String rest = value;
         String first = rest;
@@ -78,8 +78,8 @@ public final class GedcomWriter {
     }
 
     /**
-     * Trennstelle so wählen, dass kein Leerzeichen am Zeilenende oder -anfang steht
-     * (manche Programme entfernen solche Leerzeichen beim Einlesen).
+     * Chooses the split point so that no space ends up at the end or start of a line
+     * (some programs remove such spaces when reading).
      */
     private static int splitPoint(String value) {
         int split = MAX_VALUE_LENGTH;

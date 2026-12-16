@@ -15,9 +15,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Sucht Koordinaten zu Ortsnamen über Nominatim (OpenStreetMap). Gesendet wird nur der
- * Ortsname. Nach den Nutzungsregeln höchstens eine Anfrage pro Sekunde, nacheinander;
- * Ergebnisse (auch „nicht gefunden“) werden für die Sitzung gemerkt.
+ * Looks up coordinates for place names via Nominatim (OpenStreetMap). Only the place name is
+ * sent. Following the usage policy, at most one request per second, one after another;
+ * results (also "not found") are remembered for the session.
  */
 final class Geocoder {
 
@@ -37,8 +37,8 @@ final class Geocoder {
     }
 
     /**
-     * Koordinaten des Orts; leer, wenn er nicht gefunden wurde. Schlägt mit einer
-     * {@link IOException} fehl, wenn der Dienst nicht erreichbar ist.
+     * Coordinates of the place; empty if it was not found. Fails with an
+     * {@link IOException} if the service cannot be reached.
      */
     static CompletableFuture<Optional<Coordinates>> find(String place) {
         String key = place.trim();

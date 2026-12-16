@@ -11,26 +11,26 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * Speichern einer geöffneten Datei mit allen Rückfragen: Überschreiben beim ersten Speichern und
- * ungespeicherte Änderungen. Gespeichert wird immer als Chronik; eine importierte GEDCOM-Datei
- * wird beim ersten Speichern zur Chronik (GEDCOM entsteht nur per Export).
+ * Saving an open file with all prompts: overwriting on the first save and unsaved changes.
+ * It always saves as a chronik; an imported GEDCOM file becomes a chronik on the first save
+ * (GEDCOM is only created by export).
  */
 final class DocumentSaver {
 
     private final Window owner;
     private final ChronikDocument file;
     private final Runnable onSaved;
-    /** Ob das Überschreiben der Datei in dieser Sitzung schon bestätigt wurde. */
+    /** Whether overwriting the file was already confirmed in this session. */
     private boolean overwriteConfirmed;
 
-    /** @param onSaved wird nach erfolgreichem Speichern aufgerufen */
+    /** @param onSaved called after a successful save */
     DocumentSaver(Window owner, ChronikDocument file, Runnable onSaved) {
         this.owner = owner;
         this.file = file;
         this.onSaved = onSaved;
     }
 
-    /** Speichert in die geöffnete Chronik. @return {@code true}, wenn gespeichert wurde */
+    /** Saves to the open chronik. @return {@code true} if it was saved */
     boolean save() {
         if (file.isImported()) {
             return saveAs();
@@ -56,7 +56,7 @@ final class DocumentSaver {
         return true;
     }
 
-    /** Speichert als neue Chronik, die ab dann die geöffnete Datei ist. */
+    /** Saves as a new chronik, which is the open file from then on. */
     boolean saveAs() {
         File target = ChronikFileChooser.showSaveDialog(owner, suggestedNewFile());
         if (target == null) {
@@ -69,7 +69,7 @@ final class DocumentSaver {
                     "Die Datei " + target + " konnte nicht gespeichert werden.", e);
             return false;
         }
-        // Die neue Datei wurde selbst gewählt; weiteres Speichern ohne Rückfrage.
+        // The user chose the new file; further saves without asking.
         overwriteConfirmed = true;
         AppSettings.setLastFile(target);
         onSaved.run();
@@ -77,11 +77,11 @@ final class DocumentSaver {
     }
 
     /**
-     * Fragt bei ungespeicherten Änderungen (oder einer noch nicht als Chronik gespeicherten
-     * GEDCOM-Datei), ob gespeichert werden soll.
+     * Asks whether to save when there are unsaved changes (or a GEDCOM file not yet saved as
+     * a chronik).
      *
-     * @return {@code true}, wenn fortgefahren werden darf (gespeichert oder verworfen),
-     * {@code false} bei „Abbrechen“ oder wenn das Speichern fehlschlug
+     * @return {@code true} if it may continue (saved or discarded),
+     * {@code false} on "Abbrechen" or if saving failed
      */
     boolean confirmUnsavedChanges() {
         if (!file.isModified()) {
@@ -103,10 +103,10 @@ final class DocumentSaver {
     }
 
     /**
-     * Fragt beim ersten Speichern, ob die geöffnete Datei überschrieben werden soll.
+     * Asks on the first save whether the open file should be overwritten.
      *
-     * @return {@code true} = überschreiben, {@code false} = als neue Datei speichern,
-     * {@code null} = abbrechen
+     * @return {@code true} = overwrite, {@code false} = save as a new file,
+     * {@code null} = cancel
      */
     private Boolean askOverwrite() {
         ButtonType overwriteButton = Dialogs.button("Überschreiben", ButtonBar.ButtonData.YES);
@@ -122,15 +122,15 @@ final class DocumentSaver {
     }
 
     /**
-     * Vorschlag für „Speichern unter“: bei einer importierten GEDCOM-Datei gleicher Name als
-     * Chronik, bei einer Chronik „…_bearbeitet.chronik“, jeweils im selben Verzeichnis.
+     * Suggestion for "save as": for an imported GEDCOM file the same name as a chronik, for a
+     * chronik "…_bearbeitet.chronik", each in the same directory.
      */
     private File suggestedNewFile() {
         String suffix = file.isImported() ? "" : "_bearbeitet";
         return file.getFile().resolveSibling(baseName() + suffix + ChronikDocument.CHRONIK_EXTENSION).toFile();
     }
 
-    /** Dateiname ohne Endung. */
+    /** File name without extension. */
     private String baseName() {
         String name = fileName();
         int dot = name.lastIndexOf('.');

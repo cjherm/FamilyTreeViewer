@@ -13,14 +13,14 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Fragt nach, wie ein neu entstehender {@link Conflict} aufgelöst werden soll.
+ * Asks how a newly arising {@link Conflict} should be resolved.
  */
 final class ConflictDialog {
 
     private ConflictDialog() {
     }
 
-    /** @return die gewählte Auflösung, oder leer bei „Abbrechen“ */
+    /** @return the chosen resolution, or empty on "Abbrechen" */
     static Optional<Conflict.Resolution> ask(Window owner, Conflict conflict) {
         Person person = conflict.person();
         boolean children = conflict.type() == Conflict.Type.NO_CHILDREN;

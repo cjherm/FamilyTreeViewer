@@ -23,22 +23,22 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 /**
- * Arbeitsverzeichnis einer geöffneten Chronik, das zugleich als automatische Sicherung dient.
+ * Working directory of an open chronik, which doubles as an automatic backup.
  * <p>
- * Jede geöffnete Datei bekommt ein eigenes Verzeichnis unter {@link #defaultRoot()}
- * ({@code %LOCALAPPDATA%\FamilyTreeViewer\autosave\<zufällige Kennung>}). Darin liegen
- * {@code chronik.xml} (nach jeder Änderung neu geschrieben) und die Mediendateien (nur einmal
- * kopiert) sowie {@code autosave.properties} mit der zugehörigen Datei, ob es ungespeicherte
- * Änderungen gibt und wann zuletzt geändert wurde.
+ * Every open file gets its own directory below {@link #defaultRoot()}
+ * ({@code %LOCALAPPDATA%\FamilyTreeViewer\autosave\<random id>}). It holds
+ * {@code chronik.xml} (rewritten after every change), the media files (copied only once) and
+ * {@code autosave.properties} with the related file, whether there are unsaved changes and
+ * when it was last changed.
  * <p>
- * Beim normalen Schließen wird das Verzeichnis gelöscht. Bleibt es nach einem Absturz mit
- * ungespeicherten Änderungen liegen, bietet {@link #find} beim nächsten Öffnen der Datei die
- * Wiederherstellung an. Eine Sperrdatei verhindert, dass zwei Programmfenster dieselbe Datei
- * gleichzeitig bearbeiten; das System gibt die Sperre auch nach einem Absturz frei.
+ * On a normal close the directory is deleted. If it stays behind after a crash with unsaved
+ * changes, {@link #find} offers to restore it the next time the file is opened. A lock file
+ * prevents two program windows from editing the same file at the same time; the system also
+ * releases the lock after a crash.
  */
 public final class Autosave implements AutoCloseable {
 
-    /** Systemeigenschaft für ein anderes Wurzelverzeichnis (z. B. in Tests). */
+    /** System property for a different root directory (e.g. in tests). */
     public static final String ROOT_PROPERTY = "familytreeviewer.autosave";
 
     static final String PROPERTIES = "autosave.properties";
@@ -49,10 +49,10 @@ public final class Autosave implements AutoCloseable {
     private static final String KEY_CHANGED = "changed";
 
     /**
-     * Ungespeicherte Änderungen aus einer früheren Sitzung.
+     * Unsaved changes from an earlier session.
      *
-     * @param changedAt Zeitpunkt der letzten Änderung
-     * @param savedAt   Zeitpunkt, zu dem die Datei zuletzt gespeichert wurde
+     * @param changedAt time of the last change
+     * @param savedAt   time the file was last saved
      */
     public record Recovery(Path dir, Instant changedAt, Instant savedAt) {
     }
@@ -67,7 +67,7 @@ public final class Autosave implements AutoCloseable {
         this.lock = lock;
     }
 
-    /** {@code %LOCALAPPDATA%\FamilyTreeViewer\autosave} (bzw. die Systemeigenschaft {@link #ROOT_PROPERTY}). */
+    /** {@code %LOCALAPPDATA%\FamilyTreeViewer\autosave} (or the system property {@link #ROOT_PROPERTY}). */
     public static Path defaultRoot() {
         String configured = System.getProperty(ROOT_PROPERTY);
         if (configured != null && !configured.isBlank()) {
@@ -80,11 +80,10 @@ public final class Autosave implements AutoCloseable {
     }
 
     /**
-     * Sucht ungespeicherte Änderungen an {@code source}, die neuer sind als die gespeicherte
-     * Datei. Überreste ohne solche Änderungen (zu dieser oder einer anderen Datei) werden dabei
-     * gelöscht.
+     * Looks for unsaved changes to {@code source} that are newer than the saved file. Leftovers
+     * without such changes (for this or another file) are deleted on the way.
      *
-     * @throws IOException wenn die Datei bereits in einem anderen Programmfenster geöffnet ist
+     * @throws IOException if the file is already open in another program window
      */
     public static Optional<Recovery> find(Path root, Path source) throws IOException {
         Path absolute = source.toAbsolutePath().normalize();
@@ -108,17 +107,17 @@ public final class Autosave implements AutoCloseable {
                 found = new Recovery(dir, changedAt, savedAt);
                 autosave.release();
             } else if (!unsaved || matches) {
-                // Nichts zu retten, oder für diese Datei veraltet (die Datei wurde danach gespeichert)
+                // Nothing to restore, or outdated for this file (the file was saved afterwards)
                 autosave.close();
             } else {
-                // Ungespeicherte Änderungen an einer anderen Datei: für deren nächstes Öffnen aufheben
+                // Unsaved changes to another file: keep them for the next time that file is opened
                 autosave.release();
             }
         }
         return Optional.ofNullable(found);
     }
 
-    /** Verwirft eine Wiederherstellung endgültig (löscht ihr Verzeichnis). */
+    /** Discards a recovery for good (deletes its directory). */
     public static void discard(Recovery recovery) {
         Autosave autosave = tryLock(recovery.dir());
         if (autosave != null) {
@@ -126,7 +125,7 @@ public final class Autosave implements AutoCloseable {
         }
     }
 
-    /** Legt ein neues, leeres Verzeichnis an und sperrt es. */
+    /** Creates a new, empty directory and locks it. */
     static Autosave create(Path root) throws IOException {
         Path dir = root.resolve(UUID.randomUUID().toString());
         Files.createDirectories(dir);
@@ -137,7 +136,7 @@ public final class Autosave implements AutoCloseable {
         return autosave;
     }
 
-    /** Übernimmt das Verzeichnis einer {@link Recovery}. */
+    /** Takes over the directory of a {@link Recovery}. */
     static Autosave resume(Recovery recovery) throws IOException {
         Autosave autosave = tryLock(recovery.dir());
         if (autosave == null) {
@@ -151,9 +150,9 @@ public final class Autosave implements AutoCloseable {
     }
 
     /**
-     * Hält fest, zu welcher Datei das Verzeichnis gehört und ob es ungespeicherte Änderungen enthält.
+     * Records which file the directory belongs to and whether it contains unsaved changes.
      *
-     * @param unsaved {@code true}, wenn der Inhalt nicht der gespeicherten Datei entspricht
+     * @param unsaved {@code true} if the content differs from the saved file
      */
     void update(Path source, boolean unsaved) throws IOException {
         Properties props = new Properties();
@@ -167,7 +166,7 @@ public final class Autosave implements AutoCloseable {
         moveReplacing(temp, dir.resolve(PROPERTIES));
     }
 
-    /** Gibt die Sperre frei, lässt das Verzeichnis aber stehen (z. B. wenn das Öffnen scheiterte). */
+    /** Releases the lock but keeps the directory (e.g. when opening failed). */
     void release() {
         try {
             if (lock.isValid()) {
@@ -175,18 +174,18 @@ public final class Autosave implements AutoCloseable {
             }
             channel.close();
         } catch (IOException e) {
-            // Die Sperre endet spätestens mit dem Programm.
+            // The lock ends with the program at the latest.
         }
     }
 
-    /** Gibt die Sperre frei und löscht das Verzeichnis samt Inhalt. */
+    /** Releases the lock and deletes the directory with its content. */
     @Override
     public void close() {
         release();
         deleteRecursively(dir);
     }
 
-    /** Ersetzt {@code target} atomar (sofern das Dateisystem es erlaubt). */
+    /** Replaces {@code target} atomically (if the file system allows it). */
     static void moveReplacing(Path source, Path target) throws IOException {
         try {
             Files.move(source, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
@@ -204,13 +203,13 @@ public final class Autosave implements AutoCloseable {
                 return new Autosave(dir, channel, lock);
             }
         } catch (IOException | OverlappingFileLockException e) {
-            // gesperrt (anderes Programmfenster oder dieses Programm)
+            // locked (another program window or this program)
         }
         if (channel != null) {
             try {
                 channel.close();
             } catch (IOException ignored) {
-                // nichts zu tun
+                // nothing to do
             }
         }
         return null;
@@ -242,7 +241,7 @@ public final class Autosave implements AutoCloseable {
     }
 
     private static boolean samePath(String stored, Path path) {
-        // Windows unterscheidet bei Pfaden nicht zwischen Groß- und Kleinschreibung.
+        // Windows paths are not case-sensitive.
         return stored != null && stored.equalsIgnoreCase(path.toString());
     }
 
@@ -267,7 +266,7 @@ public final class Autosave implements AutoCloseable {
                 }
             });
         } catch (IOException | UncheckedIOException e) {
-            // Aufräumen ist nicht kritisch; Reste werden beim nächsten Öffnen entfernt.
+            // Cleaning up is not critical; leftovers are removed the next time a file is opened.
         }
     }
 }

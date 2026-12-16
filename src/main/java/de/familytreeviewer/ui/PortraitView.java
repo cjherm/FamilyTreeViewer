@@ -8,19 +8,19 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
 
 /**
- * Porträt einer Person im Passbild-Format ({@link Portrait#ASPECT}). Ohne Porträt wird eine
- * neutrale Silhouette gezeigt, damit das Layout gleich bleibt.
+ * Portrait of a person in passport format ({@link Portrait#ASPECT}). Without a portrait a
+ * neutral silhouette is shown, so the layout stays the same.
  */
 final class PortraitView extends StackPane {
 
-    /** Umriss einer Person (24 × 24), wird auf die Größe skaliert. */
+    /** Outline of a person (24 × 24), scaled to the size. */
     private static final String SILHOUETTE = "M12 12c2.7 0 4.8-2.2 4.8-4.8S14.7 2.4 12 2.4 7.2 4.6 7.2 7.2 "
             + "9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z";
 
     /**
-     * @param image    das Bild, aus dem der Ausschnitt stammt (darf noch laden), oder {@code null}
-     * @param portrait der Ausschnitt, oder {@code null} für die Silhouette
-     * @param height   Höhe in Pixeln; die Breite ergibt sich aus dem Passbild-Format
+     * @param image    the image the crop comes from (may still be loading), or {@code null}
+     * @param portrait the crop, or {@code null} for the silhouette
+     * @param height   height in pixels; the width follows from the passport format
      */
     PortraitView(Image image, Portrait portrait, double height) {
         double width = width(height);
@@ -41,7 +41,7 @@ final class PortraitView extends StackPane {
         view.setFitWidth(width);
         view.setFitHeight(height);
         view.setSmooth(true);
-        view.setVisible(false); // erst zeigen, wenn der Ausschnitt gesetzt ist
+        view.setVisible(false); // only show once the crop is set
         getChildren().add(view);
         if (image.getProgress() >= 1) {
             fit(view, image, portrait);
@@ -54,7 +54,7 @@ final class PortraitView extends StackPane {
         }
     }
 
-    /** Breite eines Porträts der angegebenen Höhe. */
+    /** Width of a portrait of the given height. */
     static double width(double height) {
         return Math.round(height * Portrait.ASPECT);
     }

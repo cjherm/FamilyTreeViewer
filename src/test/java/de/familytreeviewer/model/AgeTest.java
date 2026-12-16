@@ -29,7 +29,7 @@ class AgeTest {
         Age age = living("10 DEC 1950");
         assertEquals(Age.Kind.EXACT, age.kind());
         assertEquals(76, age.min());
-        assertEquals(75, living("11 DEC 1950").min()); // Geburtstag erst morgen
+        assertEquals(75, living("11 DEC 1950").min()); // birthday only tomorrow
 
         Age dead = dead("14 MAR 1920", "2 NOV 1995");
         assertEquals(Age.Kind.EXACT, dead.kind());
@@ -76,11 +76,11 @@ class AgeTest {
 
     @ParameterizedTest
     @CsvSource(value = {
-            "NULL, false, NULL",        // kein Geburtsdatum
-            "1920, true, NULL",          // verstorben ohne Sterbedatum
-            "1900, false, NULL",         // angeblich lebend, 126 Jahre
-            "1990, true, 1950",          // Tod vor Geburt
-            "unbekannt, false, NULL"     // kein Jahr erkennbar
+            "NULL, false, NULL",        // no birth date
+            "1920, true, NULL",          // deceased without death date
+            "1900, false, NULL",         // supposedly living, 126 years
+            "1990, true, 1950",          // death before birth
+            "unbekannt, false, NULL"     // no year recognisable
     }, nullValues = "NULL")
     void noAgeWhenItCannotBeStated(String birth, boolean deceased, String death) {
         assertEquals(Optional.empty(), Age.of(birth, deceased, death, TODAY));
@@ -91,8 +91,8 @@ class AgeTest {
             "10 DEC 1950, 0",
             "11 DEC 1950, 1",
             "24 DEC 1950, 14",
-            "25 DEC 1950, -1",   // 15 Tage: noch nicht
-            "9 DEC 1950, -1",    // gestern: erst nächstes Jahr
+            "25 DEC 1950, -1",   // 15 days: not yet
+            "9 DEC 1950, -1",    // yesterday: only next year
             "3 JAN 1951, -1",
     })
     void birthdayIsAnnouncedAtMostFourteenDaysAhead(String birth, int expected) {
@@ -117,7 +117,7 @@ class AgeTest {
     void noBirthdayForImpreciseDates() {
         assertFalse(Age.daysUntilBirthday("DEC 1950", false, TODAY).isPresent());
         assertFalse(Age.daysUntilBirthday("ABT 12 DEC 1950", false, TODAY).isPresent());
-        assertFalse(Age.daysUntilBirthday("12 DEC 1900", false, TODAY).isPresent()); // unplausibel alt
+        assertFalse(Age.daysUntilBirthday("12 DEC 1900", false, TODAY).isPresent()); // implausibly old
     }
 
     @Test

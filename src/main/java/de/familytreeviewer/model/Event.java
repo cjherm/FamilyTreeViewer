@@ -3,10 +3,10 @@ package de.familytreeviewer.model;
 import de.familytreeviewer.gedcom.GedcomNode;
 
 /**
- * Ein Ereignis (Geburt, Tod, Heirat, ...) mit Datum und Ort im GEDCOM-Rohformat.
+ * An event (birth, death, marriage, ...) with date and place in raw GEDCOM format.
  *
- * @param latitude  Breitengrad des Orts aus {@code PLAC → MAP → LATI}, oder {@code null}
- * @param longitude Längengrad des Orts aus {@code PLAC → MAP → LONG}, oder {@code null}
+ * @param latitude  latitude of the place from {@code PLAC → MAP → LATI}, or {@code null}
+ * @param longitude longitude of the place from {@code PLAC → MAP → LONG}, or {@code null}
  */
 public record Event(String date, String place, Double latitude, Double longitude) {
 
@@ -32,7 +32,7 @@ public record Event(String date, String place, Double latitude, Double longitude
         return new Event(node.childValue("DATE"), node.childValue("PLAC"), latitude, longitude);
     }
 
-    /** {@code true}, wenn der Ort genaue Koordinaten hat. */
+    /** {@code true} if the place has exact coordinates. */
     public boolean hasCoordinates() {
         return latitude != null && longitude != null;
     }
@@ -42,8 +42,8 @@ public record Event(String date, String place, Double latitude, Double longitude
     }
 
     /**
-     * GEDCOM-Koordinate wie {@code N48.7758} oder {@code W0.1278}; auch ohne Himmelsrichtung
-     * mit Vorzeichen. {@code null}, wenn ungültig oder außerhalb von ±{@code max}.
+     * GEDCOM coordinate such as {@code N48.7758} or {@code W0.1278}; also with a sign instead
+     * of a compass direction. {@code null} if invalid or outside ±{@code max}.
      */
     static Double coordinate(String text, char positive, char negative, double max) {
         if (text == null || text.isBlank()) {

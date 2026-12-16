@@ -21,34 +21,34 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * „Porträt wählen“: zeigt alle Bilder der Chronik (zuerst die der Person) zur Auswahl,
- * dazu „Neues Foto von der Festplatte …“ und „Kein Porträt“.
+ * "Porträt wählen": shows all images of the chronik (the person's first) for selection,
+ * plus "Neues Foto von der Festplatte …" and "Kein Porträt".
  */
 final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
 
-    /** Was gewählt wurde. */
+    /** What was chosen. */
     sealed interface Choice {
     }
 
-    /** Ein vorhandenes Bild der Chronik. */
+    /** An existing image of the chronik. */
     record Existing(ChronikImage image) implements Choice {
     }
 
-    /** Ein neues Foto von der Festplatte (wird danach ausgewählt). */
+    /** A new photo from disk (chosen afterwards). */
     record FromDisk() implements Choice {
     }
 
-    /** Porträt entfernen. */
+    /** Remove the portrait. */
     record Remove() implements Choice {
     }
 
     private static final double THUMB_HEIGHT = 90;
 
     /**
-     * @param ownImages    Bilder, mit denen die Person verknüpft ist
-     * @param otherImages  alle übrigen Bilder der Chronik
-     * @param currentFile  Bild des aktuellen Porträts (wird hervorgehoben), oder {@code null}
-     * @param thumbnails   liefert Vorschaubilder in der angegebenen Höhe
+     * @param ownImages    images the person is linked to
+     * @param otherImages  all other images of the chronik
+     * @param currentFile  image of the current portrait (highlighted), or {@code null}
+     * @param thumbnails   supplies thumbnails at the given height
      */
     PortraitSourceDialog(Window owner, String personName, List<ChronikImage> ownImages,
                          List<ChronikImage> otherImages, String currentFile,

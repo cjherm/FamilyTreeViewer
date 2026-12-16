@@ -15,13 +15,13 @@ import javafx.scene.shape.Circle;
 import java.util.function.Consumer;
 
 /**
- * Markierung einer Person auf einem Bild: Kreis um die Stelle mit dem Namen darunter.
- * Lässt sich mit der Maus verschieben; ein Klick ohne Verschieben meldet {@code onClick}.
+ * Tag of a person on an image: a circle around the spot with the name below it.
+ * Can be dragged with the mouse; a click without dragging reports {@code onClick}.
  */
 final class TagMarker extends VBox {
 
     static final double RADIUS = 16;
-    /** Ab dieser Mausbewegung (Pixel) gilt ein Klick als Verschieben. */
+    /** From this mouse movement (pixels) on, a click counts as dragging. */
     private static final double DRAG_THRESHOLD = 4;
 
     private double startX;
@@ -29,12 +29,12 @@ final class TagMarker extends VBox {
     private boolean dragged;
 
     /**
-     * @param tag     die Markierung (muss eine Stelle haben)
-     * @param name    angezeigter Name der Person
-     * @param width   angezeigte Breite des Bildes
-     * @param height  angezeigte Höhe des Bildes
-     * @param onMoved erhält die Markierung an der neuen Stelle, nachdem sie verschoben wurde
-     * @param onClick wird bei einem einfachen Klick aufgerufen
+     * @param tag     the tag (must have a spot)
+     * @param name    shown name of the person
+     * @param width   shown width of the image
+     * @param height  shown height of the image
+     * @param onMoved receives the tag at the new spot after it was dragged
+     * @param onClick called on a simple click
      */
     TagMarker(ImageTag tag, String name, double width, double height,
               Consumer<ImageTag> onMoved, Consumer<MouseEvent> onClick) {
@@ -55,7 +55,7 @@ final class TagMarker extends VBox {
         setCursor(Cursor.HAND);
         Tooltip.install(this, new Tooltip(name + "\nZiehen zum Verschieben, Klicken für weitere Möglichkeiten"));
 
-        // Kreismittelpunkt liegt auf der markierten Stelle
+        // the circle's centre lies on the tagged spot
         double px = tag.x() * width;
         double py = tag.y() * height;
         layoutXProperty().bind(widthProperty().divide(-2).add(px));
@@ -86,7 +86,7 @@ final class TagMarker extends VBox {
                 onClick.accept(e);
             }
         });
-        // Klick nicht an das Bild weitergeben (würde sonst eine neue Markierung anlegen)
+        // do not pass the click on to the image (it would create a new tag)
         setOnMouseClicked(Event::consume);
     }
 }

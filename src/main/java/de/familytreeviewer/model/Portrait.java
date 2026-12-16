@@ -3,21 +3,21 @@ package de.familytreeviewer.model;
 import java.util.Objects;
 
 /**
- * Porträt einer Person: ein Ausschnitt im Passbild-Format (35 × 45 mm, siehe {@link #ASPECT})
- * aus einem Bild der Chronik. Alle Angaben sind relativ, damit sie unabhängig von der
- * Auflösung des Bildes gelten.
+ * Portrait of a person: a crop in passport format (35 × 45 mm, see {@link #ASPECT})
+ * of an image of the chronik. All values are relative, so they apply regardless of the
+ * image resolution.
  *
- * @param personId GEDCOM-Kennung der Person, z. B. {@code @I3@}
- * @param file     Pfad des Bildes innerhalb der Chronik (siehe {@link ChronikImage#file()})
- * @param x        Mittelpunkt des Ausschnitts relativ zur Bildbreite (0..1)
- * @param y        Mittelpunkt des Ausschnitts relativ zur Bildhöhe (0..1)
- * @param size     Höhe des Ausschnitts relativ zur größtmöglichen Höhe im Bild ({@link #MIN_SIZE}..1)
+ * @param personId GEDCOM identifier of the person, e.g. {@code @I3@}
+ * @param file     path of the image inside the chronik (see {@link ChronikImage#file()})
+ * @param x        centre of the crop relative to the image width (0..1)
+ * @param y        centre of the crop relative to the image height (0..1)
+ * @param size     height of the crop relative to the largest possible height in the image ({@link #MIN_SIZE}..1)
  */
 public record Portrait(String personId, String file, double x, double y, double size) {
 
-    /** Seitenverhältnis Breite : Höhe eines Passbilds (35 × 45 mm). */
+    /** Aspect ratio width : height of a passport photo (35 × 45 mm). */
     public static final double ASPECT = 35.0 / 45.0;
-    /** Kleinster erlaubter Ausschnitt (relativ zur größtmöglichen Höhe). */
+    /** Smallest allowed crop (relative to the largest possible height). */
     public static final double MIN_SIZE = 0.05;
 
     public Portrait {
@@ -28,15 +28,15 @@ public record Portrait(String personId, String file, double x, double y, double 
         size = clamp(size, MIN_SIZE, 1);
     }
 
-    /** Größtmögliche Höhe eines Ausschnitts im Passbild-Format für ein Bild dieser Größe. */
+    /** Largest possible height of a passport-format crop for an image of this size. */
     public static double maxHeight(double imageWidth, double imageHeight) {
         return Math.min(imageHeight, imageWidth / ASPECT);
     }
 
     /**
-     * Ausschnitt in Pixeln für ein Bild der angegebenen Größe; liegt immer vollständig im Bild.
+     * Crop in pixels for an image of the given size; always lies completely inside the image.
      *
-     * @return {@code {links, oben, Breite, Höhe}}
+     * @return {@code {left, top, width, height}}
      */
     public double[] pixelRect(double imageWidth, double imageHeight) {
         double height = size * maxHeight(imageWidth, imageHeight);
@@ -46,7 +46,7 @@ public record Portrait(String personId, String file, double x, double y, double 
         return new double[] {left, top, width, height};
     }
 
-    /** Porträt aus einem Ausschnitt in Pixeln (Gegenstück zu {@link #pixelRect}). */
+    /** Portrait from a crop in pixels (counterpart of {@link #pixelRect}). */
     public static Portrait fromPixels(String personId, String file, double left, double top, double height,
                                       double imageWidth, double imageHeight) {
         double width = height * ASPECT;

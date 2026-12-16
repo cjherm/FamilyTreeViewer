@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Eine Zeile einer GEDCOM-Datei samt ihrer Unterzeilen.
+ * One line of a GEDCOM file including its sub-lines.
  * <p>
- * Die Datei wird vollständig als Baum dieser Knoten gehalten, damit beim späteren
- * Speichern auch Angaben erhalten bleiben, die die Anwendung (noch) nicht auswertet.
+ * The whole file is kept as a tree of these nodes, so that saving later also keeps data
+ * the application does not (yet) evaluate.
  */
 public final class GedcomNode {
 
@@ -30,7 +30,7 @@ public final class GedcomNode {
         return level;
     }
 
-    /** Kennung des Datensatzes, z. B. {@code @I1@}, oder {@code null}. */
+    /** Identifier of the record, e.g. {@code @I1@}, or {@code null}. */
     public String getXref() {
         return xref;
     }
@@ -51,7 +51,7 @@ public final class GedcomNode {
         return Collections.unmodifiableList(children);
     }
 
-    /** Hängt eine fertige Unterzeile an (beim Einlesen); ihre Ebene muss passen. */
+    /** Appends a finished sub-line (when reading); its level must match. */
     public void addChild(GedcomNode child) {
         if (child.level != level + 1) {
             throw new IllegalArgumentException("Ebene passt nicht: " + child);
@@ -59,12 +59,12 @@ public final class GedcomNode {
         children.add(child);
     }
 
-    /** Hängt eine neue Unterzeile an und gibt sie zurück. */
+    /** Appends a new sub-line and returns it. */
     public GedcomNode addChild(String tag, String value) {
         return insertChild(children.size(), tag, value);
     }
 
-    /** Fügt eine neue Unterzeile an der angegebenen Position ein und gibt sie zurück. */
+    /** Inserts a new sub-line at the given position and returns it. */
     public GedcomNode insertChild(int index, String tag, String value) {
         GedcomNode child = new GedcomNode(level + 1, null, tag, value);
         children.add(Math.min(index, children.size()), child);
@@ -75,7 +75,7 @@ public final class GedcomNode {
         children.remove(child);
     }
 
-    /** Tiefe Kopie dieses Knotens samt aller Unterzeilen (z. B. für Rückgängig). */
+    /** Deep copy of this node including all sub-lines (e.g. for undo). */
     public GedcomNode deepCopy() {
         GedcomNode copy = new GedcomNode(level, xref, tag, value);
         for (GedcomNode child : children) {
@@ -85,8 +85,8 @@ public final class GedcomNode {
     }
 
     /**
-     * Setzt Wert und Unterzeilen auf den Stand von {@code snapshot} zurück. Der Knoten
-     * selbst bleibt dasselbe Objekt, damit Verweise darauf gültig bleiben.
+     * Resets value and sub-lines to the state of {@code snapshot}. The node itself stays the
+     * same object, so references to it remain valid.
      */
     public void restoreFrom(GedcomNode snapshot) {
         if (!tag.equals(snapshot.tag) || level != snapshot.level) {
@@ -99,14 +99,14 @@ public final class GedcomNode {
         }
     }
 
-    /** Erste Unterzeile mit dem Tag; wird angehängt, falls sie fehlt. */
+    /** First sub-line with the tag; appended if it is missing. */
     public GedcomNode getOrCreateChild(String tag) {
         return child(tag).orElseGet(() -> addChild(tag, ""));
     }
 
     /**
-     * Setzt den Wert der ersten Unterzeile mit dem Tag (legt sie bei Bedarf an).
-     * Ein leerer Wert entfernt die Unterzeile, sofern sie keine eigenen Unterzeilen hat.
+     * Sets the value of the first sub-line with the tag (creating it if needed).
+     * An empty value removes the sub-line unless it has sub-lines of its own.
      */
     public void setChildValue(String tag, String value) {
         if (value == null || value.isBlank()) {
@@ -116,17 +116,17 @@ public final class GedcomNode {
         }
     }
 
-    /** Erste Unterzeile mit dem angegebenen Tag. */
+    /** First sub-line with the given tag. */
     public Optional<GedcomNode> child(String tag) {
         return children.stream().filter(c -> c.tag.equals(tag)).findFirst();
     }
 
-    /** Alle Unterzeilen mit dem angegebenen Tag. */
+    /** All sub-lines with the given tag. */
     public List<GedcomNode> children(String tag) {
         return children.stream().filter(c -> c.tag.equals(tag)).toList();
     }
 
-    /** Wert der ersten Unterzeile mit dem Tag, oder {@code null}. */
+    /** Value of the first sub-line with the tag, or {@code null}. */
     public String childValue(String tag) {
         return child(tag).map(GedcomNode::getValue).filter(v -> !v.isBlank()).orElse(null);
     }

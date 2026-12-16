@@ -19,25 +19,25 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Eine geöffnete Chronik (ZIP-Archiv mit {@code chronik.xml} und Medien) oder eine importierte
- * GEDCOM-Datei, die noch nicht als Chronik gespeichert wurde.
+ * An open chronik (ZIP archive with {@code chronik.xml} and media) or an imported GEDCOM file
+ * that has not been saved as a chronik yet.
  * <p>
- * Beim Öffnen wird der Inhalt in ein Arbeitsverzeichnis entpackt ({@link Autosave}). Nach jeder
- * Änderung schreibt {@link #writeWorkingCopy()} den Stand dorthin; so lässt er sich nach einem
- * Absturz wiederherstellen. Erst {@link #save()} oder {@link #saveAs(Path)} überträgt ihn in eine
- * Chronik-Datei. GEDCOM-Dateien entstehen nur noch per {@link #exportGedcom}.
- * {@link #close()} entfernt das Arbeitsverzeichnis.
+ * On opening, the content is unpacked into a working directory ({@link Autosave}). After every
+ * change, {@link #writeWorkingCopy()} writes the state there, so it can be restored after a
+ * crash. Only {@link #save()} or {@link #saveAs(Path)} transfers it into a chronik file. GEDCOM
+ * files are only created via {@link #exportGedcom}.
+ * {@link #close()} removes the working directory.
  */
 public final class ChronikDocument implements AutoCloseable {
 
-    /** Dateiendung des eigenen Formats. */
+    /** File extension of the own format. */
     public static final String CHRONIK_EXTENSION = ".chronik";
     public static final String GEDCOM_EXTENSION = ".ged";
 
     public enum Format {
-        /** Importierte GEDCOM-Datei; wird beim ersten Speichern zur Chronik. */
+        /** Imported GEDCOM file; becomes a chronik on the first save. */
         GEDCOM,
-        /** Eigenes Format: Stammbaum, Medien und Zusatzangaben. */
+        /** Own format: family tree, media and additional data. */
         CHRONIK
     }
 
@@ -55,23 +55,23 @@ public final class ChronikDocument implements AutoCloseable {
     }
 
     /**
-     * Sucht ungespeicherte Änderungen an {@code file} aus einer früheren Sitzung (z. B. nach einem
-     * Absturz), die neuer sind als die gespeicherte Datei.
+     * Looks for unsaved changes to {@code file} from an earlier session (e.g. after a crash)
+     * that are newer than the saved file.
      *
-     * @throws IOException wenn die Datei bereits in einem anderen Fenster geöffnet ist
+     * @throws IOException if the file is already open in another window
      */
     public static Optional<Autosave.Recovery> findRecovery(Path file) throws IOException {
         return Autosave.find(Autosave.defaultRoot(), file);
     }
 
-    /** Öffnet eine Chronik oder importiert eine GEDCOM-Datei; das Format wird am Inhalt erkannt. */
+    /** Opens a chronik or imports a GEDCOM file; the format is detected from the content. */
     public static ChronikDocument open(Path file) throws IOException, GedcomParseException {
         return open(file, null);
     }
 
     /**
-     * Wie {@link #open(Path)}; mit {@code recovery} wird stattdessen der wiederhergestellte Stand
-     * geladen. Er gilt als ungespeichert.
+     * Like {@link #open(Path)}; with {@code recovery} the restored state is loaded instead.
+     * It counts as unsaved.
      */
     public static ChronikDocument open(Path file, Autosave.Recovery recovery)
             throws IOException, GedcomParseException {
@@ -82,7 +82,7 @@ public final class ChronikDocument implements AutoCloseable {
             throws IOException, GedcomParseException {
         Path absolute = file.toAbsolutePath().normalize();
         if (recovery == null) {
-            // Wirft, wenn die Datei schon in einem anderen Fenster offen ist; räumt Reste auf.
+            // Throws if the file is already open in another window; cleans up leftovers.
             Autosave.find(autosaveRoot, absolute);
         }
         Autosave autosave = recovery != null ? Autosave.resume(recovery) : Autosave.create(autosaveRoot);
@@ -103,7 +103,7 @@ public final class ChronikDocument implements AutoCloseable {
                     ? ChronikXml.read(xml) : new ChronikXml.Content(null, new ChronikData());
             List<GedcomNode> records = content.records();
             if (records == null) {
-                // Importierte GEDCOM-Datei oder Chronik bis Formatversion 3
+                // Imported GEDCOM file or chronik up to format version 3
                 Path ged = dir.resolve(ChronikArchive.GEDCOM_ENTRY);
                 if (!Files.isRegularFile(ged)) {
                     throw new IOException("Keine gültige Chronik: Der Stammbaum fehlt.");
@@ -119,7 +119,7 @@ public final class ChronikDocument implements AutoCloseable {
             return doc;
         } catch (IOException | GedcomParseException | RuntimeException e) {
             if (recovery != null) {
-                autosave.release(); // Wiederherstellung nicht verlieren
+                autosave.release(); // do not lose the recovery
             } else {
                 autosave.close();
             }
@@ -127,7 +127,7 @@ public final class ChronikDocument implements AutoCloseable {
         }
     }
 
-    /** Die Datei, in die {@link #save()} schreibt (bei einem Import die GEDCOM-Datei). */
+    /** The file {@link #save()} writes to (the GEDCOM file for an import). */
     public Path getFile() {
         return file;
     }
@@ -136,12 +136,12 @@ public final class ChronikDocument implements AutoCloseable {
         return format;
     }
 
-    /** {@code true} bei einer importierten GEDCOM-Datei, die noch nie als Chronik gespeichert wurde. */
+    /** {@code true} for an imported GEDCOM file that was never saved as a chronik. */
     public boolean isImported() {
         return format == Format.GEDCOM;
     }
 
-    /** Arbeitsverzeichnis (zugleich automatische Sicherung). */
+    /** Working directory (also the automatic backup). */
     public Path getWorkingDirectory() {
         return autosave.dir();
     }
@@ -150,14 +150,14 @@ public final class ChronikDocument implements AutoCloseable {
         return tree;
     }
 
-    /** Zusatzangaben der Chronik (bei importierten GEDCOM-Dateien anfangs leer). */
+    /** Additional data of the chronik (initially empty for imported GEDCOM files). */
     public ChronikData getData() {
         return tree.getChronikData();
     }
 
-    // --- Medien -------------------------------------------------------------
+    // --- Media -------------------------------------------------------------
 
-    /** Wie {@link #importMedia}, aber nur für Bilder (z. B. für Porträts). */
+    /** Like {@link #importMedia}, but for images only (e.g. for portraits). */
     public ChronikImage importImage(Path source) throws IOException {
         if (MediaType.of(source.getFileName().toString()) != MediaType.IMAGE) {
             throw new IOException("Kein unterstütztes Bildformat: " + source.getFileName());
@@ -166,11 +166,11 @@ public final class ChronikDocument implements AutoCloseable {
     }
 
     /**
-     * Kopiert ein Bild, eine Audio- oder Videodatei in die Chronik (Arbeitsverzeichnis, Ordner
-     * {@code media/}). Die Datei wird dadurch noch nicht verwendet; dafür {@link FamilyTree#editImages}
-     * bzw. {@link FamilyTree#updatePerson(Person, PersonData, Set, Consumer)}.
+     * Copies an image, audio or video file into the chronik (working directory, folder
+     * {@code media/}). This does not use the file yet; use {@link FamilyTree#editImages}
+     * or {@link FamilyTree#updatePerson(Person, PersonData, Set, Consumer)} for that.
      *
-     * @return neues Medium ohne Markierungen; Titel ist der ursprüngliche Dateiname
+     * @return new medium without tags; the title is the original file name
      */
     public ChronikImage importMedia(Path source) throws IOException {
         String name = source.getFileName().toString();
@@ -186,7 +186,7 @@ public final class ChronikDocument implements AutoCloseable {
         return new ChronikImage(relative, dot > 0 ? name.substring(0, dot) : name, List.of());
     }
 
-    /** Datei eines Mediums im Arbeitsverzeichnis. */
+    /** File of a medium in the working directory. */
     public Path resolveImage(ChronikImage image) {
         Path root = autosave.dir().toAbsolutePath().normalize();
         Path path = root.resolve(image.file()).normalize();
@@ -196,26 +196,26 @@ public final class ChronikDocument implements AutoCloseable {
         return path;
     }
 
-    // --- Speichern ------------------------------------------------------------
+    // --- Saving ------------------------------------------------------------
 
     /**
-     * {@code true}, wenn es Änderungen gibt, die noch nicht in einer Chronik gespeichert sind;
-     * eine importierte GEDCOM-Datei gilt bis zum ersten Speichern als ungespeichert.
+     * {@code true} if there are changes not yet saved in a chronik; an imported GEDCOM file
+     * counts as unsaved until it is saved for the first time.
      */
     public boolean isModified() {
         return isImported() || tree.isModified();
     }
 
-    /** Schreibt den aktuellen Stand in das Arbeitsverzeichnis (automatische Sicherung). */
+    /** Writes the current state into the working directory (automatic backup). */
     public void writeWorkingCopy() throws IOException {
         ChronikXml.write(tree.getRecords(), getData(), autosave.dir().resolve(ChronikArchive.XML_ENTRY));
         autosave.update(file, tree.isModified());
     }
 
     /**
-     * Speichert in die aktuelle Chronik-Datei.
+     * Saves to the current chronik file.
      *
-     * @throws IllegalStateException bei einer importierten GEDCOM-Datei (dann {@link #saveAs})
+     * @throws IllegalStateException for an imported GEDCOM file (use {@link #saveAs} then)
      */
     public void save() throws IOException {
         if (isImported()) {
@@ -226,7 +226,7 @@ public final class ChronikDocument implements AutoCloseable {
         autosave.update(file, false);
     }
 
-    /** Speichert als Chronik in eine andere Datei; danach ist diese die aktuelle Datei. */
+    /** Saves as a chronik to another file; afterwards that file is the current one. */
     public void saveAs(Path target) throws IOException {
         Path absolute = target.toAbsolutePath().normalize();
         writeTo(absolute);
@@ -237,22 +237,22 @@ public final class ChronikDocument implements AutoCloseable {
     }
 
     /**
-     * Exportiert den Stammbaum als GEDCOM 5.5.1 (siehe {@link GedcomExport}). Die geöffnete
-     * Datei bleibt dabei unverändert die aktuelle.
+     * Exports the family tree as GEDCOM 5.5.1 (see {@link GedcomExport}). The open file stays
+     * the current one, unchanged.
      *
-     * @param withMedia Medien in einen Ordner neben der Datei kopieren und verknüpfen
+     * @param withMedia copy the media into a folder next to the file and link them
      */
     public GedcomExport.Result exportGedcom(Path target, boolean withMedia) throws IOException {
         return GedcomExport.export(tree.getRecords(), getData(), this::resolveImage, target, withMedia);
     }
 
-    /** Ersetzt {@code target} erst, wenn die neue Fassung vollständig geschrieben ist. */
+    /** Replaces {@code target} only once the new version is completely written. */
     private void writeTo(Path target) throws IOException {
         writeWorkingCopy();
         Path temp = target.resolveSibling(target.getFileName() + ".saving");
         try {
             List<String> entries = new ArrayList<>(List.of(ChronikArchive.XML_ENTRY));
-            // Nur Medien, die noch verwendet werden (entfernte bleiben für Rückgängig im Arbeitsverzeichnis)
+            // Only media still in use (removed ones stay in the working directory for undo)
             getData().getImages().forEach(i -> entries.add(i.file()));
             try (OutputStream out = Files.newOutputStream(temp)) {
                 ChronikArchive.create(autosave.dir(), entries, out);
@@ -263,13 +263,13 @@ public final class ChronikDocument implements AutoCloseable {
         }
     }
 
-    /** Entfernt das Arbeitsverzeichnis. Ungespeicherte Änderungen gehen dabei verloren. */
+    /** Removes the working directory. Unsaved changes are lost. */
     @Override
     public void close() {
         autosave.close();
     }
 
-    /** Nur für Tests: lässt das Arbeitsverzeichnis stehen wie nach einem Absturz. */
+    /** For tests only: leaves the working directory in place as after a crash. */
     void closeLikeCrash() {
         autosave.release();
     }

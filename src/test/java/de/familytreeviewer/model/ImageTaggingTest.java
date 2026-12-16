@@ -36,7 +36,7 @@ class ImageTaggingTest {
         return file;
     }
 
-    // --- Modell ------------------------------------------------------------------
+    // --- Model ------------------------------------------------------------------
 
     @Test
     void tagReplacesExistingTagOfSamePerson() {
@@ -65,7 +65,7 @@ class ImageTaggingTest {
                 data.getImagesOf("@I1@").stream().map(ChronikImage::file).toList());
     }
 
-    // --- Importieren, Rückgängig ----------------------------------------------
+    // --- Import, undo ----------------------------------------------
 
     @Test
     void importCopiesImageIntoChronik() throws Exception {
@@ -76,7 +76,7 @@ class ImageTaggingTest {
             assertTrue(image.file().endsWith(".jpg"));
             assertEquals("Hochzeit 1946", image.title());
             assertTrue(Files.exists(doc.resolveImage(image)));
-            assertTrue(doc.getData().isEmpty()); // erst durch editImages verwendet
+            assertTrue(doc.getData().isEmpty()); // only used through editImages
             assertThrows(IOException.class, () -> doc.importImage(image("notiz.txt")));
         }
     }
@@ -94,7 +94,7 @@ class ImageTaggingTest {
             assertEquals(1, tree.getChronikData().getImagesOf("@I1@").size());
             assertTrue(tree.isModified());
 
-            assertNull(tree.undo()); // betrifft keine bestimmte Person
+            assertNull(tree.undo()); // does not concern a particular person
             assertTrue(tree.getChronikData().getImagesOf("@I1@").isEmpty());
             assertNotNull(tree.getChronikData().getImage(image.file()));
 
@@ -144,11 +144,11 @@ class ImageTaggingTest {
             tree.undo();
 
             assertEquals(List.of(image), tree.getChronikData().getImages());
-            assertTrue(Files.exists(doc.resolveImage(image))); // Datei blieb erhalten
+            assertTrue(Files.exists(doc.resolveImage(image))); // file was kept
         }
     }
 
-    // --- Speichern ---------------------------------------------------------------
+    // --- Saving ---------------------------------------------------------------
 
     @Test
     void savedChronikContainsOnlyImagesStillInUse() throws Exception {

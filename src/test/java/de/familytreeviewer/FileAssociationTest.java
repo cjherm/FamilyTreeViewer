@@ -17,7 +17,7 @@ class FileAssociationTest {
 
     @Test
     void notAvailableOutsideTheBuiltExe() {
-        // In Tests (und beim Start aus Gradle) fehlt jpackage.app-path
+        // in tests (and when started from Gradle) jpackage.app-path is missing
         assertFalse(FileAssociation.isAvailable());
     }
 }

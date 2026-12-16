@@ -20,8 +20,8 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * Personenliste (Seite „Liste“ und Auswahl im Hauptfenster): Suchfeld, alphabetisch sortierte Personenliste
- * (Personen mit Konflikt rot) und Anzahl der Personen und Familien.
+ * Person list ("Liste" page and selection in the main window): search field, alphabetically
+ * sorted person list (persons with a conflict in red) and the number of persons and families.
  */
 final class PersonListPane extends VBox {
 
@@ -61,12 +61,12 @@ final class PersonListPane extends VBox {
         reload();
     }
 
-    /** @param onSelect wird mit der gewählten Person aufgerufen (oder {@code null}) */
+    /** @param onSelect called with the selected person (or {@code null}) */
     void setOnSelect(Consumer<Person> onSelect) {
         this.onSelect = onSelect;
     }
 
-    /** Liest die Personen neu ein (sortiert nach Nachname, Vorname, Geburtsjahr). */
+    /** Reloads the persons (sorted by surname, given name, year of birth). */
     void reload() {
         Collator collator = Collator.getInstance(Locale.GERMAN);
         persons.setAll(tree.getPersons().stream()
@@ -79,7 +79,7 @@ final class PersonListPane extends VBox {
                 + Styles.count(tree.getFamilies().size(), "Familie", "Familien"));
     }
 
-    /** Alle Personen in Listenreihenfolge (ungefiltert). */
+    /** All persons in list order (unfiltered). */
     List<Person> getPersons() {
         return List.copyOf(persons);
     }
@@ -88,7 +88,7 @@ final class PersonListPane extends VBox {
         return list.getSelectionModel().getSelectedItem();
     }
 
-    /** Wählt eine Person aus; setzt die Suche zurück, falls die Person verborgen ist. */
+    /** Selects a person; resets the search if the person is hidden. */
     void select(Person person) {
         if (!filtered.contains(person)) {
             searchField.clear();

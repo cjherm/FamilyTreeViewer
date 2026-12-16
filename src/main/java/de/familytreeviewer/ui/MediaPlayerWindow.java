@@ -41,10 +41,10 @@ import java.util.List;
 import java.util.function.Supplier;
 
 /**
- * Fenster zum Abspielen einer Audio- oder Videodatei und zum Verknüpfen der Personen, die darin
- * vorkommen (ohne Zeitpunkt oder Stelle). Formate, die JavaFX nicht abspielen kann, lassen sich mit
- * dem Standardprogramm von Windows öffnen. Jede Änderung ist ein eigener Rückgängig-Schritt; bei
- * mehreren Dateien kann geblättert werden.
+ * Window for playing an audio or video file and for linking the persons who appear in it
+ * (without a time or spot). Formats JavaFX cannot play can be opened with the Windows
+ * default program. Every change is an undo step of its own; with several files you can page
+ * through them.
  */
 class MediaPlayerWindow {
 
@@ -74,10 +74,10 @@ class MediaPlayerWindow {
     private Person jumpTarget;
 
     /**
-     * @param media     die Audio- und Videodateien, durch die geblättert werden kann
-     * @param index     die zuerst angezeigte Datei
-     * @param persons   Personen für die Auswahlliste (sortiert)
-     * @param onChanged wird nach jeder Änderung aufgerufen
+     * @param media     the audio and video files to page through
+     * @param index     the file shown first
+     * @param persons   persons for the choice list (sorted)
+     * @param onChanged called after every change
      */
     MediaPlayerWindow(Window owner, FamilyTree tree, ChronikDocument document, List<ChronikImage> media, int index,
                       Supplier<List<Person>> persons, Runnable onChanged) {
@@ -109,16 +109,16 @@ class MediaPlayerWindow {
     }
 
     /**
-     * Zeigt das Fenster und wartet, bis es geschlossen wird.
+     * Shows the window and waits until it is closed.
      *
-     * @return die Person, zu der gesprungen werden soll, oder {@code null}
+     * @return the person to jump to, or {@code null}
      */
     Person showAndWait() {
         stage.showAndWait();
         return jumpTarget;
     }
 
-    // --- Aufbau ---------------------------------------------------------------
+    // --- Layout ---------------------------------------------------------------
 
     private Node controlBar() {
         playButton.setMinWidth(44);
@@ -203,7 +203,7 @@ class MediaPlayerWindow {
         return bar;
     }
 
-    // --- Anzeige ---------------------------------------------------------------
+    // --- Display ---------------------------------------------------------------
 
     private ChronikImage current() {
         return files.isEmpty() ? null : tree.getChronikData().getImage(files.get(index));
@@ -264,7 +264,7 @@ class MediaPlayerWindow {
         }
     }
 
-    /** Großes Symbol mit Titel (für Audio und nicht abspielbare Dateien). */
+    /** Large symbol with title (for audio and unplayable files). */
     private Node symbolView(ChronikImage item) {
         Label symbol = Styles.style(new Label(MediaTiles.symbol(item.type())), "media-area-symbol");
         Label title = Styles.style(new Label(MediaTiles.title(item)), "media-area-text");
@@ -303,7 +303,7 @@ class MediaPlayerWindow {
         timeLabel.setText(format(now) + " / " + (total == null || total.isUnknown() ? "?" : format(total)));
     }
 
-    /** „1:05“ bzw. „1:02:05“. */
+    /** "1:05" or "1:02:05". */
     static String format(Duration duration) {
         long seconds = Math.max(0, Math.round(duration.toSeconds()));
         long h = seconds / 3600;
@@ -338,7 +338,7 @@ class MediaPlayerWindow {
         mediaArea.getChildren().clear();
     }
 
-    /** Liste der verknüpften Personen mit Entfernen-Knopf. */
+    /** List of the linked persons with a remove button. */
     private void refreshPersons() {
         personList.getChildren().clear();
         List<ImageTag> tags = current().tags();
@@ -366,7 +366,7 @@ class MediaPlayerWindow {
         }
     }
 
-    // --- Änderungen -------------------------------------------------------------
+    // --- Changes -------------------------------------------------------------
 
     private void commitTitle() {
         ChronikImage item = current();
@@ -421,7 +421,7 @@ class MediaPlayerWindow {
         }
     }
 
-    /** „Audio“ bzw. „Video“ für Titel, Knöpfe und Rückgängig-Beschreibungen. */
+    /** "Audio" or "Video" for titles, buttons and undo descriptions. */
     private String typeName() {
         ChronikImage item = current();
         return item == null ? "Medium" : MediaTiles.typeName(item.type());

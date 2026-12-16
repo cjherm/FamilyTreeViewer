@@ -6,38 +6,38 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Art einer Mediendatei der Chronik, bestimmt über die Dateiendung. Personen werden auf Bildern
- * an einer Stelle markiert; bei Audio und Video nur verknüpft („kommt vor“).
+ * Type of a media file of the chronik, determined from the file extension. Persons are tagged
+ * at a spot on images; on audio and video they are only linked ("appears in it").
  */
 public enum MediaType {
     IMAGE, AUDIO, VIDEO;
 
-    /** Bildformate (Dateiendungen in Kleinbuchstaben mit Punkt). */
+    /** Image formats (file extensions in lower case with a dot). */
     public static final Set<String> IMAGE_EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".gif", ".bmp");
-    /** Audioformate, die die App selbst abspielt. */
+    /** Audio formats the app plays itself. */
     public static final Set<String> PLAYABLE_AUDIO = Set.of(".mp3", ".m4a", ".aac", ".wav", ".aif", ".aiff");
-    /** Videoformate, die die App selbst abspielt (MP4 mit H.264). */
+    /** Video formats the app plays itself (MP4 with H.264). */
     public static final Set<String> PLAYABLE_VIDEO = Set.of(".mp4", ".m4v");
-    /** Weitere Audioformate; abgespielt mit dem Standardprogramm von Windows. */
+    /** Other audio formats; played with the Windows default program. */
     public static final Set<String> OTHER_AUDIO = Set.of(".ogg", ".oga", ".flac", ".wma", ".opus");
-    /** Weitere Videoformate; abgespielt mit dem Standardprogramm von Windows. */
+    /** Other video formats; played with the Windows default program. */
     public static final Set<String> OTHER_VIDEO = Set.of(".avi", ".mkv", ".wmv", ".mov", ".webm", ".mpg",
             ".mpeg", ".3gp", ".flv");
 
-    /** Alle Audioformate. */
+    /** All audio formats. */
     public static final Set<String> AUDIO_EXTENSIONS = union(PLAYABLE_AUDIO, OTHER_AUDIO);
-    /** Alle Videoformate. */
+    /** All video formats. */
     public static final Set<String> VIDEO_EXTENSIONS = union(PLAYABLE_VIDEO, OTHER_VIDEO);
 
     /**
-     * Endungen bereits komprimierter Formate; sie werden unkomprimiert ins Archiv gepackt, weil
-     * erneutes Komprimieren kaum Platz spart und das Speichern großer Dateien nur verlangsamt.
+     * Extensions of already compressed formats; they are stored uncompressed in the archive,
+     * because compressing them again hardly saves space and only slows down saving large files.
      */
     public static final Set<String> COMPRESSED_EXTENSIONS = union(Set.of(".jpg", ".jpeg", ".png", ".gif"),
             Set.of(".mp3", ".m4a", ".aac", ".ogg", ".oga", ".flac", ".wma", ".opus"),
             VIDEO_EXTENSIONS);
 
-    /** Die Art der Datei, oder {@code null}, wenn die Endung kein unterstütztes Medienformat ist. */
+    /** The type of the file, or {@code null} if the extension is not a supported media format. */
     public static MediaType of(String fileName) {
         String extension = extension(fileName);
         if (IMAGE_EXTENSIONS.contains(extension)) {
@@ -52,19 +52,19 @@ public enum MediaType {
         return null;
     }
 
-    /** {@code true}, wenn die App die Audio- bzw. Videodatei selbst abspielen kann. */
+    /** {@code true} if the app can play the audio or video file itself. */
     public static boolean isPlayableInApp(String fileName) {
         String extension = extension(fileName);
         return PLAYABLE_AUDIO.contains(extension) || PLAYABLE_VIDEO.contains(extension);
     }
 
-    /** Endung in Kleinbuchstaben mit Punkt, z. B. {@code .mp4}; leer, wenn keine. */
+    /** Extension in lower case with a dot, e.g. {@code .mp4}; empty if there is none. */
     public static String extension(String fileName) {
         int dot = fileName == null ? -1 : fileName.lastIndexOf('.');
         return dot < 0 ? "" : fileName.substring(dot).toLowerCase(Locale.ROOT);
     }
 
-    /** Alle Endungen, sortiert (z. B. für Dateiauswahl-Filter). */
+    /** All extensions, sorted (e.g. for file chooser filters). */
     public static List<String> sorted(Set<String> extensions) {
         return extensions.stream().sorted().toList();
     }

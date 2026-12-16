@@ -80,7 +80,7 @@ class NameDayTest {
         List<Anniversary> withNameDays = Anniversary.inMonth(tree.getPersons(), feb, true);
         Anniversary nameDay = withNameDays.stream()
                 .filter(a -> a.type() == Anniversary.Type.NAME_DAY).findFirst().orElseThrow();
-        assertEquals(LocalDate.of(2027, 2, 28), nameDay.date()); // kein Schaltjahr
+        assertEquals(LocalDate.of(2027, 2, 28), nameDay.date()); // no leap year
     }
 
     @Test

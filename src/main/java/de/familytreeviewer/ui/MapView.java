@@ -23,23 +23,23 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Verschiebbare und zoombare OpenStreetMap-Karte aus Kacheln ({@link TileCache}) mit
- * Markierungen. Ziehen verschiebt, Mausrad und Doppelklick zoomen an der Mausposition.
- * Die Markierungen zeigen mit der Mitte ihrer Unterkante auf den Ort.
+ * Pannable and zoomable OpenStreetMap map made of tiles ({@link TileCache}) with markers.
+ * Dragging pans, mouse wheel and double-click zoom at the mouse position.
+ * The markers point at the place with the middle of their bottom edge.
  */
 final class MapView extends Region {
 
     static final int MIN_ZOOM = 2;
     static final int MAX_ZOOM = 18;
     private static final double MAX_LATITUDE = 85.05112878;
-    /** Mausrad-Weg für eine Zoomstufe (Touchpads liefern viele kleine Schritte). */
+    /** Mouse wheel distance for one zoom level (touchpads deliver many small steps). */
     private static final double SCROLL_STEP = 40;
 
-    /** Eine Markierung; sie zeigt mit der Mitte ihrer Unterkante auf den Ort. */
+    /** A marker; it points at the place with the middle of its bottom edge. */
     record Marker(Node node, double latitude, double longitude) {
     }
 
-    /** Rand beim Einpassen, damit die Markierungen (oberhalb ihres Orts) ganz sichtbar sind. */
+    /** Margin when fitting, so the markers (above their place) are fully visible. */
     private static final double FIT_MARGIN = 60;
     private static final double FIT_MARKER_HEIGHT = 110;
 
@@ -51,13 +51,13 @@ final class MapView extends Region {
     private final List<Marker> markers = new ArrayList<>();
 
     private int zoom = 5;
-    /** Mitte der Ansicht in Weltpixeln der aktuellen Zoomstufe. */
+    /** Centre of the view in world pixels of the current zoom level. */
     private double centerX;
     private double centerY;
     private double dragX;
     private double dragY;
     private double scrollSum;
-    /** Einpassen, sobald die Größe bekannt ist (beim Öffnen des Fensters). */
+    /** Fit as soon as the size is known (when the window opens). */
     private List<Marker> pendingFit;
     private int pendingFitMaxZoom;
 
@@ -83,7 +83,7 @@ final class MapView extends Region {
         clip.heightProperty().bind(heightProperty());
         setClip(clip);
 
-        centerOn(51.0, 10.0, 5); // Mitteleuropa, bis es etwas zu zeigen gibt
+        centerOn(51.0, 10.0, 5); // Central Europe until there is something to show
         setCursor(Cursor.OPEN_HAND);
         addEventHandler(MouseEvent.MOUSE_PRESSED, e -> {
             dragX = e.getX();
@@ -113,7 +113,7 @@ final class MapView extends Region {
         });
     }
 
-    /** Zeigt den Ort in der Mitte, in der angegebenen Zoomstufe. */
+    /** Shows the place in the centre at the given zoom level. */
     void centerOn(double latitude, double longitude, int zoomLevel) {
         zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoomLevel));
         centerX = worldX(longitude, zoom);
@@ -126,7 +126,7 @@ final class MapView extends Region {
         return zoom;
     }
 
-    /** Ersetzt die Markierungen; spätere liegen über früheren. */
+    /** Replaces the markers; later ones lie above earlier ones. */
     void setMarkers(List<Marker> newMarkers) {
         markers.clear();
         markers.addAll(newMarkers);
@@ -134,14 +134,14 @@ final class MapView extends Region {
         redraw();
     }
 
-    /** Verschiebt die Karte so, dass der Ort in der Mitte liegt; die Zoomstufe bleibt. */
+    /** Pans the map so the place is in the centre; the zoom level stays. */
     void panTo(double latitude, double longitude) {
         centerX = worldX(longitude, zoom);
         centerY = worldY(latitude, zoom);
         redraw();
     }
 
-    /** Größte Zoomstufe (höchstens {@code maxZoom}), in der alle Markierungen zu sehen sind. */
+    /** Largest zoom level (at most {@code maxZoom}) at which all markers are visible. */
     void fit(List<Marker> toFit, int maxZoom) {
         if (toFit.isEmpty()) {
             return;
@@ -167,7 +167,7 @@ final class MapView extends Region {
         }
         zoom = best;
         centerX = (worldX(minLon, zoom) + worldX(maxLon, zoom)) / 2;
-        // etwas nach oben, weil die Markierungen über ihrem Ort stehen
+        // a bit upwards, because the markers stand above their place
         centerY = (worldY(maxLat, zoom) + worldY(minLat, zoom)) / 2 - FIT_MARKER_HEIGHT / 2;
         clearTiles();
         redraw();
@@ -191,7 +191,7 @@ final class MapView extends Region {
         button.setTooltip(new Tooltip(tooltip));
         button.setFocusTraversable(false);
         button.setOnAction(e -> zoomAt(step, getWidth() / 2, getHeight() / 2));
-        // Klicks auf die Knöpfe sollen die Karte nicht verschieben oder (per Doppelklick) zoomen
+        // clicks on the buttons must not pan the map or zoom it (by double-click)
         button.addEventHandler(MouseEvent.MOUSE_PRESSED, MouseEvent::consume);
         button.addEventHandler(MouseEvent.MOUSE_DRAGGED, MouseEvent::consume);
         button.addEventHandler(MouseEvent.MOUSE_CLICKED, MouseEvent::consume);
@@ -218,7 +218,7 @@ final class MapView extends Region {
         tiles.getChildren().clear();
     }
 
-    /** Legt die sichtbaren Kacheln und die Markierungen neu an ihre Stellen. */
+    /** Puts the visible tiles and the markers in their places again. */
     private void redraw() {
         double width = getWidth();
         double height = getHeight();
@@ -227,7 +227,7 @@ final class MapView extends Region {
         }
         int count = 1 << zoom;
         double worldSize = (double) count * TileCache.TILE_SIZE;
-        // nicht über Nord- und Südrand hinaus verschieben; links/rechts wiederholt sich die Welt
+        // do not pan beyond the north and south edge; left/right the world repeats
         centerY = worldSize <= height ? worldSize / 2
                 : Math.max(height / 2, Math.min(worldSize - height / 2, centerY));
         centerX = ((centerX % worldSize) + worldSize) % worldSize;
@@ -250,8 +250,8 @@ final class MapView extends Region {
                     tiles.getChildren().add(view);
                 }
                 if (view.getImage() == null) {
-                    // Geladene Kacheln holt das nächste Neuzeichnen aus dem Speicher: so kommen sie
-                    // auch an, wenn die Ansicht inzwischen neu aufgebaut wurde.
+                    // The next redraw takes loaded tiles from memory: this way they also
+                    // arrive when the view was rebuilt in the meantime.
                     int x = Math.floorMod(tx, count);
                     Image image = TileCache.cached(zoom, x, ty);
                     if (image != null) {
@@ -273,7 +273,7 @@ final class MapView extends Region {
 
         for (Marker marker : markers) {
             double x = worldX(marker.longitude(), zoom) - left;
-            // die Kopie der Welt nehmen, die der Ansicht am nächsten liegt
+            // take the copy of the world closest to the view
             x -= Math.round((x - width / 2) / worldSize) * worldSize;
             double y = worldY(marker.latitude(), zoom) - top;
             Node node = marker.node();

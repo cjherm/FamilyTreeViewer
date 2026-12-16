@@ -8,8 +8,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Lädt Bilder der Chronik; Vorschaubilder werden zwischengespeichert. Bilddateien ändern
- * sich nie (eindeutige Namen), daher muss der Zwischenspeicher nicht geleert werden.
+ * Loads images of the chronik; thumbnails are cached. Image files never change (unique
+ * names), so the cache never needs clearing.
  */
 final class ImageCache {
 
@@ -23,22 +23,22 @@ final class ImageCache {
         this.document = document;
     }
 
-    /** Vorschaubild mit der angegebenen Höhe; wird im Hintergrund geladen. */
+    /** Thumbnail with the given height; loaded in the background. */
     Image thumbnail(ChronikImage image, double height) {
         return thumbnails.computeIfAbsent(image.file() + "@" + height,
                 key -> new Image(uri(image), 0, height, true, true, true));
     }
 
     /**
-     * Bild in mittlerer Auflösung als Quelle für Porträt-Ausschnitte (zwischengespeichert,
-     * wird im Hintergrund geladen). Hoch genug, damit auch kleine Ausschnitte scharf bleiben.
+     * Image in medium resolution as the source for portrait crops (cached, loaded in the
+     * background). High enough that small crops stay sharp too.
      */
     Image portraitSource(ChronikImage image) {
         return portraitSources.computeIfAbsent(image.file(),
                 key -> new Image(uri(image), PORTRAIT_SOURCE_SIZE, PORTRAIT_SOURCE_SIZE, true, true, true));
     }
 
-    /** Bild in voller Größe (nicht zwischengespeichert). */
+    /** Image in full size (not cached). */
     Image full(ChronikImage image) {
         return new Image(uri(image));
     }

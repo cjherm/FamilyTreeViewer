@@ -34,11 +34,11 @@ public final class Person {
     private boolean noChildren;
     private boolean noSiblings;
 
-    /** GEDCOM-Tag für „keine Geschwister“ (kein Standard-Tag vorhanden, daher eigenes). */
+    /** GEDCOM tag for "no siblings" (there is no standard tag, hence an own one). */
     static final String NO_SIBLINGS_TAG = "_NOSIBLINGS";
-    /** Eigenes Feld für den Namenstag, z. B. {@code 1 _NAMEDAY 29 JUN}. */
+    /** Own field for the name day, e.g. {@code 1 _NAMEDAY 29 JUN}. */
     static final String NAME_DAY_TAG = "_NAMEDAY";
-    /** Taufe: {@code BAPM} (Standard für neue Einträge) oder {@code CHR} aus anderen Programmen. */
+    /** Baptism: {@code BAPM} (default for new entries) or {@code CHR} from other programs. */
     static final String BAPTISM_TAG = "BAPM";
     static final String CHRISTENING_TAG = "CHR";
     static final String FIRST_COMMUNION_TAG = "FCOM";
@@ -53,7 +53,7 @@ public final class Person {
         load(notes);
     }
 
-    /** Liest alle Angaben (erneut) aus dem GEDCOM-Knoten. */
+    /** Reads (again) all data from the GEDCOM node. */
     void load(List<Note> notes) {
         this.notes = List.copyOf(notes);
 
@@ -91,7 +91,7 @@ public final class Person {
         this.occupations = node.children(Activity.OCCUPATION_TAG).stream().map(Activity::from).toList();
         this.occupation = occupations.stream().map(Activity::name).filter(Objects::nonNull).findFirst().orElse(null);
         this.nameDay = GedcomDate.parseDayMonth(node.childValue(NAME_DAY_TAG));
-        // GEDCOM-Standard: Anzahl der Kinder (NCHI) = 0
+        // GEDCOM standard: number of children (NCHI) = 0
         this.noChildren = "0".equals(node.childValue("NCHI"));
         this.noSiblings = node.child(NO_SIBLINGS_TAG).isPresent();
     }
@@ -117,7 +117,7 @@ public final class Person {
         return full.isEmpty() ? "(ohne Namen)" : full;
     }
 
-    /** Geburtsname, wenn er sich vom Nachnamen unterscheidet (z. B. nach der Heirat), sonst {@code null}. */
+    /** Birth name if it differs from the surname (e.g. after marriage), otherwise {@code null}. */
     public String getBirthSurname() {
         return birthSurname == null || birthSurname.equals(surname) ? null : birthSurname;
     }
@@ -134,7 +134,7 @@ public final class Person {
         return death;
     }
 
-    /** Taufe ({@code BAPM}, sonst {@code CHR}), oder {@code null}. */
+    /** Baptism ({@code BAPM}, otherwise {@code CHR}), or {@code null}. */
     public Event getBaptism() {
         return baptism;
     }
@@ -147,27 +147,27 @@ public final class Person {
         return confirmation;
     }
 
-    /** Bildungsabschnitte in der Reihenfolge der Datei. */
+    /** Education stages in file order. */
     public List<Activity> getEducation() {
         return education;
     }
 
-    /** Berufe in der Reihenfolge der Datei. */
+    /** Occupations in file order. */
     public List<Activity> getOccupations() {
         return occupations;
     }
 
-    /** {@code true}, wenn ein Sterbeereignis vorhanden ist (auch ohne Datum). */
+    /** {@code true} if there is a death event (even without a date). */
     public boolean isDeceased() {
         return death != null;
     }
 
-    /** Der vom Nutzer gewählte Namenstag, oder {@code null}. */
+    /** The name day chosen by the user, or {@code null}. */
     public MonthDay getNameDay() {
         return nameDay;
     }
 
-    /** Erste Berufsbezeichnung, oder {@code null}. */
+    /** First job title, or {@code null}. */
     public String getOccupation() {
         return occupation;
     }
@@ -180,36 +180,36 @@ public final class Person {
         return notes;
     }
 
-    /** Familien, in denen die Person Kind ist. */
+    /** Families in which the person is a child. */
     public List<Family> getParentFamilies() {
         return Collections.unmodifiableList(parentFamilies);
     }
 
-    /** Familien, in denen die Person Ehepartner bzw. Elternteil ist. */
+    /** Families in which the person is a spouse or parent. */
     public List<Family> getSpouseFamilies() {
         return Collections.unmodifiableList(spouseFamilies);
     }
 
-    /** Vater aus der ersten Elternfamilie, in der einer erfasst ist, oder {@code null}. */
+    /** Father from the first parent family that records one, or {@code null}. */
     public Person getFather() {
         return parentFamilies.stream().map(Family::getHusband)
                 .filter(Objects::nonNull).findFirst().orElse(null);
     }
 
-    /** Mutter aus der ersten Elternfamilie, in der eine erfasst ist, oder {@code null}. */
+    /** Mother from the first parent family that records one, or {@code null}. */
     public Person getMother() {
         return parentFamilies.stream().map(Family::getWife)
                 .filter(Objects::nonNull).findFirst().orElse(null);
     }
 
-    /** Alle Kinder aus allen Partnerschaften, ohne Doppelte. */
+    /** All children from all partnerships, without duplicates. */
     public List<Person> getChildren() {
         return spouseFamilies.stream().flatMap(f -> f.getChildren().stream()).distinct().toList();
     }
 
     /**
-     * Erstgeborenes Kind (siehe {@link #sortByBirth(List)}), oder {@code null},
-     * wenn es keine Kinder gibt.
+     * First-born child (see {@link #sortByBirth(List)}), or {@code null} if there are no
+     * children.
      */
     public Person getEldestChild() {
         List<Person> children = sortByBirth(getChildren());
@@ -217,22 +217,22 @@ public final class Person {
     }
 
     /**
-     * Alle Kinder der Elternfamilien in Geburtsreihenfolge, einschließlich dieser Person.
-     * Leer, wenn keine Eltern erfasst sind.
+     * All children of the parent families in birth order, including this person.
+     * Empty if no parents are recorded.
      */
     public List<Person> getSiblingsInBirthOrder() {
         return sortByBirth(parentFamilies.stream()
                 .flatMap(f -> f.getChildren().stream()).distinct().toList());
     }
 
-    /** Nächstälteres Geschwister, oder {@code null}. */
+    /** Next older sibling, or {@code null}. */
     public Person getOlderSibling() {
         List<Person> siblings = getSiblingsInBirthOrder();
         int index = siblings.indexOf(this);
         return index > 0 ? siblings.get(index - 1) : null;
     }
 
-    /** Nächstjüngeres Geschwister, oder {@code null}. */
+    /** Next younger sibling, or {@code null}. */
     public Person getYoungerSibling() {
         List<Person> siblings = getSiblingsInBirthOrder();
         int index = siblings.indexOf(this);
@@ -240,8 +240,8 @@ public final class Person {
     }
 
     /**
-     * Sortiert nach Geburtsdatum. Personen ohne lesbares Geburtsdatum kommen ans Ende;
-     * untereinander (und bei gleichem Datum) bleibt die Reihenfolge der Datei erhalten.
+     * Sorts by birth date. Persons without a readable birth date go to the end; among them
+     * (and for equal dates) the file order is kept.
      */
     public static List<Person> sortByBirth(List<Person> persons) {
         return persons.stream()
@@ -250,38 +250,38 @@ public final class Person {
                 .toList();
     }
 
-    /** Sortierschlüssel des Geburtsdatums (JJJJMMTT), oder {@code null}. */
+    /** Sort key of the birth date (YYYYMMDD), or {@code null}. */
     public Integer getBirthSortKey() {
         return birth == null ? null : GedcomDate.sortKey(birth.date());
     }
 
-    // --- „Bekannt: keine“ und Konflikte -------------------------------------
+    // --- "Known: none" and conflicts -------------------------------------
 
-    /** Bekannt, dass die Person keine Kinder hat. */
+    /** Known that the person has no children. */
     public boolean hasNoChildrenFlag() {
         return noChildren;
     }
 
-    /** Bekannt, dass die Person keine Geschwister hat. */
+    /** Known that the person has no siblings. */
     public boolean hasNoSiblingsFlag() {
         return noSiblings;
     }
 
-    /** Geschwister ohne die Person selbst, in Geburtsreihenfolge. */
+    /** Siblings without the person themselves, in birth order. */
     public List<Person> getSiblings() {
         List<Person> siblings = new ArrayList<>(getSiblingsInBirthOrder());
         siblings.remove(this);
         return siblings;
     }
 
-    /** Eingetragene Kinder, die „Keine Kinder“ widersprechen (leer, wenn kein Konflikt). */
+    /** Recorded children that contradict "no children" (empty if there is no conflict). */
     public List<Person> getNoChildrenConflicts() {
         return noChildren ? getChildren() : List.of();
     }
 
     /**
-     * Eltern, deren weitere Kinder „Keine Geschwister“ widersprechen
-     * (leer, wenn kein Konflikt).
+     * Parents whose further children contradict "no siblings"
+     * (empty if there is no conflict).
      */
     public List<Person> getNoSiblingsConflicts() {
         if (!noSiblings) {
@@ -295,17 +295,17 @@ public final class Person {
                 .toList();
     }
 
-    /** {@code true}, wenn die Person an irgendeinem Konflikt beteiligt ist. */
+    /** {@code true} if the person is involved in any conflict. */
     public boolean hasConflict() {
         if (!getNoChildrenConflicts().isEmpty() || !getNoSiblingsConflicts().isEmpty()) {
             return true;
         }
-        // Gegenseite: ein Elternteil sagt „keine Kinder“ ...
+        // Other side: a parent says "no children" ...
         if (parentFamilies.stream().flatMap(f -> java.util.stream.Stream.of(f.getHusband(), f.getWife()))
                 .anyMatch(p -> p != null && p.hasNoChildrenFlag())) {
             return true;
         }
-        // ... oder ein eigenes Kind sagt „keine Geschwister“, hat aber welche.
+        // ... or an own child says "no siblings" but has some.
         return spouseFamilies.stream().anyMatch(Family::hasNoSiblingsConflict);
     }
 
@@ -322,12 +322,12 @@ public final class Person {
         spouseFamilies.add(family);
     }
 
-    /** Geburtsjahr, falls aus dem Datum ablesbar. */
+    /** Year of birth, if it can be read from the date. */
     public String getBirthYear() {
         return year(birth);
     }
 
-    /** Sterbejahr, falls aus dem Datum ablesbar. */
+    /** Year of death, if it can be read from the date. */
     public String getDeathYear() {
         return year(death);
     }
@@ -340,7 +340,7 @@ public final class Person {
         return m.find() ? m.group(1) : null;
     }
 
-    /** Nachname zwischen den Schrägstrichen, z. B. {@code Anna /Schmidt/} → „Schmidt“, sonst {@code null}. */
+    /** Surname between the slashes, e.g. {@code Anna /Schmidt/} → "Schmidt", otherwise {@code null}. */
     static String surnameOf(String rawName) {
         int slash = rawName == null ? -1 : rawName.indexOf('/');
         if (slash < 0) {
@@ -350,7 +350,7 @@ public final class Person {
         return (end > slash ? rawName.substring(slash + 1, end) : rawName.substring(slash + 1)).trim();
     }
 
-    /** Weiterer {@code NAME} mit {@code TYPE birth} (oder {@code maiden}), oder {@code null}. */
+    /** Further {@code NAME} with {@code TYPE birth} (or {@code maiden}), or {@code null}. */
     static GedcomNode birthNameNode(GedcomNode person) {
         List<GedcomNode> names = person.children("NAME");
         for (int i = 1; i < names.size(); i++) {
@@ -362,7 +362,7 @@ public final class Person {
         return null;
     }
 
-    /** Die Taufe: {@code BAPM}, oder {@code CHR}, wenn nur das vorhanden ist. */
+    /** The baptism: {@code BAPM}, or {@code CHR} if only that exists. */
     static GedcomNode baptismNode(GedcomNode person) {
         return person.child(BAPTISM_TAG).or(() -> person.child(CHRISTENING_TAG)).orElse(null);
     }

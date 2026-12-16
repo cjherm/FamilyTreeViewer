@@ -3,15 +3,15 @@ package de.familytreeviewer.model;
 import de.familytreeviewer.gedcom.GedcomNode;
 
 /**
- * Ein Abschnitt im Leben mit Zeitraum: ein Bildungsabschnitt (Kita, Gymnasium, Studium, …;
- * GEDCOM {@code EDUC}) oder ein Beruf ({@code OCCU}). GEDCOM 5.5.1:
- * {@code 1 EDUC Gymnasium} bzw. {@code 1 OCCU Schreiner} mit {@code 2 AGNC} (Einrichtung bzw.
- * Arbeitgeber), {@code 2 DATE} (z. B. {@code FROM 1990 TO 1998}) und {@code 2 PLAC}.
+ * A period of a life: an education stage (nursery, grammar school, university, …;
+ * GEDCOM {@code EDUC}) or an occupation ({@code OCCU}). GEDCOM 5.5.1:
+ * {@code 1 EDUC Gymnasium} or {@code 1 OCCU Schreiner} with {@code 2 AGNC} (institution or
+ * employer), {@code 2 DATE} (e.g. {@code FROM 1990 TO 1998}) and {@code 2 PLAC}.
  *
- * @param name   Art bzw. Berufsbezeichnung (z. B. „Gymnasium“, „Schreiner“), oder {@code null}
- * @param agency Einrichtung bzw. Arbeitgeber, oder {@code null}
- * @param date   Zeitraum im GEDCOM-Format, oder {@code null}
- * @param place  Ort, oder {@code null}
+ * @param name   type or job title (e.g. "Gymnasium", "Schreiner"), or {@code null}
+ * @param agency institution or employer, or {@code null}
+ * @param date   period in GEDCOM format, or {@code null}
+ * @param place  place, or {@code null}
  */
 public record Activity(String name, String agency, String date, String place) {
 
@@ -23,7 +23,7 @@ public record Activity(String name, String agency, String date, String place) {
                 node.childValue("DATE"), node.childValue("PLAC"));
     }
 
-    /** {@code true}, wenn nichts eingetragen ist. */
+    /** {@code true} if nothing is filled in. */
     public boolean isEmpty() {
         return name == null && agency == null && date == null && place == null;
     }

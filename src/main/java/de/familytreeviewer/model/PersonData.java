@@ -4,26 +4,26 @@ import java.time.MonthDay;
 import java.util.List;
 
 /**
- * Bearbeitbare Angaben einer Person. Datumsangaben im GEDCOM-Format
- * (z. B. {@code 14 MAR 1920}, {@code ABT 1980}).
+ * Editable data of a person. Dates in GEDCOM format
+ * (e.g. {@code 14 MAR 1920}, {@code ABT 1980}).
  *
- * @param birthSurname   Geburtsname, wenn er vom Nachnamen abweicht, sonst {@code null}
- * @param notes          Notizen in derselben Reihenfolge wie {@link Person#getNotes()};
- *                       ein leerer Eintrag löscht die Notiz, zusätzliche Einträge werden angelegt
- * @param noChildren     bekannt, dass die Person keine Kinder hat
- * @param noSiblings     bekannt, dass die Person keine Geschwister hat
- * @param nameDay        gewählter Namenstag, oder {@code null}
- * @param baptism        Taufe (nur Datum und Ort), oder {@code null}
- * @param firstCommunion Erstkommunion, oder {@code null}
- * @param confirmation   Konfirmation, oder {@code null}
- * @param partnerships   Angaben zu den Partnerschaften der Person; nur die aufgeführten
- *                       Familien werden geändert
- * @param occupation     erste Berufsbezeichnung; wird nur verwendet, wenn {@code occupations}
- *                       {@code null} ist (ältere Konstruktoren)
- * @param education      Bildungsabschnitte (leere werden nicht gespeichert), oder {@code null},
- *                       um die vorhandenen unverändert zu lassen
- * @param occupations    Berufe (leere werden nicht gespeichert), oder {@code null}: dann gilt
- *                       {@code occupation} für den ersten Beruf
+ * @param birthSurname   birth name if it differs from the surname, otherwise {@code null}
+ * @param notes          notes in the same order as {@link Person#getNotes()};
+ *                       an empty entry deletes the note, additional entries are created
+ * @param noChildren     known that the person has no children
+ * @param noSiblings     known that the person has no siblings
+ * @param nameDay        chosen name day, or {@code null}
+ * @param baptism        baptism (date and place only), or {@code null}
+ * @param firstCommunion first communion, or {@code null}
+ * @param confirmation   confirmation, or {@code null}
+ * @param partnerships   data on the person's partnerships; only the listed families are
+ *                       changed
+ * @param occupation     first job title; only used if {@code occupations} is {@code null}
+ *                       (older constructors)
+ * @param education      education stages (empty ones are not saved), or {@code null} to
+ *                       leave the existing ones unchanged
+ * @param occupations    occupations (empty ones are not saved), or {@code null}: then
+ *                       {@code occupation} applies to the first occupation
  */
 public record PersonData(
         String givenName,
@@ -48,17 +48,17 @@ public record PersonData(
         List<Activity> occupations) {
 
     /**
-     * Ereignisse einer Partnerschaft (GEDCOM-Familie); gelten für beide Partner.
+     * Events of a partnership (GEDCOM family); they apply to both partners.
      *
-     * @param familyId   Kennung der Familie, z. B. {@code @F1@}
-     * @param engagement Verlobung, oder {@code null}
-     * @param marriage   Heirat, oder {@code null}
-     * @param divorced   geschieden (auch ohne Datum und Ort)
-     * @param divorce    Datum und Ort der Scheidung, oder {@code null}
+     * @param familyId   identifier of the family, e.g. {@code @F1@}
+     * @param engagement engagement, or {@code null}
+     * @param marriage   marriage, or {@code null}
+     * @param divorced   divorced (even without date and place)
+     * @param divorce    date and place of the divorce, or {@code null}
      */
     public record Partnership(String familyId, Event engagement, Event marriage, boolean divorced, Event divorce) {
 
-        /** Aktuelle Angaben der Familie. */
+        /** Current data of the family. */
         public static Partnership of(Family family) {
             return new Partnership(family.getId(), plain(family.getEngagement()), plain(family.getMarriage()),
                     family.isDivorced(), plain(family.getDivorce()));
@@ -73,8 +73,8 @@ public record PersonData(
     }
 
     /**
-     * Ohne Geburtsname, Taufe, Erstkommunion und Konfirmation (vorhandene werden beim
-     * Speichern entfernt); Partnerschaften und Bildung bleiben unverändert.
+     * Without birth name, baptism, first communion and confirmation (existing ones are removed
+     * on save); partnerships and education stay unchanged.
      */
     public PersonData(String givenName, String surname, Sex sex, String birthDate, String birthPlace,
                       boolean deceased, String deathDate, String deathPlace, String occupation,
@@ -83,7 +83,7 @@ public record PersonData(
                 notes, noChildren, noSiblings, nameDay, null, null, null, null, List.of(), null, null);
     }
 
-    /** Wie oben, zusätzlich ohne Namenstag (ein vorhandener wird beim Speichern entfernt). */
+    /** As above, and also without name day (an existing one is removed on save). */
     public PersonData(String givenName, String surname, Sex sex, String birthDate, String birthPlace,
                       boolean deceased, String deathDate, String deathPlace, String occupation,
                       List<String> notes, boolean noChildren, boolean noSiblings) {
@@ -91,7 +91,7 @@ public record PersonData(
                 notes, noChildren, noSiblings, null);
     }
 
-    /** Aktuelle Angaben einer Person. */
+    /** Current data of a person. */
     public static PersonData of(Person person) {
         Event birth = person.getBirth();
         Event death = person.getDeath();
@@ -118,7 +118,7 @@ public record PersonData(
                 person.getOccupations());
     }
 
-    /** Nur Datum und Ort (ohne Koordinaten), {@code null} wenn beides fehlt. */
+    /** Date and place only (without coordinates), {@code null} if both are missing. */
     static Event plain(Event event) {
         return event == null || event.isEmpty() ? null : new Event(event.date(), event.place());
     }

@@ -48,18 +48,18 @@ import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
 /**
- * Hauptfenster: oben „Chronik“ (Menü), die Personensuche, Rückgängig und Wiederholen, darunter zwei Seiten im A4-Hochformat
- * ({@link PagesPane}), deren Inhalt die Lesezeichen bestimmen (anfangs links der Stammbaum um die
- * gewählte Person, rechts ihre Angaben). Beim Öffnen wird die zuletzt gewählte Person der
- * Chronik gezeigt, sonst eine zufällige.
+ * Main window: on top "Chronik" (menu), the person search, undo and redo, below two pages in A4 portrait format
+ * ({@link PagesPane}) whose content is chosen by the bookmarks (initially the family tree around the
+ * selected person on the left, their details on the right). On opening, the person last selected in
+ * the chronik is shown, otherwise a random one.
  * <p>
- * Änderungen landen sofort in der Arbeitskopie der Datei; „Speichern“ überträgt sie ins
- * Original (siehe {@link DocumentSaver}). Vor dem Schließen und vor dem Öffnen einer anderen
- * Datei wird bei ungespeicherten Änderungen nachgefragt.
+ * Changes go straight into the working copy of the file; "Speichern" transfers them into the
+ * original (see {@link DocumentSaver}). Before closing and before opening another file, the user
+ * is asked about unsaved changes.
  */
 public class MainWindow {
 
-    /** Mindestgröße des Fensterinhalts (ohne Rahmen und Titelleiste), auf Wunsch des Nutzers. */
+    /** Minimum size of the window content (without border and title bar), as the user wished. */
     private static final double MIN_CONTENT_WIDTH = 1280;
     private static final double MIN_CONTENT_HEIGHT = 960;
 
@@ -75,8 +75,8 @@ public class MainWindow {
     private final FamilyTreeView treeView;
 
     /**
-     * Was eine Seite zeigt; gewählt über die Lesezeichen an ihrer Außenkante, in dieser
-     * Reihenfolge von oben nach unten (Wunsch des Nutzers).
+     * What a page shows; chosen via the bookmarks on its outer edge, in this order from top
+     * to bottom (user's wish).
      */
     private enum Page {
         PERSON("Person"), LIST("Liste"), MEDIA("Medien"), TREE("Stammbaum"), CALENDAR("Kalender"), MAP("Karte");
@@ -88,7 +88,7 @@ public class MainWindow {
         }
     }
 
-    /** Eine der beiden Buchseiten mit ihren Lesezeichen. */
+    /** One of the two book pages with its bookmarks. */
     private static final class Side {
         private final StackPane holder = new StackPane();
         private final Map<Page, ToggleButton> bookmarks = new EnumMap<>(Page.class);
@@ -103,11 +103,11 @@ public class MainWindow {
 
     private final Side leftSide = new Side(true, Page.TREE);
     private final Side rightSide = new Side(false, Page.PERSON);
-    // erst beim ersten Aufschlagen erzeugt (die Karte lädt erst dann etwas aus dem Internet)
+    // only created when first opened (the map only loads something from the internet then)
     private MapPane mapPane;
     private CalendarView calendarView;
     private GalleryView galleryView;
-    /** Personenliste der Seite „Liste“ (eigene Instanz neben der im Personenfenster). */
+    /** Person list of the "Liste" page (own instance besides the one in the person view). */
     private PersonListPane listPage;
     private boolean syncingListPage;
 
@@ -116,9 +116,8 @@ public class MainWindow {
     private final Button redoButton = historyButton(REDO_ICON);
 
     /**
-     * @param onOpenFile öffnet eine weitere Datei (zweites Argument: dieses Fenster als Besitzer
-     *                   für Fehlermeldungen); liefert {@code true} bei Erfolg, dann schließt
-     *                   sich dieses Fenster
+     * @param onOpenFile opens another file (second argument: this window as owner for error
+     *                   messages); returns {@code true} on success, then this window closes
      */
     public MainWindow(Stage stage, ChronikDocument file, BiPredicate<File, Stage> onOpenFile) {
         this.stage = stage;
@@ -132,7 +131,7 @@ public class MainWindow {
                 personList::select);
         this.personView = new PersonView(personList::select, this::edit, images);
         personView.setOnShowPlace((what, event) -> {
-            // die Karte möglichst auf der anderen Seite aufschlagen, damit die Person sichtbar bleibt
+            // open the map on the other page if possible, so the person stays visible
             if (sideShowing(Page.MAP) == null) {
                 showPage(leftSide.page == Page.PERSON ? rightSide : leftSide, Page.MAP);
             }
@@ -153,19 +152,19 @@ public class MainWindow {
         HBox toolbar = new HBox(6, chronik, search.withIcon(), undoButton, redoButton);
         toolbar.setAlignment(Pos.CENTER);
         toolbar.setPadding(new Insets(8, 0, 0, 0));
-        Styles.style(toolbar, "pages"); // gleicher Hintergrund wie der „Tisch“ unter den Seiten
+        Styles.style(toolbar, "pages"); // same background as the "table" under the pages
         PagesPane pages = new PagesPane(leftSide.holder, rightSide.holder,
                 createBookmarks(leftSide), createBookmarks(rightSide));
         VBox.setVgrow(pages, Priority.ALWAYS);
         BorderPane root = new BorderPane(new VBox(toolbar, pages));
         updateTitle();
-        // Seiten so hoch, wie der Bildschirm es erlaubt (Platz für Titel- und Knopfleiste lassen)
+        // pages as high as the screen allows (leave room for the title bar and the toolbar)
         Rectangle2D screen = Screen.getPrimary().getVisualBounds();
         double[] size = PagesPane.sizeForPageHeight(screen.getHeight() * 0.9 - 100);
         double width = Math.max(MIN_CONTENT_WIDTH, Math.min(size[0], screen.getWidth() * 0.95));
-        double height = Math.max(MIN_CONTENT_HEIGHT, size[1] + 45); // + Knopfleiste
+        double height = Math.max(MIN_CONTENT_HEIGHT, size[1] + 45); // + toolbar
         Scene scene = new Scene(root, width, height);
-        // Tastenkürzel: ein Aufklappknopf meldet die seiner Einträge nicht selbst an (anders als eine Menüleiste)
+        // shortcuts: a menu button does not register those of its items itself (unlike a menu bar)
         for (MenuItem item : chronik.getItems()) {
             if (item.getAccelerator() != null) {
                 scene.getAccelerators().put(item.getAccelerator(), () -> {
@@ -185,10 +184,10 @@ public class MainWindow {
         });
         stage.setOnHidden(e -> file.close());
         stage.show();
-        // nicht das Suchfeld vorauswählen (JavaFX fokussiert sonst das erste Eingabefeld), damit sein
-        // Hinweistext „Person suchen …“ zu sehen ist
+        // do not preselect the search field (JavaFX otherwise focuses the first input field), so its
+        // prompt text "Person suchen…" is visible
         root.requestFocus();
-        // Mindestgröße des Inhalts: 1280 × 960, und die Seiten nicht kleiner als PagesPane.MIN_PAGE_WIDTH
+        // minimum content size: 1280 × 960, and the pages not smaller than PagesPane.MIN_PAGE_WIDTH
         stage.setMinWidth(stage.getWidth() - stage.getScene().getWidth()
                 + Math.max(MIN_CONTENT_WIDTH, root.minWidth(-1)));
         stage.setMinHeight(stage.getHeight() - stage.getScene().getHeight()
@@ -196,7 +195,7 @@ public class MainWindow {
         personList.select(startPerson());
     }
 
-    /** Die zuletzt gewählte Person dieser Chronik, sonst eine zufällige (oder {@code null}). */
+    /** The person last selected in this chronik, otherwise a random one (or {@code null}). */
     private Person startPerson() {
         String last = AppSettings.getLastPerson(file.getFile());
         Person person = last == null ? null : tree.getPerson(last);
@@ -207,7 +206,7 @@ public class MainWindow {
         return all.get(ThreadLocalRandom.current().nextInt(all.size()));
     }
 
-    /** Zeigt die Person (Personenansicht, Mitte des Stammbaums, Karte, Liste). */
+    /** Shows the person (person view, centre of the family tree, map, list). */
     private void showPerson(Person person) {
         personView.show(person);
         treeView.show(person);
@@ -220,12 +219,12 @@ public class MainWindow {
         }
     }
 
-    // --- Menü ----------------------------------------------------------------------
+    // --- Menu ----------------------------------------------------------------------
 
-    /** Knopf „Chronik“ links neben Rückgängig/Wiederholen, mit den Befehlen der früheren Menüleiste. */
+    /** "Chronik" button left of undo/redo, with the commands of the former menu bar. */
     private MenuButton createChronikMenu() {
         MenuItem newItem = item("Neu", GermanShortcut.of(KeyCode.N), () -> { });
-        newItem.setDisable(true); // noch nicht implementiert
+        newItem.setDisable(true); // not implemented yet
         saveItem = item("Speichern", GermanShortcut.of(KeyCode.S), saver::save);
 
         MenuButton chronik = new MenuButton("Chronik");
@@ -259,7 +258,7 @@ public class MainWindow {
             return;
         }
         if (selected.toPath().toAbsolutePath().normalize().equals(file.getFile())) {
-            // Dieselbe Datei neu laden: erst schließen, sonst gilt sie noch als geöffnet.
+            // reloading the same file: close it first, otherwise it still counts as open
             stage.hide();
             onOpenFile.test(selected, null);
         } else if (onOpenFile.test(selected, stage)) {
@@ -287,11 +286,11 @@ public class MainWindow {
         }
     }
 
-    // --- Buchseiten: Person, Liste, Medien, Stammbaum, Kalender, Karte ------------
+    // --- Book pages: person, list, media, family tree, calendar, map ------------
 
     /**
-     * Lesezeichen wie bei einem Buch, um 90° gedreht an der Außenkante der Seite: rechts
-     * Schrift von oben nach unten, links von unten nach oben.
+     * Bookmarks like in a book, rotated by 90° on the outer edge of the page: on the right the
+     * text runs top to bottom, on the left bottom to top.
      */
     private Node createBookmarks(Side side) {
         ToggleGroup group = new ToggleGroup();
@@ -300,9 +299,9 @@ public class MainWindow {
             ToggleButton button = new ToggleButton(p.title);
             button.setToggleGroup(group);
             button.setFocusTraversable(false);
-            button.setRotate(side.left ? -90 : 90); // die abgerundete Kante zeigt nach außen
+            button.setRotate(side.left ? -90 : 90); // the rounded edge points outwards
             Styles.style(button, "bookmark");
-            // das gewählte Lesezeichen bleibt gewählt (kein „Abwählen“ per Klick)
+            // the selected bookmark stays selected (no "deselecting" by click)
             button.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
                 if (button.isSelected()) {
                     e.consume();
@@ -310,20 +309,20 @@ public class MainWindow {
             });
             button.setOnAction(e -> showPage(side, p));
             side.bookmarks.put(p, button);
-            box.getChildren().add(new Group(button)); // Group: die Drehung zählt für das Layout
+            box.getChildren().add(new Group(button)); // Group: the rotation counts for the layout
         }
         side.bookmarks.get(side.page).setSelected(true);
         return box;
     }
 
-    /** Die Seite, die gerade {@code page} zeigt, oder {@code null}. */
+    /** The page currently showing {@code page}, or {@code null}. */
     private Side sideShowing(Page page) {
         return leftSide.page == page ? leftSide : rightSide.page == page ? rightSide : null;
     }
 
     /**
-     * Schlägt eine Seite auf. Zeigt die andere Seite schon diesen Inhalt, tauschen die beiden
-     * Seiten ihren Inhalt (jeder Inhalt kann nur auf einer Seite stehen).
+     * Opens a page. If the other page already shows this content, the two pages swap their
+     * content (each content can only be on one page).
      */
     private void showPage(Side side, Page newPage) {
         if (side.page == newPage) {
@@ -335,7 +334,7 @@ public class MainWindow {
         side.page = newPage;
         if (other.page == newPage) {
             other.page = previous;
-            other.holder.getChildren().clear(); // erst freigeben, dann auf der anderen Seite einsetzen
+            other.holder.getChildren().clear(); // release it first, then put it on the other page
             side.holder.getChildren().setAll(content(newPage));
             other.holder.getChildren().setAll(content(previous));
             other.bookmarks.get(previous).setSelected(true);
@@ -345,7 +344,7 @@ public class MainWindow {
         side.bookmarks.get(newPage).setSelected(true);
     }
 
-    /** Inhalt einer Seite, auf den aktuellen Stand gebracht (beim ersten Mal erzeugt). */
+    /** Content of a page, brought up to date (created the first time). */
     private Node content(Page page) {
         Person person = personList.getSelected();
         return switch (page) {
@@ -380,7 +379,7 @@ public class MainWindow {
             case LIST -> {
                 if (listPage == null) {
                     listPage = new PersonListPane(tree);
-                    // Auswahl wählt die Person (z. B. im Stammbaum); die Liste bleibt aufgeschlagen
+                    // a selection selects the person (e.g. in the family tree); the list stays open
                     listPage.setOnSelect(p -> {
                         if (!syncingListPage && p != null) {
                             personList.select(p);
@@ -403,7 +402,7 @@ public class MainWindow {
         };
     }
 
-    /** Markiert in der Seite „Liste“ die gewählte Person, ohne die Auswahl erneut zu melden. */
+    /** Marks the selected person in the "Liste" page without reporting the selection again. */
     private void syncListPage(Person person) {
         if (listPage != null && person != null && listPage.getSelected() != person) {
             syncingListPage = true;
@@ -413,8 +412,8 @@ public class MainWindow {
     }
 
     /**
-     * Aus Kalender oder Medien zu einer Person springen: ist „Person“ nirgends aufgeschlagen,
-     * wird sie auf der Seite von Kalender bzw. Medien aufgeschlagen.
+     * Jumps to a person from the calendar or media: if "Person" is not open on any page, it is
+     * opened on the page of the calendar or media.
      */
     private void jumpToPerson(Page from, Person person) {
         Side side = sideShowing(from);
@@ -425,8 +424,7 @@ public class MainWindow {
     }
 
     /**
-     * Aktualisiert die aufgeschlagenen Seiten nach Änderungen (die anderen werden beim
-     * Aufschlagen aktualisiert).
+     * Updates the open pages after changes (the others are updated when they are opened).
      */
     private void refreshSideWindows() {
         for (Side side : List.of(leftSide, rightSide)) {
@@ -441,7 +439,7 @@ public class MainWindow {
         }
     }
 
-    // --- Bearbeiten ------------------------------------------------------------------
+    // --- Editing ------------------------------------------------------------------
 
     private void edit(Person person) {
         int imageCount = images.imagesOf(person).size();
@@ -449,11 +447,11 @@ public class MainWindow {
             Set<Conflict.Type> removeLinks = EnumSet.noneOf(Conflict.Type.class);
             Optional<PersonData> data = resolveConflicts(person, result.data(), removeLinks);
             if (data.isEmpty()) {
-                return; // Abbrechen: gar nichts ändern
+                return; // cancel: change nothing at all
             }
             List<ChronikImage> newImages = images.importFor(person, result.newImages());
             if (newImages == null) {
-                return; // Fehler beim Kopieren der Medien: nichts ändern
+                return; // error while copying the media: change nothing
             }
             Consumer<ChronikData> imageEdit = newImages.isEmpty() ? null : d -> newImages.forEach(d::addImage);
             if (portraitChanged(person, result.portrait())) {
@@ -465,12 +463,12 @@ public class MainWindow {
             }
             List<ChronikImage> newPictures = newImages.stream().filter(ChronikImage::isImage).toList();
             if (!newPictures.isEmpty()) {
-                images.open(newPictures, 0); // Stelle der Person auf den neuen Bildern markieren
+                images.open(newPictures, 0); // tag the person's spot on the new images
             }
         });
     }
 
-    /** {@code true}, wenn die Auswahl im Dialog das gespeicherte Porträt tatsächlich ändert. */
+    /** {@code true} if the choice in the dialog actually changes the stored portrait. */
     private boolean portraitChanged(Person person, PersonEditDialog.PortraitChange change) {
         if (change == null) {
             return false;
@@ -480,11 +478,11 @@ public class MainWindow {
     }
 
     /**
-     * Fragt für jeden neu entstehenden Konflikt nach, wie er aufgelöst werden soll.
+     * Asks for every newly arising conflict how it should be resolved.
      *
-     * @param removeLinks erhält die Konfliktarten, deren widersprechende Verknüpfungen
-     *                    entfernt werden sollen
-     * @return die ggf. angepassten Angaben, oder leer bei „Abbrechen“
+     * @param removeLinks receives the conflict types whose contradicting links should be
+     *                    removed
+     * @return the possibly adjusted data, or empty on "Abbrechen"
      */
     private Optional<PersonData> resolveConflicts(Person person, PersonData data, Set<Conflict.Type> removeLinks) {
         for (Conflict conflict : tree.findNewConflicts(person, data)) {
@@ -517,8 +515,8 @@ public class MainWindow {
     }
 
     /**
-     * Nach einer Änderung (auch Rückgängig/Wiederholen): Arbeitskopie schreiben,
-     * Liste neu sortieren und die betroffene (sonst die bisher gewählte) Person anzeigen.
+     * After a change (also undo/redo): write the working copy, re-sort the list and show the
+     * affected (otherwise the previously selected) person.
      */
     private void afterChange(Person person) {
         writeWorkingCopy();
@@ -534,7 +532,7 @@ public class MainWindow {
         updateTitle();
     }
 
-    /** Nach Änderungen an Medien: Arbeitskopie schreiben, Anzeige aktualisieren. */
+    /** After changes to media: write the working copy, update the display. */
     private void afterImageChange() {
         writeWorkingCopy();
         personView.refresh();
@@ -553,8 +551,8 @@ public class MainWindow {
     }
 
     /**
-     * Titel mit Dateiname und Hinweis auf ungespeicherte Änderungen; aktualisiert außerdem
-     * „Speichern“ im Menü sowie die Knöpfe „Rückgängig“ und „Wiederholen“.
+     * Title with file name and a hint at unsaved changes; also updates "Speichern" in the
+     * menu and the "Rückgängig" and "Wiederholen" buttons.
      */
     private void updateTitle() {
         String fileName = file.getFile().getFileName().toString();
@@ -569,10 +567,10 @@ public class MainWindow {
                 + " (" + GermanShortcut.of(KeyCode.Y).getDisplayText() + ")");
     }
 
-    /** Gebogener Pfeil nach links (Material Icons „undo“, Apache-Lizenz 2.0). */
+    /** Curved arrow to the left (Material Icons "undo", Apache License 2.0). */
     private static final String UNDO_ICON = "M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62"
             + "c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z";
-    /** Gebogener Pfeil nach rechts (Material Icons „redo“, Apache-Lizenz 2.0). */
+    /** Curved arrow to the right (Material Icons "redo", Apache License 2.0). */
     private static final String REDO_ICON = "M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22"
             + "L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z";
 

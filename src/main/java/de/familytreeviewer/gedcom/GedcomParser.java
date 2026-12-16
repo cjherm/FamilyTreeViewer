@@ -16,7 +16,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Liest eine GEDCOM-Datei (5.5 / 5.5.1) in einen Baum aus {@link GedcomNode}s ein.
+ * Reads a GEDCOM file (5.5 / 5.5.1) into a tree of {@link GedcomNode}s.
  */
 public final class GedcomParser {
 
@@ -27,7 +27,7 @@ public final class GedcomParser {
 
     private static final Charset WINDOWS_1252 = Charset.forName("windows-1252");
 
-    /** Liefert die Datensätze der Ebene 0 (HEAD, INDI, FAM, ..., TRLR). */
+    /** Returns the level-0 records (HEAD, INDI, FAM, ..., TRLR). */
     public List<GedcomNode> parse(Path file) throws IOException, GedcomParseException {
         return parse(decode(Files.readAllBytes(file)));
     }
@@ -55,7 +55,7 @@ public final class GedcomParser {
                 stack.pop();
             }
 
-            // Fortsetzungszeilen direkt an den Wert des übergeordneten Knotens anhängen.
+            // Append continuation lines directly to the value of the parent node.
             if ((tag.equals("CONT") || tag.equals("CONC")) && !stack.isEmpty()) {
                 GedcomNode parent = stack.peek();
                 String sep = tag.equals("CONT") ? "\n" : "";
@@ -81,8 +81,8 @@ public final class GedcomParser {
     }
 
     /**
-     * Ermittelt die Zeichenkodierung über BOM bzw. die Angabe {@code 1 CHAR} im Kopf.
-     * ANSEL wird nur näherungsweise (als ISO-8859-1) unterstützt.
+     * Determines the character encoding from the BOM or the {@code 1 CHAR} entry in the header.
+     * ANSEL is only supported approximately (as ISO-8859-1).
      */
     static String decode(byte[] bytes) {
         if (startsWith(bytes, 0xEF, 0xBB, 0xBF)) {

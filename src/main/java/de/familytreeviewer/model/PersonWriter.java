@@ -6,15 +6,15 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Schreibt die Angaben aus {@link PersonData} in den GEDCOM-Datensatz einer Person.
- * Angaben, die die Anwendung nicht kennt, bleiben unverändert erhalten.
+ * Writes the data from {@link PersonData} into a person's GEDCOM record.
+ * Data the application does not know is kept unchanged.
  */
 final class PersonWriter {
 
     private PersonWriter() {
     }
 
-    /** Überträgt alle Angaben; die Person muss danach neu eingelesen werden. */
+    /** Transfers all data; the person must be reloaded afterwards. */
     static void write(Person person, PersonData data) {
         GedcomNode node = person.getNode();
 
@@ -24,7 +24,7 @@ final class PersonWriter {
         name.setValue(surname.isEmpty() ? given : (given + " /" + surname + "/").trim());
         name.setChildValue("GIVN", given);
         name.setChildValue("SURN", surname);
-        // Nur bei einer Änderung schreiben, damit abweichend gespeicherte Geburtsnamen erhalten bleiben
+        // Only write on a change, so birth names stored differently are kept
         String birthSurname = trim(data.birthSurname());
         if (birthSurname.equals(surname)) {
             birthSurname = "";
@@ -57,8 +57,8 @@ final class PersonWriter {
         } else {
             node.child("NCHI").filter(n -> n.getValue().trim().equals("0")).ifPresent(node::removeChild);
         }
-        // Nur bei einer Änderung schreiben: ein unlesbarer Wert (z. B. aus einem anderen Programm)
-        // bleibt sonst erhalten.
+        // Only write on a change: an unreadable value (e.g. from another program)
+        // is kept otherwise.
         if (!Objects.equals(data.nameDay(), person.getNameDay())) {
             if (data.nameDay() != null) {
                 node.setChildValue(Person.NAME_DAY_TAG, GedcomDate.formatDayMonth(data.nameDay()));
@@ -85,9 +85,9 @@ final class PersonWriter {
     }
 
     /**
-     * Bildungsabschnitte bzw. Berufe der Reihe nach in die vorhandenen Zeilen mit dem Tag
-     * schreiben (weitere Unterzeilen wie Quellen bleiben dabei erhalten); überzählige werden
-     * gelöscht, zusätzliche angehängt. Leere Einträge entfallen.
+     * Writes education stages or occupations in order into the existing lines with the tag
+     * (other sub-lines such as sources are kept); surplus lines are deleted, additional ones
+     * appended. Empty entries are left out.
      */
     private static void writeActivities(GedcomNode node, String tag, List<Activity> entries) {
         List<Activity> wanted = entries.stream().filter(e -> !e.isEmpty()).toList();
@@ -106,7 +106,7 @@ final class PersonWriter {
         }
     }
 
-    /** Verlobung, Heirat und Scheidung in den Familien-Datensatz. */
+    /** Engagement, marriage and divorce into the family record. */
     static void writePartnership(GedcomNode family, PersonData.Partnership partnership) {
         writeEvent(family, Family.ENGAGEMENT_TAG, partnership.engagement());
         writeEvent(family, Family.MARRIAGE_TAG, partnership.marriage());
@@ -120,8 +120,8 @@ final class PersonWriter {
     }
 
     /**
-     * Geburtsname als weiterer {@code NAME} mit {@code TYPE birth} direkt nach dem Hauptnamen
-     * (GEDCOM 5.5.1); leer entfernt ihn.
+     * Birth name as a further {@code NAME} with {@code TYPE birth} right after the main name
+     * (GEDCOM 5.5.1); empty removes it.
      */
     private static void writeBirthName(GedcomNode node, GedcomNode mainName, String given, String birthSurname) {
         GedcomNode birthName = Person.birthNameNode(node);
@@ -145,7 +145,7 @@ final class PersonWriter {
     }
 
     /**
-     * @param keepIfEmpty Ereignis auch ohne Datum und Ort behalten (GEDCOM: {@code 1 DEAT Y})
+     * @param keepIfEmpty keep the event even without date and place (GEDCOM: {@code 1 DEAT Y})
      */
     private static void writeEvent(GedcomNode node, String tag, String date, String place, boolean keepIfEmpty) {
         boolean empty = isBlank(date) && isBlank(place);
@@ -157,7 +157,7 @@ final class PersonWriter {
             event = node.addChild(tag, "");
         }
         event.setChildValue("DATE", date);
-        // Neuer Ort: Koordinaten des alten gelten nicht mehr; ohne Ort entfällt die Zeile ganz
+        // New place: the old place's coordinates no longer apply; without a place the line is removed entirely
         GedcomNode plac = event.child("PLAC").orElse(null);
         if (plac != null && !plac.getValue().trim().equals(isBlank(place) ? "" : place.trim())) {
             plac.child("MAP").ifPresent(plac::removeChild);
@@ -178,8 +178,8 @@ final class PersonWriter {
     }
 
     /**
-     * Notizen der Reihe nach ersetzen; leere werden gelöscht, zusätzliche angehängt.
-     * Verweise auf Notiz-Datensätze bleiben erhalten (deren Text wird geändert).
+     * Replaces notes in order; empty ones are deleted, additional ones appended.
+     * References to note records are kept (their text is changed).
      */
     private static void writeNotes(Person person, List<String> texts) {
         GedcomNode node = person.getNode();

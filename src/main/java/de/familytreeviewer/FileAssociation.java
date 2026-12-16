@@ -8,15 +8,15 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Meldet den Dateityp {@code .chronik} bei Windows an: eigenes Symbol im Explorer, ein Doppelklick
- * öffnet die Chronik in FamilyTreeViewer.
+ * Registers the file type {@code .chronik} with Windows: own icon in Explorer, a double-click
+ * opens the chronik in FamilyTreeViewer.
  * <p>
- * Eingetragen wird nur für den angemeldeten Benutzer ({@code HKEY_CURRENT_USER\Software\Classes},
- * keine Administratorrechte nötig), per {@code reg import} einer {@code .reg}-Datei. Das geht nur,
- * wenn das Programm als gebaute {@code FamilyTreeViewer.exe} läuft (jpackage setzt dann
- * {@code jpackage.app-path}); das Symbol liegt im Programmordner unter {@code app/chronik.ico}.
- * Bei jedem Start wird der Eintrag erneuert, falls der Programmordner verschoben wurde; über die
- * Einstellungen lässt er sich wieder entfernen.
+ * Registered for the current user only ({@code HKEY_CURRENT_USER\Software\Classes}, no
+ * administrator rights needed), via {@code reg import} of a {@code .reg} file. This only works
+ * when the program runs as the built {@code FamilyTreeViewer.exe} (jpackage then sets
+ * {@code jpackage.app-path}); the icon lives in the program folder at {@code app/chronik.ico}.
+ * The entry is renewed on every start in case the program folder was moved; it can be removed
+ * again in the settings.
  */
 public final class FileAssociation {
 
@@ -28,13 +28,13 @@ public final class FileAssociation {
     private FileAssociation() {
     }
 
-    /** Die laufende {@code .exe}, oder {@code null} beim Start aus Gradle bzw. der Entwicklungsumgebung. */
+    /** The running {@code .exe}, or {@code null} when started from Gradle or the IDE. */
     public static Path executable() {
         String path = System.getProperty("jpackage.app-path");
         return path == null || path.isBlank() ? null : Path.of(path).toAbsolutePath();
     }
 
-    /** {@code true}, wenn die Anmeldung möglich ist (gebaute .exe mit Datei-Symbol). */
+    /** {@code true} if registering is possible (built .exe with file icon). */
     public static boolean isAvailable() {
         Path exe = executable();
         return exe != null && Files.isRegularFile(icon(exe));
@@ -45,9 +45,9 @@ public final class FileAssociation {
     }
 
     /**
-     * Beim Programmstart: meldet den Dateityp an, wenn die Einstellung es vorsieht und der Eintrag
-     * fehlt oder auf einen anderen Programmordner zeigt. Läuft im Hintergrund; Fehler werden
-     * ignoriert (der Dateityp ist nur eine Bequemlichkeit).
+     * On startup: registers the file type if the setting asks for it and the entry is missing or
+     * points to another program folder. Runs in the background; errors are ignored (the file
+     * type is only a convenience).
      */
     public static void ensureRegisteredInBackground() {
         if (!isAvailable() || !AppSettings.isFileAssociationEnabled()) {
@@ -60,14 +60,14 @@ public final class FileAssociation {
                     register();
                 }
             } catch (IOException | RuntimeException e) {
-                // beim nächsten Start erneut versuchen
+                // try again on the next start
             }
         }, "Dateityp anmelden");
         thread.setDaemon(true);
         thread.start();
     }
 
-    /** Meldet {@code .chronik} mit Symbol und Öffnen-Befehl für die laufende .exe an. */
+    /** Registers {@code .chronik} with icon and open command for the running .exe. */
     public static void register() throws IOException {
         Path exe = executable();
         if (exe == null) {
@@ -87,7 +87,7 @@ public final class FileAssociation {
         refreshExplorer();
     }
 
-    /** Entfernt die Anmeldung wieder (auch {@code .chronik}, sofern es auf FamilyTreeViewer zeigt). */
+    /** Removes the registration again (also {@code .chronik} if it points to FamilyTreeViewer). */
     public static void unregister() throws IOException {
         StringBuilder reg = new StringBuilder("Windows Registry Editor Version 5.00\r\n\r\n")
                 .append("[-").append(PROG_KEY).append("]\r\n");
@@ -99,7 +99,7 @@ public final class FileAssociation {
         refreshExplorer();
     }
 
-    /** Wert in einer .reg-Datei: in Anführungszeichen, {@code \} und {@code "} maskiert. */
+    /** Value in a .reg file: in quotes, with {@code \} and {@code "} escaped. */
     static String quote(String value) {
         return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
@@ -107,7 +107,7 @@ public final class FileAssociation {
     private static void importReg(String content) throws IOException {
         Path file = Files.createTempFile("FamilyTreeViewer-", ".reg");
         try {
-            // .reg-Dateien in UTF-16 mit BOM, damit Umlaute in Pfaden erhalten bleiben
+            // .reg files in UTF-16 with BOM, so umlauts in paths survive
             Files.write(file, ("\uFEFF" + content).getBytes(StandardCharsets.UTF_16LE));
             int exit = run(List.of("reg.exe", "import", file.toString()));
             if (exit != 0) {
@@ -122,19 +122,19 @@ public final class FileAssociation {
         return run(List.of("reg.exe", "query", key)) == 0;
     }
 
-    /** Standardwert eines Schlüssels als Text der Ausgabe von {@code reg query}, leer wenn er fehlt. */
+    /** Default value of a key as text of the {@code reg query} output, empty if it is missing. */
     private static String defaultValue(String key) throws IOException {
         Process process = start(List.of("reg.exe", "query", key, "/ve"));
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.ISO_8859_1);
         return waitFor(process) == 0 ? output : "";
     }
 
-    /** Sorgt dafür, dass der Explorer die neuen Symbole zeigt (wie beim App-Icon). */
+    /** Makes Explorer show the new icons (as with the app icon). */
     private static void refreshExplorer() {
         try {
             run(List.of("ie4uinit.exe", "-show"));
         } catch (IOException e) {
-            // nur kosmetisch: spätestens nach einer Neuanmeldung aktuell
+            // cosmetic only: up to date after the next sign-in at the latest
         }
     }
 

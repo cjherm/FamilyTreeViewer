@@ -29,9 +29,9 @@ public class FamilyTreeViewerApp extends Application {
         Theme.apply(AppSettings.getTheme());
         AppIcon.install();
         Browser.init(getHostServices());
-        AppIcon.apply(stage); // schon vor dem Anzeigen, damit die Taskleiste es sofort zeigt
+        AppIcon.apply(stage); // before showing, so the taskbar shows it right away
         FileAssociation.ensureRegisteredInBackground();
-        // Doppelklick auf eine .chronik im Explorer: Windows übergibt die Datei als Argument
+        // double-click on a .chronik in Explorer: Windows passes the file as an argument
         List<String> args = getParameters().getRaw();
         if (!args.isEmpty()) {
             File file = new File(args.get(0));
@@ -47,8 +47,8 @@ public class FamilyTreeViewerApp extends Application {
     }
 
     /**
-     * Öffnet eine Chronik oder importiert eine GEDCOM-Datei. Gibt es ungespeicherte Änderungen
-     * aus einer früheren Sitzung (Absturz), wird vorher gefragt, ob sie wiederhergestellt werden.
+     * Opens a chronik or imports a GEDCOM file. If there are unsaved changes from an earlier
+     * session (crash), the user is asked first whether to restore them.
      */
     private boolean openFile(File gedFile, Stage owner) {
         ChronikDocument file;

@@ -31,20 +31,20 @@ public final class Family {
         return id;
     }
 
-    // Ereignisse werden bei jedem Aufruf aus dem Knoten gelesen, damit Bearbeiten und
-    // Rückgängig (beide ändern den Knoten) sofort sichtbar sind.
+    // Events are read from the node on every call, so that editing and
+    // undo (both change the node) are visible right away.
 
-    /** Heirat, oder {@code null}. */
+    /** Marriage, or {@code null}. */
     public Event getMarriage() {
         return Event.from(node.child(MARRIAGE_TAG).orElse(null));
     }
 
-    /** Verlobung, oder {@code null}. */
+    /** Engagement, or {@code null}. */
     public Event getEngagement() {
         return Event.from(node.child(ENGAGEMENT_TAG).orElse(null));
     }
 
-    /** Scheidung, oder {@code null}; auch ohne Datum und Ort, wenn nur „geschieden“ bekannt ist. */
+    /** Divorce, or {@code null}; also without date and place if only "divorced" is known. */
     public Event getDivorce() {
         return Event.from(node.child(DIVORCE_TAG).orElse(null));
     }
@@ -65,7 +65,7 @@ public final class Family {
         return Collections.unmodifiableList(children);
     }
 
-    /** Der andere Partner aus Sicht von {@code person}, oder {@code null}. */
+    /** The other partner from the point of view of {@code person}, or {@code null}. */
     public Person getPartnerOf(Person person) {
         if (person == husband) {
             return wife;
@@ -94,7 +94,7 @@ public final class Family {
         children.clear();
     }
 
-    /** Kinder dieser Familie, die „Keine Geschwister“ angegeben haben, obwohl es weitere gibt. */
+    /** Children of this family who are flagged "no siblings" although there are more. */
     public List<Person> getNoSiblingsConflicts() {
         if (children.size() < 2) {
             return List.of();

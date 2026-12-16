@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * Personen und Familien einer GEDCOM-Datei, untereinander verknüpft.
+ * Persons and families of a GEDCOM file, linked to each other.
  */
 public final class FamilyTree {
 
@@ -26,9 +26,9 @@ public final class FamilyTree {
     private final Map<String, Family> families = new LinkedHashMap<>();
     private final Map<String, GedcomNode> noteRecords = new HashMap<>();
     private final EditHistory history = new EditHistory();
-    /** Zusatzangaben der Chronik (Bilder); gehören zum Verlauf für Rückgängig. */
+    /** Additional data of the chronik (images); part of the undo history. */
     private final ChronikData chronikData = new ChronikData();
-    /** Zustand (siehe {@link EditHistory#currentState()}) der zuletzt gespeicherten Fassung. */
+    /** State (see {@link EditHistory#currentState()}) of the last saved version. */
     private long savedState = 0;
 
     private FamilyTree(List<GedcomNode> records) {
@@ -65,7 +65,7 @@ public final class FamilyTree {
         relink();
     }
 
-    /** Baut alle Verknüpfungen zwischen Personen und Familien neu aus den GEDCOM-Daten auf. */
+    /** Rebuilds all links between persons and families from the GEDCOM data. */
     private void relink() {
         persons.values().forEach(Person::clearFamilies);
         families.values().forEach(Family::clearMembers);
@@ -103,24 +103,24 @@ public final class FamilyTree {
         return notes;
     }
 
-    // --- Bearbeiten --------------------------------------------------------
+    // --- Editing --------------------------------------------------------
 
-    /** {@code true}, wenn seit dem Laden bzw. letzten Speichern etwas geändert wurde. */
+    /** {@code true} if something was changed since loading or the last save. */
     public boolean isModified() {
         return history.currentState() != savedState;
     }
 
-    /** Markiert den aktuellen Stand als gespeichert. */
+    /** Marks the current state as saved. */
     void markSaved() {
         savedState = history.currentState();
     }
 
-    /** Markiert den aktuellen Stand als ungespeichert (z. B. nach einer Wiederherstellung). */
+    /** Marks the current state as unsaved (e.g. after a recovery). */
     void markUnsaved() {
         savedState = Long.MIN_VALUE;
     }
 
-    // --- Rückgängig / Wiederholen -----------------------------------------
+    // --- Undo / redo -----------------------------------------
 
     public boolean canUndo() {
         return history.canUndo();
@@ -130,7 +130,7 @@ public final class FamilyTree {
         return history.getMaxSteps();
     }
 
-    /** Ändert die maximale Anzahl Rückgängig-Schritte; überzählige älteste werden verworfen. */
+    /** Changes the maximum number of undo steps; the oldest surplus steps are discarded. */
     public void setMaxUndoSteps(int maxSteps) {
         history.setMaxSteps(maxSteps);
     }
@@ -139,17 +139,17 @@ public final class FamilyTree {
         return history.canRedo();
     }
 
-    /** Beschreibung der Änderung, die {@link #undo()} zurücknehmen würde, oder {@code null}. */
+    /** Description of the change {@link #undo()} would revert, or {@code null}. */
     public String getUndoDescription() {
         return history.undoDescription();
     }
 
-    /** Beschreibung der Änderung, die {@link #redo()} wiederholen würde, oder {@code null}. */
+    /** Description of the change {@link #redo()} would repeat, or {@code null}. */
     public String getRedoDescription() {
         return history.redoDescription();
     }
 
-    /** Nimmt die letzte Änderung zurück. @return die bearbeitete Person, oder {@code null} */
+    /** Reverts the last change. @return the edited person, or {@code null} */
     public Person undo() {
         EditHistory.Change change = history.undo();
         if (change.dataBefore() != null) {
@@ -159,7 +159,7 @@ public final class FamilyTree {
         return change.person();
     }
 
-    /** Wiederholt die zuletzt zurückgenommene Änderung. @return die bearbeitete Person, oder {@code null} */
+    /** Repeats the change reverted last. @return the edited person, or {@code null} */
     public Person redo() {
         EditHistory.Change change = history.redo();
         if (change.dataAfter() != null) {
@@ -169,18 +169,18 @@ public final class FamilyTree {
         return change.person();
     }
 
-    // --- Bilder -------------------------------------------------------------
+    // --- Images -------------------------------------------------------------
 
-    /** Zusatzangaben der Chronik (Bilder mit Markierungen). Nur über {@link #editImages} ändern. */
+    /** Additional data of the chronik (images with tags). Only change it via {@link #editImages}. */
     public ChronikData getChronikData() {
         return chronikData;
     }
 
     /**
-     * Ändert Bilder bzw. Markierungen als ein Rückgängig-Schritt.
+     * Changes images or tags as one undo step.
      *
-     * @param description Beschreibung für das Menü, z. B. „Markierung entfernen“
-     * @return {@code false}, wenn sich nichts geändert hat
+     * @param description description for the UI, e.g. "Markierung entfernen"
+     * @return {@code false} if nothing changed
      */
     public boolean editImages(String description, Consumer<ChronikData> edit) {
         ChronikData before = chronikData.copy();
@@ -197,7 +197,7 @@ public final class FamilyTree {
         relink();
     }
 
-    /** Knoten, die eine Bearbeitung der Person verändern kann: die Person und verknüpfte Notizen. */
+    /** Nodes an edit of the person can change: the person and linked notes. */
     private List<GedcomNode> nodesOf(Person person) {
         List<GedcomNode> nodes = new ArrayList<>();
         nodes.add(person.getNode());
@@ -210,12 +210,11 @@ public final class FamilyTree {
         return nodes;
     }
 
-    // --- Konflikte ------------------------------------------------------------
+    // --- Conflicts ------------------------------------------------------------
 
     /**
-     * Konflikte, die durch {@code data} neu entstehen würden: „keine Kinder/Geschwister“
-     * wird neu gesetzt, obwohl solche eingetragen sind. Bereits vorher gesetzte Angaben
-     * werden nicht erneut gemeldet.
+     * Conflicts that {@code data} would newly create: "no children/siblings" is newly set
+     * although such entries exist. Flags that were already set before are not reported again.
      */
     public List<Conflict> findNewConflicts(Person person, PersonData data) {
         List<Conflict> conflicts = new ArrayList<>();
@@ -228,43 +227,42 @@ public final class FamilyTree {
         return conflicts;
     }
 
-    /** Alle Personen, die an einem Konflikt beteiligt sind. */
+    /** All persons involved in a conflict. */
     public List<Person> getPersonsWithConflicts() {
         return persons.values().stream().filter(Person::hasConflict).toList();
     }
 
-    // --- Personen bearbeiten ---------------------------------------------------
+    // --- Editing persons ---------------------------------------------------
 
     /**
-     * Schreibt die Angaben in die GEDCOM-Daten der Person und liest sie neu ein.
-     * Widersprüche bleiben dabei bestehen (siehe {@link Conflict.Resolution#KEEP_BOTH}).
+     * Writes the data into the person's GEDCOM data and reloads it.
+     * Contradictions are kept (see {@link Conflict.Resolution#KEEP_BOTH}).
      *
-     * @return {@code false}, wenn sich nichts geändert hat (dann bleibt alles unverändert)
+     * @return {@code false} if nothing changed (then everything stays as it was)
      */
     public boolean updatePerson(Person person, PersonData data) {
         return updatePerson(person, data, Set.of());
     }
 
     /**
-     * Wie {@link #updatePerson(Person, PersonData)}; zusätzlich werden für die angegebenen
-     * Konfliktarten die widersprechenden Verknüpfungen entfernt
-     * ({@link Conflict.Resolution#FLAG_IS_RIGHT}):
+     * Like {@link #updatePerson(Person, PersonData)}; in addition, the contradicting links are
+     * removed for the given conflict types ({@link Conflict.Resolution#FLAG_IS_RIGHT}):
      * <ul>
-     *   <li>{@code NO_CHILDREN}: die Kinder werden aus den Familien der Person entfernt
-     *       (damit auch beim Partner).</li>
-     *   <li>{@code NO_SIBLINGS}: die Geschwister werden aus der Familie der Eltern entfernt.</li>
+     *   <li>{@code NO_CHILDREN}: the children are removed from the person's families
+     *       (and thus from the partner as well).</li>
+     *   <li>{@code NO_SIBLINGS}: the siblings are removed from the parents' family.</li>
      * </ul>
-     * Alles zusammen ist ein einziger Rückgängig-Schritt.
+     * All of it is a single undo step.
      */
     public boolean updatePerson(Person person, PersonData data, Set<Conflict.Type> removeConflictingLinks) {
         return updatePerson(person, data, removeConflictingLinks, null);
     }
 
     /**
-     * Wie {@link #updatePerson(Person, PersonData, Set)}; zusätzlich werden im selben
-     * Rückgängig-Schritt die Bilder geändert (z. B. neue Bilder der Person hinzugefügt).
+     * Like {@link #updatePerson(Person, PersonData, Set)}; in addition, the images are changed
+     * in the same undo step (e.g. new images of the person added).
      *
-     * @param imageEdit Änderung an den Bildern, oder {@code null}
+     * @param imageEdit change to the images, or {@code null}
      */
     public boolean updatePerson(Person person, PersonData data, Set<Conflict.Type> removeConflictingLinks,
                                 Consumer<ChronikData> imageEdit) {
@@ -275,7 +273,7 @@ public final class FamilyTree {
         List<LinkRemoval> removals = linkRemovals(person, removeConflictingLinks);
 
         List<GedcomNode> touched = nodesOf(person);
-        // Verlobung, Heirat und Scheidung stehen in den Familien-Datensätzen
+        // engagement, marriage and divorce live in the family records
         person.getSpouseFamilies().forEach(f -> addIfAbsent(touched, f.getNode()));
         List<Person> affected = new ArrayList<>(List.of(person));
         for (LinkRemoval r : removals) {
@@ -304,15 +302,15 @@ public final class FamilyTree {
         return true;
     }
 
-    /** Anzahl der Personen mit eingetragenem Namenstag. */
+    /** Number of persons with a name day. */
     public long countNameDays() {
         return persons.values().stream().filter(p -> p.getNameDay() != null).count();
     }
 
     /**
-     * Entfernt die Namenstage aller Personen als ein Rückgängig-Schritt.
+     * Removes the name days of all persons as one undo step.
      *
-     * @return {@code false}, wenn keine Person einen Namenstag hatte
+     * @return {@code false} if no person had a name day
      */
     public boolean removeNameDays() {
         List<Person> affected = persons.values().stream().filter(p -> p.getNameDay() != null).toList();
@@ -331,17 +329,17 @@ public final class FamilyTree {
         return true;
     }
 
-    /** Wie {@link #setPlaceCoordinates(Map)} für einen Ort. */
+    /** Like {@link #setPlaceCoordinates(Map)} for one place. */
     public boolean setPlaceCoordinates(String place, double latitude, double longitude) {
         return setPlaceCoordinates(Map.of(place, new Coordinates(latitude, longitude)));
     }
 
     /**
-     * Trägt Koordinaten bei allen Ereignissen (von Personen und Familien) ein, deren Ort genau
-     * einer der Orte ist und die noch keine haben ({@code PLAC → MAP → LATI/LONG}, GEDCOM 5.5.1).
-     * Ein Rückgängig-Schritt für alle Orte zusammen.
+     * Adds coordinates to all events (of persons and families) whose place is exactly one of
+     * the places and that have none yet ({@code PLAC → MAP → LATI/LONG}, GEDCOM 5.5.1).
+     * One undo step for all places together.
      *
-     * @return {@code false}, wenn kein Ereignis betroffen war
+     * @return {@code false} if no event was affected
      */
     public boolean setPlaceCoordinates(Map<String, Coordinates> places) {
         Map<String, Coordinates> wanted = new HashMap<>();
@@ -380,12 +378,12 @@ public final class FamilyTree {
         return true;
     }
 
-    /** GEDCOM-Koordinate, z. B. {@code N48.40108}. */
+    /** GEDCOM coordinate, e.g. {@code N48.40108}. */
     private static String coordinate(double value, char positive, char negative) {
         return (value < 0 ? negative : positive) + String.format(java.util.Locale.ROOT, "%.5f", Math.abs(value));
     }
 
-    /** Ein Kind, das aus einer Familie entfernt werden soll. */
+    /** A child to be removed from a family. */
     private record LinkRemoval(Family family, Person child) {
     }
 
@@ -418,7 +416,7 @@ public final class FamilyTree {
         }
     }
 
-    /** Alle Datensätze der Datei in Originalreihenfolge. */
+    /** All records of the file in original order. */
     public List<GedcomNode> getRecords() {
         return Collections.unmodifiableList(records);
     }

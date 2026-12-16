@@ -15,8 +15,8 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * „Chronik → Exportieren …“: Stammbaum als GEDCOM-Datei (5.5.1) für andere Programme, wahlweise
- * mit den Medien in einem Ordner daneben. Die geöffnete Chronik bleibt unverändert.
+ * "Chronik → Exportieren …": family tree as a GEDCOM file (5.5.1) for other programs,
+ * optionally with the media in a folder next to it. The open chronik stays unchanged.
  */
 final class GedcomExportDialog {
 

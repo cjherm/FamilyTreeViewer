@@ -54,7 +54,7 @@ class PersonEditTest {
         assertEquals("Karl Heinz", node.child("NAME").orElseThrow().childValue("GIVN"));
         assertEquals("3 JAN 2025", node.child("DEAT").orElseThrow().childValue("DATE"));
         assertEquals(2, node.children("NOTE").size());
-        // Familienverknüpfungen bleiben erhalten
+        // family links are kept
         assertEquals("@F1@", node.childValue("FAMC"));
         assertEquals("@F2@", node.childValue("FAMS"));
     }

@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Dateidialoge: Chronik öffnen bzw. GEDCOM-Datei importieren, Chronik speichern, als GEDCOM
- * exportieren, Medien wählen. Sie merken sich das zuletzt verwendete Verzeichnis.
+ * File dialogs: open a chronik or import a GEDCOM file, save a chronik, export as GEDCOM,
+ * choose media. They remember the directory used last.
  */
 final class ChronikFileChooser {
 
@@ -29,7 +29,7 @@ final class ChronikFileChooser {
     private ChronikFileChooser() {
     }
 
-    /** @return die gewählte Datei, oder {@code null}, wenn der Dialog abgebrochen wurde */
+    /** @return the chosen file, or {@code null} if the dialog was cancelled */
     static File showOpenDialog(Window owner) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Chronik oder GEDCOM-Datei öffnen");
@@ -43,7 +43,7 @@ final class ChronikFileChooser {
         return file;
     }
 
-    /** Auswahl eines oder mehrerer Medien (Bilder, Audio, Video). @return gewählte Dateien, leer bei Abbruch */
+    /** Choice of one or more media files (images, audio, video). @return chosen files, empty on cancel */
     static List<File> showMediaDialog(Window owner) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Medien hinzufügen");
@@ -63,7 +63,7 @@ final class ChronikFileChooser {
         return files;
     }
 
-    /** Auswahl genau eines Bildes. @return gewählte Datei, oder {@code null} bei Abbruch */
+    /** Choice of exactly one image. @return chosen file, or {@code null} on cancel */
     static File showImageDialog(Window owner, String title) {
         File file = imageChooser(title).showOpenDialog(owner);
         if (file != null) {
@@ -81,7 +81,7 @@ final class ChronikFileChooser {
         return chooser;
     }
 
-    /** Filter „Bilder (*.bmp, *.gif, …)“. */
+    /** Filter "Bilder (*.bmp, *.gif, …)". */
     private static FileChooser.ExtensionFilter filter(String name, Set<String> extensions) {
         List<String> patterns = MediaType.sorted(extensions).stream().map(e -> "*" + e).toList();
         return new FileChooser.ExtensionFilter(name + " (" + String.join(", ", patterns) + ")", patterns);
@@ -97,17 +97,17 @@ final class ChronikFileChooser {
     }
 
     /**
-     * Speichern-Dialog für Chroniken. Startet im Verzeichnis von {@code suggestion} mit deren
-     * Namen; fehlt die Endung, wird {@code .chronik} ergänzt. Ob eine vorhandene Datei ersetzt
-     * werden soll, fragt Windows selbst nach.
+     * Save dialog for chroniks. Starts in the directory of {@code suggestion} with its name;
+     * if the extension is missing, {@code .chronik} is added. Windows itself asks whether an
+     * existing file should be replaced.
      *
-     * @return die Zieldatei, oder {@code null} bei Abbruch
+     * @return the target file, or {@code null} on cancel
      */
     static File showSaveDialog(Window owner, File suggestion) {
         return showTargetDialog(owner, "Speichern unter", suggestion, CHRONIK, ChronikDocument.CHRONIK_EXTENSION);
     }
 
-    /** Wie {@link #showSaveDialog}, aber für den Export als GEDCOM-Datei ({@code .ged}). */
+    /** Like {@link #showSaveDialog}, but for the export as a GEDCOM file ({@code .ged}). */
     static File showExportDialog(Window owner, File suggestion) {
         return showTargetDialog(owner, "Als GEDCOM exportieren", suggestion, GEDCOM, ChronikDocument.GEDCOM_EXTENSION);
     }

@@ -37,36 +37,36 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Stammbaum-Ansicht: eine Person in der Mitte, daneben ihre Partner, darüber Eltern und
- * Großeltern, links das nächstältere und rechts das nächstjüngere Geschwister,
- * darunter die Kinder (je Partnerschaft) und die Enkel – jeweils mit Linien
- * verbunden. Ein Klick auf eine andere Person stellt diese in die Mitte.
+ * Family tree view: a person in the centre, their partners next to them, parents and
+ * grandparents above, the next older sibling on the left and the next younger on the right,
+ * the children (per partnership) and grandchildren below, all connected by lines. Clicking
+ * another person puts them in the centre.
  * <p>
- * Der Baum darf größer als das Fenster sein; nach jedem Aufbau wird so gescrollt, dass die
- * Person in der Mitte zu sehen ist. Mit −/+ (bzw. Strg+Mausrad) wird gezoomt.
+ * The tree may be larger than the window; after every rebuild it scrolls so that the person
+ * in the centre is visible. −/+ (or Ctrl+mouse wheel) zooms.
  * <p>
- * Seite „Stammbaum“ des Hauptfensters: folgt der gewählten Person, ein Klick wählt die Person.
+ * "Stammbaum" page of the main window: follows the selected person, a click selects the person.
  */
 class FamilyTreeView extends BorderPane {
 
-    /** Alle Karten sind gleich groß; die Person in der Mitte ist nur durch den Rahmen hervorgehoben. */
+    /** All cards have the same size; the person in the centre is only highlighted by the border. */
     private static final double CARD_WIDTH = 225;
     private static final double CARD_HEIGHT = 90;
     private static final double PORTRAIT_HEIGHT = 76;
 
     private static final double MARGIN = 30;
-    /** Abstand zwischen der Person (bzw. dem äußersten Partner) und den Geschwistern. */
+    /** Gap between the person (or the outermost partner) and the siblings. */
     private static final double SIBLING_GAP = 60;
     private static final double PARTNER_GAP = 40;
     private static final double PARENT_GAP = 40;
     private static final double CHILD_GAP = 20;
-    /** Mindestabstand zwischen Gruppen (Großelternpaare, Kinder verschiedener Partner). */
+    /** Minimum gap between groups (grandparent couples, children of different partners). */
     private static final double GROUP_GAP = 40;
-    /** Abstand zwischen den Generationen; die Verbindungslinien laufen dazwischen. */
+    /** Gap between generations; the connecting lines run in between. */
     private static final double ROW_GAP = 60;
-    /** Länge der gestrichelten Linie, die auf weitere Geschwister hinweist. */
+    /** Length of the dashed line that hints at further siblings. */
     private static final double MORE_STUB = 30;
-    /** Breite der Verläufe an den Rändern. */
+    /** Width of the fades at the edges. */
     private static final double FADE = 90;
 
     private static final double[] ZOOM_LEVELS = {0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0};
@@ -76,17 +76,17 @@ class FamilyTreeView extends BorderPane {
     private final FamilyTree tree;
     private final ImageActions images;
     private final Consumer<Person> jumpTo;
-    /** Im Hauptfenster: Klicks wählen die Person dort aus, die Zoomstufe wird gespeichert. */
+    /** In the main window: clicks select the person there, the zoom level is stored. */
     private final boolean embedded;
     private Consumer<Person> onCenterChanged = person -> { };
 
-    /** Enthält den Baum in Koordinaten relativ zur Person (x = 0 ist ihre Mitte). */
+    /** Holds the tree in coordinates relative to the person (x = 0 is their centre). */
     private final Group content = new Group();
     private final Pane canvas = new Pane(content);
     private final Scale scale = new Scale(1, 1, 0, 0);
     private final StackPane holder;
     private final ScrollPane scroll;
-    /** Verläufe an den Rändern, hinter denen noch Teile des Baums liegen (links, rechts, oben, unten). */
+    /** Fades at the edges behind which parts of the tree still lie (left, right, top, bottom). */
     private final Region[] fades = new Region[4];
     private final Pane fadeLayer = new Pane();
 
@@ -94,19 +94,19 @@ class FamilyTreeView extends BorderPane {
     private final Label zoomLabel = new Label();
     private double zoom;
 
-    /** ID der Person in der Mitte, oder {@code null}. */
+    /** ID of the person in the centre, or {@code null}. */
     private String centerId;
-    /** Karte der Person in der Mitte (zum Hinscrollen). */
+    /** Card of the person in the centre (to scroll to). */
     private Node centerCard;
     /**
-     * Bereich aus Person, Eltern und Kindern (Koordinaten wie {@link #content}); beim
-     * automatischen Zoomen ganz sichtbar, Großeltern und Enkel nur angeschnitten.
+     * Area of person, parents and children (coordinates as in {@link #content}); fully visible
+     * when zooming automatically, grandparents and grandchildren only cut off.
      */
     private double focusMinX;
     private double focusMaxX;
     private double focusMinY;
     private double focusMaxY;
-    /** Zoom automatisch wählen; aus, sobald von Hand gezoomt wird, wieder an bei der nächsten Person. */
+    /** Choose the zoom automatically; off as soon as the user zooms by hand, on again for the next person. */
     private boolean autoZoom = true;
     private boolean autoFitPending;
     private double minX;
@@ -114,8 +114,8 @@ class FamilyTreeView extends BorderPane {
     private double maxY;
 
     /**
-     * @param jumpTo   zeigt eine Person im Hauptfenster an
-     * @param embedded {@code true} für die Ansicht im Hauptfenster
+     * @param jumpTo   shows a person in the main window
+     * @param embedded {@code true} for the view in the main window
      */
     FamilyTreeView(FamilyTree tree, ImageActions images, Consumer<Person> jumpTo, boolean embedded) {
         this.tree = tree;
@@ -168,7 +168,7 @@ class FamilyTreeView extends BorderPane {
         top.setPadding(new Insets(8));
 
         canvas.getTransforms().add(scale);
-        holder = new StackPane(new Group(canvas)); // zentriert den Baum, wenn das Fenster größer ist
+        holder = new StackPane(new Group(canvas)); // centres the tree when the window is larger
         scroll = new ScrollPane(holder);
         scroll.setFitToWidth(true);
         scroll.setFitToHeight(true);
@@ -194,7 +194,7 @@ class FamilyTreeView extends BorderPane {
         scroll.viewportBoundsProperty().addListener(o -> updateFades());
         holder.widthProperty().addListener(o -> updateFades());
         holder.heightProperty().addListener(o -> updateFades());
-        // Fenstergröße geändert: neu einpassen (nicht bei Scrollleisten, sonst Endlosschleife)
+        // window size changed: fit again (not for scroll bars, otherwise an endless loop)
         scroll.widthProperty().addListener(o -> {
             if (autoZoom) {
                 autoFit();
@@ -224,14 +224,14 @@ class FamilyTreeView extends BorderPane {
         updateZoomLabel();
     }
 
-    /** Wird nach jedem Aufbau mit der Person in der Mitte aufgerufen (oder {@code null}). */
+    /** Called after every rebuild with the person in the centre (or {@code null}). */
     void setOnCenterChanged(Consumer<Person> onCenterChanged) {
         this.onCenterChanged = onCenterChanged;
     }
 
     /**
-     * Stellt die Person in die Mitte. Steht sie schon dort, passiert nichts (neu aufbauen:
-     * {@link #refresh()}); {@code null} zeigt „Keine Person ausgewählt“.
+     * Puts the person in the centre. If they are already there, nothing happens (rebuild:
+     * {@link #refresh()}); {@code null} shows "Keine Person ausgewählt".
      */
     void show(Person person) {
         if (person == null) {
@@ -242,7 +242,7 @@ class FamilyTreeView extends BorderPane {
         }
     }
 
-    /** Neu aufbauen, z. B. nachdem Personen oder Porträts geändert wurden. */
+    /** Rebuilds, e.g. after persons or portraits were changed. */
     void refresh() {
         render();
     }
@@ -260,7 +260,7 @@ class FamilyTreeView extends BorderPane {
         render();
     }
 
-    /** Klick auf eine Karte: Person in die Mitte, im Hauptfenster auch dort auswählen. */
+    /** Click on a card: person into the centre, in the main window also select them there. */
     private void navigate(Person person) {
         showPerson(person);
         if (embedded) {
@@ -268,11 +268,11 @@ class FamilyTreeView extends BorderPane {
         }
     }
 
-    // --- Ränder ------------------------------------------------------------------
+    // --- Edges ------------------------------------------------------------------
 
     /**
-     * Legt die Verläufe über die Ränder des sichtbaren Bereichs (nicht über die Scrollleisten).
-     * Ein Rand blendet nur aus, wenn dahinter noch etwas liegt – umso kräftiger, je mehr.
+     * Places the fades over the edges of the visible area (not over the scroll bars).
+     * An edge only fades if something lies behind it, the stronger the more there is.
      */
     private void updateFades() {
         Node viewport = scroll.lookup(".viewport");
@@ -292,7 +292,7 @@ class FamilyTreeView extends BorderPane {
         place(fades[3], view.getMinX(), view.getMaxY() - fadeY, view.getWidth(), fadeY, hiddenY - top);
     }
 
-    /** @param hidden wie viele Pixel hinter diesem Rand verborgen sind */
+    /** @param hidden how many pixels are hidden behind this edge */
     private static void place(Region fade, double x, double y, double width, double height, double hidden) {
         fade.resizeRelocate(x, y, width, height);
         fade.setOpacity(Math.min(1, hidden / FADE));
@@ -301,7 +301,7 @@ class FamilyTreeView extends BorderPane {
 
     // --- Zoom ------------------------------------------------------------------
 
-    /** Nächste Zoomstufe nach oben ({@code 1}) oder unten ({@code -1}). */
+    /** Next zoom level up ({@code 1}) or down ({@code -1}). */
     private void zoomStep(int direction) {
         double next = zoom;
         if (direction > 0) {
@@ -322,16 +322,16 @@ class FamilyTreeView extends BorderPane {
         manualZoom(next);
     }
 
-    /** Von Hand gezoomt: automatisches Zoomen bis zur nächsten Person aus. */
+    /** Zoomed by hand: automatic zoom off until the next person. */
     private void manualZoom(double value) {
         autoZoom = false;
         setZoom(value);
     }
 
     /**
-     * Zoomt so, dass Person, Eltern und Kinder ganz zu sehen sind (auch nicht unter den
-     * Verläufen am Rand) und darüber bzw. darunter etwa eine halbe Zeile Platz bleibt:
-     * Großeltern und Enkel sind dann nur angeschnitten. Höchstens 100 %.
+     * Zooms so that person, parents and children are fully visible (also not under the fades
+     * at the edge) with about half a row of space above and below: grandparents and
+     * grandchildren are then only cut off. At most 100 %.
      */
     private void autoFit() {
         if (autoFitPending) {
@@ -354,14 +354,14 @@ class FamilyTreeView extends BorderPane {
             double width = focusMaxX - focusMinX;
             double height = focusMaxY - focusMinY;
             double byWidth = (viewport.getWidth() - 2 * fadeX) / width;
-            // die Verläufe oben und unten liegen über den angeschnittenen Großeltern bzw. Enkeln
+            // the fades at the top and bottom lie over the cut-off grandparents and grandchildren
             double byHeight = viewport.getHeight() / (height + 2 * (ROW_GAP + CARD_HEIGHT / 2));
             double byFocusHeight = (viewport.getHeight() - 2 * fadeY) / height;
             setZoom(Math.min(1.0, Math.min(byWidth, Math.min(byHeight, byFocusHeight))));
         });
     }
 
-    /** Zoomt so, dass der ganze Baum ins Fenster passt (höchstens 100 %). */
+    /** Zooms so that the whole tree fits into the window (at most 100 %). */
     private void fitToWindow() {
         Bounds viewport = scroll.getViewportBounds();
         double width = canvas.getPrefWidth();
@@ -384,7 +384,7 @@ class FamilyTreeView extends BorderPane {
         zoomLabel.setText(Math.round(zoom * 100) + " %");
     }
 
-    /** Scrollt so, dass Person, Eltern und Kinder mittig im Fenster stehen. */
+    /** Scrolls so that person, parents and children are centred in the window. */
     private void scrollToCenter() {
         Platform.runLater(() -> {
             if (centerCard == null || centerCard.getScene() == null) {
@@ -408,7 +408,7 @@ class FamilyTreeView extends BorderPane {
         return Math.max(0, Math.min(1, (target - viewport / 2) / (content - viewport)));
     }
 
-    // --- Aufbau ----------------------------------------------------------------
+    // --- Layout ----------------------------------------------------------------
 
     private void render() {
         content.getChildren().clear();
@@ -432,7 +432,7 @@ class FamilyTreeView extends BorderPane {
         }
         FamilyCircle circle = FamilyCircle.of(person);
 
-        // Zeilen von oben nach unten (x = 0 ist die Mitte der Person)
+        // rows from top to bottom (x = 0 is the centre of the person)
         List<Person> fatherParents = circle.father() == null ? List.of() : FamilyCircle.grandparents(circle.father());
         List<Person> motherParents = circle.mother() == null ? List.of() : FamilyCircle.grandparents(circle.mother());
         boolean hasGrandparents = !fatherParents.isEmpty() || !motherParents.isEmpty();
@@ -452,7 +452,7 @@ class FamilyTreeView extends BorderPane {
         finishLayout();
     }
 
-    /** Größe der Zeichenfläche festlegen und zur Person scrollen. */
+    /** Sets the size of the drawing area and scrolls to the person. */
     private void finishLayout() {
         content.setLayoutX(MARGIN - minX);
         content.setLayoutY(MARGIN);
@@ -468,12 +468,12 @@ class FamilyTreeView extends BorderPane {
         }
     }
 
-    /** Eltern und darüber deren Eltern; die Linie endet über der Geschwisterreihe. */
+    /** Parents and their parents above them; the line ends above the sibling row. */
     private void parents(FamilyCircle circle, List<Person> fatherParents, List<Person> motherParents,
                          double top, double siblingBarY) {
         double width = CARD_WIDTH;
         if (circle.father() != null && circle.mother() != null) {
-            // Großelternpaare dürfen sich nicht überlappen
+            // grandparent couples must not overlap
             double distance = Math.max(width + PARENT_GAP,
                     rowWidth(fatherParents.size(), CARD_WIDTH, CHILD_GAP) / 2
                             + rowWidth(motherParents.size(), CARD_WIDTH, CHILD_GAP) / 2 + GROUP_GAP);
@@ -494,7 +494,7 @@ class FamilyTreeView extends BorderPane {
         }
     }
 
-    /** Großeltern mittig über dem Elternteil bei {@code parentX}. */
+    /** Grandparents centred above the parent at {@code parentX}. */
     private void grandparents(List<Person> grandparents, double parentX, double parentTop) {
         if (grandparents.isEmpty()) {
             return;
@@ -514,16 +514,16 @@ class FamilyTreeView extends BorderPane {
         }
     }
 
-    /** Ansatzpunkt der Linie zu einer Gruppe von Kindern. */
+    /** Attachment point of the line to a group of children. */
     private record Anchor(double x, double y, List<Person> children) {
     }
 
     /**
-     * Partner neben der Person: der erste rechts, der zweite links, weitere abwechselnd
-     * weiter außen. Die Kinder hängen an der Linie zwischen Person und Partner, Kinder ohne
-     * bekannten Partner direkt unter der Person.
+     * Partners next to the person: the first on the right, the second on the left, further
+     * ones alternating further out. The children hang from the line between person and
+     * partner, children without a known partner directly below the person.
      *
-     * @return linker und rechter Rand der Reihe (für die Geschwister)
+     * @return left and right edge of the row (for the siblings)
      */
     private double[] partners(FamilyCircle circle, double top, List<Anchor> anchors) {
         double left = -CARD_WIDTH / 2;
@@ -539,7 +539,7 @@ class FamilyTreeView extends BorderPane {
                 continue;
             }
             boolean onRight = index % 2 == 0;
-            // weiter außen liegende Partner: Linie etwas tiefer, damit sie unterscheidbar bleibt
+            // partners further out: line slightly lower, so it stays distinguishable
             double lineY = top + CARD_HEIGHT / 2 + (index / 2) * 14;
             String role = partnerRole(partner, partnership.married(), partnership.divorced());
             double anchorX;
@@ -564,7 +564,7 @@ class FamilyTreeView extends BorderPane {
         return new double[] {left, right};
     }
 
-    /** Nächstälteres Geschwister links, nächstjüngeres rechts, an einer Linie unter den Eltern. */
+    /** Next older sibling on the left, next younger on the right, on a line below the parents. */
     private void siblings(FamilyCircle circle, double left, double right, double top) {
         double width = CARD_WIDTH;
         double barY = top - ROW_GAP / 2;
@@ -593,8 +593,8 @@ class FamilyTreeView extends BorderPane {
     }
 
     /**
-     * Kinder je Partnerschaft, möglichst unter ihrem Ansatzpunkt, ohne Überlappung von links
-     * nach rechts gelegt; unter jedem Kind dessen Kinder.
+     * Children per partnership, as close as possible below their attachment point, laid out
+     * from left to right without overlap; below each child their children.
      */
     private void children(List<Anchor> anchors, double rowBottom) {
         if (anchors.isEmpty()) {
@@ -615,7 +615,7 @@ class FamilyTreeView extends BorderPane {
             double x = Math.max(anchor.x() - groupWidth / 2, previousEnd + GROUP_GAP);
             previousEnd = x + groupWidth;
 
-            // Querlinien verschiedener Gruppen leicht versetzt, damit sie sich nicht berühren
+            // cross lines of different groups slightly offset, so they do not touch
             double barY = rowBottom + ROW_GAP / 2 - 8 + Math.min(group, 3) * 6;
             double first = Double.NaN;
             double last = Double.NaN;
@@ -634,7 +634,7 @@ class FamilyTreeView extends BorderPane {
         }
     }
 
-    /** Enkel unter dem Kind mit der Mitte {@code childX}. */
+    /** Grandchildren below the child with the centre {@code childX}. */
     private void grandchildren(Person child, double childX, double childBottom) {
         List<Person> grandchildren = FamilyCircle.grandchildren(child);
         if (grandchildren.isEmpty()) {
@@ -659,10 +659,10 @@ class FamilyTreeView extends BorderPane {
     }
 
     /**
-     * Hinweis auf weitere, nicht gezeigte Geschwister: eine gestrichelte Verlängerung der
-     * Geschwisterlinie nach außen und ein Text unter der Karte.
+     * Hint at further siblings that are not shown: a dashed extension of the sibling line
+     * outwards and a text below the card.
      *
-     * @param direction -1 nach links, 1 nach rechts
+     * @param direction -1 to the left, 1 to the right
      */
     private void more(double fromX, double barY, int direction, int count, boolean older, double cardX, double cardTop) {
         double toX = fromX + direction * (CARD_WIDTH / 2 + MORE_STUB);
@@ -681,7 +681,7 @@ class FamilyTreeView extends BorderPane {
 
     private Line line(double x1, double y1, double x2, double y2) {
         Line line = Styles.style(new Line(x1, y1, x2, y2), "family-tree-line");
-        content.getChildren().add(0, line); // Linien hinter die Karten
+        content.getChildren().add(0, line); // lines behind the cards
         return line;
     }
 
@@ -692,12 +692,12 @@ class FamilyTreeView extends BorderPane {
     }
 
     /**
-     * Karte einer Person im Querformat: links das Porträt, rechts linksbündig Name,
-     * Verwandtschaft (entfällt bei der Person in der Mitte) und Lebensdaten.
+     * Landscape card of a person: the portrait on the left, on the right left-aligned name,
+     * relationship (left out for the person in the centre) and life dates.
      *
-     * @param role  z. B. „Vater“, oder {@code null} für die Person in der Mitte
-     * @param focus gehört zum Bereich, der beim automatischen Zoomen ganz sichtbar sein soll
-     *              (Person, Eltern, Kinder)
+     * @param role  e.g. "Vater", or {@code null} for the person in the centre
+     * @param focus belongs to the area that should be fully visible when zooming automatically
+     *              (person, parents, children)
      */
     private Node card(Person person, String role, double x, double y, boolean focus) {
         boolean isCenter = role == null;
@@ -763,7 +763,7 @@ class FamilyTreeView extends BorderPane {
         return card;
     }
 
-    // --- Rollen ----------------------------------------------------------------
+    // --- Roles ----------------------------------------------------------------
 
     private static String siblingRole(Person sibling, boolean older) {
         String prefix = older ? "Älter" : "Jünger";

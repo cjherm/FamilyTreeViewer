@@ -3,19 +3,19 @@ package de.familytreeviewer.model;
 import java.util.List;
 
 /**
- * Widerspruch zwischen einer „bekannt: keine“-Angabe einer Person und vorhandenen Einträgen.
+ * Contradiction between a person's "known: none" flag and existing entries.
  *
- * @param type   welche Angabe betroffen ist
- * @param person die Person mit der Angabe
- * @param others die widersprechenden Einträge: bei {@link Type#NO_CHILDREN} die eingetragenen
- *               Kinder, bei {@link Type#NO_SIBLINGS} die eingetragenen Geschwister
+ * @param type   which flag is affected
+ * @param person the person with the flag
+ * @param others the contradicting entries: for {@link Type#NO_CHILDREN} the recorded
+ *               children, for {@link Type#NO_SIBLINGS} the recorded siblings
  */
 public record Conflict(Type type, Person person, List<Person> others) {
 
     public enum Type {
-        /** „Keine Kinder“, aber Kinder sind eingetragen. */
+        /** "No children", but children are recorded. */
         NO_CHILDREN,
-        /** „Keine Geschwister“, aber die Eltern haben weitere Kinder. */
+        /** "No siblings", but the parents have more children. */
         NO_SIBLINGS
     }
 
@@ -23,13 +23,13 @@ public record Conflict(Type type, Person person, List<Person> others) {
         others = List.copyOf(others);
     }
 
-    /** Wie ein Konflikt beim Speichern aufgelöst wird. */
+    /** How a conflict is resolved when saving. */
     public enum Resolution {
-        /** Die „keine“-Angabe stimmt: widersprechende Verknüpfungen werden entfernt. */
+        /** The "none" flag is right: contradicting links are removed. */
         FLAG_IS_RIGHT,
-        /** Die vorhandenen Einträge stimmen: die „keine“-Angabe wird nicht gesetzt. */
+        /** The existing entries are right: the "none" flag is not set. */
         ENTRIES_ARE_RIGHT,
-        /** Beides bleibt; der Konflikt wird angezeigt. */
+        /** Both stay; the conflict is shown. */
         KEEP_BOTH
     }
 }

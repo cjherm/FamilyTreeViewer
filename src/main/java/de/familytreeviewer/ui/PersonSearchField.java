@@ -20,10 +20,10 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Suchfeld „Person suchen…“ mit Lupe in der Knopfleiste des Hauptfensters. Beim Tippen erscheinen
- * passende Personen in einer Aufklappliste (gleiche Suche und Darstellung wie in der
- * Personenliste). Auswahl per Klick oder mit ↑/↓ und Enter (Enter ohne Auswahl nimmt den
- * ersten Treffer); Esc schließt die Liste.
+ * Search field "Person suchen…" with a magnifier in the toolbar of the main window. While
+ * typing, matching persons appear in a drop-down list (same search and display as in the
+ * person list). Choose by click or with ↑/↓ and Enter (Enter without a selection takes the
+ * first match); Esc closes the list.
  */
 final class PersonSearchField extends TextField {
 
@@ -37,8 +37,8 @@ final class PersonSearchField extends TextField {
     private final Popup popup = new Popup();
 
     /**
-     * @param persons  alle Personen in Listenreihenfolge
-     * @param onChoose wird mit der gewählten Person aufgerufen
+     * @param persons  all persons in list order
+     * @param onChoose called with the chosen person
      */
     PersonSearchField(Supplier<List<Person>> persons, Consumer<Person> onChoose) {
         this.persons = persons;
@@ -72,19 +72,19 @@ final class PersonSearchField extends TextField {
         });
     }
 
-    /** Lupe (Material Icons „search“, Apache-Lizenz 2.0). */
+    /** Magnifier (Material Icons "search", Apache License 2.0). */
     private static final String SEARCH_ICON = "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3"
             + "S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0"
             + "C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z";
 
-    /** Das Feld mit der Lupe links im Feld (der Text beginnt rechts davon, siehe {@code .person-search}). */
+    /** The field with the magnifier on the left inside it (the text starts to its right, see {@code .person-search}). */
     Node withIcon() {
         SVGPath magnifier = Styles.style(new SVGPath(), "search-icon");
         magnifier.setContent(SEARCH_ICON);
         magnifier.setScaleX(0.75);
         magnifier.setScaleY(0.75);
         Group icon = new Group(magnifier);
-        icon.setMouseTransparent(true); // Klicks gehen ins Feld
+        icon.setMouseTransparent(true); // clicks go into the field
         StackPane box = new StackPane(this, icon);
         StackPane.setAlignment(icon, Pos.CENTER_LEFT);
         StackPane.setMargin(icon, new Insets(0, 0, 0, 5));

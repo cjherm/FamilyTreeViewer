@@ -17,17 +17,17 @@ import javafx.scene.layout.StackPane;
 import java.util.List;
 
 /**
- * Abschnitt „Medien“ der Personenansicht: alle Bilder, Audio- und Videodateien, auf denen die
- * Person markiert bzw. mit denen sie verknüpft ist. Bilder erscheinen als Vorschau, Audio und
- * Video als Kachel mit Symbol; ein Klick öffnet das Medium. Die Vorschauen stehen in Reihen, so
- * viele nebeneinander, wie Platz ist; ab {@link #MAX_ROWS} Reihen lässt sich darin senkrecht scrollen.
+ * "Medien" section of the person view: all images, audio and video files on which the person
+ * is tagged or with which they are linked. Images appear as thumbnails, audio and video as a
+ * tile with a symbol; a click opens the medium. The thumbnails are laid out in rows, as many
+ * side by side as fit; from {@link #MAX_ROWS} rows on, the section scrolls vertically.
  */
 final class MediaSection {
 
     private static final double THUMB_HEIGHT = 72;
     private static final double GAP = 8;
     private static final int MAX_ROWS = 3;
-    /** Rahmen der Vorschau (1 px Rand aus {@code .thumbnail-frame}, oben und unten). */
+    /** Frame of the thumbnail (1 px border from {@code .thumbnail-frame}, top and bottom). */
     private static final double FRAME_EXTRA = 2;
 
     private final PersonView.ImageSupport images;
@@ -36,7 +36,7 @@ final class MediaSection {
         this.images = images;
     }
 
-    /** Inhalt des Abschnitts für die Person. */
+    /** Content of the section for the person. */
     Node content(Person person) {
         List<ChronikImage> list = images.imagesOf(person);
         if (list.isEmpty()) {
@@ -53,7 +53,7 @@ final class MediaSection {
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         Styles.style(scroll, "media-scroll");
-        // so hoch wie die Reihen, höchstens MAX_ROWS; darüber hinaus scrollen
+        // as high as the rows, at most MAX_ROWS; scroll beyond that
         double maxHeight = MAX_ROWS * (THUMB_HEIGHT + FRAME_EXTRA) + (MAX_ROWS - 1) * GAP;
         thumbs.heightProperty().addListener((obs, old, height) ->
                 scroll.setPrefViewportHeight(Math.min(height.doubleValue(), maxHeight)));

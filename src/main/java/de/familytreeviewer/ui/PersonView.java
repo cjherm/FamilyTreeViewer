@@ -42,35 +42,35 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
- * Zeigt die Daten einer Person und ihre direkte Familie an.
+ * Shows the data of a person and their immediate family.
  * <p>
- * Die Buttons links und rechts springen zum nächstälteren bzw. nächstjüngeren Geschwister
- * (Eltern und Kinder erreicht man über den Stammbaum oder die Links im Text).
- * Oben rechts öffnet der Stift-Button den Bearbeitungsdialog.
- * Angehörige im Text sind zusätzlich als Links dargestellt.
+ * The buttons on the left and right jump to the next older or next younger sibling
+ * (parents and children are reached via the family tree or the links in the text).
+ * The pencil button at the top right opens the edit dialog.
+ * Relatives in the text are also shown as links.
  */
 public class PersonView extends BorderPane {
 
-    /** Zugriff auf die Bilder der Chronik für die Vorschauleiste. */
+    /** Access to the images of the chronik for the media section. */
     public interface ImageSupport {
-        /** Alle Bilder, auf denen die Person markiert bzw. mit denen sie verknüpft ist. */
+        /** All images on which the person is tagged or with which they are linked. */
         List<ChronikImage> imagesOf(Person person);
 
-        /** Vorschaubild in der angegebenen Höhe. */
+        /** Thumbnail at the given height. */
         Image thumbnail(ChronikImage image, double height);
 
-        /** Öffnet die Bilder zum Ansehen und Markieren, beginnend bei {@code index}. */
+        /** Opens the images for viewing and tagging, starting at {@code index}. */
         void open(List<ChronikImage> images, int index);
 
-        /** Porträt der Person (bzw. Platzhalter) in der angegebenen Höhe, mit Klick- und Kontextmenü-Aktionen. */
+        /** Portrait of the person (or a placeholder) at the given height, with click and context menu actions. */
         Node portrait(Person person, double height);
 
-        /** Legt einen Ausschnitt des Bildes als Porträt der Person fest (mit Zuschnitt-Dialog). */
+        /** Sets a crop of the image as the person's portrait (with the crop dialog). */
         void usePortrait(Person person, ChronikImage image);
     }
 
     private static final double NAV_BUTTON_WIDTH = 110;
-    /** Breite der seitlichen Leisten; bleibt auch bei ausgeblendetem Button erhalten. */
+    /** Width of the side bars; kept even when the button is hidden. */
     private static final double SIDE_BAR_WIDTH = 40;
 
     private final Consumer<Person> navigator;
@@ -80,19 +80,19 @@ public class PersonView extends BorderPane {
     private final Button olderSiblingButton = navButton("Geschwister");
     private final Button youngerSiblingButton = navButton("Geschwister");
 
-    /** Höhe des Porträts; Breite im Passbild-Format. */
+    /** Height of the portrait; width in passport format. */
     private static final double PORTRAIT_HEIGHT = 140;
 
     private final ImageSupport images;
     private final MediaSection media;
     private Person person;
-    /** Zeigt einen Ort der Person auf der Karte in der App (Beschriftung wie „Geburt“, Ereignis). */
+    /** Shows a place of the person on the in-app map (label such as "Geburt", event). */
     private BiConsumer<String, Event> onShowPlace = (what, event) -> openInBrowser(event);
 
     /**
-     * @param navigator wird aufgerufen, wenn zu einem Angehörigen gesprungen werden soll
-     * @param onEdit    wird mit der angezeigten Person aufgerufen, wenn „Bearbeiten“ geklickt wird
-     * @param images    Porträt oben und Bilder für die Vorschauleiste unten
+     * @param navigator called when jumping to a relative
+     * @param onEdit    called with the shown person when "Bearbeiten" is clicked
+     * @param images    portrait on top and images for the media section
      */
     public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, ImageSupport images) {
         this.navigator = navigator;
@@ -102,7 +102,7 @@ public class PersonView extends BorderPane {
         content.setPadding(new Insets(24));
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
-        Styles.style(scroll, "person-view-scroll"); // ohne Rahmen, Trennstriche reichen
+        Styles.style(scroll, "person-view-scroll"); // without a border, separator lines are enough
         setCenter(scroll);
 
         editButton.setOnAction(e -> onEdit.accept(person));
@@ -118,7 +118,7 @@ public class PersonView extends BorderPane {
         showEmpty();
     }
 
-    /** Zeigt die aktuelle Person erneut an (z. B. nach Änderungen an Bildern). */
+    /** Shows the current person again (e.g. after changes to images). */
     public void refresh() {
         show(person);
     }
@@ -142,7 +142,7 @@ public class PersonView extends BorderPane {
         name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
         LocalDate today = LocalDate.now();
         Optional<Age> age = Age.of(person, today);
-        // Eine Zeile, z. B. „geb. Müller, 1923–2008, wurde 84 Jahre alt“ oder „* 1976, 50 Jahre alt“
+        // one line, e.g. "geb. Müller, 1923–2008, wurde 84 Jahre alt" or "* 1976, 50 Jahre alt"
         List<String> parts = new ArrayList<>();
         if (person.getBirthSurname() != null) {
             parts.add("geb. " + person.getBirthSurname());
@@ -178,7 +178,7 @@ public class PersonView extends BorderPane {
         if (!person.getNotes().isEmpty()) {
             items.add(section("Notizen", notes(person)));
         }
-        items.add(section("Medien", media.content(person))); // immer als letzter Abschnitt
+        items.add(section("Medien", media.content(person))); // always the last section
 
         content.getChildren().setAll(items);
     }
@@ -192,9 +192,9 @@ public class PersonView extends BorderPane {
     }
 
     /**
-     * Blendet den Button aus, wenn es kein Ziel gibt; der Platz bleibt dabei frei.
+     * Hides the button if there is no target; its space stays free.
      *
-     * @param text Beschriftung, oder {@code null} für „Bruder“/„Schwester“ je nach Ziel
+     * @param text label, or {@code null} for "Bruder"/"Schwester" depending on the target
      */
     private static void showIfPresent(Button button, Person target, String text) {
         button.setVisible(target != null);
@@ -222,11 +222,11 @@ public class PersonView extends BorderPane {
         }
     }
 
-    /** Stift-Symbol (Material Icons „edit“, Apache-Lizenz 2.0), 24 × 24. */
+    /** Pencil symbol (Material Icons "edit", Apache License 2.0), 24 × 24. */
     private static final String PENCIL = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
             + "M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
 
-    /** Button „Bearbeiten“ als Stift-Symbol; der Text steht im Tooltip. */
+    /** "Bearbeiten" button as a pencil symbol; the text is in the tooltip. */
     private static Button editButton() {
         SVGPath pencil = Styles.style(new SVGPath(), "edit-icon");
         pencil.setContent(PENCIL);
@@ -245,7 +245,7 @@ public class PersonView extends BorderPane {
         return button;
     }
 
-    /** Seitliche Leiste mit einem um {@code angle} Grad gedrehten Button, vertikal zentriert. */
+    /** Side bar with a button rotated by {@code angle} degrees, vertically centred. */
     private static StackPane sideBar(Button button, double angle) {
         button.setRotate(angle);
         StackPane bar = new StackPane(new Group(button));
@@ -281,13 +281,13 @@ public class PersonView extends BorderPane {
     }
 
     /**
-     * Bildung bzw. Berufe: je Eintrag links die Bezeichnung, rechts Einrichtung bzw. Arbeitgeber
-     * sowie Zeitraum und Ort (Ort als Kartenlink).
+     * Education or occupations: per entry the name on the left, institution or employer plus
+     * period and place on the right (place as a map link).
      *
-     * @param fallback Beschriftung für Einträge ohne Bezeichnung
+     * @param fallback label for entries without a name
      */
     private Node activities(List<Activity> entries, String fallback) {
-        // eigene Spaltenbreite: Arten wie „Kindergarten/Kita“ sind länger als die übrigen Beschriftungen
+        // own column width: types such as "Kindergarten/Kita" are longer than the other labels
         GridPane grid = new GridPane();
         grid.setHgap(16);
         grid.setVgap(8);
@@ -322,7 +322,7 @@ public class PersonView extends BorderPane {
         return grid;
     }
 
-    /** Elternteil; rot mit Konflikt-Link, wenn dieser „Hat keine Kinder“ angegeben hat. */
+    /** Parent; red with a conflict link if they are flagged "Hat keine Kinder". */
     private Node parentEntry(Person parent) {
         if (parent == null || !parent.hasNoChildrenFlag()) {
             return personLink(parent);
@@ -407,7 +407,7 @@ public class PersonView extends BorderPane {
         return box;
     }
 
-    // --- Hilfsmethoden -----------------------------------------------------
+    // --- Helper methods -----------------------------------------------------
 
     private Node personLink(Person person) {
         if (person == null) {
@@ -419,9 +419,9 @@ public class PersonView extends BorderPane {
         return link;
     }
 
-    // --- Konflikte und „bekannt: keine“ -------------------------------------
+    // --- Conflicts and "known: none" -------------------------------------
 
-    /** Bestätigte „keine“-Angabe – normal dargestellt, im Gegensatz zu „nicht erfasst“. */
+    /** Confirmed "none" flag, shown normally, unlike "nicht erfasst". */
     private static Label known(String text) {
         return new Label(text);
     }
@@ -430,14 +430,14 @@ public class PersonView extends BorderPane {
         return Styles.label(text, Styles.CONFLICT);
     }
 
-    /** Person als roter Link (Eintrag ist Teil eines Konflikts). */
+    /** Person as a red link (the entry is part of a conflict). */
     private Node conflictPersonLink(Person person) {
         Hyperlink link = (Hyperlink) personLink(person);
         Styles.style(link, Styles.CONFLICT);
         return link;
     }
 
-    /** Roter Link „⚠ Konflikt: …“, der zum widersprechenden Eintrag springt. */
+    /** Red link "⚠ Konflikt: …" that jumps to the contradicting entry. */
     private Node conflictLink(Person other, String detail) {
         Hyperlink link = new Hyperlink("⚠ Konflikt: " + detail);
         link.setPadding(Insets.EMPTY);
@@ -448,10 +448,10 @@ public class PersonView extends BorderPane {
     }
 
     /**
-     * Datum und Ort; der Ort ist ein Link, der ihn auf der Karte in der App zeigt
-     * (Rechtsklick: auch im Browser).
+     * Date and place; the place is a link that shows it on the in-app map
+     * (right-click: also in the browser).
      *
-     * @param what Art des Ereignisses für die Karte, z. B. „Geburt“
+     * @param what type of event for the map, e.g. "Geburt"
      */
     private Node eventNode(String what, Event event) {
         if (event == null || event.place() == null || event.place().isBlank()) {
@@ -487,7 +487,7 @@ public class PersonView extends BorderPane {
         return box;
     }
 
-    /** Klick auf einen Ort: zeigt ihn auf der Karte in der App (statt im Browser). */
+    /** Click on a place: shows it on the in-app map (instead of the browser). */
     public void setOnShowPlace(BiConsumer<String, Event> handler) {
         onShowPlace = handler;
     }
@@ -522,7 +522,7 @@ public class PersonView extends BorderPane {
         return grid;
     }
 
-    /** Zeile nur, wenn das Ereignis erfasst ist. */
+    /** Row only if the event is recorded. */
     private int addOptionalEvent(GridPane grid, int row, String label, Event event) {
         return event == null ? row : addRow(grid, row, label, eventNode(label, event));
     }

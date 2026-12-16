@@ -24,19 +24,19 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Auswahl von Personen mit Häkchen und Suchfeld. */
+/** Choice of persons with check boxes and a search field. */
 class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selection> {
 
     /**
-     * Ergebnis: die IDs der gewählten Personen, oder {@code null}, wenn alle gewählt sind
-     * (dann zählen auch später hinzukommende Personen).
+     * Result: the IDs of the chosen persons, or {@code null} if all are chosen
+     * (then persons added later count as well).
      */
     record Selection(Set<String> ids) {
     }
 
     private final Map<Person, BooleanProperty> checked = new LinkedHashMap<>();
 
-    /** @param selection die bisherige Auswahl (IDs), {@code null} = alle */
+    /** @param selection the previous selection (IDs), {@code null} = all */
     PersonSelectionDialog(Window owner, List<Person> persons, Set<String> selection) {
         initOwner(owner);
         setTitle("Personen auswählen");

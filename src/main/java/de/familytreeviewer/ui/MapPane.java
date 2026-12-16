@@ -30,27 +30,27 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
- * Karte (OpenStreetMap) mit den Geburtsorten aller Personen; rechte Seite des Hauptfensters
- * (Lesezeichen „Karte“). Jede
- * Markierung besteht aus den Porträts der dort Geborenen und einem Pfeil auf den Ort; die im
- * Hauptfenster gewählte Person ist hervorgehoben, ein Klick auf ein Porträt wählt die Person.
- * Ein in der Personenansicht angeklickter anderer Ort (z. B. Heirat) erscheint zusätzlich.
+ * Map (OpenStreetMap) with the birthplaces of all persons; right page of the main window
+ * (bookmark "Karte"). Each
+ * marker consists of the portraits of the persons born there and an arrow pointing at the place;
+ * the person selected in the main window is highlighted, clicking a portrait selects the person.
+ * Another place clicked in the person view (e.g. marriage) is shown in addition.
  * <p>
- * Orte ohne Koordinaten werden über {@link Geocoder} gesucht (eine Anfrage pro Sekunde); die
- * gefundenen werden am Ende zusammen über {@code onCoordinates} in der Chronik gespeichert
- * (ein Rückgängig-Schritt) und danach nie wieder gesucht.
+ * Places without coordinates are looked up via {@link Geocoder} (one request per second); the
+ * ones found are stored together in the chronik at the end via {@code onCoordinates}
+ * (one undo step) and never looked up again.
  */
 class MapPane extends BorderPane {
 
-    /** Zoomstufe für einen einzelnen Ort (etwa Stadtgröße), auch Obergrenze beim Einpassen. */
+    /** Zoom level for a single place (about city size), also the upper limit when fitting. */
     private static final int PLACE_ZOOM = 11;
     private static final double PORTRAIT_HEIGHT = 56;
-    /** Höchstens so viele Porträts je Markierung, dann „+n“. */
+    /** At most this many portraits per marker, then "+n". */
     private static final int MAX_PORTRAITS = 3;
     private static final int MAX_TOOLTIP_NAMES = 15;
     private static final String BIRTH = "Geburt";
 
-    /** Personen, die am selben Ort geboren sind. */
+    /** Persons born at the same place. */
     private record Group(String place, Coordinates point, List<Person> persons) {
     }
 
@@ -62,24 +62,24 @@ class MapPane extends BorderPane {
     private final Consumer<Map<String, Coordinates>> onCoordinates;
 
     private Person person;
-    /** Zusätzlich gezeigter Ort (nicht der Geburtsort), z. B. „Heirat“; sonst {@code null}. */
+    /** Additionally shown place (not the birthplace), e.g. "Heirat"; otherwise {@code null}. */
     private String focusWhat;
     private Event focusEvent;
 
-    /** In dieser Sitzung gefundene Koordinaten (bis sie in der Chronik stehen). */
+    /** Coordinates found in this session (until they are stored in the chronik). */
     private final Map<String, Coordinates> found = new HashMap<>();
     private final Set<String> notFound = new HashSet<>();
     private boolean offline;
     private int searchTotal;
     private int searchDone;
-    /** Nach dem Öffnen einpassen, sobald es Markierungen gibt. */
+    /** Fit after opening as soon as there are markers. */
     private boolean fitPending;
-    /** Ort, der nach erfolgreicher Suche in die Mitte soll. */
+    /** Place to centre on after a successful lookup. */
     private String centerWhenFound;
 
     /**
-     * @param jumpTo        wählt eine Person im Hauptfenster
-     * @param onCoordinates speichert gefundene Koordinaten (Ort → Koordinaten)
+     * @param jumpTo        selects a person in the main window
+     * @param onCoordinates stores the coordinates found (place → coordinates)
      */
     MapPane(FamilyTree tree, ImageActions images, Consumer<Person> jumpTo,
               Consumer<Map<String, Coordinates>> onCoordinates) {
@@ -93,15 +93,15 @@ class MapPane extends BorderPane {
         bottom.setPadding(new Insets(8, 10, 8, 10));
         setCenter(map);
         setBottom(bottom);
-        fitPending = true; // beim ersten Zeigen alle Geburtsorte einpassen
+        fitPending = true; // on first showing, fit all birthplaces
     }
 
     /**
-     * Die Karte wird gezeigt (Lesezeichen gewählt): beim ersten Mal mit allen Geburtsorten im
-     * Blick, danach mit der zuletzt gezeigten Ansicht und der gewählten Person hervorgehoben.
+     * The map is shown (bookmark selected): the first time with all birthplaces in view,
+     * afterwards with the view shown last and the selected person highlighted.
      */
     void activate(Person person) {
-        offline = false; // erneut versuchen, falls der Kartendienst zuletzt nicht erreichbar war
+        offline = false; // try again in case the map service could not be reached last time
         if (fitPending) {
             this.person = person;
             focusWhat = null;
@@ -113,7 +113,7 @@ class MapPane extends BorderPane {
         }
     }
 
-    /** Zeigt einen bestimmten Ort der Person in der Mitte, z. B. den Heiratsort. */
+    /** Centres a particular place of the person, e.g. the place of marriage. */
     void showPlace(Person person, String what, Event event) {
         this.person = person;
         fitPending = false;
@@ -129,7 +129,7 @@ class MapPane extends BorderPane {
         }
     }
 
-    /** Folgt der im Hauptfenster gewählten Person: hervorheben und zu ihrem Geburtsort schieben. */
+    /** Follows the person selected in the main window: highlight and pan to their birthplace. */
     void update(Person person) {
         if (person == this.person) {
             refresh();
@@ -145,12 +145,12 @@ class MapPane extends BorderPane {
         }
     }
 
-    /** Nach Änderungen: Markierungen neu aufbauen, ohne die Kartenansicht zu verschieben. */
+    /** After changes: rebuild the markers without moving the map view. */
     void refresh() {
         rebuild();
     }
 
-    // --- Markierungen ----------------------------------------------------------------
+    // --- Markers ----------------------------------------------------------------
 
     private void rebuild() {
         Map<String, Group> groups = new LinkedHashMap<>();
@@ -186,8 +186,8 @@ class MapPane extends BorderPane {
         }
         if (selected != null) {
             selected.persons().remove(person);
-            selected.persons().add(0, person); // die gewählte Person zuerst
-            markers.add(marker(selected, true)); // zuletzt = obenauf
+            selected.persons().add(0, person); // the selected person first
+            markers.add(marker(selected, true)); // last = on top
         }
         Coordinates focusPoint = focusEvent == null ? null : coordinates(focusEvent);
         if (focusPoint != null) {
@@ -202,7 +202,7 @@ class MapPane extends BorderPane {
         }
     }
 
-    /** Porträts der Personen (höchstens drei, dann „+n“) mit Rahmen, darunter der Pfeil. */
+    /** Portraits of the persons (at most three, then "+n") with a frame, the arrow below. */
     private MapView.Marker marker(Group group, boolean selected) {
         HBox portraits = new HBox(3);
         List<Person> persons = group.persons();
@@ -281,9 +281,9 @@ class MapPane extends BorderPane {
                 : new Tooltip("Nicht gefunden:\n" + String.join("\n", notFound)));
     }
 
-    // --- Ortssuche -------------------------------------------------------------------
+    // --- Place lookup -------------------------------------------------------------------
 
-    /** Sucht alle Orte nacheinander; die gefundenen werden am Ende zusammen gespeichert. */
+    /** Looks up all places one after another; the ones found are stored together at the end. */
     private void search(List<String> places) {
         searchTotal = places.size();
         searchDone = 0;
@@ -321,17 +321,17 @@ class MapPane extends BorderPane {
             centerWhenFound = null;
         }
         if (!results.isEmpty()) {
-            onCoordinates.accept(results); // ein Rückgängig-Schritt für alle Orte
+            onCoordinates.accept(results); // one undo step for all places
         }
     }
 
-    // --- Hilfen ----------------------------------------------------------------------
+    // --- Helpers ----------------------------------------------------------------------
 
     private static String place(Event event) {
         return event == null || event.place() == null || event.place().isBlank() ? null : event.place().trim();
     }
 
-    /** Koordinaten aus der Chronik, sonst die in dieser Sitzung gefundenen. */
+    /** Coordinates from the chronik, otherwise those found in this session. */
     private Coordinates coordinates(Event event) {
         if (event == null) {
             return null;

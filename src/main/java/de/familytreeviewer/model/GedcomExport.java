@@ -19,34 +19,34 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Export des Stammbaums als GEDCOM 5.5.1 – auf größtmögliche Verträglichkeit mit anderen
- * Programmen ausgelegt.
+ * Export of the family tree as GEDCOM 5.5.1, designed for the best possible compatibility with
+ * other programs.
  * <ul>
- *   <li>Vollständiger Kopf ({@code SOUR}, {@code DATE}, {@code SUBM}, {@code FILE},
- *       {@code GEDC VERS 5.5.1 / FORM LINEAGE-LINKED}, {@code CHAR UTF-8}); fehlt ein Einsender
- *       ({@code SUBM}, Pflicht in 5.5.1), wird einer angelegt.</li>
- *   <li>UTF-8, Windows-Zeilenenden, Zeilen höchstens 255 Zeichen ({@link GedcomWriter}).</li>
- *   <li>Eigene Felder des Programms ({@link #APP_TAGS}) entfallen; Angaben anderer Programme
- *       bleiben erhalten.</li>
- *   <li>Optional werden die Medien in einen Ordner neben der Datei kopiert und per {@code OBJE}
- *       mit den Personen verknüpft (das Porträt-Bild zuerst, viele Programme nehmen das erste
- *       als Hauptbild). Markierte Stellen und Porträt-Ausschnitte kennt GEDCOM nicht.</li>
+ *   <li>Full header ({@code SOUR}, {@code DATE}, {@code SUBM}, {@code FILE},
+ *       {@code GEDC VERS 5.5.1 / FORM LINEAGE-LINKED}, {@code CHAR UTF-8}); if there is no
+ *       submitter ({@code SUBM}, required in 5.5.1), one is created.</li>
+ *   <li>UTF-8, Windows line endings, lines of at most 255 characters ({@link GedcomWriter}).</li>
+ *   <li>The program's own fields ({@link #APP_TAGS}) are left out; data of other programs
+ *       is kept.</li>
+ *   <li>Optionally, the media are copied into a folder next to the file and linked to the
+ *       persons via {@code OBJE} (portrait image first, many programs take the first one as
+ *       the main image). GEDCOM has no tagged spots or portrait crops.</li>
  * </ul>
  */
 public final class GedcomExport {
 
-    /** Eigene Felder des Programms, die andere Programme nicht kennen. */
+    /** The program's own fields, unknown to other programs. */
     static final Set<String> APP_TAGS = Set.of(Person.NAME_DAY_TAG, Person.NO_SIBLINGS_TAG);
 
-    /** Kopfzeilen, die beim Export neu geschrieben werden; alle übrigen bleiben. */
+    /** Header lines that are rewritten on export; all others stay. */
     private static final Set<String> REPLACED_HEAD_TAGS = Set.of("SOUR", "DATE", "SUBM", "FILE", "GEDC", "CHAR");
 
     private static final String PROGRAM = "FamilyTreeViewer";
 
     /**
-     * @param persons    Anzahl der exportierten Personen
-     * @param mediaFiles Anzahl der kopierten Mediendateien
-     * @param mediaDir   Ordner mit den Medien, oder {@code null}
+     * @param persons    number of exported persons
+     * @param mediaFiles number of copied media files
+     * @param mediaDir   folder with the media, or {@code null}
      */
     public record Result(int persons, int mediaFiles, Path mediaDir) {
     }
@@ -54,7 +54,7 @@ public final class GedcomExport {
     private GedcomExport() {
     }
 
-    /** Ordner für die Medien neben der GEDCOM-Datei: {@code familie.ged} → {@code familie_Medien}. */
+    /** Folder for the media next to the GEDCOM file: {@code familie.ged} → {@code familie_Medien}. */
     public static Path mediaDirFor(Path gedFile) {
         String name = gedFile.getFileName().toString();
         int dot = name.lastIndexOf('.');
@@ -86,7 +86,7 @@ public final class GedcomExport {
         return new Result(persons, mediaPaths.size(), mediaDir);
     }
 
-    /** Kopie der Datensätze mit neuem Kopf, ohne eigene Felder, mit {@code TRLR} am Ende. */
+    /** Copy of the records with a new header, without own fields, with {@code TRLR} at the end. */
     static List<GedcomNode> prepare(List<GedcomNode> records, String fileName, LocalDate today) {
         GedcomNode oldHead = null;
         List<GedcomNode> body = new ArrayList<>();
@@ -131,7 +131,7 @@ public final class GedcomExport {
         return result;
     }
 
-    /** Vorhandener Einsender (aus dem Kopf oder der erste SUBM-Datensatz), sonst eine freie Kennung. */
+    /** Existing submitter (from the header or the first SUBM record), otherwise a free identifier. */
     private static String submitter(GedcomNode oldHead, List<GedcomNode> body) {
         Set<String> xrefs = new HashSet<>();
         String firstSubmitter = null;
@@ -168,9 +168,9 @@ public final class GedcomExport {
     }
 
     /**
-     * Kopiert alle Medien mit lesbaren Namen (Titel) in {@code dir}.
+     * Copies all media with readable names (titles) into {@code dir}.
      *
-     * @return Datei in der Chronik → Pfad relativ zur GEDCOM-Datei (mit „/“)
+     * @return file in the chronik → path relative to the GEDCOM file (with "/")
      */
     private static Map<String, String> copyMedia(ChronikData data, Function<ChronikImage, Path> resolve, Path dir)
             throws IOException {
@@ -194,7 +194,7 @@ public final class GedcomExport {
         return paths;
     }
 
-    /** Ohne Zeichen, die Windows in Dateinamen nicht erlaubt; höchstens 80 Zeichen. */
+    /** Without characters Windows does not allow in file names; at most 80 characters. */
     static String safeFileName(String title) {
         String name = title.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").strip();
         name = name.replaceAll("[. ]+$", "");
@@ -204,7 +204,7 @@ public final class GedcomExport {
         return name.isEmpty() ? "Medium" : name;
     }
 
-    /** Hängt an jede Person ein {@code OBJE} je verknüpftem Medium an (Porträt-Bild zuerst). */
+    /** Appends one {@code OBJE} per linked medium to every person (portrait image first). */
     private static void addMediaLinks(List<GedcomNode> records, ChronikData data, Map<String, String> paths) {
         for (GedcomNode record : records) {
             if (!record.getTag().equals("INDI") || record.getXref() == null) {
@@ -235,7 +235,7 @@ public final class GedcomExport {
         }
     }
 
-    /** Dateiformat für {@code FORM}: Endung ohne Punkt, mit den in GEDCOM üblichen Kurzformen. */
+    /** File format for {@code FORM}: extension without dot, with the short forms common in GEDCOM. */
     static String form(String file) {
         String extension = MediaType.extension(file).toLowerCase(Locale.ROOT);
         String form = extension.startsWith(".") ? extension.substring(1) : extension;

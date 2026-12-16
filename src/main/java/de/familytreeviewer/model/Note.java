@@ -3,11 +3,11 @@ package de.familytreeviewer.model;
 import de.familytreeviewer.gedcom.GedcomNode;
 
 /**
- * Eine Notiz einer Person.
+ * A note of a person.
  *
- * @param reference die {@code NOTE}-Zeile unter der Person
- * @param text      die Zeile, die den Text enthält: bei Inline-Notizen dieselbe wie
- *                  {@code reference}, bei Verweisen ({@code @N1@}) der NOTE-Datensatz
+ * @param reference the {@code NOTE} line under the person
+ * @param text      the line that holds the text: for inline notes the same as
+ *                  {@code reference}, for references ({@code @N1@}) the NOTE record
  */
 record Note(GedcomNode reference, GedcomNode text) {
 }

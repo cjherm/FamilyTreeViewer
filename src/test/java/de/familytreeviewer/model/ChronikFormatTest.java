@@ -42,8 +42,8 @@ class ChronikFormatTest {
     }
 
     /**
-     * Baut eine Chronik im alten Format (bis Version 3) von Hand: {@code stammbaum.ged} +
-     * {@code chronik.xml} + ein Bild für Heinrich.
+     * Builds a chronik in the old format (up to version 3) by hand: {@code stammbaum.ged} +
+     * {@code chronik.xml} + an image of Heinrich.
      */
     private Path sampleChronik() throws IOException {
         Path chronik = dir.resolve("familie.chronik");

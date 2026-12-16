@@ -18,25 +18,25 @@ import java.io.File;
 import java.util.function.BiPredicate;
 
 /**
- * Startfenster (Hauptmenü) mit Logo und den Aktionen Fortfahren, Öffnen, Neu und Beenden.
- * Unten lässt sich einstellen, dass beim nächsten Start die letzte Chronik direkt geöffnet und
- * das Hauptmenü übersprungen wird (rückgängig über die Einstellungen).
+ * Start window ("Hauptmenü") with logo and the actions continue, open, new and quit.
+ * At the bottom the user can choose to open the last chronik directly on the next start and
+ * skip the start window (can be undone in the settings).
  */
 public class StartWindow {
 
     private static final double BUTTON_WIDTH = 200;
     private static final double LOGO_SIZE = 120;
-    /** Gleicher Text wie in den Einstellungen. */
+    /** Same text as in the settings. */
     static final String AUTO_OPEN_TEXT = "Letzte Chronik automatisch öffnen";
 
     private final Stage stage;
     private final BiPredicate<File, Stage> onOpenFile;
 
     /**
-     * @param stage      das Fenster, in dem der Startbildschirm angezeigt wird
-     * @param onOpenFile öffnet die gewählte .ged-Datei (zweites Argument: dieses Fenster
-     *                   als Besitzer für Fehlermeldungen); liefert {@code true} bei Erfolg,
-     *                   dann schließt sich das Startfenster
+     * @param stage      the window in which the start screen is shown
+     * @param onOpenFile opens the chosen .ged file (second argument: this window as owner for
+     *                   error messages); returns {@code true} on success, then the start
+     *                   window closes
      */
     public StartWindow(Stage stage, BiPredicate<File, Stage> onOpenFile) {
         this.stage = stage;
@@ -60,7 +60,7 @@ public class StartWindow {
         openButton.setOnAction(e -> openGedFile());
 
         Button newButton = createButton("Neu");
-        newButton.setDisable(true); // noch nicht implementiert
+        newButton.setDisable(true); // not implemented yet
 
         Button exitButton = createButton("Beenden");
         exitButton.setOnAction(e -> Platform.exit());

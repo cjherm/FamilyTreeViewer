@@ -8,10 +8,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Eingabe eines Orts als Stadt und Land; gespeichert wird „Stadt, Land“ ohne Bundesland o. Ä.
- * (Wunsch des Nutzers). Vorhandene Angaben wie „Ulm, Baden-Württemberg, Deutschland“ werden
- * als Stadt „Ulm“ und Land „Deutschland“ gezeigt und bleiben unverändert erhalten, solange
- * keines der beiden Felder geändert wird.
+ * Input of a place as city and country; stored as "city, country" without state or the like
+ * (user's wish). Existing values such as "Ulm, Baden-Württemberg, Deutschland" are shown as
+ * city "Ulm" and country "Deutschland" and are kept unchanged as long as neither field is
+ * changed.
  */
 final class PlaceField extends HBox {
 
@@ -21,7 +21,7 @@ final class PlaceField extends HBox {
     private final String originalCity;
     private final String originalCountry;
 
-    /** @param place bisheriger Ort im GEDCOM-Format (Teile durch Kommas getrennt), oder {@code null} */
+    /** @param place previous place in GEDCOM format (parts separated by commas), or {@code null} */
     PlaceField(String place) {
         super(8);
         original = place == null || place.isBlank() ? null : place.trim();
@@ -40,7 +40,7 @@ final class PlaceField extends HBox {
         getChildren().addAll(city, country);
     }
 
-    /** „Stadt, Land“, nur die Stadt oder nur das Land; unverändert der bisherige Wert; leer {@code null}. */
+    /** "City, country", only the city or only the country; the previous value if unchanged; {@code null} if empty. */
     String getValue() {
         String c = city.getText().trim();
         String l = country.getText().trim();

@@ -4,33 +4,33 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 
 /**
- * Gemeinsame Darstellung der Oberfläche: Namen der CSS-Klassen aus {@code theme/app.css}.
- * Farben stehen nur in den Stylesheets, damit das Farbschema ({@link Theme}) überall greift.
+ * Shared look of the UI: names of the CSS classes from {@code theme/app.css}.
+ * Colours live only in the stylesheets, so the colour scheme ({@link Theme}) applies everywhere.
  */
 final class Styles {
 
-    /** Rot und fett: Eintrag ist Teil eines Konflikts bzw. braucht Aufmerksamkeit. */
+    /** Red and bold: the entry is part of a conflict or needs attention. */
     static final String CONFLICT = "conflict-bold";
-    /** Rot: Eintrag in einer Liste ist Teil eines Konflikts. */
+    /** Red: an entry in a list is part of a conflict. */
     static final String CONFLICT_TEXT = "conflict";
-    /** Rot, klein: Hinweis auf etwas Fehlendes. */
+    /** Red, small: hint at something missing. */
     static final String WARNING_SMALL = "warning-small";
-    /** Grau: Beschriftungen und Nebeninformationen. */
+    /** Grey: labels and secondary information. */
     static final String SECONDARY = "secondary";
-    /** Grau, klein: Nebeninformationen in Listen. */
+    /** Grey, small: secondary information in lists. */
     static final String SECONDARY_SMALL = "secondary-small";
-    /** Hellgrau, klein: Eingabehilfen. */
+    /** Light grey, small: input hints. */
     static final String HINT = "hint";
-    /** Hellgrau, kursiv: „nicht erfasst“, „keine …“. */
+    /** Light grey, italic: "nicht erfasst", "keine …". */
     static final String PLACEHOLDER = "placeholder";
     static final String BOLD = "bold";
-    /** Hervorgehoben, warm: bevorstehender Geburtstag. */
+    /** Highlighted, warm: upcoming birthday. */
     static final String BIRTHDAY = "birthday";
 
     private Styles() {
     }
 
-    /** Fügt dem Element die CSS-Klasse hinzu (höchstens einmal). */
+    /** Adds the CSS class to the node (at most once). */
     static <T extends Node> T style(T node, String styleClass) {
         if (!node.getStyleClass().contains(styleClass)) {
             node.getStyleClass().add(styleClass);
@@ -50,14 +50,14 @@ final class Styles {
         return label(text, PLACEHOLDER);
     }
 
-    /** Kleiner, umbrechender Hinweistext. */
+    /** Small, wrapping hint text. */
     static Label hint(String text) {
         Label label = label(text, HINT);
         label.setWrapText(true);
         return label;
     }
 
-    /** z. B. „1 Bild“, „3 Bilder“. */
+    /** E.g. "1 Bild", "3 Bilder". */
     static String count(int n, String singular, String plural) {
         return n + " " + (n == 1 ? singular : plural);
     }

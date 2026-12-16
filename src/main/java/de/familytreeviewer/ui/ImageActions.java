@@ -25,15 +25,15 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Medien einer geöffneten Datei (Bilder, Audio, Video): hinzufügen, ansehen bzw. abspielen,
- * Personen markieren oder verknüpfen, Übersicht aller Medien, Porträts festlegen (nur aus
- * Bildern). Liefert außerdem Vorschaubilder und Porträt für die Personenansicht.
+ * Media of an open file (images, audio, video): add, view or play, tag or link persons,
+ * overview of all media, set portraits (from images only). Also provides thumbnails and the
+ * portrait for the person view.
  */
 final class ImageActions implements PersonView.ImageSupport {
 
-    /** Vorgabe-Ausschnitt um eine markierte Stelle (meist ein Gesicht), relativ zur größtmöglichen Höhe. */
+    /** Default crop around a tagged spot (usually a face), relative to the largest possible height. */
     private static final double TAGGED_PORTRAIT_SIZE = 0.35;
-    /** Vorgabe-Ausschnitt ohne markierte Stelle: großer Teil der Bildmitte. */
+    /** Default crop without a tagged spot: a large part of the image centre. */
     private static final double UNTAGGED_PORTRAIT_SIZE = 0.8;
 
     private final Window owner;
@@ -45,9 +45,9 @@ final class ImageActions implements PersonView.ImageSupport {
     private final Consumer<Person> jumpTo;
 
     /**
-     * @param persons   Personen für die Auswahlliste beim Markieren (sortiert)
-     * @param onChanged wird nach jeder Änderung an Bildern aufgerufen
-     * @param jumpTo    springt zu einer Person (z. B. „Zu … springen“ im Bildfenster)
+     * @param persons   persons for the choice list when tagging (sorted)
+     * @param onChanged called after every change to images
+     * @param jumpTo    jumps to a person (e.g. "Zu … springen" in the image window)
      */
     ImageActions(Window owner, ChronikDocument file, Supplier<List<Person>> persons,
                  Runnable onChanged, Consumer<Person> jumpTo) {
@@ -60,7 +60,7 @@ final class ImageActions implements PersonView.ImageSupport {
         this.jumpTo = jumpTo;
     }
 
-    // --- Vorschauleiste der Personenansicht --------------------------------------
+    // --- Media section of the person view --------------------------------------
 
     @Override
     public List<ChronikImage> imagesOf(Person person) {
@@ -77,7 +77,7 @@ final class ImageActions implements PersonView.ImageSupport {
         jump(openMedia(owner, images, index));
     }
 
-    // --- Porträt -----------------------------------------------------------------------
+    // --- Portrait -----------------------------------------------------------------------
 
     @Override
     public Node portrait(Person person, double height) {
@@ -108,7 +108,7 @@ final class ImageActions implements PersonView.ImageSupport {
         return view;
     }
 
-    /** Porträt nur zum Ansehen (ohne Klick und Kontextmenü), z. B. im Kalender. */
+    /** Portrait for viewing only (no click, no context menu), e.g. in the calendar. */
     Node plainPortrait(Person person, double height) {
         ChronikData data = tree.getChronikData();
         Portrait portrait = data.getPortrait(person.getId());
@@ -122,8 +122,8 @@ final class ImageActions implements PersonView.ImageSupport {
     }
 
     /**
-     * Öffnet den Zuschnitt-Dialog und legt das Ergebnis sofort als Porträt fest (eigener
-     * Rückgängig-Schritt; die Person wird dabei ggf. mit dem Bild verknüpft).
+     * Opens the crop dialog and sets the result as the portrait right away (own undo step;
+     * the person is linked to the image if needed).
      */
     private void choosePortrait(Window window, String personId, ChronikImage image) {
         String name = PersonFormat.name(tree, personId);
@@ -135,10 +135,10 @@ final class ImageActions implements PersonView.ImageSupport {
     }
 
     /**
-     * Zuschnitt-Dialog für ein Bild. Ausgangsausschnitt: {@code existing}, wenn es aus demselben
-     * Bild stammt, sonst um die markierte Stelle der Person zentriert, sonst die Bildmitte.
+     * Crop dialog for an image. Initial crop: {@code existing} if it comes from the same image,
+     * otherwise centred on the person's tagged spot, otherwise the image centre.
      *
-     * @return der gewählte Ausschnitt, oder leer bei Abbruch bzw. wenn das Bild nicht lädt
+     * @return the chosen crop, or empty on cancel or if the image does not load
      */
     private Optional<Portrait> cropPortrait(Window window, String personId, ChronikImage image, Portrait existing) {
         Image full = cache.full(image);
@@ -161,9 +161,9 @@ final class ImageActions implements PersonView.ImageSupport {
         return new PortraitCropDialog(window, PersonFormat.name(tree, personId), full, initial).showAndWait();
     }
 
-    // --- Porträt im Bearbeiten-Dialog ------------------------------------------------
+    // --- Portrait in the edit dialog ------------------------------------------------
 
-    /** Porträt-Vorschau und -Auswahl für „Person bearbeiten“; übernommen wird erst mit „OK“. */
+    /** Portrait preview and choice for "Person bearbeiten"; only applied on "OK". */
     PersonEditDialog.PortraitSupport portraitSupport(Person person) {
         String personId = person.getId();
         return new PersonEditDialog.PortraitSupport() {
@@ -183,8 +183,8 @@ final class ImageActions implements PersonView.ImageSupport {
     }
 
     /**
-     * Änderung an den Bildern, die ein im Bearbeiten-Dialog gewähltes Porträt übernimmt
-     * (für {@link FamilyTree#updatePerson}).
+     * Change to the images that applies a portrait chosen in the edit dialog
+     * (for {@link FamilyTree#updatePerson}).
      */
     static Consumer<ChronikData> portraitEdit(Person person, PersonEditDialog.PortraitChange change) {
         return d -> {
@@ -231,7 +231,7 @@ final class ImageActions implements PersonView.ImageSupport {
         return Optional.empty();
     }
 
-    /** Bild, aus dem das Porträt stammt: ein gerade gewähltes neues Foto oder ein Bild der Chronik. */
+    /** Image the portrait comes from: a newly chosen photo or an image of the chronik. */
     private ChronikImage sourceOf(Portrait portrait, PersonEditDialog.PortraitChange change) {
         if (change != null && change.newImage() != null && change.newImage().file().equals(portrait.file())) {
             return change.newImage();
@@ -246,26 +246,26 @@ final class ImageActions implements PersonView.ImageSupport {
         }
     }
 
-    // --- Menü ------------------------------------------------------------------------
+    // --- Menu ------------------------------------------------------------------------
 
-    /** „Medien hinzufügen“: Medien ohne Personenbezug hinzufügen und zum Markieren öffnen. */
+    /** "Medien hinzufügen": adds media without a person and opens them for tagging. */
     void addImages() {
         jump(addImages(owner));
     }
 
-    /** „Alle Medien“: Übersicht über alle Medien der Chronik (für die rechte Seite des Hauptfensters). */
+    /** "Alle Medien": overview of all media of the chronik (for the right page of the main window). */
     GalleryView galleryView(Consumer<Person> jumpTo) {
         return new GalleryView(tree, cache, this::openMedia, this::addImages, jumpTo);
     }
 
-    // --- Personen bearbeiten -----------------------------------------------------
+    // --- Editing persons -----------------------------------------------------
 
     /**
-     * Kopiert die Dateien in die Chronik und verknüpft sie (noch ohne Stelle) mit der Person.
-     * Die Medien werden dadurch noch nicht hinzugefügt (das geschieht zusammen mit der
-     * Bearbeitung der Person, siehe {@link FamilyTree#updatePerson}).
+     * Copies the files into the chronik and links them to the person (without a spot yet).
+     * This does not add the media yet (that happens together with the person edit, see
+     * {@link FamilyTree#updatePerson}).
      *
-     * @return die neuen Medien, oder {@code null} bei einem Fehler
+     * @return the new media, or {@code null} on an error
      */
     List<ChronikImage> importFor(Person person, List<File> files) {
         List<ChronikImage> imported = importFiles(files, false);
@@ -274,9 +274,9 @@ final class ImageActions implements PersonView.ImageSupport {
                 .toList();
     }
 
-    // --- Intern ------------------------------------------------------------------------
+    // --- Internal ------------------------------------------------------------------------
 
-    /** @return Person, zu der gesprungen werden soll, oder {@code null} */
+    /** @return person to jump to, or {@code null} */
     private Person addImages(Window window) {
         List<ChronikImage> imported = importFiles(ChronikFileChooser.showMediaDialog(window), false);
         if (imported == null || imported.isEmpty()) {
@@ -290,11 +290,11 @@ final class ImageActions implements PersonView.ImageSupport {
     }
 
     /**
-     * Öffnet ein Medium und wartet, bis das Fenster geschlossen ist: Bilder im Bildfenster
-     * (Ansehen und Markieren), Audio und Video im Abspielfenster. Geblättert wird jeweils durch die
-     * Medien derselben Gruppe (Bilder bzw. Audio/Video) aus der Liste.
+     * Opens a medium and waits until the window is closed: images in the image window
+     * (viewing and tagging), audio and video in the player window. Paging goes through the
+     * media of the same group (images or audio/video) from the list.
      *
-     * @return Person, zu der gesprungen werden soll, oder {@code null}
+     * @return person to jump to, or {@code null}
      */
     private Person openMedia(Window window, List<ChronikImage> media, int index) {
         ChronikImage chosen = media.get(index);
@@ -308,8 +308,8 @@ final class ImageActions implements PersonView.ImageSupport {
     }
 
     /**
-     * @param imagesOnly nur Bilder zulassen (z. B. für Porträts)
-     * @return die neuen Medien (ohne Markierungen), oder {@code null} bei einem Fehler
+     * @param imagesOnly allow images only (e.g. for portraits)
+     * @return the new media (without tags), or {@code null} on an error
      */
     private List<ChronikImage> importFiles(List<File> files, boolean imagesOnly) {
         List<ChronikImage> imported = new ArrayList<>();

@@ -30,8 +30,8 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * Kalender mit Geburts- und Todestagen (nur taggenau bekannte Daten), Monat für Monat.
- * Rechte Seite des Hauptfensters (Lesezeichen „Kalender“); ein Klick auf einen Eintrag zeigt die Person.
+ * Calendar with birthdays and death days (only dates known to the day), month by month.
+ * Right page of the main window (bookmark "Kalender"); clicking an entry shows the person.
  */
 class CalendarView extends BorderPane {
 
@@ -52,12 +52,12 @@ class CalendarView extends BorderPane {
     private final GridPane grid = new GridPane();
 
     private YearMonth month = YearMonth.now();
-    /** IDs der ausgewählten Personen, {@code null} = alle. */
+    /** IDs of the selected persons, {@code null} = all. */
     private Set<String> selection;
 
     /**
-     * @param persons alle Personen, sortiert wie in der Personenliste
-     * @param jumpTo  zeigt eine Person im Hauptfenster an
+     * @param persons all persons, sorted as in the person list
+     * @param jumpTo  shows a person in the main window
      */
     CalendarView(Supplier<List<Person>> persons, ImageActions images, Consumer<Person> jumpTo) {
         this.persons = persons;
@@ -83,7 +83,7 @@ class CalendarView extends BorderPane {
         Button choose = new Button("Personen auswählen …");
         choose.setOnAction(e -> choosePersons());
 
-        // zwei Zeilen, damit es auf die Buchseite passt: Monat, darunter die Filter
+        // two rows so it fits on the book page: month, the filters below it
         HBox monthRow = new HBox(8, previous, monthLabel, next, today, countLabel);
         monthRow.setAlignment(Pos.CENTER_LEFT);
         FlowPane filters = new FlowPane(12, 6, birthdays, deathDays, nameDays, deceased, choose, selectionLabel);
@@ -113,7 +113,7 @@ class CalendarView extends BorderPane {
         render();
     }
 
-    /** Neu aufbauen, z. B. nachdem Personen oder Porträts geändert wurden. */
+    /** Rebuilds, e.g. after persons or portraits were changed. */
     void refresh() {
         render();
     }

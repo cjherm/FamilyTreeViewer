@@ -9,28 +9,28 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Ein Eintrag im Kalender: Geburtstag, Todestag oder Namenstag einer Person an einem bestimmten Tag.
- * Nur taggenau bekannte Daten zählen; am 29. Februar liegende Tage fallen in Nicht-Schaltjahren
- * auf den 28. Februar.
+ * A calendar entry: birthday, death day or name day of a person on a certain day.
+ * Only dates known to the day count; days on 29 February fall on 28 February in common
+ * years.
  *
- * @param person die Person
- * @param type   Geburts-, Todes- oder Namenstag
- * @param date   der Tag im angezeigten Jahr
- * @param count  der wievielte Jahrestag (mindestens 1; bei Namenstagen 0)
+ * @param person the person
+ * @param type   birthday, death day or name day
+ * @param date   the day in the shown year
+ * @param count  which anniversary it is (at least 1; 0 for name days)
  */
 public record Anniversary(Person person, Type type, LocalDate date, int count) {
 
     public enum Type { BIRTH, DEATH, NAME_DAY }
 
-    /** Geburts- und Todestage der Personen im Monat (ohne Namenstage). */
+    /** Birthdays and death days of the persons in the month (without name days). */
     public static List<Anniversary> inMonth(Collection<Person> persons, YearMonth month) {
         return inMonth(persons, month, false);
     }
 
     /**
-     * Alle Einträge der Personen im Monat, nach Tag, dann Geburts-, Todes-, Namenstag, dann Name sortiert.
+     * All entries of the persons in the month, sorted by day, then birthday, death day, name day, then name.
      *
-     * @param nameDays auch die gewählten Namenstage
+     * @param nameDays include the chosen name days as well
      */
     public static List<Anniversary> inMonth(Collection<Person> persons, YearMonth month, boolean nameDays) {
         List<Anniversary> result = new ArrayList<>();
@@ -57,7 +57,7 @@ public record Anniversary(Person person, Type type, LocalDate date, int count) {
         }
         int count = month.getYear() - original.getYear();
         if (count >= 1) {
-            LocalDate date = MonthDay.from(original).atYear(month.getYear()); // 29.02. → 28.02.
+            LocalDate date = MonthDay.from(original).atYear(month.getYear()); // 29 Feb → 28 Feb
             result.add(new Anniversary(person, type, date, count));
         }
     }

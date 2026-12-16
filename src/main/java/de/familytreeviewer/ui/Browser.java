@@ -2,7 +2,7 @@ package de.familytreeviewer.ui;
 
 import javafx.application.HostServices;
 
-/** Öffnet Adressen im Standardbrowser und Dateien mit dem Standardprogramm. */
+/** Opens addresses in the default browser and files with the default program. */
 public final class Browser {
 
     private static HostServices hostServices;
@@ -10,12 +10,12 @@ public final class Browser {
     private Browser() {
     }
 
-    /** Einmal beim Programmstart aufrufen. */
+    /** Call once on startup. */
     public static void init(HostServices services) {
         hostServices = services;
     }
 
-    /** Öffnet eine Datei mit dem Standardprogramm von Windows. */
+    /** Opens a file with the Windows default program. */
     static void openFile(java.nio.file.Path file) {
         open(file.toUri().toString());
     }

@@ -7,31 +7,31 @@ import java.util.Deque;
 import java.util.List;
 
 /**
- * Verlauf der Änderungen für Rückgängig/Wiederholen.
+ * History of changes for undo/redo.
  * <p>
- * Jede Änderung speichert für alle betroffenen GEDCOM-Knoten eine exakte Kopie vor und
- * nach der Änderung. Rückgängig/Wiederholen stellt diese Kopien wieder her, sodass auch
- * Angaben, die die Anwendung nicht anzeigt, unverändert zurückkommen.
+ * Every change stores an exact copy of all affected GEDCOM nodes before and after the change.
+ * Undo/redo restores these copies, so that data the application does not show comes back
+ * unchanged as well.
  */
 public final class EditHistory {
 
-    /** Standardwert für die maximale Anzahl an Schritten, die rückgängig gemacht werden können. */
+    /** Default for the maximum number of steps that can be undone. */
     public static final int MAX_UNDO_STEPS = 20;
 
-    /** Zustand eines Knotens vor und nach einer Änderung. */
+    /** State of a node before and after a change. */
     record NodeChange(GedcomNode node, GedcomNode before, GedcomNode after) {
     }
 
     /**
-     * Eine Änderung.
+     * One change.
      *
-     * @param id          eindeutige Nummer des Zustands nach dieser Änderung
-     * @param description Beschreibung für das Menü, z. B. „„Karl Müller“ bearbeiten“
-     * @param person      die bearbeitete Person (wird danach angezeigt), oder {@code null}
-     *                    bei Änderungen, die keine bestimmte Person betreffen
-     * @param affected    alle Personen, deren Daten sich geändert haben (werden neu eingelesen)
-     * @param dataBefore  Zusatzangaben (Bilder) vor der Änderung, oder {@code null}, wenn unverändert
-     * @param dataAfter   Zusatzangaben nach der Änderung, oder {@code null}, wenn unverändert
+     * @param id          unique number of the state after this change
+     * @param description description for the UI, e.g. "„Karl Müller“ bearbeiten"
+     * @param person      the edited person (shown afterwards), or {@code null} for changes
+     *                    that do not concern a particular person
+     * @param affected    all persons whose data changed (they are reloaded)
+     * @param dataBefore  additional data (images) before the change, or {@code null} if unchanged
+     * @param dataAfter   additional data after the change, or {@code null} if unchanged
      */
     record Change(long id, String description, List<NodeChange> nodes, Person person, List<Person> affected,
                   ChronikData dataBefore, ChronikData dataAfter) {
@@ -41,12 +41,12 @@ public final class EditHistory {
     private final Deque<Change> redoStack = new ArrayDeque<>();
     private int maxSteps = MAX_UNDO_STEPS;
     private long nextId = 1;
-    /** Zustand, der vor der ältesten noch gespeicherten Änderung bestand. */
+    /** State that existed before the oldest change still stored. */
     private long baseState = 0;
 
     /**
-     * Speichert eine durchgeführte Änderung als neuen Rückgängig-Schritt
-     * (Parameter siehe {@link Change}); verwirft alle Wiederholen-Schritte.
+     * Stores a completed change as a new undo step (parameters see {@link Change});
+     * discards all redo steps.
      */
     void record(String description, List<NodeChange> nodes, Person person, List<Person> affected,
                 ChronikData dataBefore, ChronikData dataAfter) {
@@ -60,7 +60,7 @@ public final class EditHistory {
         return maxSteps;
     }
 
-    /** Ändert die maximale Schrittzahl; überzählige älteste Schritte werden verworfen. */
+    /** Changes the maximum number of steps; the oldest surplus steps are discarded. */
     void setMaxSteps(int maxSteps) {
         if (maxSteps < 1) {
             throw new IllegalArgumentException("Mindestens ein Schritt erforderlich: " + maxSteps);
@@ -78,7 +78,7 @@ public final class EditHistory {
         }
     }
 
-    /** Kennung des aktuellen Zustands; gleich bleibende Kennung = gleicher Inhalt. */
+    /** Identifier of the current state; the same identifier means the same content. */
     long currentState() {
         return undoStack.isEmpty() ? baseState : undoStack.peek().id();
     }

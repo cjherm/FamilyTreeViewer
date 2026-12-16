@@ -25,7 +25,7 @@ class ChronikDocumentTest {
     @TempDir
     Path autosaveRoot;
 
-    /** Beispiel-Stammbaum, einmal als Chronik gespeichert. */
+    /** Sample family tree, saved once as a chronik. */
     private Path sampleChronik() throws Exception {
         Path ged = dir.resolve("familie.ged");
         Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
@@ -33,7 +33,7 @@ class ChronikDocumentTest {
         try (ChronikDocument doc = open(ged, null)) {
             doc.saveAs(chronik);
         }
-        // Gespeicherte Datei „älter“ machen, damit spätere Änderungen sicher neuer sind
+        // make the saved file "older", so later changes are certainly newer
         Files.setLastModifiedTime(chronik, FileTime.from(Instant.now().minus(1, ChronoUnit.HOURS)));
         return chronik;
     }
@@ -92,7 +92,7 @@ class ChronikDocumentTest {
             doc.saveAs(newFile);
             assertEquals(newFile.toAbsolutePath(), doc.getFile());
 
-            // Weiteres Speichern geht in die neue Datei
+            // further saves go to the new file
             rename(doc, "@I3@", "Carl");
             doc.save();
         }
@@ -145,13 +145,13 @@ class ChronikDocumentTest {
     @Test
     void crashWithoutChangesOrOlderThanFileOffersNothing() throws Exception {
         Path chronik = sampleChronik();
-        open(chronik, null).closeLikeCrash(); // keine Änderungen
+        open(chronik, null).closeLikeCrash(); // no changes
         assertTrue(Autosave.find(autosaveRoot, chronik).isEmpty());
 
         ChronikDocument crashed = open(chronik, null);
         rename(crashed, "@I3@", "Karl-Heinz");
         crashed.closeLikeCrash();
-        // Die Datei wurde danach (z. B. mit einem anderen Programm) gespeichert
+        // the file was saved afterwards (e.g. with another program)
         Files.setLastModifiedTime(chronik, FileTime.from(Instant.now().plus(1, ChronoUnit.HOURS)));
         assertTrue(Autosave.find(autosaveRoot, chronik).isEmpty());
         try (var dirs = Files.list(autosaveRoot)) {
@@ -166,7 +166,7 @@ class ChronikDocumentTest {
             IOException e = assertThrows(IOException.class, () -> open(chronik, null));
             assertTrue(e.getMessage().contains("bereits"));
         }
-        open(chronik, null).close(); // nach dem Schließen wieder möglich
+        open(chronik, null).close(); // possible again after closing
     }
 
     @Test

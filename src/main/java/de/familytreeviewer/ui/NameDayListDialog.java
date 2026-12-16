@@ -13,12 +13,12 @@ import javafx.stage.Window;
 import java.time.MonthDay;
 
 /**
- * Auswahl eines Namenstags aus einem Namenstagskalender. Viele Namen haben mehrere
- * Namenstage; der Nutzer wählt den passenden selbst.
+ * Choice of a name day from a name day calendar. Many names have several name days; the
+ * user picks the matching one.
  */
 class NameDayListDialog extends Dialog<MonthDay> {
 
-    /** @param query Suchtext zu Beginn, z. B. der erste Vorname der Person */
+    /** @param query initial search text, e.g. the person's first given name */
     NameDayListDialog(Window owner, NameDays.Calendar source, String query) {
         initOwner(owner);
         setTitle("Namenstag aus Liste wählen");

@@ -11,9 +11,8 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Rückfrage beim Öffnen, wenn es ungespeicherte Änderungen aus einer früheren Sitzung gibt
- * (z. B. nach einem Absturz). Bewusst knapp gehalten (Wunsch des Nutzers): Datei und Zeitpunkt
- * der letzten Änderung.
+ * Prompt on opening when there are unsaved changes from an earlier session (e.g. after a
+ * crash). Deliberately brief (user's wish): file and time of the last change.
  */
 public final class RecoveryPrompt {
 

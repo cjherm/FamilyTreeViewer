@@ -6,7 +6,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
-/** Kartendienste, in denen Orte im Browser geöffnet werden. */
+/** Map services in which places are opened in the browser. */
 public enum MapService {
 
     OPENSTREETMAP("OpenStreetMap") {
@@ -44,7 +44,7 @@ public enum MapService {
 
     abstract String pointUrl(double lat, double lon);
 
-    /** Adresse der Karte für den Ort des Ereignisses: genaue Koordinaten, sonst eine Suche nach dem Namen. */
+    /** Map address for the event's place: exact coordinates, otherwise a search for the name. */
     String url(Event event) {
         return event.hasCoordinates()
                 ? pointUrl(event.latitude(), event.longitude())

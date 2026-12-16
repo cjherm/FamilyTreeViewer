@@ -3,11 +3,11 @@ package de.familytreeviewer;
 import java.util.Locale;
 
 /**
- * Einstiegspunkt der Anwendung.
+ * Entry point of the application.
  * <p>
- * Bewusst keine Unterklasse von {@link javafx.application.Application}: So startet
- * JavaFX auch dann, wenn es (wie im jpackage-Build) auf dem Classpath statt dem
- * Modulpfad liegt.
+ * Deliberately not a subclass of {@link javafx.application.Application}: this way JavaFX
+ * also starts when it is on the classpath instead of the module path (as in the jpackage
+ * build).
  */
 public final class Launcher {
 
@@ -15,8 +15,8 @@ public final class Launcher {
     }
 
     public static void main(String[] args) {
-        // Oberfläche immer auf Deutsch, auch auf englischem Windows: betrifft u. a.
-        // Standard-Dialogbuttons („Abbrechen“) und das Rechtsklickmenü in Textfeldern.
+        // UI always in German, even on English Windows: affects, among others, the
+        // standard dialog buttons („Abbrechen“) and the context menu in text fields.
         Locale.setDefault(Locale.GERMANY);
         FamilyTreeViewerApp.main(args);
     }

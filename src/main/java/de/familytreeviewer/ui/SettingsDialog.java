@@ -23,10 +23,10 @@ import javafx.stage.Window;
 import java.io.IOException;
 
 /**
- * Einstellungen der Anwendung, nach Bereichen gruppiert. Neue Einstellungen werden als
- * weitere Zeile im passenden Bereich (oder als neuer Bereich) ergänzt.
+ * Settings of the application, grouped by section. New settings are added as another row in
+ * the matching section (or as a new section).
  * <p>
- * Liefert {@code true}, wenn mit OK bestätigt und gespeichert wurde.
+ * Returns {@code true} if confirmed with OK and saved.
  */
 public class SettingsDialog extends Dialog<Boolean> {
 
@@ -42,8 +42,8 @@ public class SettingsDialog extends Dialog<Boolean> {
     private int row;
 
     /**
-     * @param nameDaysInFile Anzahl der Personen mit Namenstag in der geöffneten Chronik; beim
-     *                       Deaktivieren der Namenstage wird gewarnt, dass sie gelöscht werden
+     * @param nameDaysInFile number of persons with a name day in the open chronik; when name
+     *                       days are disabled, the user is warned that they will be deleted
      */
     public SettingsDialog(Window owner, long nameDaysInFile) {
         initOwner(owner);
@@ -69,7 +69,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         nameDayCalendar.setValue(AppSettings.getNameDayCalendar());
         nameDayCalendar.disableProperty().bind(nameDays.selectedProperty().not());
         Button addCalendar = new Button("Hinzufügen");
-        addCalendar.setDisable(true); // eigene Kalender hinzufügen: noch nicht umgesetzt
+        addCalendar.setDisable(true); // adding own calendars: not implemented yet
 
         section("Allgemein");
         grid.add(openLastFile, 0, row++, 2, 1);
@@ -112,7 +112,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
             boolean disabling = AppSettings.isNameDaysEnabled() && !nameDays.isSelected();
             if (disabling && nameDaysInFile > 0 && !confirmRemoveNameDays(nameDaysInFile)) {
-                e.consume(); // Dialog bleibt offen
+                e.consume(); // dialog stays open
             }
         });
         setResultConverter(button -> {
@@ -152,7 +152,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         Theme.apply(theme.getValue());
     }
 
-    /** Meldet {@code .chronik} bei Windows an bzw. ab, wenn der Haken geändert wurde. */
+    /** Registers or unregisters {@code .chronik} with Windows if the check box was changed. */
     private void applyFileAssociation() {
         boolean wanted = fileAssociation.isSelected();
         if (!FileAssociation.isAvailable() || wanted == AppSettings.isFileAssociationEnabled()) {
@@ -172,7 +172,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         }
     }
 
-    /** Auch eine nur eingetippte (noch nicht mit Enter bestätigte) Zahl übernehmen. */
+    /** Also take a number that was only typed in (not yet confirmed with Enter). */
     private int undoStepsInput() {
         try {
             int value = Integer.parseInt(maxUndoSteps.getEditor().getText().trim());
