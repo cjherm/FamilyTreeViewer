@@ -197,7 +197,7 @@
     -fx-text-alignment: center;
 }
 
-/* Stammbaum (FamilyTreeWindow) */
+/* Stammbaum (FamilyTreeView) */
 .family-tree-card {
     -fx-background-color: -fx-control-inner-background;
     -fx-border-color: -ftv-frame;
@@ -349,4 +349,21 @@
     -fx-text-fill: white;
     -fx-font-weight: bold;
     -fx-padding: 0 4 0 4;
+}
+
+/* Hinweistexte in Eingabefeldern („Person suchen …“, „Ort“): Modena leitet die Farbe vom
+   Feldhintergrund ab, im dunklen Farbschema wird sie dadurch fast unsichtbar. */
+.text-input {
+    -fx-prompt-text-fill: -ftv-prompt;
+}
+.text-input:focused {
+    -fx-prompt-text-fill: transparent;
+}
+
+/* Personensuche in der Knopfleiste: Platz links für die Lupe */
+.person-search {
+    -fx-padding: 0.333333em 0.583em 0.333333em 26px;
+}
+.search-icon {
+    -fx-fill: -ftv-prompt;
 }

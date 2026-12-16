@@ -9,13 +9,18 @@ import de.familytreeviewer.model.FamilyTree;
 import de.familytreeviewer.model.Person;
 import de.familytreeviewer.model.PersonData;
 import javafx.application.Platform;
+import javafx.scene.shape.SVGPath;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.HBox;
+import javafx.scene.control.Tooltip;
+import javafx.scene.control.Button;
+import javafx.geometry.Pos;
+import javafx.geometry.Insets;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.CheckMenuItem;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.ToggleButton;
@@ -43,10 +48,10 @@ import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
 /**
- * Hauptfenster: Menüleiste und zwei Seiten im A4-Hochformat ({@link PagesPane}): links der
- * Stammbaum um die gewählte Person, rechts ihre Angaben. Die Personenliste steht im eigenen
- * Fenster ({@link PersonListWindow}). Beim Öffnen wird die zuletzt gewählte Person der Chronik
- * gezeigt, sonst eine zufällige.
+ * Hauptfenster: oben „Chronik“ (Menü), die Personensuche, Rückgängig und Wiederholen, darunter zwei Seiten im A4-Hochformat
+ * ({@link PagesPane}), deren Inhalt die Lesezeichen bestimmen (anfangs links der Stammbaum um die
+ * gewählte Person, rechts ihre Angaben). Beim Öffnen wird die zuletzt gewählte Person der
+ * Chronik gezeigt, sonst eine zufällige.
  * <p>
  * Änderungen landen sofort in der Arbeitskopie der Datei; „Speichern“ überträgt sie ins
  * Original (siehe {@link DocumentSaver}). Vor dem Schließen und vor dem Öffnen einer anderen
@@ -68,8 +73,6 @@ public class MainWindow {
     private final PersonListPane personList;
     private final PersonView personView;
     private final FamilyTreeView treeView;
-    private final PersonListWindow personListWindow;
-    private FamilyTreeWindow familyTree;
 
     /**
      * Was eine Seite zeigt; gewählt über die Lesezeichen an ihrer Außenkante, in dieser
@@ -109,8 +112,8 @@ public class MainWindow {
     private boolean syncingListPage;
 
     private MenuItem saveItem;
-    private MenuItem undoItem;
-    private MenuItem redoItem;
+    private final Button undoButton = historyButton(UNDO_ICON);
+    private final Button redoButton = historyButton(REDO_ICON);
 
     /**
      * @param onOpenFile öffnet eine weitere Datei (zweites Argument: dieses Fenster als Besitzer
@@ -137,23 +140,44 @@ public class MainWindow {
         });
         this.treeView = new FamilyTreeView(tree, images, personList::select, true);
         personList.setOnSelect(this::showPerson);
-        this.personListWindow = new PersonListWindow(stage, personList);
     }
 
     public void show() {
         tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
         leftSide.holder.getChildren().setAll(treeView);
         rightSide.holder.getChildren().setAll(personView);
-        BorderPane root = new BorderPane(new PagesPane(leftSide.holder, rightSide.holder,
-                createBookmarks(leftSide), createBookmarks(rightSide)));
-        root.setTop(createMenuBar());
+        undoButton.setOnAction(e -> undo());
+        redoButton.setOnAction(e -> redo());
+        MenuButton chronik = createChronikMenu();
+        PersonSearchField search = new PersonSearchField(personList::getPersons, personList::select);
+        HBox toolbar = new HBox(6, chronik, search.withIcon(), undoButton, redoButton);
+        toolbar.setAlignment(Pos.CENTER);
+        toolbar.setPadding(new Insets(8, 0, 0, 0));
+        Styles.style(toolbar, "pages"); // gleicher Hintergrund wie der „Tisch“ unter den Seiten
+        PagesPane pages = new PagesPane(leftSide.holder, rightSide.holder,
+                createBookmarks(leftSide), createBookmarks(rightSide));
+        VBox.setVgrow(pages, Priority.ALWAYS);
+        BorderPane root = new BorderPane(new VBox(toolbar, pages));
         updateTitle();
-        // Seiten so hoch, wie der Bildschirm es erlaubt (Platz für Titel- und Menüleiste lassen)
+        // Seiten so hoch, wie der Bildschirm es erlaubt (Platz für Titel- und Knopfleiste lassen)
         Rectangle2D screen = Screen.getPrimary().getVisualBounds();
         double[] size = PagesPane.sizeForPageHeight(screen.getHeight() * 0.9 - 100);
         double width = Math.max(MIN_CONTENT_WIDTH, Math.min(size[0], screen.getWidth() * 0.95));
-        double height = Math.max(MIN_CONTENT_HEIGHT, size[1] + 30); // + Menüleiste
-        stage.setScene(new Scene(root, width, height));
+        double height = Math.max(MIN_CONTENT_HEIGHT, size[1] + 45); // + Knopfleiste
+        Scene scene = new Scene(root, width, height);
+        // Tastenkürzel: ein Aufklappknopf meldet die seiner Einträge nicht selbst an (anders als eine Menüleiste)
+        for (MenuItem item : chronik.getItems()) {
+            if (item.getAccelerator() != null) {
+                scene.getAccelerators().put(item.getAccelerator(), () -> {
+                    if (!item.isDisable()) {
+                        item.fire();
+                    }
+                });
+            }
+        }
+        scene.getAccelerators().put(GermanShortcut.of(KeyCode.Z), this::undo);
+        scene.getAccelerators().put(GermanShortcut.of(KeyCode.Y), this::redo);
+        stage.setScene(scene);
         stage.setOnCloseRequest(e -> {
             if (!saver.confirmUnsavedChanges()) {
                 e.consume();
@@ -161,15 +185,14 @@ public class MainWindow {
         });
         stage.setOnHidden(e -> file.close());
         stage.show();
+        // nicht das Suchfeld vorauswählen (JavaFX fokussiert sonst das erste Eingabefeld), damit sein
+        // Hinweistext „Person suchen …“ zu sehen ist
+        root.requestFocus();
         // Mindestgröße des Inhalts: 1280 × 960, und die Seiten nicht kleiner als PagesPane.MIN_PAGE_WIDTH
         stage.setMinWidth(stage.getWidth() - stage.getScene().getWidth()
                 + Math.max(MIN_CONTENT_WIDTH, root.minWidth(-1)));
         stage.setMinHeight(stage.getHeight() - stage.getScene().getHeight()
                 + Math.max(MIN_CONTENT_HEIGHT, root.minHeight(-1)));
-        Platform.runLater(() -> personListWindow.shareAccelerators(stage.getScene())); // Menüleiste erst dann aufgebaut
-        if (AppSettings.isPersonListVisible()) {
-            personListWindow.show();
-        }
         personList.select(startPerson());
     }
 
@@ -199,12 +222,14 @@ public class MainWindow {
 
     // --- Menü ----------------------------------------------------------------------
 
-    private MenuBar createMenuBar() {
+    /** Knopf „Chronik“ links neben Rückgängig/Wiederholen, mit den Befehlen der früheren Menüleiste. */
+    private MenuButton createChronikMenu() {
         MenuItem newItem = item("Neu", GermanShortcut.of(KeyCode.N), () -> { });
         newItem.setDisable(true); // noch nicht implementiert
         saveItem = item("Speichern", GermanShortcut.of(KeyCode.S), saver::save);
 
-        Menu chronik = new Menu("Chronik");
+        MenuButton chronik = new MenuButton("Chronik");
+        chronik.setFocusTraversable(false);
         chronik.getItems().addAll(
                 newItem,
                 item("Öffnen …", GermanShortcut.of(KeyCode.O), this::openFile),
@@ -212,32 +237,13 @@ public class MainWindow {
                 item("Speichern unter …", GermanShortcut.withShift(KeyCode.S), saver::saveAs),
                 item("Exportieren …", GermanShortcut.of(KeyCode.E), () -> GedcomExportDialog.show(stage, file)),
                 new SeparatorMenuItem(),
+                item("Medien hinzufügen …", null, images::addImages),
+                new SeparatorMenuItem(),
                 item("Einstellungen …", null, this::openSettings),
                 new SeparatorMenuItem(),
                 item("Beenden", null, this::exit));
 
-        undoItem = item("Rückgängig", GermanShortcut.of(KeyCode.Z), this::undo);
-        redoItem = item("Wiederholen", GermanShortcut.of(KeyCode.Y), this::redo);
-        Menu edit = new Menu("Bearbeiten");
-        edit.getItems().addAll(undoItem, redoItem, new SeparatorMenuItem(),
-                item("Medien hinzufügen …", null, images::addImages));
-
-        CheckMenuItem personListItem = new CheckMenuItem("Personenliste");
-        personListItem.setAccelerator(GermanShortcut.of(KeyCode.L));
-        personListItem.setOnAction(e -> setPersonListVisible(personListItem.isSelected()));
-        personListWindow.showingProperty().addListener((obs, old, showing) -> personListItem.setSelected(showing));
-        Menu view = new Menu("Ansicht");
-        view.getItems().addAll(personListItem, new SeparatorMenuItem(),
-                item("Person", null, () -> showPage(rightSide, Page.PERSON)),
-                item("Liste", null, () -> showPage(rightSide, Page.LIST)),
-                item("Alle Medien", null, () -> showPage(rightSide, Page.MEDIA)),
-                item("Stammbaum", null, () -> showPage(leftSide, Page.TREE)),
-                item("Kalender", null, () -> showPage(rightSide, Page.CALENDAR)),
-                item("Karte", GermanShortcut.of(KeyCode.K), () -> showPage(rightSide, Page.MAP)),
-                new SeparatorMenuItem(),
-                item("Stammbaum in eigenem Fenster …", GermanShortcut.of(KeyCode.T), this::showFamilyTree));
-
-        return new MenuBar(chronik, edit, view);
+        return chronik;
     }
 
     private static MenuItem item(String text, KeyCombination accelerator, Runnable action) {
@@ -419,24 +425,10 @@ public class MainWindow {
     }
 
     /**
-     * Öffnet den Stammbaum mit der im Hauptfenster gezeigten Person in der Mitte, oder holt
-     * ihn nach vorn und stellt diese Person in die Mitte, wenn er schon offen ist.
-     */
-    private void showFamilyTree() {
-        if (familyTree == null || !familyTree.isShowing()) {
-            familyTree = new FamilyTreeWindow(stage, tree, images, personList::select);
-        }
-        familyTree.show(personList.getSelected());
-    }
-
-    /**
-     * Aktualisiert das Stammbaumfenster und die aufgeschlagenen Seiten nach Änderungen (die
-     * anderen werden beim Aufschlagen aktualisiert).
+     * Aktualisiert die aufgeschlagenen Seiten nach Änderungen (die anderen werden beim
+     * Aufschlagen aktualisiert).
      */
     private void refreshSideWindows() {
-        if (familyTree != null && familyTree.isShowing()) {
-            familyTree.refresh();
-        }
         for (Side side : List.of(leftSide, rightSide)) {
             switch (side.page) {
                 case TREE -> treeView.refresh();
@@ -446,16 +438,6 @@ public class MainWindow {
                 case LIST -> listPage.reload();
                 default -> { }
             }
-        }
-    }
-
-    /** Öffnet bzw. schließt das Fenster mit der Personenliste und merkt sich die Wahl. */
-    private void setPersonListVisible(boolean visible) {
-        AppSettings.setPersonListVisible(visible);
-        if (visible) {
-            personListWindow.show();
-        } else {
-            personListWindow.hide();
         }
     }
 
@@ -572,16 +554,37 @@ public class MainWindow {
 
     /**
      * Titel mit Dateiname und Hinweis auf ungespeicherte Änderungen; aktualisiert außerdem
-     * „Speichern“, „Rückgängig“ und „Wiederholen“ im Menü.
+     * „Speichern“ im Menü sowie die Knöpfe „Rückgängig“ und „Wiederholen“.
      */
     private void updateTitle() {
         String fileName = file.getFile().getFileName().toString();
         stage.setTitle("FamilyTreeViewer - " + fileName + (file.isModified() ? " - UNGESPEICHERT" : ""));
         saveItem.setDisable(!file.isModified());
 
-        undoItem.setDisable(!tree.canUndo());
-        undoItem.setText(tree.canUndo() ? "Rückgängig: " + tree.getUndoDescription() : "Rückgängig");
-        redoItem.setDisable(!tree.canRedo());
-        redoItem.setText(tree.canRedo() ? "Wiederholen: " + tree.getRedoDescription() : "Wiederholen");
+        undoButton.setDisable(!tree.canUndo());
+        undoButton.getTooltip().setText((tree.canUndo() ? "Rückgängig: " + tree.getUndoDescription() : "Rückgängig")
+                + " (" + GermanShortcut.of(KeyCode.Z).getDisplayText() + ")");
+        redoButton.setDisable(!tree.canRedo());
+        redoButton.getTooltip().setText((tree.canRedo() ? "Wiederholen: " + tree.getRedoDescription() : "Wiederholen")
+                + " (" + GermanShortcut.of(KeyCode.Y).getDisplayText() + ")");
+    }
+
+    /** Gebogener Pfeil nach links (Material Icons „undo“, Apache-Lizenz 2.0). */
+    private static final String UNDO_ICON = "M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62"
+            + "c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z";
+    /** Gebogener Pfeil nach rechts (Material Icons „redo“, Apache-Lizenz 2.0). */
+    private static final String REDO_ICON = "M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22"
+            + "L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z";
+
+    private static Button historyButton(String icon) {
+        SVGPath arrow = Styles.style(new SVGPath(), "edit-icon");
+        arrow.setContent(icon);
+        arrow.setScaleX(0.8);
+        arrow.setScaleY(0.8);
+        Button button = new Button();
+        button.setGraphic(new Group(arrow));
+        button.setTooltip(new Tooltip());
+        button.setFocusTraversable(false);
+        return button;
     }
 }

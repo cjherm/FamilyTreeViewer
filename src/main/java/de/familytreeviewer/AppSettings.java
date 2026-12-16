@@ -31,8 +31,6 @@ public final class AppSettings {
     private static final String MAP_SERVICE = "mapService";
     private static final String FILE_ASSOCIATION = "fileAssociation";
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
-    private static final String PERSON_LIST_VISIBLE = "personListVisible";
-    private static final String PERSON_LIST_BOUNDS = "personListBounds";
     /** Unterknoten: zuletzt gewählte Person je Chronik (Schlüssel = Hash des Dateipfads). */
     private static final String LAST_PERSONS = "lastPersons";
 
@@ -179,40 +177,6 @@ public final class AppSettings {
 
     public static void setMapService(MapService service) {
         PREFS.put(MAP_SERVICE, service.name());
-    }
-
-    /** Ob das Fenster mit der Personenliste geöffnet wird (Standard: ja). */
-    public static boolean isPersonListVisible() {
-        return PREFS.getBoolean(PERSON_LIST_VISIBLE, true);
-    }
-
-    public static void setPersonListVisible(boolean value) {
-        PREFS.putBoolean(PERSON_LIST_VISIBLE, value);
-    }
-
-    /** Letzte Position und Größe des Personenlisten-Fensters {x, y, Breite, Höhe}, oder {@code null}. */
-    public static double[] getPersonListBounds() {
-        String value = PREFS.get(PERSON_LIST_BOUNDS, null);
-        if (value == null) {
-            return null;
-        }
-        String[] parts = value.split(";");
-        if (parts.length != 4) {
-            return null;
-        }
-        try {
-            double[] bounds = new double[4];
-            for (int i = 0; i < 4; i++) {
-                bounds[i] = Double.parseDouble(parts[i]);
-            }
-            return bounds[2] > 0 && bounds[3] > 0 ? bounds : null;
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
-    public static void setPersonListBounds(double x, double y, double width, double height) {
-        PREFS.put(PERSON_LIST_BOUNDS, String.format(Locale.ROOT, "%.0f;%.0f;%.0f;%.0f", x, y, width, height));
     }
 
     /** ID der zuletzt gewählten Person in dieser Chronik, oder {@code null}. */

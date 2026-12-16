@@ -20,7 +20,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * Inhalt des Fensters „Personen“ ({@link PersonListWindow}): Suchfeld, alphabetisch sortierte Personenliste
+ * Personenliste (Seite „Liste“ und Auswahl im Hauptfenster): Suchfeld, alphabetisch sortierte Personenliste
  * (Personen mit Konflikt rot) und Anzahl der Personen und Familien.
  */
 final class PersonListPane extends VBox {

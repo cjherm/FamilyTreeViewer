@@ -45,8 +45,7 @@ import java.util.function.Consumer;
  * Der Baum darf größer als das Fenster sein; nach jedem Aufbau wird so gescrollt, dass die
  * Person in der Mitte zu sehen ist. Mit −/+ (bzw. Strg+Mausrad) wird gezoomt.
  * <p>
- * Wird links im Hauptfenster gezeigt (dort folgt sie der gewählten Person und ein Klick wählt
- * die Person auch im Hauptfenster aus) und im eigenen Fenster {@link FamilyTreeWindow}.
+ * Seite „Stammbaum“ des Hauptfensters: folgt der gewählten Person, ein Klick wählt die Person.
  */
 class FamilyTreeView extends BorderPane {
 
