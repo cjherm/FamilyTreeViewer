@@ -1,0 +1,61 @@
+package cjherm.familytreeviewer.ui;
+
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.stage.Window;
+
+/** Uniform messages and questions. */
+public final class Dialogs {
+
+    private Dialogs() {
+    }
+
+    /** Button "Abbrechen"; also chosen when the window is closed. */
+    static ButtonType cancelButton() {
+        return new ButtonType("Abbrechen", ButtonBar.ButtonData.CANCEL_CLOSE);
+    }
+
+    static ButtonType button(String text, ButtonBar.ButtonData data) {
+        return new ButtonType(text, data);
+    }
+
+    /**
+     * Shows a question and waits for the answer.
+     *
+     * @param owner   owner window, or {@code null}
+     * @param buttons buttons; one of them should be {@link ButtonBar.ButtonData#CANCEL_CLOSE}
+     * @return the chosen button; the cancel button when the window is closed
+     */
+    static ButtonType ask(Window owner, Alert.AlertType type, String title, String header, String text,
+                          ButtonType... buttons) {
+        Alert alert = new Alert(type, text, buttons);
+        if (owner != null) {
+            alert.initOwner(owner);
+        }
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        return alert.showAndWait().orElse(fallback(buttons));
+    }
+
+    /** Error message with an understandable text for the exception (see {@link ErrorText}). */
+    public static void error(Window owner, String title, String header, Exception e) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        if (owner != null) {
+            alert.initOwner(owner);
+        }
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        alert.setContentText(ErrorText.of(e));
+        alert.showAndWait();
+    }
+
+    private static ButtonType fallback(ButtonType[] buttons) {
+        for (ButtonType b : buttons) {
+            if (b.getButtonData() == ButtonBar.ButtonData.CANCEL_CLOSE) {
+                return b;
+            }
+        }
+        return ButtonType.CANCEL;
+    }
+}

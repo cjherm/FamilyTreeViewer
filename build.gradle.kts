@@ -3,7 +3,7 @@ plugins {
     id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
-group = "de.familytreeviewer"
+group = "cjherm.familytreeviewer"
 version = "0.1.0"
 
 repositories {
@@ -41,7 +41,7 @@ javafx {
 application {
     // Launcher (nicht von Application abgeleitet), damit JavaFX auch vom
     // Classpath aus startet, wie im jpackage-Build.
-    mainClass = "de.familytreeviewer.Launcher"
+    mainClass = "cjherm.familytreeviewer.Launcher"
 }
 
 // ---------------------------------------------------------------------------
@@ -62,7 +62,7 @@ val generateFileIcon by tasks.registering(JavaExec::class) {
     group = "build"
     description = "Erzeugt packaging/chronik.ico (Datei-Symbol) aus packaging/chronik-file.svg."
     classpath = tools.runtimeClasspath
-    mainClass = "de.familytreeviewer.tools.IconGenerator"
+    mainClass = "cjherm.familytreeviewer.tools.IconGenerator"
     args(file("packaging/chronik-file.svg").absolutePath, chronikIcon.asFile.absolutePath)
 }
 
@@ -71,10 +71,10 @@ tasks.register<JavaExec>("generateIcons") {
     description = "Erzeugt die Icon-Dateien (PNGs und .ico) aus packaging/icon.svg und das Datei-Symbol."
     dependsOn(generateFileIcon)
     classpath = tools.runtimeClasspath
-    mainClass = "de.familytreeviewer.tools.IconGenerator"
+    mainClass = "cjherm.familytreeviewer.tools.IconGenerator"
     args(
         file("packaging/icon.svg").absolutePath,
-        file("src/main/resources/de/familytreeviewer/icon").absolutePath,
+        file("src/main/resources/cjherm/familytreeviewer/icon").absolutePath,
         appIcon.asFile.absolutePath
     )
 }
