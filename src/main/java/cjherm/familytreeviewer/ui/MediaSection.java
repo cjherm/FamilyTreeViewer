@@ -37,11 +37,11 @@ final class MediaSection {
         this.images = images;
     }
 
-    /** Content of the section for the person. */
+    /** Content of the section for the person, or {@code null} without media (the section is left out). */
     Node content(Person person) {
         List<ChronikImage> list = images.imagesOf(person);
         if (list.isEmpty()) {
-            return Styles.placeholder(Texts.get("media.none"));
+            return null;
         }
         FlowPane thumbs = new FlowPane(GAP, GAP);
         thumbs.setAlignment(Pos.TOP_LEFT);

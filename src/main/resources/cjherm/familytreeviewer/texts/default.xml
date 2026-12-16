@@ -100,7 +100,6 @@
     <text key="shortcut.ctrlShift">Ctrl+Shift+{0}</text>
 
     <!-- Media in the person view -->
-    <text key="media.none">No media linked. Images, audio and videos can be added via "Edit".</text>
     <text key="media.playTooltip">{0}: {1}\nClick to play and to link persons</text>
     <text key="media.imageTooltip">{0}\nClick to view and tag\nRight-click: use as portrait</text>
     <text key="portrait.use">Use as portrait …</text>
@@ -437,6 +436,7 @@
     <text key="personView.conflict">⚠ Conflict: {0}</text>
     <text key="personView.jumpTo">Go to {0}</text>
     <text key="personView.none">none</text>
+    <text key="personView.deceased">deceased</text>
     <text key="personView.siblings">Siblings</text>
     <text key="personView.noPerson">No person selected.</text>
     <text key="personView.personalData">Life events</text>
@@ -450,15 +450,10 @@
     <text key="personView.edit">Edit</text>
     <text key="personView.sex">Sex</text>
     <text key="personView.nameDay">Name day</text>
-    <text key="personView.noDetails">no details</text>
-    <text key="personView.noParents">No parents recorded.</text>
     <text key="personView.father">Father</text>
     <text key="personView.mother">Mother</text>
-    <text key="personView.noSiblings">No siblings recorded.</text>
-    <text key="personView.noPartners">No partners or children recorded.</text>
     <text key="personView.partner">Partner</text>
     <text key="personView.children">Children</text>
-    <text key="personView.unknown">unknown</text>
 
     <!-- Edit person -->
     <text key="personEdit.title">Edit person</text>

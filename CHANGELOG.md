@@ -28,6 +28,10 @@ released version as its release notes, which the program shows when it offers th
   - Java crash reports (hs_err) are written into the program folder and moved into the log folder at the next start.
   - Detailed logging (DEBUG) is on by default and can be switched off under Settings → Logs; a file stops at 10 MB.
   - No personal data: only person IDs and counts, the Windows user name is replaced by %USERPROFILE%.
+- Left out empty data in the person view.
+  - Sections and rows without data are no longer shown (no "unknown" or "none recorded").
+  - Only an explicit "no siblings" or "no children" is shown, and "deceased" for a death without date or place.
+  - Education and occupations without details show only their name.
 
 ## 0.1.1 – 2026-12-16
 

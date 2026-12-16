@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.model.Activity;
 import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.ChronikImage;
 import cjherm.familytreeviewer.model.Family;
+import cjherm.familytreeviewer.model.Sex;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
 import javafx.geometry.Insets;
@@ -165,20 +166,22 @@ public class PersonView extends BorderPane {
         header.setAlignment(Pos.CENTER_LEFT);
         items.add(header);
 
-        items.add(section(Texts.get("personView.personalData"), personalData(person)));
+        // Sections and lines without data are left out (user's wish): no "unknown" or "none recorded".
+        // Only an explicit "no siblings"/"no children" flag is shown.
+        addSection(items, Texts.get("personView.personalData"), personalData(person));
         if (!person.getEducation().isEmpty()) {
             items.add(section(Texts.get("personView.education"), activities(person.getEducation(), Texts.get("personView.education"))));
         }
         if (!person.getOccupations().isEmpty()) {
             items.add(section(Texts.get("personView.occupation"), activities(person.getOccupations(), Texts.get("personView.occupation"))));
         }
-        items.add(section(Texts.get("personView.parents"), parents(person)));
-        items.add(section(Texts.get("personView.siblings"), siblings(person)));
-        items.add(section(Texts.get("personView.partnersAndChildren"), partnersAndChildren(person)));
+        addSection(items, Texts.get("personView.parents"), parents(person));
+        addSection(items, Texts.get("personView.siblings"), siblings(person));
+        addSection(items, Texts.get("personView.partnersAndChildren"), partnersAndChildren(person));
         if (!person.getNotes().isEmpty()) {
             items.add(section(Texts.get("personView.notes"), notes(person)));
         }
-        items.add(section(Texts.get("page.media"), media.content(person))); // always the last section
+        addSection(items, Texts.get("page.media"), media.content(person)); // always the last section
 
         content.getChildren().setAll(items);
     }
@@ -266,18 +269,23 @@ public class PersonView extends BorderPane {
     private Node personalData(Person person) {
         GridPane grid = grid();
         int row = 0;
-        row = addRow(grid, row, Texts.get("personView.sex"), text(PersonFormat.sex(person.getSex())));
-        row = addRow(grid, row, Texts.get("event.birth"), eventNode(Texts.get("event.birth"), person.getBirth()));
+        if (person.getSex() != Sex.UNKNOWN) {
+            row = addRow(grid, row, Texts.get("personView.sex"), text(PersonFormat.sex(person.getSex())));
+        }
+        row = addOptionalEvent(grid, row, Texts.get("event.birth"), person.getBirth());
         row = addOptionalEvent(grid, row, Texts.get("event.baptism"), person.getBaptism());
         row = addOptionalEvent(grid, row, Texts.get("event.firstCommunion"), person.getFirstCommunion());
         row = addOptionalEvent(grid, row, Texts.get("event.confirmation"), person.getConfirmation());
         if (person.isDeceased()) {
-            row = addRow(grid, row, Texts.get("event.death"), eventNode(Texts.get("event.death"), person.getDeath()));
+            Event death = person.getDeath();
+            // deceased without date and place is still information
+            row = addRow(grid, row, Texts.get("event.death"), death == null || death.isEmpty()
+                    ? text(Texts.get("personView.deceased")) : eventNode(Texts.get("event.death"), death));
         }
         if (AppSettings.isNameDaysEnabled() && person.getNameDay() != null) {
-            addRow(grid, row, Texts.get("personView.nameDay"), new Label(NameDayField.longText(person.getNameDay())));
+            row = addRow(grid, row, Texts.get("personView.nameDay"), new Label(NameDayField.longText(person.getNameDay())));
         }
-        return grid;
+        return row == 0 ? null : grid;
     }
 
     /**
@@ -302,7 +310,10 @@ public class PersonView extends BorderPane {
                         new Event(entry.date(), entry.place())));
             }
             if (value.getChildren().isEmpty()) {
-                value.getChildren().add(placeholder(Texts.get("personView.noDetails")));
+                // only the name (e.g. "Ingenieur"): as normal text, not as an empty "Ingenieur:" row
+                Label name = text(entry.name() == null ? fallback : entry.name());
+                grid.add(name, 0, row++, 2, 1);
+                continue;
             }
             row = addRow(grid, row, entry.name() == null ? fallback : entry.name(), value);
         }
@@ -310,21 +321,22 @@ public class PersonView extends BorderPane {
     }
 
     private Node parents(Person person) {
-        if (person.getParentFamilies().isEmpty()) {
-            return placeholder(Texts.get("personView.noParents"));
-        }
         GridPane grid = grid();
         int row = 0;
         for (Family family : person.getParentFamilies()) {
-            row = addRow(grid, row, Texts.get("personView.father"), parentEntry(family.getHusband()));
-            row = addRow(grid, row, Texts.get("personView.mother"), parentEntry(family.getWife()));
+            if (family.getHusband() != null) {
+                row = addRow(grid, row, Texts.get("personView.father"), parentEntry(family.getHusband()));
+            }
+            if (family.getWife() != null) {
+                row = addRow(grid, row, Texts.get("personView.mother"), parentEntry(family.getWife()));
+            }
         }
-        return grid;
+        return row == 0 ? null : grid;
     }
 
     /** Parent; red with a conflict link if they are flagged Texts.get("conflict.flag.children"). */
     private Node parentEntry(Person parent) {
-        if (parent == null || !parent.hasNoChildrenFlag()) {
+        if (!parent.hasNoChildrenFlag()) {
             return personLink(parent);
         }
         return new VBox(2, conflictPersonLink(parent),
@@ -334,9 +346,7 @@ public class PersonView extends BorderPane {
     private Node siblings(Person person) {
         List<Person> siblings = person.getSiblings();
         if (siblings.isEmpty()) {
-            return person.hasNoSiblingsFlag()
-                    ? known(Texts.get("conflict.flag.siblings"))
-                    : placeholder(Texts.get("personView.noSiblings"));
+            return person.hasNoSiblingsFlag() ? known(Texts.get("conflict.flag.siblings")) : null;
         }
         VBox box = new VBox(2);
         siblings.forEach(s -> box.getChildren().add(personLink(s)));
@@ -352,9 +362,7 @@ public class PersonView extends BorderPane {
 
     private Node partnersAndChildren(Person person) {
         if (person.getSpouseFamilies().isEmpty()) {
-            return person.hasNoChildrenFlag()
-                    ? known(Texts.get("conflict.flag.children"))
-                    : placeholder(Texts.get("personView.noPartners"));
+            return person.hasNoChildrenFlag() ? known(Texts.get("conflict.flag.children")) : null;
         }
         VBox box = new VBox(12);
         List<Person> childConflicts = person.getNoChildrenConflicts();
@@ -366,7 +374,10 @@ public class PersonView extends BorderPane {
         for (Family family : person.getSpouseFamilies()) {
             GridPane grid = grid();
             int row = 0;
-            row = addRow(grid, row, Texts.get("personView.partner"), personLink(family.getPartnerOf(person)));
+            Person partner = family.getPartnerOf(person);
+            if (partner != null) {
+                row = addRow(grid, row, Texts.get("personView.partner"), personLink(partner));
+            }
             row = addOptionalEvent(grid, row, Texts.get("event.engagement"), family.getEngagement());
             row = addOptionalEvent(grid, row, Texts.get("event.marriage"), family.getMarriage());
             if (family.isDivorced()) {
@@ -388,14 +399,17 @@ public class PersonView extends BorderPane {
                             Texts.get("personView.childSaysNoSiblings", child.getFullName())));
                 }
             }
-            if (children.getChildren().isEmpty()) {
-                children.getChildren().add(person.hasNoChildrenFlag() ? known(Texts.get("personView.none"))
-                        : placeholder(Texts.get("personView.none")));
+            if (children.getChildren().isEmpty() && person.hasNoChildrenFlag()) {
+                children.getChildren().add(known(Texts.get("personView.none")));
             }
-            addRow(grid, row, Texts.get("personView.children"), children);
-            box.getChildren().add(grid);
+            if (!children.getChildren().isEmpty()) {
+                row = addRow(grid, row, Texts.get("personView.children"), children);
+            }
+            if (row > 0) {
+                box.getChildren().add(grid); // a family without partner, events and children shows nothing
+            }
         }
-        return box;
+        return box.getChildren().isEmpty() ? null : box;
     }
 
     private Node notes(Person person) {
@@ -411,9 +425,6 @@ public class PersonView extends BorderPane {
     // --- Helper methods -----------------------------------------------------
 
     private Node personLink(Person person) {
-        if (person == null) {
-            return placeholder(Texts.get("personView.unknown"));
-        }
         Hyperlink link = new Hyperlink(PersonFormat.nameWithLifespan(person));
         link.setPadding(Insets.EMPTY);
         link.setOnAction(e -> navigator.accept(person));
@@ -422,7 +433,7 @@ public class PersonView extends BorderPane {
 
     // --- Conflicts and "known: none" -------------------------------------
 
-    /** Confirmed "none" flag, shown normally, unlike "nicht erfasst". */
+    /** Confirmed "none" flag. */
     private static Label known(String text) {
         return new Label(text);
     }
@@ -500,13 +511,20 @@ public class PersonView extends BorderPane {
 
     private static String event(Event event) {
         if (event == null || event.isEmpty()) {
-            return Texts.get("personView.unknown");
+            return ""; // not shown: rows are only added for recorded events
         }
         String date = GedcomDateFormatter.format(event.date());
         if (event.place() == null) {
             return date;
         }
         return date.isEmpty() ? Texts.get("place.in", event.place()) : Texts.get("place.dateIn", date, event.place());
+    }
+
+    /** Adds the section unless it has no content ({@code body == null}). */
+    private static void addSection(List<Node> items, String title, Node body) {
+        if (body != null) {
+            items.add(section(title, body));
+        }
     }
 
     private static Node section(String title, Node body) {
@@ -524,9 +542,9 @@ public class PersonView extends BorderPane {
         return grid;
     }
 
-    /** Row only if the event is recorded. */
+    /** Row only if the event is recorded (with date or place). */
     private int addOptionalEvent(GridPane grid, int row, String label, Event event) {
-        return event == null ? row : addRow(grid, row, label, eventNode(label, event));
+        return event == null || event.isEmpty() ? row : addRow(grid, row, label, eventNode(label, event));
     }
 
     private static int addRow(GridPane grid, int row, String label, Node value) {
@@ -542,7 +560,4 @@ public class PersonView extends BorderPane {
         return label;
     }
 
-    private static Label placeholder(String value) {
-        return Styles.placeholder(value);
-    }
 }

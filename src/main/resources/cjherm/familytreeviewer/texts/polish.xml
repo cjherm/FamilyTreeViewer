@@ -101,7 +101,6 @@
     <text key="shortcut.ctrlShift">Ctrl+Shift+{0}</text>
 
     <!-- Media in the person view -->
-    <text key="media.none">Brak powiązanych multimediów. Zdjęcia, nagrania audio i wideo można dodać przez „Edytuj”.</text>
     <text key="media.playTooltip">{0}: {1}\nKliknij, aby odtworzyć i powiązać osoby</text>
     <text key="media.imageTooltip">{0}\nKliknij, aby obejrzeć i oznaczyć\nPrawy przycisk: użyj jako portretu</text>
     <text key="portrait.use">Użyj jako portretu …</text>
@@ -446,6 +445,7 @@
     <text key="personView.conflict">⚠ Konflikt: {0}</text>
     <text key="personView.jumpTo">Przejdź do {0}</text>
     <text key="personView.none">brak</text>
+    <text key="personView.deceased">nie żyje</text>
     <text key="personView.siblings">Rodzeństwo</text>
     <text key="personView.noPerson">Nie wybrano osoby.</text>
     <text key="personView.personalData">Dane życiowe</text>
@@ -459,15 +459,10 @@
     <text key="personView.edit">Edytuj</text>
     <text key="personView.sex">Płeć</text>
     <text key="personView.nameDay">Imieniny</text>
-    <text key="personView.noDetails">brak danych</text>
-    <text key="personView.noParents">Nie zapisano rodziców.</text>
     <text key="personView.father">Ojciec</text>
     <text key="personView.mother">Matka</text>
-    <text key="personView.noSiblings">Nie zapisano rodzeństwa.</text>
-    <text key="personView.noPartners">Nie zapisano partnerów ani dzieci.</text>
     <text key="personView.partner">Partner</text>
     <text key="personView.children">Dzieci</text>
-    <text key="personView.unknown">nieznane</text>
 
     <!-- Edit person -->
     <text key="personEdit.title">Edytuj osobę</text>
