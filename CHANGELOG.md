@@ -55,6 +55,9 @@ released version as its release notes, which the program shows when it offers th
   - New class Background: named daemon threads whose failures always end up in the log.
   - Registering the file type, the automatic update check, progress dialogs, map tiles and the place search use it.
   - A place search that fails unexpectedly now reports the error instead of never finishing.
+- Moved the family tree layout and the edit decisions out of the UI, with tests.
+  - FamilyTreeLayout computes where cards and lines go; FamilyTreeView only draws them.
+  - PersonEditing holds the conflict resolution, the portrait check and the media edit of the edit flow.
 
 ## 0.1.1 – 2026-12-16
 

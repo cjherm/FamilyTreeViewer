@@ -62,7 +62,6 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -549,7 +548,8 @@ public class MainWindow {
         }
         edited.ifPresent(result -> {
             Set<Conflict.Type> removeLinks = EnumSet.noneOf(Conflict.Type.class);
-            Optional<PersonData> data = resolveConflicts(person, result.data(), removeLinks);
+            Optional<PersonData> data = PersonEditing.resolveConflicts(tree, person, result.data(), removeLinks,
+                    conflict -> ConflictDialog.ask(stage, conflict));
             if (data.isEmpty()) {
                 Log.info("edit", "Edit cancelled at a conflict question");
                 return; // cancel: change nothing at all
@@ -558,11 +558,9 @@ public class MainWindow {
             if (newImages == null) {
                 return; // error while copying the media: change nothing
             }
-            Consumer<ChronicleData> imageEdit = newImages.isEmpty() ? null : d -> newImages.forEach(d::addMediaItem);
-            if (portraitChanged(person, result.portrait())) {
-                Consumer<ChronicleData> portraitEdit = MediaActions.portraitEdit(person, result.portrait());
-                imageEdit = imageEdit == null ? portraitEdit : imageEdit.andThen(portraitEdit);
-            }
+            Consumer<ChronicleData> imageEdit = PersonEditing.mediaEdit(newImages,
+                    PersonEditing.portraitChanged(tree, person, result.portrait())
+                            ? MediaActions.portraitEdit(person, result.portrait()) : null);
             boolean changed = tree.updatePerson(person, data.get(), removeLinks, imageEdit);
             Log.info("edit", "Person " + person.getId() + (changed ? " changed" : " unchanged") + ": "
                     + newImages.size() + " new media, portrait changed " + (result.portrait() != null)
@@ -575,40 +573,6 @@ public class MainWindow {
                 images.open(newPictures, 0); // tag the person's spot on the new images
             }
         });
-    }
-
-    /** {@code true} if the choice in the dialog actually changes the stored portrait. */
-    private boolean portraitChanged(Person person, PersonEditDialog.PortraitChange change) {
-        if (change == null) {
-            return false;
-        }
-        return !Objects.equals(change.portrait(), tree.getChronicleData().getPortrait(person.getId()))
-                || change.newImage() != null;
-    }
-
-    /**
-     * Asks for every newly arising conflict how it should be resolved.
-     *
-     * @param removeLinks receives the conflict types whose contradicting links should be
-     *                    removed
-     * @return the possibly adjusted data, or empty on "Cancel"
-     */
-    private Optional<PersonData> resolveConflicts(Person person, PersonData data, Set<Conflict.Type> removeLinks) {
-        for (Conflict conflict : tree.findNewConflicts(person, data)) {
-            Optional<Conflict.Resolution> resolution = ConflictDialog.ask(stage, conflict);
-            if (resolution.isEmpty()) {
-                return Optional.empty();
-            }
-            switch (resolution.get()) {
-                case FLAG_IS_RIGHT -> removeLinks.add(conflict.type());
-                case ENTRIES_ARE_RIGHT -> data = conflict.type() == Conflict.Type.NO_CHILDREN
-                        ? data.withNoChildren(false)
-                        : data.withNoSiblings(false);
-                case KEEP_BOTH -> {
-                }
-            }
-        }
-        return Optional.of(data);
     }
 
     private void undo() {
