@@ -27,7 +27,7 @@ class TextsTest {
     private static final Pattern KEY_LITERAL = Pattern.compile("\"([a-z][A-Za-z]*(?:\\.[A-Za-z0-9]+)*\\.?)\"");
 
     /** Literals with a dot that are file names, not keys. */
-    private static final Pattern FILE_NAME = Pattern.compile(".*\\.(xml|ged|properties|lock|tmp|css|png|txt|ico|exe)");
+    private static final Pattern FILE_NAME = Pattern.compile(".*\\.(xml|ged|properties|lock|tmp|css|png|txt|ico|exe|ps1|zip|sha256)");
 
     private static final Map<String, String> DEFAULTS = Texts.load(Texts.DEFAULT_FILE);
 

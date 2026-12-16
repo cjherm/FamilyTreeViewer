@@ -1,0 +1,151 @@
+package cjherm.familytreeviewer.ui;
+
+import cjherm.familytreeviewer.AppSettings;
+import cjherm.familytreeviewer.AppVersion;
+import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.update.Release;
+import cjherm.familytreeviewer.update.Updater;
+import javafx.application.Platform;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+
+import java.io.IOException;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.function.Consumer;
+
+/**
+ * The dialogs around an update: checking (by button or automatically at start), the question
+ * with the list of changes, the download with progress and the report after the restart.
+ */
+public final class UpdateFlow {
+
+    private static boolean checkedAutomatically;
+
+    private UpdateFlow() {
+    }
+
+    /** Date and time in the format of the current language, e.g. {@code 16.12.2026, 15:32}. */
+    static String dateTime(Instant instant) {
+        return DateTimeFormatter.ofPattern(Texts.get("common.dateTimeFormat"))
+                .format(instant.atZone(ZoneId.systemDefault()));
+    }
+
+    /** The running version with its build time, e.g. {@code 1.0.0 from 16.12.2026, 15:32}. */
+    static String currentVersion() {
+        Instant built = AppVersion.built();
+        return built == null ? AppVersion.version() : Texts.get("settings.versionText", AppVersion.version(), dateTime(built));
+    }
+
+    /**
+     * Checks for a newer version on request of the user; reports every outcome.
+     *
+     * @return the downloaded update to install, or {@code null}
+     */
+    static Updater.Staged checkByUser(Window owner) {
+        String title = Texts.get("update.title");
+        Release release;
+        try {
+            release = ProgressDialog.run(owner, title, Texts.get("update.checking"), progress -> Updater.latest());
+        } catch (Exception e) {
+            Dialogs.error(owner, title, Texts.get("update.checkFailedHeader"), e);
+            return null;
+        }
+        if (release == null) {
+            return null;
+        }
+        if (!Updater.isNewer(release)) {
+            Dialogs.ask(owner, Alert.AlertType.INFORMATION, title, Texts.get("update.upToDateHeader"),
+                    Texts.get("update.upToDateText", currentVersion()), ButtonType.OK);
+            return null;
+        }
+        return offer(owner, release);
+    }
+
+    /**
+     * Once per program start and only if enabled in the settings: asks GitHub in the background
+     * and offers a newer version. Errors (e.g. no internet) are not reported.
+     *
+     * @param install called with the downloaded update when the user wants to install it
+     */
+    static void checkAutomatically(Window owner, Consumer<Updater.Staged> install) {
+        if (checkedAutomatically || !Updater.isAvailable() || !AppSettings.isAutoUpdateCheck()) {
+            return;
+        }
+        checkedAutomatically = true;
+        Thread thread = new Thread(() -> {
+            try {
+                Release release = Updater.latest();
+                if (Updater.isNewer(release)) {
+                    Platform.runLater(() -> {
+                        Updater.Staged staged = offer(owner, release);
+                        if (staged != null) {
+                            install.accept(staged);
+                        }
+                    });
+                }
+            } catch (IOException | RuntimeException e) {
+                // checked again at the next start
+            }
+        }, "update-check");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    /** Shows the new version with its changes and downloads it if the user wants. */
+    private static Updater.Staged offer(Window owner, Release release) {
+        String title = Texts.get("update.title");
+        ButtonType install = Dialogs.button(Texts.get("update.install"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType later = Dialogs.button(Texts.get("update.later"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert alert = new Alert(Alert.AlertType.INFORMATION, "", install, later);
+        if (owner != null) {
+            alert.initOwner(owner);
+        }
+        alert.setTitle(title);
+        alert.setHeaderText(Texts.get("update.availableHeader", release.version()));
+        String published = release.published() == null ? "–" : dateTime(release.published());
+        Label text = new Label(Texts.get("update.availableText", published, currentVersion()));
+        text.setWrapText(true);
+        VBox content = new VBox(10, text);
+        if (!release.notes().isBlank()) {
+            TextArea notes = new TextArea(release.notes());
+            notes.setEditable(false);
+            notes.setWrapText(true);
+            notes.setPrefRowCount(8);
+            notes.setPrefColumnCount(50);
+            content.getChildren().addAll(new Label(Texts.get("update.notes")), notes);
+        }
+        alert.getDialogPane().setContent(content);
+        if (alert.showAndWait().orElse(later) != install) {
+            return null;
+        }
+        try {
+            return ProgressDialog.run(owner, title, Texts.get("update.downloading", release.version()),
+                    progress -> Updater.download(release, progress));
+        } catch (Exception e) {
+            Dialogs.error(owner, title, Texts.get("update.downloadFailedHeader"), e);
+            return null;
+        }
+    }
+
+    /** Reports the outcome of the update that ran before this start (if there was one). */
+    public static void showResult(Window owner) {
+        Updater.takeResult().ifPresent(result -> {
+            if (result.ok()) {
+                Dialogs.ask(owner, Alert.AlertType.INFORMATION, Texts.get("update.title"),
+                        Texts.get("update.doneHeader", result.version()),
+                        Texts.get("update.doneText", currentVersion()), ButtonType.OK);
+            } else {
+                Dialogs.ask(owner, Alert.AlertType.ERROR, Texts.get("update.title"),
+                        Texts.get("update.failedHeader", result.version()),
+                        Texts.get("update.failedText", result.message(), currentVersion()), ButtonType.OK);
+            }
+        });
+    }
+}

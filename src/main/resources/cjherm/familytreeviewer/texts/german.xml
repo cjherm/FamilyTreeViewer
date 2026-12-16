@@ -232,7 +232,7 @@
     <text key="portraitSource.none">Kein Porträt</text>
 
     <!-- Recovery after a crash -->
-    <text key="recovery.timeFormat">dd.MM.yyyy, HH:mm 'Uhr'</text>
+    <text key="common.dateTimeFormat">dd.MM.yyyy, HH:mm 'Uhr'</text>
     <text key="recovery.text">„{0}“ wurde zuletzt nicht gespeichert.\nLetzte Änderung: {1}</text>
     <text key="recovery.restore">Wiederherstellen</text>
     <text key="recovery.discard">Verwerfen</text>
@@ -609,4 +609,34 @@
     <text key="language.problemsTitle">Sprachdateien</text>
     <text key="language.problemsHeader">Einige Sprachdateien passen nicht zu dieser Programmversion.</text>
     <text key="language.unavailableHeader">Die Sprache kann nicht übernommen werden.</text>
+    <!-- Updates -->
+    <text key="settings.version">Version:</text>
+    <text key="settings.versionText">{0} vom {1}</text>
+    <text key="settings.checkUpdates">Nach Updates suchen …</text>
+    <text key="settings.autoUpdateCheck">Automatisch nach Updates suchen</text>
+    <text key="settings.updatesUnavailable">Updates sind nur im fertig gebauten Programm (FamilyTreeViewer.exe) möglich.</text>
+    <text key="update.title">Update</text>
+    <text key="update.checking">Suche nach einer neuen Version …</text>
+    <text key="update.checkFailedHeader">Die Suche nach Updates ist fehlgeschlagen.</text>
+    <text key="update.upToDateHeader">FamilyTreeViewer ist aktuell.</text>
+    <text key="update.upToDateText">Du hast die neueste Version: {0}.</text>
+    <text key="update.availableHeader">Version {0} ist verfügbar.</text>
+    <text key="update.availableText">Veröffentlicht am {0}. Installiert: {1}.\nFamilyTreeViewer wird für das Update geschlossen und danach wieder gestartet; deine Chroniken und Einstellungen bleiben erhalten.</text>
+    <text key="update.notes">Änderungen:</text>
+    <text key="update.install">Herunterladen und installieren</text>
+    <text key="update.later">Später</text>
+    <text key="update.downloading">Version {0} wird heruntergeladen …</text>
+    <text key="update.progress">{0} von {1} MB</text>
+    <text key="update.downloadFailedHeader">Das Update konnte nicht heruntergeladen werden.</text>
+    <text key="update.installFailedHeader">Das Update konnte nicht gestartet werden.</text>
+    <text key="update.noRelease">Es wurde noch keine Version veröffentlicht.</text>
+    <text key="update.httpError">Der Server hat mit Fehler {0} geantwortet.</text>
+    <text key="update.badAnswer">Die Antwort des Update-Servers ist nicht lesbar.</text>
+    <text key="update.noDownload">Version {0} enthält keine Programmdatei zum Herunterladen.</text>
+    <text key="update.checksumMismatch">Die heruntergeladene Datei ist beschädigt (die Prüfsumme stimmt nicht). Bitte später noch einmal versuchen.</text>
+    <text key="update.badArchive">Die heruntergeladene Datei enthält das Programm nicht.</text>
+    <text key="update.doneHeader">FamilyTreeViewer wurde auf Version {0} aktualisiert.</text>
+    <text key="update.doneText">Jetzt installiert: {0}.</text>
+    <text key="update.failedHeader">Das Update auf Version {0} ist fehlgeschlagen.</text>
+    <text key="update.failedText">{0}\n\nDie bisherige Version ist weiterhin installiert: {1}.</text>
 </texts>

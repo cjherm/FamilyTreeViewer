@@ -233,7 +233,7 @@
     <text key="portraitSource.none">No portrait</text>
 
     <!-- Recovery after a crash -->
-    <text key="recovery.timeFormat">dd.MM.yyyy, HH:mm</text>
+    <text key="common.dateTimeFormat">dd.MM.yyyy, HH:mm</text>
     <text key="recovery.text">"{0}" was not saved last time.\nLast change: {1}</text>
     <text key="recovery.restore">Restore</text>
     <text key="recovery.discard">Discard</text>
@@ -610,4 +610,34 @@
     <text key="language.problemsTitle">Language files</text>
     <text key="language.problemsHeader">Some language files do not fit this version of the program.</text>
     <text key="language.unavailableHeader">The language cannot be used.</text>
+    <!-- Updates -->
+    <text key="settings.version">Version:</text>
+    <text key="settings.versionText">{0} from {1}</text>
+    <text key="settings.checkUpdates">Check for updates …</text>
+    <text key="settings.autoUpdateCheck">Check for updates automatically</text>
+    <text key="settings.updatesUnavailable">Updates are only possible in the built program (FamilyTreeViewer.exe).</text>
+    <text key="update.title">Update</text>
+    <text key="update.checking">Looking for a new version …</text>
+    <text key="update.checkFailedHeader">Could not look for updates.</text>
+    <text key="update.upToDateHeader">FamilyTreeViewer is up to date.</text>
+    <text key="update.upToDateText">You have the newest version: {0}.</text>
+    <text key="update.availableHeader">Version {0} is available.</text>
+    <text key="update.availableText">Published on {0}. Installed: {1}.\nFamilyTreeViewer is closed for the update and then started again; your chronicles and settings stay as they are.</text>
+    <text key="update.notes">Changes:</text>
+    <text key="update.install">Download and install</text>
+    <text key="update.later">Later</text>
+    <text key="update.downloading">Downloading version {0} …</text>
+    <text key="update.progress">{0} of {1} MB</text>
+    <text key="update.downloadFailedHeader">The update could not be downloaded.</text>
+    <text key="update.installFailedHeader">The update could not be started.</text>
+    <text key="update.noRelease">No version has been published yet.</text>
+    <text key="update.httpError">The server answered with error {0}.</text>
+    <text key="update.badAnswer">The answer of the update server cannot be read.</text>
+    <text key="update.noDownload">Version {0} contains no program file to download.</text>
+    <text key="update.checksumMismatch">The downloaded file is damaged (the checksum does not match). Please try again later.</text>
+    <text key="update.badArchive">The downloaded file does not contain the program.</text>
+    <text key="update.doneHeader">FamilyTreeViewer was updated to version {0}.</text>
+    <text key="update.doneText">Installed now: {0}.</text>
+    <text key="update.failedHeader">The update to version {0} failed.</text>
+    <text key="update.failedText">{0}\n\nThe previous version is still installed: {1}.</text>
 </texts>

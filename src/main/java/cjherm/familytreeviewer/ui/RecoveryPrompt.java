@@ -19,7 +19,7 @@ public final class RecoveryPrompt {
 
     public enum Choice { RESTORE, DISCARD, CANCEL }
 
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern(Texts.get("recovery.timeFormat"));
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern(Texts.get("common.dateTimeFormat"));
 
     private RecoveryPrompt() {
     }

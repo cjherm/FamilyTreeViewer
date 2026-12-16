@@ -32,6 +32,7 @@ public final class AppSettings {
     private static final String OBSOLETE_MAP_SERVICE = "mapService";
     private static final String LANGUAGE = "language";
     private static final String FILE_ASSOCIATION = "fileAssociation";
+    private static final String AUTO_UPDATE_CHECK = "autoUpdateCheck";
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
     /** Child node: last selected person per chronik (key = hash of the file path). */
     private static final String LAST_PERSONS = "lastPersons";
@@ -167,6 +168,15 @@ public final class AppSettings {
 
     public static void setFileAssociationEnabled(boolean value) {
         PREFS.putBoolean(FILE_ASSOCIATION, value);
+    }
+
+    /** Whether the program looks for a new version on GitHub at start (default: yes). */
+    public static boolean isAutoUpdateCheck() {
+        return PREFS.getBoolean(AUTO_UPDATE_CHECK, true);
+    }
+
+    public static void setAutoUpdateCheck(boolean value) {
+        PREFS.putBoolean(AUTO_UPDATE_CHECK, value);
     }
 
     /** The .exe that {@code .chronik} was last registered for, or {@code null}. */

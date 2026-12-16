@@ -9,6 +9,7 @@ import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.update.Updater;
 import javafx.application.Platform;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.layout.Priority;
@@ -195,6 +196,7 @@ public class MainWindow {
         stage.setMinHeight(stage.getHeight() - stage.getScene().getHeight()
                 + Math.max(MIN_CONTENT_HEIGHT, root.minHeight(-1)));
         personList.select(startPerson());
+        UpdateFlow.checkAutomatically(stage, this::installUpdate);
     }
 
     /** The person last selected in this chronik, otherwise a random one (or {@code null}). */
@@ -268,6 +270,21 @@ public class MainWindow {
         }
     }
 
+    /** Starts the update (after asking about unsaved changes) and exits; it restarts the program. */
+    private void installUpdate(Updater.Staged staged) {
+        if (!saver.confirmUnsavedChanges()) {
+            return; // downloaded again next time
+        }
+        try {
+            Updater.install(staged);
+        } catch (IOException e) {
+            Dialogs.error(stage, Texts.get("update.title"), Texts.get("update.installFailedHeader"), e);
+            return;
+        }
+        file.close();
+        Platform.exit();
+    }
+
     private void exit() {
         if (saver.confirmUnsavedChanges()) {
             file.close();
@@ -276,7 +293,13 @@ public class MainWindow {
     }
 
     private void openSettings() {
-        if (new SettingsDialog(stage, tree.countNameDays()).showAndWait().orElse(false)) {
+        SettingsDialog dialog = new SettingsDialog(stage, tree.countNameDays());
+        boolean saved = dialog.showAndWait().orElse(false);
+        if (dialog.stagedUpdate() != null) {
+            installUpdate(dialog.stagedUpdate());
+            return;
+        }
+        if (saved) {
             tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
             if (!AppSettings.isNameDaysEnabled() && tree.removeNameDays()) {
                 afterChange(null);

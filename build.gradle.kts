@@ -1,9 +1,13 @@
+import java.time.Instant
+import java.time.temporal.ChronoUnit
+
 plugins {
     application
     id("org.openjfx.javafxplugin") version "0.1.0"
 }
 
 group = "cjherm.familytreeviewer"
+// The program version. A release is made by pushing the tag v<version> (see .github/workflows/release.yml).
 version = "0.1.0"
 
 // Language files: only English (default.xml) goes into the jar as the fallback; the others are
@@ -34,6 +38,23 @@ tasks.test {
 tasks.named<JavaExec>("run") {
     systemProperty("familytreeviewer.texts", languageSources.asFile.absolutePath)
 }
+
+// Version and build time for the program (AppVersion): written anew at every build.
+val versionInfoDir = layout.buildDirectory.dir("generated/version")
+val generateVersionInfo by tasks.registering {
+    val appVersion = project.version.toString()
+    val output = versionInfoDir
+    outputs.dir(output)
+    outputs.upToDateWhen { false }
+    doLast {
+        val file = output.get().file("cjherm/familytreeviewer/version.properties").asFile
+        file.parentFile.mkdirs()
+        val built = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        file.writeText("version=$appVersion\nbuilt=$built\n")
+    }
+}
+sourceSets.main { resources.srcDir(versionInfoDir) }
+tasks.processResources { dependsOn(generateVersionInfo) }
 
 tasks.jar {
     exclude { it.path.startsWith("cjherm/familytreeviewer/texts/") && it.name.endsWith(".xml") && it.name != "default.xml" }

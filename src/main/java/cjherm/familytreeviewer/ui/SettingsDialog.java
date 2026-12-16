@@ -4,10 +4,12 @@ import cjherm.familytreeviewer.AppSettings;
 import cjherm.familytreeviewer.FileAssociation;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.update.Updater;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -48,6 +50,9 @@ public class SettingsDialog extends Dialog<Boolean> {
     private final CheckBox nameDays = new CheckBox(Texts.get("settings.useNameDays"));
     private final ComboBox<NameDays.Calendar> nameDayCalendar = new ComboBox<>();
     private final CheckBox fileAssociation = new CheckBox(Texts.get("settings.fileAssociation"));
+    private final CheckBox autoUpdateCheck = new CheckBox(Texts.get("settings.autoUpdateCheck"));
+    /** A downloaded update the user wants to install; the dialog then closes without saving. */
+    private Updater.Staged stagedUpdate;
 
     private final GridPane grid = new GridPane();
     private int row;
@@ -101,6 +106,20 @@ public class SettingsDialog extends Dialog<Boolean> {
         grid.add(new Label(Texts.get("settings.language")), 0, row);
         grid.add(new HBox(8, language, addLanguage, removeLanguage), 1, row++);
         grid.add(Styles.hint(Texts.get("settings.languageHint")), 0, row++, 2, 1);
+        grid.add(new Label(Texts.get("settings.version")), 0, row);
+        Button checkUpdates = new Button(Texts.get("settings.checkUpdates"));
+        checkUpdates.setMinWidth(Region.USE_PREF_SIZE);
+        checkUpdates.setDisable(!Updater.isAvailable());
+        checkUpdates.setOnAction(e -> checkForUpdates());
+        HBox version = new HBox(12, new Label(UpdateFlow.currentVersion()), checkUpdates);
+        version.setAlignment(Pos.CENTER_LEFT);
+        grid.add(version, 1, row++);
+        autoUpdateCheck.setSelected(AppSettings.isAutoUpdateCheck());
+        autoUpdateCheck.setDisable(!Updater.isAvailable());
+        grid.add(autoUpdateCheck, 0, row++, 2, 1);
+        if (!Updater.isAvailable()) {
+            grid.add(Styles.hint(Texts.get("settings.updatesUnavailable")), 0, row++, 2, 1);
+        }
 
         section(Texts.get("settings.appearance"));
         grid.add(new Label(Texts.get("settings.theme")), 0, row);
@@ -145,6 +164,20 @@ public class SettingsDialog extends Dialog<Boolean> {
         });
     }
 
+    /** The update the user chose to install, or {@code null}; the caller installs it and exits. */
+    public Updater.Staged stagedUpdate() {
+        return stagedUpdate;
+    }
+
+    private void checkForUpdates() {
+        Updater.Staged staged = UpdateFlow.checkByUser(getDialogPane().getScene().getWindow());
+        if (staged != null) {
+            stagedUpdate = staged;
+            setResult(false); // closes the dialog; changed settings are not saved
+            close();
+        }
+    }
+
     private boolean confirmRemoveNameDays(long count) {
         ButtonType remove = Dialogs.button(Texts.get("settings.disableNameDaysButton"), ButtonBar.ButtonData.OK_DONE);
         return Dialogs.ask(getDialogPane().getScene().getWindow(), Alert.AlertType.WARNING,
@@ -162,6 +195,9 @@ public class SettingsDialog extends Dialog<Boolean> {
 
     private void save() {
         AppSettings.setOpenLastFileOnStartup(openLastFile.isSelected());
+        if (Updater.isAvailable()) {
+            AppSettings.setAutoUpdateCheck(autoUpdateCheck.isSelected());
+        }
         AppSettings.setMaxUndoSteps(undoStepsInput());
         AppSettings.setTheme(theme.getValue());
         applyLanguage();

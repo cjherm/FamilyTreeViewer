@@ -11,7 +11,9 @@ import cjherm.familytreeviewer.ui.MainWindow;
 import cjherm.familytreeviewer.ui.RecoveryPrompt;
 import cjherm.familytreeviewer.ui.StartWindow;
 import cjherm.familytreeviewer.ui.Theme;
+import cjherm.familytreeviewer.ui.UpdateFlow;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -32,6 +34,8 @@ public class FamilyTreeViewerApp extends Application {
         Browser.init(getHostServices());
         AppIcon.apply(stage); // before showing, so the taskbar shows it right away
         FileAssociation.ensureRegisteredInBackground();
+        // after an update: report how it went, once the first window is shown
+        Platform.runLater(() -> UpdateFlow.showResult(null));
         // double-click on a .chronik in Explorer: Windows passes the file as an argument
         List<String> args = getParameters().getRaw();
         if (!args.isEmpty()) {
