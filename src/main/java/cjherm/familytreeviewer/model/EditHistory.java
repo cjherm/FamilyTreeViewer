@@ -26,14 +26,14 @@ public final class EditHistory {
      * One change.
      *
      * @param id          unique number of the state after this change
-     * @param description description for the UI, e.g. {@code Edit "Karl Müller"}
+     * @param description what the step changed (the UI makes the text)
      * @param person      the edited person (shown afterwards), or {@code null} for changes
      *                    that do not concern a particular person
      * @param affected    all persons whose data changed (they are reloaded)
      * @param dataBefore  additional data (images) before the change, or {@code null} if unchanged
      * @param dataAfter   additional data after the change, or {@code null} if unchanged
      */
-    record Change(long id, String description, List<NodeChange> nodes, Person person, List<Person> affected,
+    record Change(long id, EditDescription description, List<NodeChange> nodes, Person person, List<Person> affected,
                   ChronicleData dataBefore, ChronicleData dataAfter) {
     }
 
@@ -48,7 +48,7 @@ public final class EditHistory {
      * Stores a completed change as a new undo step (parameters see {@link Change});
      * discards all redo steps.
      */
-    void record(String description, List<NodeChange> nodes, Person person, List<Person> affected,
+    void record(EditDescription description, List<NodeChange> nodes, Person person, List<Person> affected,
                 ChronicleData dataBefore, ChronicleData dataAfter) {
         Change change = new Change(nextId++, description, nodes, person, affected, dataBefore, dataAfter);
         undoStack.push(change);
@@ -91,11 +91,11 @@ public final class EditHistory {
         return !redoStack.isEmpty();
     }
 
-    String undoDescription() {
+    EditDescription undoDescription() {
         return canUndo() ? undoStack.peek().description() : null;
     }
 
-    String redoDescription() {
+    EditDescription redoDescription() {
         return canRedo() ? redoStack.peek().description() : null;
     }
 

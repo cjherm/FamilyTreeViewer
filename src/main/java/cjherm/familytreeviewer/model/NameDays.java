@@ -1,7 +1,8 @@
 package cjherm.familytreeviewer.model;
 
-import cjherm.familytreeviewer.texts.Texts;
 
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -30,31 +31,13 @@ public final class NameDays {
 
     /** The bundled name day calendars. */
     public enum Calendar {
-        POLISH("nameDays.polish", "/cjherm/familytreeviewer/namedays/pl.txt", "nameDays.polishSource");
+        POLISH("/cjherm/familytreeviewer/namedays/pl.txt");
 
-        private final String title;
         private final String resource;
-        private final String source;
 
-        /** @param title text key of the name, @param source text key of the source attribution */
-        Calendar(String title, String resource, String source) {
-            this.title = title;
+        /** @param resource the name day list (its title and source attribution are texts of the UI) */
+        Calendar(String resource) {
             this.resource = resource;
-            this.source = source;
-        }
-
-        public String title() {
-            return Texts.get(title);
-        }
-
-        /** Source attribution for display. */
-        public String source() {
-            return Texts.get(source);
-        }
-
-        @Override
-        public String toString() {
-            return title();
         }
     }
 
@@ -82,7 +65,7 @@ public final class NameDays {
         List<Entry> entries = new ArrayList<>();
         try (InputStream in = NameDays.class.getResourceAsStream(resource)) {
             if (in == null) {
-                throw new IOException(Texts.get("nameDays.listMissing", resource));
+                throw new ProblemException(Problem.NAME_DAYS_LIST_MISSING, resource);
             }
             BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             for (String line; (line = reader.readLine()) != null; ) {

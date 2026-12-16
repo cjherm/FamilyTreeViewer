@@ -1,7 +1,8 @@
 package cjherm.familytreeviewer.chronicle;
 
 import cjherm.familytreeviewer.log.Log;
-import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -97,7 +98,7 @@ public final class Autosave implements AutoCloseable {
             boolean matches = props != null && samePath(props.getProperty(KEY_SOURCE), absolute);
             if (autosave == null) {
                 if (matches) {
-                    throw new IOException(Texts.get("autosave.alreadyOpen", absolute.getFileName()));
+                    throw new ProblemException(Problem.AUTOSAVE_ALREADY_OPEN, absolute.getFileName());
                 }
                 continue;
             }
@@ -133,7 +134,7 @@ public final class Autosave implements AutoCloseable {
         Files.createDirectories(dir);
         Autosave autosave = tryLock(dir);
         if (autosave == null) {
-            throw new IOException(Texts.get("autosave.lockFailed", dir));
+            throw new ProblemException(Problem.AUTOSAVE_LOCK_FAILED, dir);
         }
         return autosave;
     }
@@ -142,7 +143,7 @@ public final class Autosave implements AutoCloseable {
     static Autosave resume(Recovery recovery) throws IOException {
         Autosave autosave = tryLock(recovery.dir());
         if (autosave == null) {
-            throw new IOException(Texts.get("autosave.recoveryOpen"));
+            throw new ProblemException(Problem.AUTOSAVE_RECOVERY_OPEN);
         }
         return autosave;
     }

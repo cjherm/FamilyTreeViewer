@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.gedcom;
 
-import cjherm.familytreeviewer.texts.Texts;
 
+import cjherm.familytreeviewer.problem.Problem;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
@@ -46,7 +46,7 @@ public final class GedcomParser {
             }
             Matcher m = LINE.matcher(line);
             if (!m.matches()) {
-                throw new GedcomParseException(Texts.get("gedcom.invalidLine", i + 1, line));
+                throw new GedcomParseException(Problem.GEDCOM_INVALID_LINE, i + 1, line);
             }
             int level = Integer.parseInt(m.group(1));
             String xref = m.group(2);
@@ -69,7 +69,7 @@ public final class GedcomParser {
             if (level == 0) {
                 records.add(node);
             } else if (stack.isEmpty()) {
-                throw new GedcomParseException(Texts.get("gedcom.lineWithoutRecord", i + 1, line));
+                throw new GedcomParseException(Problem.GEDCOM_LINE_WITHOUT_RECORD, i + 1, line);
             } else {
                 stack.peek().addChild(node);
             }
@@ -77,7 +77,7 @@ public final class GedcomParser {
         }
 
         if (records.isEmpty() || !records.get(0).getTag().equals("HEAD")) {
-            throw new GedcomParseException(Texts.get("gedcom.noHeader"));
+            throw new GedcomParseException(Problem.GEDCOM_NO_HEADER);
         }
         return records;
     }

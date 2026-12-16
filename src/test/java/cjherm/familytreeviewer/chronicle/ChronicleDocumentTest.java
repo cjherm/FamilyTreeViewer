@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.chronicle;
 
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
+import cjherm.familytreeviewer.ui.common.ErrorText;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -166,7 +167,7 @@ class ChronicleDocumentTest {
         Path chronicle = sampleChronicle();
         try (ChronicleDocument first = open(chronicle, null)) {
             IOException e = assertThrows(IOException.class, () -> open(chronicle, null));
-            assertTrue(e.getMessage().contains("bereits"));
+            assertTrue(ErrorText.of(e).contains("bereits"));
         }
         open(chronicle, null).close(); // possible again after closing
     }

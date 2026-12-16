@@ -5,7 +5,8 @@ import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Portrait;
-import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -88,15 +89,15 @@ public final class ChronicleXml {
         try {
             doc = secureBuilder().parse(in);
         } catch (SAXException | ParserConfigurationException e) {
-            throw new IOException(Texts.get("chronik.invalidXml", e.getMessage()), e);
+            throw new ProblemException(Problem.CHRONICLE_INVALID_XML, e, e.getMessage());
         }
         Element root = doc.getDocumentElement();
         if (!root.getTagName().equals("chronik")) {
-            throw new IOException(Texts.get("chronik.invalidXml", Texts.get("chronik.noRoot")));
+            throw new ProblemException(Problem.CHRONICLE_NO_ROOT);
         }
         int version = parseVersion(root.getAttribute("version"));
         if (version > ChronicleData.FORMAT_VERSION) {
-            throw new IOException(Texts.get("chronik.newerVersion", version));
+            throw new ProblemException(Problem.CHRONICLE_NEWER_VERSION, version);
         }
 
         List<GedcomNode> records = null;
@@ -215,7 +216,7 @@ public final class ChronicleXml {
             transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
             transformer.transform(new DOMSource(doc), new StreamResult(out));
         } catch (ParserConfigurationException | TransformerException e) {
-            throw new IOException(Texts.get("chronik.writeFailed", e.getMessage()), e);
+            throw new ProblemException(Problem.CHRONICLE_WRITE_FAILED, e, e.getMessage());
         }
     }
 
@@ -237,7 +238,7 @@ public final class ChronicleXml {
     private static GedcomNode readNode(Element element, int level) throws IOException {
         String tag = element.getAttribute("tag");
         if (tag.isBlank()) {
-            throw new IOException(Texts.get("chronik.invalidXml", Texts.get("chronik.lineWithoutTag")));
+            throw new ProblemException(Problem.CHRONICLE_LINE_WITHOUT_TAG);
         }
         String xref = element.getAttribute("xref");
         GedcomNode node = new GedcomNode(level, xref.isEmpty() ? null : xref, tag, element.getAttribute("value"));
@@ -279,7 +280,7 @@ public final class ChronicleXml {
         try {
             return Integer.parseInt(value.trim());
         } catch (NumberFormatException e) {
-            throw new IOException(Texts.get("chronik.invalidXml", Texts.get("chronik.noVersion")));
+            throw new ProblemException(Problem.CHRONICLE_NO_VERSION);
         }
     }
 

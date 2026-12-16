@@ -45,6 +45,12 @@ released version as its release notes, which the program shows when it offers th
   - New packages app, net and map; ChronicleDocument, Autosave and GedcomExport moved to chronicle.
   - The ui package is split into common, format, main, person, tree, media, calendar, map, export, settings and update.
   - The settings node and the resources are found by a fixed path, so moving classes never loses the user's settings.
+- Moved all texts out of the file formats and the model.
+  - The GEDCOM, model and chronicle code reports problems as codes (Problem, ProblemException); the UI turns them into texts.
+  - Undo steps record what changed (EditDescription); the UI builds the tooltip text.
+  - The GEDCOM export gets its words (media folder, unknown submitter, medium) from the UI.
+  - Error messages in the log name the problem instead of repeating the text, so no line of the family tree ends up in a log.
+  - New tests check that these layers never use the UI, the settings or the texts.
 
 ## 0.1.1 – 2026-12-16
 

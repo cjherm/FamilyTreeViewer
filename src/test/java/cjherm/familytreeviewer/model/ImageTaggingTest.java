@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.model;
 
 import cjherm.familytreeviewer.chronicle.ChronicleArchive;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.ui.format.EditText;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -91,7 +92,7 @@ class ImageTaggingTest {
             MediaItem tagged = image.withTag(new MediaTag("@I1@", 0.5, 0.5));
             tree.editMedia("„Heinrich Müller“ auf Bild markieren", d -> d.replaceMediaItem(tagged));
 
-            assertEquals("„Heinrich Müller“ auf Bild markieren", tree.getUndoDescription());
+            assertEquals("„Heinrich Müller“ auf Bild markieren", EditText.of(tree.getUndoDescription()));
             assertEquals(1, tree.getChronicleData().getMediaOf("@I1@").size());
             assertTrue(tree.isModified());
 

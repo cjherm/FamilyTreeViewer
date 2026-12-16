@@ -5,6 +5,7 @@ import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
+import cjherm.familytreeviewer.ui.format.NameDayCalendars;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -60,7 +61,7 @@ public class NameDayField extends HBox {
         });
         NameDays.Calendar calendar = AppSettings.getNameDayCalendar();
         Button list = new Button(Texts.get("nameDay.fromList"));
-        list.setTooltip(new Tooltip(Texts.get("nameDay.fromListTooltip", calendar.title())));
+        list.setTooltip(new Tooltip(Texts.get("nameDay.fromListTooltip", NameDayCalendars.title(calendar))));
         list.setOnAction(e -> new NameDayListDialog(getScene().getWindow(), calendar, firstGivenName())
                 .showAndWait().ifPresent(this::setValue));
         getChildren().addAll(text, list);

@@ -716,7 +716,7 @@ public class FamilyTreeView extends BorderPane {
         }
         Node portrait = images.plainPortrait(person, PORTRAIT_HEIGHT);
 
-        Label name = Styles.style(new Label(person.getFullName()), "family-tree-name");
+        Label name = Styles.style(new Label(PersonFormat.fullName(person)), "family-tree-name");
         name.setWrapText(true);
         name.setTextAlignment(TextAlignment.LEFT);
         VBox text = new VBox(2, name);

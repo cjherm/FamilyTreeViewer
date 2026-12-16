@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.model;
 
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
+import cjherm.familytreeviewer.ui.format.EditText;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -282,7 +283,7 @@ class PersonEventsTest {
         assertTrue(other.setPlaceCoordinates(java.util.Map.of(
                 "Ulm, Deutschland", new Coordinates(48.39841, 9.99155),
                 "Krakau, Polen", new Coordinates(50.06143, 19.93658))));
-        assertEquals("Koordinaten für 2 Orte", other.getUndoDescription());
+        assertEquals("Koordinaten für 2 Orte", EditText.of(other.getUndoDescription()));
         assertTrue(other.getPerson("@I1@").getBirth().hasCoordinates());
         assertEquals(50.06143, other.getPerson("@I2@").getBirth().latitude(), 1e-9);
 

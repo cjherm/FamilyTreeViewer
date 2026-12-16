@@ -7,7 +7,8 @@ import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaType;
-import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 
 import java.io.IOException;
 import java.io.OutputStream;
@@ -109,7 +110,7 @@ public final class ChronicleDocument implements AutoCloseable {
                 // Imported GEDCOM file or chronicle up to format version 3
                 Path ged = dir.resolve(ChronicleArchive.GEDCOM_ENTRY);
                 if (!Files.isRegularFile(ged)) {
-                    throw new IOException(Texts.get("document.noTree"));
+                    throw new ProblemException(Problem.CHRONICLE_NO_TREE);
                 }
                 records = new GedcomParser().parse(ged);
             }
@@ -163,7 +164,7 @@ public final class ChronicleDocument implements AutoCloseable {
     /** Like {@link #importMedia}, but for images only (e.g. for portraits). */
     public MediaItem importImage(Path source) throws IOException {
         if (MediaType.of(source.getFileName().toString()) != MediaType.IMAGE) {
-            throw new IOException(Texts.get("document.unsupportedImage", source.getFileName()));
+            throw new ProblemException(Problem.UNSUPPORTED_IMAGE, source.getFileName());
         }
         return importMedia(source);
     }
@@ -180,7 +181,7 @@ public final class ChronicleDocument implements AutoCloseable {
         int dot = name.lastIndexOf('.');
         String extension = MediaType.extension(name);
         if (MediaType.of(name) == null) {
-            throw new IOException(Texts.get("document.unsupportedMedia", name));
+            throw new ProblemException(Problem.UNSUPPORTED_MEDIA, name);
         }
         String relative = ChronicleArchive.MEDIA_DIR + "/" + UUID.randomUUID() + extension;
         Path target = autosave.dir().resolve(relative);
@@ -245,8 +246,9 @@ public final class ChronicleDocument implements AutoCloseable {
      *
      * @param withMedia copy the media into a folder next to the file and link them
      */
-    public GedcomExport.Result exportGedcom(Path target, boolean withMedia) throws IOException {
-        return GedcomExport.export(tree.getRecords(), getData(), this::resolveMedia, target, withMedia);
+    public GedcomExport.Result exportGedcom(Path target, boolean withMedia, GedcomExport.Words words)
+            throws IOException {
+        return GedcomExport.export(tree.getRecords(), getData(), this::resolveMedia, target, withMedia, words);
     }
 
     /** Replaces {@code target} only once the new version is completely written. */

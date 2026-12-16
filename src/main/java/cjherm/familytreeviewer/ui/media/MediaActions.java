@@ -214,7 +214,7 @@ public final class MediaActions implements PersonView.MediaSupport {
         List<MediaItem> own = mediaOf(person).stream().filter(MediaItem::isImage).toList();
         List<MediaItem> others = data.getMediaItems().stream()
                 .filter(i -> i.isImage() && !i.shows(personId)).toList();
-        PortraitSourceDialog.Choice choice = new PortraitSourceDialog(window, person.getFullName(), own, others,
+        PortraitSourceDialog.Choice choice = new PortraitSourceDialog(window, PersonFormat.fullName(person), own, others,
                 shown == null ? null : shown.file(), i -> cache.thumbnail(i, 90)).showAndWait().orElse(null);
 
         if (choice instanceof PortraitSourceDialog.Remove) {

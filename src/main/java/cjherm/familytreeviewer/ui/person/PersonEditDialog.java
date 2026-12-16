@@ -131,7 +131,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         this.portraits = portraits;
         initOwner(owner);
         setTitle(Texts.get("personEdit.title"));
-        setHeaderText(person.getFullName());
+        setHeaderText(PersonFormat.fullName(person));
         setResizable(true);
 
         PersonData data = PersonData.of(person);
@@ -444,7 +444,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         PartnershipFields(Family family, Person partner) {
             PersonData.Partnership data = PersonData.Partnership.of(family);
             familyId = family.getId();
-            partnerName = partner == null ? null : partner.getFullName();
+            partnerName = partner == null ? null : PersonFormat.fullName(partner);
             engagement = new EventFields(data.engagement());
             marriage = new EventFields(data.marriage());
             divorce = new EventFields(data.divorce());

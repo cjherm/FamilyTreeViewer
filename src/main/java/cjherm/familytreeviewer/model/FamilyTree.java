@@ -3,7 +3,6 @@ package cjherm.familytreeviewer.model;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
-import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -141,12 +140,12 @@ public final class FamilyTree {
     }
 
     /** Description of the change {@link #undo()} would revert, or {@code null}. */
-    public String getUndoDescription() {
+    public EditDescription getUndoDescription() {
         return history.undoDescription();
     }
 
     /** Description of the change {@link #redo()} would repeat, or {@code null}. */
-    public String getRedoDescription() {
+    public EditDescription getRedoDescription() {
         return history.redoDescription();
     }
 
@@ -180,7 +179,7 @@ public final class FamilyTree {
     /**
      * Changes images or tags as one undo step.
      *
-     * @param description description for the UI, e.g. "Markierung entfernen"
+     * @param description text for the undo/redo tooltips, built by the UI, e.g. "Remove tag"
      * @return {@code false} if nothing changed
      */
     public boolean editMedia(String description, Consumer<ChronicleData> edit) {
@@ -189,7 +188,7 @@ public final class FamilyTree {
         if (chronicleData.equals(before)) {
             return false;
         }
-        history.record(description, List.of(), null, List.of(), before, chronicleData.copy());
+        history.record(new EditDescription.Text(description), List.of(), null, List.of(), before, chronicleData.copy());
         return true;
     }
 
@@ -298,7 +297,7 @@ public final class FamilyTree {
         for (int i = 0; i < touched.size(); i++) {
             changes.add(new EditHistory.NodeChange(touched.get(i), before.get(i), touched.get(i).deepCopy()));
         }
-        history.record(Texts.get("undo.editPerson", person.getFullName()), changes, person, List.copyOf(affected),
+        history.record(new EditDescription.EditPerson(person.getFullName()), changes, person, List.copyOf(affected),
                 dataBefore, dataBefore != null ? chronicleData.copy() : null);
         return true;
     }
@@ -326,7 +325,7 @@ public final class FamilyTree {
             GedcomNode node = affected.get(i).getNode();
             changes.add(new EditHistory.NodeChange(node, before.get(i), node.deepCopy()));
         }
-        history.record(Texts.get("undo.removeNameDays"), changes, null, affected, null, null);
+        history.record(new EditDescription.RemoveNameDays(), changes, null, affected, null, null);
         return true;
     }
 
@@ -372,9 +371,8 @@ public final class FamilyTree {
         List<Person> affected = persons.values().stream()
                 .filter(p -> changes.stream().anyMatch(c -> c.node() == p.getNode())).toList();
         reload(persons.values().stream().toList());
-        String description = wanted.size() == 1
-                ? Texts.get("undo.coordinatesOne", wanted.keySet().iterator().next())
-                : Texts.get("undo.coordinatesMany", wanted.size());
+        EditDescription description = new EditDescription.PlaceCoordinates(
+                wanted.size() == 1 ? wanted.keySet().iterator().next() : null, wanted.size());
         history.record(description, changes, null, affected, null, null);
         return true;
     }

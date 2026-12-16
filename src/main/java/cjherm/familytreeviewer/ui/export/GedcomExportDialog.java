@@ -64,7 +64,7 @@ public final class GedcomExportDialog {
         GedcomExport.Result result;
         long started = System.nanoTime();
         try {
-            result = file.exportGedcom(target.toPath(), withMedia.isSelected());
+            result = file.exportGedcom(target.toPath(), withMedia.isSelected(), words());
             Log.info("file", "Exported GEDCOM to " + Log.path(target.toPath()) + ": " + result.persons() + " persons, "
                     + (result.mediaDir() == null ? "no media" : result.mediaFiles() + " media files") + ", "
                     + Log.millisSince(started) + " ms");
@@ -91,5 +91,11 @@ public final class GedcomExportDialog {
         String name = file.getFile().getFileName().toString();
         int dot = name.lastIndexOf('.');
         return dot > 0 ? name.substring(0, dot) : name;
+    }
+
+    /** The words the export writes into the files, in the current language. */
+    public static GedcomExport.Words words() {
+        return new GedcomExport.Words(name -> Texts.get("export.mediaFolder", name),
+                Texts.get("export.unknownSubmitter"), Texts.get("export.mediumName"));
     }
 }

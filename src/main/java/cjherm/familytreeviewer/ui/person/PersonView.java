@@ -145,7 +145,7 @@ public class PersonView extends BorderPane {
         updateNavButtons();
         List<Node> items = new ArrayList<>();
 
-        Label name = new Label(person.getFullName());
+        Label name = new Label(PersonFormat.fullName(person));
         name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
         LocalDate today = LocalDate.now();
         Optional<Age> age = Age.of(person, today);
@@ -346,7 +346,7 @@ public class PersonView extends BorderPane {
             return personLink(parent);
         }
         return new VBox(2, conflictPersonLink(parent),
-                conflictLink(parent, Texts.get("personView.parentSaysNoChildren", parent.getFullName())));
+                conflictLink(parent, Texts.get("personView.parentSaysNoChildren", PersonFormat.fullName(parent))));
     }
 
     private Node siblings(Person person) {
@@ -360,7 +360,7 @@ public class PersonView extends BorderPane {
             box.getChildren().add(conflictLabel(Texts.get("conflict.flag.siblings")));
             for (Person parent : person.getNoSiblingsConflicts()) {
                 box.getChildren().add(conflictLink(parent,
-                        Texts.get("personView.parentSaysMoreChildren", parent.getFullName())));
+                        Texts.get("personView.parentSaysMoreChildren", PersonFormat.fullName(parent))));
             }
         }
         return box;
@@ -402,7 +402,7 @@ public class PersonView extends BorderPane {
                 }
                 if (siblingConflicts.contains(child)) {
                     children.getChildren().add(conflictLink(child,
-                            Texts.get("personView.childSaysNoSiblings", child.getFullName())));
+                            Texts.get("personView.childSaysNoSiblings", PersonFormat.fullName(child))));
                 }
             }
             if (children.getChildren().isEmpty() && person.hasNoChildrenFlag()) {

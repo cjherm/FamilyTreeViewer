@@ -8,6 +8,7 @@ import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
 import cjherm.familytreeviewer.model.Portrait;
+import cjherm.familytreeviewer.ui.export.GedcomExportDialog;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -25,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GedcomExportTest {
+
+    /** The words of the app (the tests run in German). */
+    private static final GedcomExport.Words WORDS = GedcomExportDialog.words();
 
     @TempDir
     Path dir;
@@ -51,7 +55,7 @@ class GedcomExportTest {
                 1 _FREMD bleibt
                 0 TRLR
                 """);
-        List<GedcomNode> out = GedcomExport.prepare(records, "x.ged", LocalDate.of(2026, 12, 10));
+        List<GedcomNode> out = GedcomExport.prepare(records, "x.ged", LocalDate.of(2026, 12, 10), WORDS.unknownSubmitter());
 
         GedcomNode head = out.get(0);
         assertEquals("HEAD", head.getTag());
@@ -81,7 +85,7 @@ class GedcomExportTest {
     @Test
     void existingSubmitterIsKept() throws Exception {
         List<GedcomNode> out = GedcomExport.prepare(
-                new GedcomParser().parse(Path.of("src/test/resources/familie-mueller.ged")), "x.ged", LocalDate.now());
+                new GedcomParser().parse(Path.of("src/test/resources/familie-mueller.ged")), "x.ged", LocalDate.now(), WORDS.unknownSubmitter());
         assertEquals("@U1@", out.get(0).childValue("SUBM"));
         assertEquals(1, out.stream().filter(r -> r.getTag().equals("SUBM")).count());
     }
@@ -93,7 +97,7 @@ class GedcomExportTest {
             Person anna = doc.getTree().getPerson("@I2@");
             doc.getTree().updatePerson(anna, PersonData.of(anna).withNameDay(MonthDay.of(7, 26)));
 
-            GedcomExport.Result result = doc.exportGedcom(target, false);
+            GedcomExport.Result result = doc.exportGedcom(target, false, WORDS);
             assertEquals(11, result.persons());
             assertNull(result.mediaDir());
             assertTrue(doc.isModified(), "exporting does not save the chronik");
@@ -113,7 +117,7 @@ class GedcomExportTest {
         String longNote = "Sehr lange Notiz ".repeat(60).strip();
         List<GedcomNode> records = new GedcomParser().parse("0 HEAD\n0 @N1@ NOTE x\n0 TRLR\n");
         records.get(1).setValue(longNote);
-        String content = new GedcomWriter().format(GedcomExport.prepare(records, "x.ged", LocalDate.now()));
+        String content = new GedcomWriter().format(GedcomExport.prepare(records, "x.ged", LocalDate.now(), WORDS.unknownSubmitter()));
         for (String line : content.split("\r\n")) {
             assertTrue(line.length() <= 255, line);
         }
@@ -141,7 +145,7 @@ class GedcomExportTest {
                 d.addMediaItem(c);
                 d.setPortrait(new Portrait("@I1@", b.file(), 0.5, 0.5, 0.5));
             });
-            GedcomExport.Result result = doc.exportGedcom(target, true);
+            GedcomExport.Result result = doc.exportGedcom(target, true, WORDS);
             assertEquals(3, result.mediaFiles());
             assertEquals(dir.resolve("export_Medien"), result.mediaDir());
         }
@@ -160,8 +164,8 @@ class GedcomExportTest {
 
     @Test
     void safeFileNamesAndForms() {
-        assertEquals("a_b_c", GedcomExport.safeFileName("a/b:c"));
-        assertEquals("Medium", GedcomExport.safeFileName(" ... "));
+        assertEquals("a_b_c", GedcomExport.safeFileName("a/b:c", WORDS.mediumName()));
+        assertEquals("Medium", GedcomExport.safeFileName(" ... ", WORDS.mediumName()));
         assertEquals("jpg", GedcomExport.form("media/x.JPEG"));
         assertEquals("tif", GedcomExport.form("media/x.tiff"));
         assertEquals("mp4", GedcomExport.form("media/x.mp4"));

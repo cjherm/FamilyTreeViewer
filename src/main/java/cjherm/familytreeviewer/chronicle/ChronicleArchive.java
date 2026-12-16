@@ -1,7 +1,8 @@
 package cjherm.familytreeviewer.chronicle;
 
 import cjherm.familytreeviewer.model.MediaType;
-import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -50,7 +51,7 @@ public final class ChronicleArchive {
             while ((entry = zip.getNextEntry()) != null) {
                 Path target = root.resolve(entry.getName()).normalize();
                 if (!target.startsWith(root) || target.equals(root)) {
-                    throw new IOException(Texts.get("chronik.invalidEntry", entry.getName()));
+                    throw new ProblemException(Problem.CHRONICLE_INVALID_ENTRY, entry.getName());
                 }
                 if (entry.isDirectory()) {
                     Files.createDirectories(target);

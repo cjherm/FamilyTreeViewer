@@ -34,9 +34,9 @@ public final class ConflictDialog {
                 .map(p -> "• " + PersonFormat.nameWithLifespan(p))
                 .collect(Collectors.joining("\n"));
 
-        String situation = Texts.get("conflict.situation." + kind, person.getFullName(),
+        String situation = Texts.get("conflict.situation." + kind, PersonFormat.fullName(person),
                 Texts.count("count.children", conflict.others().size()));
-        String flagRight = Texts.get("conflict.flagRight." + kind, person.getFullName());
+        String flagRight = Texts.get("conflict.flagRight." + kind, PersonFormat.fullName(person));
 
         ButtonType flagRightButton = new ButtonType(Texts.get("conflict.flagRightButton", flag), ButtonBar.ButtonData.LEFT);
         ButtonType entriesRightButton = new ButtonType(Texts.get("conflict.entriesRightButton", entries),

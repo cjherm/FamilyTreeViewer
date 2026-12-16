@@ -1,7 +1,6 @@
 package cjherm.familytreeviewer.model;
 
 import cjherm.familytreeviewer.gedcom.GedcomNode;
-import cjherm.familytreeviewer.texts.Texts;
 
 import java.time.MonthDay;
 import java.util.ArrayList;
@@ -113,9 +112,9 @@ public final class Person {
         return surname;
     }
 
+    /** Given name and surname; empty if the person has no name (the UI shows a placeholder then). */
     public String getFullName() {
-        String full = (givenName + " " + surname).trim();
-        return full.isEmpty() ? Texts.get("person.noName") : full;
+        return (givenName + " " + surname).trim();
     }
 
     /** Birth name if it differs from the surname (e.g. after marriage), otherwise {@code null}. */

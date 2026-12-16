@@ -17,6 +17,7 @@ import cjherm.familytreeviewer.ui.common.Shortcuts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.common.Toast;
 import cjherm.familytreeviewer.ui.export.GedcomExportDialog;
+import cjherm.familytreeviewer.ui.format.EditText;
 import cjherm.familytreeviewer.ui.map.MapPane;
 import cjherm.familytreeviewer.ui.media.GalleryView;
 import cjherm.familytreeviewer.ui.media.MediaActions;
@@ -675,12 +676,12 @@ public class MainWindow {
         undoButton.setDisable(!tree.canUndo());
         String undoShortcut = Shortcuts.of(KeyCode.Z).getDisplayText();
         undoButton.getTooltip().setText(tree.canUndo()
-                ? Texts.get("main.undoWhat", tree.getUndoDescription(), undoShortcut)
+                ? Texts.get("main.undoWhat", EditText.of(tree.getUndoDescription()), undoShortcut)
                 : Texts.get("main.undo", undoShortcut));
         redoButton.setDisable(!tree.canRedo());
         String redoShortcut = Shortcuts.of(KeyCode.Y).getDisplayText();
         redoButton.getTooltip().setText(tree.canRedo()
-                ? Texts.get("main.redoWhat", tree.getRedoDescription(), redoShortcut)
+                ? Texts.get("main.redoWhat", EditText.of(tree.getRedoDescription()), redoShortcut)
                 : Texts.get("main.redo", redoShortcut));
     }
 

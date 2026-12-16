@@ -204,7 +204,7 @@ public class CalendarView extends BorderPane {
             case DEATH -> Texts.get("calendar.diedOn", GedcomDateFormatter.format(person.getDeath().date()));
             case NAME_DAY -> Texts.get("calendar.nameDayOn", NameDayField.longText(person.getNameDay()));
         };
-        Tooltip.install(entry, new Tooltip(Texts.get("calendar.entryTooltip", person.getFullName(), detail)));
+        Tooltip.install(entry, new Tooltip(Texts.get("calendar.entryTooltip", PersonFormat.fullName(person), detail)));
         entry.setOnMouseClicked(e -> jumpTo.accept(person));
         return entry;
     }

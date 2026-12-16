@@ -15,6 +15,12 @@ public final class PersonFormat {
     private PersonFormat() {
     }
 
+    /** Given name and surname, or a placeholder for a person without a name. */
+    public static String fullName(Person person) {
+        String name = person.getFullName();
+        return name.isEmpty() ? Texts.get("person.noName") : name;
+    }
+
     /**
      * Age as text: living e.g. "76 Jahre", "74–75 Jahre", "ca. 75 Jahre", "mindestens 75 Jahre";
      * deceased "Wurde 75 Jahre alt" (or "wurde …" in the middle of a sentence).
@@ -56,7 +62,7 @@ public final class PersonFormat {
         String given = person.getGivenName().trim();
         String surname = person.getSurname().trim();
         if (surname.isEmpty()) {
-            return given.isEmpty() ? person.getFullName() : given;
+            return given.isEmpty() ? fullName(person) : given;
         }
         if (given.isEmpty()) {
             return surname;
@@ -97,14 +103,14 @@ public final class PersonFormat {
     /** E.g. "Heinrich Müller (1920–1995)". */
     public static String nameWithLifespan(Person person) {
         String span = lifespan(person);
-        return span.isEmpty() ? person.getFullName() : person.getFullName() + " (" + span + ")";
+        return span.isEmpty() ? fullName(person) : fullName(person) + " (" + span + ")";
     }
 
     /** E.g. "Müller, Heinrich (1920–1995)", for sorted lists. */
     public static String listEntry(Person person) {
         String name;
         if (person.getSurname().isEmpty()) {
-            name = person.getFullName();
+            name = fullName(person);
         } else if (person.getGivenName().isEmpty()) {
             name = person.getSurname();
         } else {
@@ -128,7 +134,7 @@ public final class PersonFormat {
     /** Name of the person with this identifier; also for identifiers without a person (e.g. deleted). */
     public static String name(FamilyTree tree, String personId) {
         Person person = tree.getPerson(personId);
-        return person != null ? person.getFullName() : Texts.get("person.unknown", personId);
+        return person != null ? fullName(person) : Texts.get("person.unknown", personId);
     }
 
     /** Search in person lists: name or list entry contains the search text (ignoring case). */
@@ -136,7 +142,7 @@ public final class PersonFormat {
         String q = query.trim().toLowerCase(Locale.ROOT);
         return q.isEmpty()
                 || listEntry(person).toLowerCase(Locale.ROOT).contains(q)
-                || person.getFullName().toLowerCase(Locale.ROOT).contains(q)
+                || fullName(person).toLowerCase(Locale.ROOT).contains(q)
                 || (person.getBirthSurname() != null
                         && (person.getGivenName() + " " + person.getBirthSurname()).toLowerCase(Locale.ROOT).contains(q));
     }

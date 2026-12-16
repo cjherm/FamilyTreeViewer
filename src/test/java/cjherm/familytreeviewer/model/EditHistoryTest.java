@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.model;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
+import cjherm.familytreeviewer.ui.format.EditText;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -48,7 +49,7 @@ class EditHistoryTest {
         tree.updatePerson(karl, renamed(karl, "Carl"));
         String changed = dump(karl.getNode());
         assertTrue(tree.canUndo());
-        assertEquals("„Carl Müller“ bearbeiten", tree.getUndoDescription());
+        assertEquals("„Carl Müller“ bearbeiten", EditText.of(tree.getUndoDescription()));
 
         assertSame(karl, tree.undo());
         assertEquals(original, dump(karl.getNode()));

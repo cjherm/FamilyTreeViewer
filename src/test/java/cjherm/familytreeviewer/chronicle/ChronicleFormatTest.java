@@ -8,6 +8,7 @@ import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
+import cjherm.familytreeviewer.ui.common.ErrorText;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -183,6 +184,6 @@ class ChronicleFormatTest {
             put(zip, "chronik.xml", "<chronik version=\"1\"/>".getBytes(StandardCharsets.UTF_8));
         }
         IOException e = assertThrows(IOException.class, () -> ChronicleDocument.open(broken));
-        assertTrue(e.getMessage().contains("Stammbaum"));
+        assertTrue(ErrorText.of(e).contains("Stammbaum"));
     }
 }

@@ -11,6 +11,7 @@ import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.common.ToggleSwitch;
+import cjherm.familytreeviewer.ui.format.NameDayCalendars;
 import cjherm.familytreeviewer.ui.main.StartWindow;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;
 import cjherm.familytreeviewer.update.Updater;
@@ -112,6 +113,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         addLanguage.setMinWidth(Region.USE_PREF_SIZE);
         removeLanguage.setMinWidth(Region.USE_PREF_SIZE);
         nameDays.setSelected(AppSettings.isNameDaysEnabled());
+        nameDayCalendar.setConverter(NameDayCalendars.converter());
         nameDayCalendar.getItems().setAll(NameDays.Calendar.values());
         nameDayCalendar.setValue(AppSettings.getNameDayCalendar());
         nameDayCalendar.disableProperty().bind(nameDays.selectedProperty().not());

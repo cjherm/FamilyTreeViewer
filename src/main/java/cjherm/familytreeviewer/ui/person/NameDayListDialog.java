@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.format.NameDayCalendars;
 import javafx.geometry.Insets;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -25,7 +26,7 @@ class NameDayListDialog extends Dialog<MonthDay> {
     NameDayListDialog(Window owner, NameDays.Calendar source, String query) {
         initOwner(owner);
         setTitle(Texts.get("nameDayList.title"));
-        setHeaderText(Texts.get("nameDayList.header", source.title()));
+        setHeaderText(Texts.get("nameDayList.header", NameDayCalendars.title(source)));
 
         NameDays calendar = NameDays.of(source);
         TextField search = new TextField(query);
@@ -43,7 +44,7 @@ class NameDayListDialog extends Dialog<MonthDay> {
         update.run();
 
         VBox content = new VBox(8, search, list,
-                Styles.hint(Texts.get("nameDayList.source", source.source())));
+                Styles.hint(Texts.get("nameDayList.source", NameDayCalendars.source(source))));
         content.setPadding(new Insets(10));
         getDialogPane().setContent(content);
         ButtonType choose = Dialogs.button(Texts.get("common.apply"), javafx.scene.control.ButtonBar.ButtonData.OK_DONE);

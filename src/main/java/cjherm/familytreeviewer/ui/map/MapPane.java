@@ -296,11 +296,11 @@ public class MapPane extends BorderPane {
     private void updateStatus(int shown) {
         List<String> parts = new ArrayList<>();
         if (focusEvent != null) {
-            parts.add(Texts.get("map.focusStatus", focusWhat, person.getFullName(), focusEvent.place()));
+            parts.add(Texts.get("map.focusStatus", focusWhat, PersonFormat.fullName(person), focusEvent.place()));
         } else if (person != null) {
             String place = place(person.getBirth());
-            parts.add(place == null ? Texts.get("map.noBirthplace", person.getFullName())
-                    : Texts.get("map.birthplaceOf", person.getFullName(), place));
+            parts.add(place == null ? Texts.get("map.noBirthplace", PersonFormat.fullName(person))
+                    : Texts.get("map.birthplaceOf", PersonFormat.fullName(person), place));
         }
         parts.add(Texts.count("map.personsShown", shown));
         if (searchDone < searchTotal) {

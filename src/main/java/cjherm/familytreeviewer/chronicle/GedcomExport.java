@@ -8,7 +8,6 @@ import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.Portrait;
-import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -24,6 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 
 /**
  * Export of the family tree as GEDCOM 5.5.1, designed for the best possible compatibility with
@@ -58,26 +58,37 @@ public final class GedcomExport {
     public record Result(int persons, int mediaFiles, Path mediaDir) {
     }
 
+    /**
+     * The words the export writes into files, in the user's language (the export itself has no texts).
+     *
+     * @param mediaFolder       name of the media folder for a GEDCOM file name without extension,
+     *                          e.g. {@code familie} → {@code familie_Medien}
+     * @param unknownSubmitter  name of the submitter record created when there is none
+     * @param mediumName        file name for media without a usable title
+     */
+    public record Words(UnaryOperator<String> mediaFolder, String unknownSubmitter, String mediumName) {
+    }
+
     private GedcomExport() {
     }
 
     /** Folder for the media next to the GEDCOM file: {@code familie.ged} → {@code familie_Medien}. */
-    public static Path mediaDirFor(Path gedFile) {
+    public static Path mediaDirFor(Path gedFile, Words words) {
         String name = gedFile.getFileName().toString();
         int dot = name.lastIndexOf('.');
-        return gedFile.resolveSibling(Texts.get("export.mediaFolder", dot > 0 ? name.substring(0, dot) : name));
+        return gedFile.resolveSibling(words.mediaFolder().apply(dot > 0 ? name.substring(0, dot) : name));
     }
 
     static Result export(List<GedcomNode> records, ChronicleData data, Function<MediaItem, Path> resolve,
-                         Path target, boolean withMedia) throws IOException {
+                         Path target, boolean withMedia, Words words) throws IOException {
         Path absolute = target.toAbsolutePath().normalize();
         Map<String, String> mediaPaths = new LinkedHashMap<>();
         Path mediaDir = null;
         if (withMedia && !data.getMediaItems().isEmpty()) {
-            mediaDir = mediaDirFor(absolute);
-            mediaPaths = copyMedia(data, resolve, mediaDir);
+            mediaDir = mediaDirFor(absolute, words);
+            mediaPaths = copyMedia(data, resolve, mediaDir, words.mediumName());
         }
-        List<GedcomNode> prepared = prepare(records, absolute.getFileName().toString(), LocalDate.now());
+        List<GedcomNode> prepared = prepare(records, absolute.getFileName().toString(), LocalDate.now(), words.unknownSubmitter());
         if (!mediaPaths.isEmpty()) {
             addMediaLinks(prepared, data, mediaPaths);
         }
@@ -94,7 +105,8 @@ public final class GedcomExport {
     }
 
     /** Copy of the records with a new header, without own fields, with {@code TRLR} at the end. */
-    static List<GedcomNode> prepare(List<GedcomNode> records, String fileName, LocalDate today) {
+    static List<GedcomNode> prepare(List<GedcomNode> records, String fileName, LocalDate today,
+                                    String unknownSubmitter) {
         GedcomNode oldHead = null;
         List<GedcomNode> body = new ArrayList<>();
         for (GedcomNode record : records) {
@@ -130,7 +142,7 @@ public final class GedcomExport {
         result.add(head);
         if (body.stream().noneMatch(r -> submitter.equals(r.getXref()))) {
             GedcomNode subm = new GedcomNode(0, submitter, "SUBM", "");
-            subm.addChild("NAME", Texts.get("export.unknownSubmitter"));
+            subm.addChild("NAME", unknownSubmitter);
             result.add(subm);
         }
         result.addAll(body);
@@ -179,7 +191,8 @@ public final class GedcomExport {
      *
      * @return file in the chronicle → path relative to the GEDCOM file (with "/")
      */
-    private static Map<String, String> copyMedia(ChronicleData data, Function<MediaItem, Path> resolve, Path dir)
+    private static Map<String, String> copyMedia(ChronicleData data, Function<MediaItem, Path> resolve, Path dir,
+                                                 String mediumName)
             throws IOException {
         Files.createDirectories(dir);
         Map<String, String> paths = new LinkedHashMap<>();
@@ -190,7 +203,7 @@ public final class GedcomExport {
                 continue;
             }
             String extension = MediaType.extension(image.file());
-            String base = safeFileName(image.title() != null ? image.title() : Texts.get("export.mediumName"));
+            String base = safeFileName(image.title() != null ? image.title() : mediumName, mediumName);
             String name = base + extension;
             for (int i = 2; !used.add(name.toLowerCase(Locale.ROOT)); i++) {
                 name = base + " (" + i + ")" + extension;
@@ -202,13 +215,13 @@ public final class GedcomExport {
     }
 
     /** Without characters Windows does not allow in file names; at most 80 characters. */
-    static String safeFileName(String title) {
+    static String safeFileName(String title, String fallback) {
         String name = title.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").strip();
         name = name.replaceAll("[. ]+$", "");
         if (name.length() > 80) {
             name = name.substring(0, 80).strip();
         }
-        return name.isEmpty() ? Texts.get("export.mediumName") : name;
+        return name.isEmpty() ? fallback : name;
     }
 
     /** Appends one {@code OBJE} per linked medium to every person (portrait image first). */

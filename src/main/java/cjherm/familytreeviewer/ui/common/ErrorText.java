@@ -1,5 +1,8 @@
 package cjherm.familytreeviewer.ui.common;
 
+import cjherm.familytreeviewer.gedcom.GedcomParseException;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 import cjherm.familytreeviewer.texts.Texts;
 
 import java.nio.file.AccessDeniedException;
@@ -14,6 +17,12 @@ public final class ErrorText {
     }
 
     public static String of(Exception e) {
+        if (e instanceof ProblemException p) {
+            return of(p.problem(), p.args());
+        }
+        if (e instanceof GedcomParseException p) {
+            return of(p.problem(), p.args());
+        }
         if (e instanceof NoSuchFileException f) {
             return Texts.get("error.notFound", f.getFile());
         }
@@ -29,5 +38,28 @@ public final class ErrorText {
         }
         String message = e.getMessage();
         return message != null && !message.isBlank() ? message : Texts.get("error.unknownType", e.getClass().getSimpleName());
+    }
+
+    /** The text for a problem reported by the lower layers (GEDCOM, model, chronicle). */
+    public static String of(Problem problem, Object... args) {
+        return switch (problem) {
+            case GEDCOM_INVALID_LINE -> Texts.get("gedcom.invalidLine", args);
+            case GEDCOM_LINE_WITHOUT_RECORD -> Texts.get("gedcom.lineWithoutRecord", args);
+            case GEDCOM_NO_HEADER -> Texts.get("gedcom.noHeader");
+            case NAME_DAYS_LIST_MISSING -> Texts.get("nameDays.listMissing", args);
+            case AUTOSAVE_ALREADY_OPEN -> Texts.get("autosave.alreadyOpen", args);
+            case AUTOSAVE_LOCK_FAILED -> Texts.get("autosave.lockFailed", args);
+            case AUTOSAVE_RECOVERY_OPEN -> Texts.get("autosave.recoveryOpen");
+            case CHRONICLE_INVALID_ENTRY -> Texts.get("chronik.invalidEntry", args);
+            case CHRONICLE_NO_TREE -> Texts.get("document.noTree");
+            case CHRONICLE_INVALID_XML -> Texts.get("chronik.invalidXml", args);
+            case CHRONICLE_NO_ROOT -> Texts.get("chronik.invalidXml", Texts.get("chronik.noRoot"));
+            case CHRONICLE_NO_VERSION -> Texts.get("chronik.invalidXml", Texts.get("chronik.noVersion"));
+            case CHRONICLE_LINE_WITHOUT_TAG -> Texts.get("chronik.invalidXml", Texts.get("chronik.lineWithoutTag"));
+            case CHRONICLE_NEWER_VERSION -> Texts.get("chronik.newerVersion", args);
+            case CHRONICLE_WRITE_FAILED -> Texts.get("chronik.writeFailed", args);
+            case UNSUPPORTED_IMAGE -> Texts.get("document.unsupportedImage", args);
+            case UNSUPPORTED_MEDIA -> Texts.get("document.unsupportedMedia", args);
+        };
     }
 }
