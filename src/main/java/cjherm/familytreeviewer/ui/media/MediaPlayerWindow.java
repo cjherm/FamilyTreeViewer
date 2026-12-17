@@ -251,9 +251,11 @@ class MediaPlayerWindow {
         player.currentTimeProperty().addListener((obs, old, time) -> updateTime());
         player.statusProperty().addListener((obs, old, status) ->
                 playButton.setText(status == MediaPlayer.Status.PLAYING ? "❚❚" : "▶"));
+        // stop(), not pause() + seek(): at the end pause() doesn't change the status, so the button kept showing
+        // "pause" and the time stayed at the end; stop() goes back to the start and reports STOPPED
         player.setOnEndOfMedia(() -> {
-            player.pause();
-            player.seek(Duration.ZERO);
+            player.stop();
+            updateTime();
         });
         controls.setDisable(false);
         playButton.setText("▶");

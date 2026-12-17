@@ -106,6 +106,8 @@ released version as its release notes, which the program shows when it offers th
   - After a day number the month is now in the genitive ("29 czerwca" instead of "29 czerwiec"); new text list date.monthsAfterDay.
 - Fixed the English "Cancel" button in Polish.
   - The edit dialog, the settings and the portrait crop used JavaFX's own Cancel button, which has no Polish text; they now use the translated one, and a test checks it.
+- Fixed that the media player stayed at the end after playing.
+  - The button kept showing "pause" and the time stayed at the end; now the player goes back to the start and shows "play".
 
 ## 0.1.1 – 2026-12-16
 
