@@ -414,7 +414,9 @@ class MediaPlayerWindow {
         if (files.isEmpty()) {
             stage.close();
         } else {
-            show(Math.min(index, files.size() - 1));
+            // not show(): the title field still holds the removed one's title, which must not go to the next one
+            index = Math.min(index, files.size() - 1);
+            loadCurrent();
         }
     }
 

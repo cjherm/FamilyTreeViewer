@@ -82,6 +82,8 @@ released version as its release notes, which the program shows when it offers th
   - The automatic update check remembers in the app, not in static fields, that it ran and which update failed.
   - Texts are no longer cached in static fields (month and weekday names, date words, a few labels).
   - The static state that stays (logging, texts, place search, map tiles, theme, toast) explains why.
+- Fixed that removing an image or audio/video file gave its title to the next one.
+  - After removing, the image and media windows showed the next file but first stored the title field, which still held the removed file's title.
 
 ## 0.1.1 – 2026-12-16
 
