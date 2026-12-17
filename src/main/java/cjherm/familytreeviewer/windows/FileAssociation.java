@@ -3,7 +3,8 @@ package cjherm.familytreeviewer.windows;
 import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
-import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -53,15 +54,17 @@ public final class FileAssociation {
      * On startup: registers the file type if the setting asks for it and the entry is missing or
      * points to another program folder. Runs in the background; errors are ignored (the file
      * type is only a convenience).
+     *
+     * @param typeName name of the file type that Explorer shows (in the UI language)
      */
-    public static void ensureRegisteredInBackground() {
+    public static void ensureRegisteredInBackground(String typeName) {
         if (!isAvailable() || !AppSettings.isFileAssociationEnabled()) {
             return;
         }
         Background.run("Register file type", "app", "Registering .chronik failed (tried again at the next start)", () -> {
             String exe = executable().toString();
             if (!exe.equals(AppSettings.getRegisteredExecutable()) || !keyExists(PROG_KEY)) {
-                register();
+                register(typeName);
                 Log.info("app", ".chronik registered for " + Log.path(executable()));
             } else {
                 Log.debug("app", ".chronik registration is up to date");
@@ -69,17 +72,21 @@ public final class FileAssociation {
         });
     }
 
-    /** Registers {@code .chronik} with icon and open command for the running .exe. */
-    public static void register() throws IOException {
+    /**
+     * Registers {@code .chronik} with icon and open command for the running .exe.
+     *
+     * @param typeName name of the file type that Explorer shows (in the UI language)
+     */
+    public static void register(String typeName) throws IOException {
         Path exe = executable();
         if (exe == null) {
-            throw new IOException(Texts.get("fileAssociation.onlyExe"));
+            throw new ProblemException(Problem.FILE_ASSOCIATION_ONLY_EXE);
         }
         String reg = "Windows Registry Editor Version 5.00\r\n\r\n"
                 + "[" + EXTENSION_KEY + "]\r\n"
                 + "@=" + quote(PROG_ID) + "\r\n\r\n"
                 + "[" + PROG_KEY + "]\r\n"
-                + "@=" + quote(Texts.get("fileAssociation.typeName")) + "\r\n\r\n"
+                + "@=" + quote(typeName) + "\r\n\r\n"
                 + "[" + PROG_KEY + "\\DefaultIcon]\r\n"
                 + "@=" + quote(icon(exe).toString()) + "\r\n\r\n"
                 + "[" + PROG_KEY + "\\shell\\open\\command]\r\n"
@@ -113,7 +120,7 @@ public final class FileAssociation {
             Files.write(file, ("\uFEFF" + content).getBytes(StandardCharsets.UTF_16LE));
             int exit = run(List.of("reg.exe", "import", file.toString()));
             if (exit != 0) {
-                throw new IOException(Texts.get("fileAssociation.rejected", exit));
+                throw new ProblemException(Problem.FILE_ASSOCIATION_REJECTED, exit);
             }
         } finally {
             Files.deleteIfExists(file);
@@ -155,12 +162,12 @@ public final class FileAssociation {
         try {
             if (!process.waitFor(20, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
-                throw new IOException(Texts.get("fileAssociation.timeout", process.info().command().orElse("reg.exe")));
+                throw new ProblemException(Problem.FILE_ASSOCIATION_TIMEOUT, process.info().command().orElse("reg.exe"));
             }
             return process.exitValue();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException(Texts.get("common.interrupted"), e);
+            throw new ProblemException(Problem.INTERRUPTED, e);
         }
     }
 }

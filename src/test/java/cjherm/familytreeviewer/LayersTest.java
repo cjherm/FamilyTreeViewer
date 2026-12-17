@@ -50,7 +50,7 @@ class LayersTest {
     }
 
     /**
-     * Network, updates and map report problems as {@code ProblemException}s too, so their messages carry no
+     * Network, updates, map and the Windows integration report problems as {@code ProblemException}s too, so their messages carry no
      * translated text and no personal data (e.g. a place name in a search address).
      */
     @Test
@@ -58,7 +58,7 @@ class LayersTest {
         List<String> forbidden = List.of(
                 "import javafx.", "import cjherm.familytreeviewer.texts.", "import cjherm.familytreeviewer.ui.");
         List<String> violations = new ArrayList<>();
-        for (String pkg : List.of("net", "update", "map")) {
+        for (String pkg : List.of("net", "update", "map", "windows")) {
             try (Stream<Path> files = Files.walk(SOURCES.resolve(pkg))) {
                 for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
                     for (String line : Files.readAllLines(file)) {

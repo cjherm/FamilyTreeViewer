@@ -2,7 +2,7 @@ package cjherm.familytreeviewer.problem;
 
 /**
  * A problem with a file or resource that the user is told about. The lower layers (GEDCOM, model,
- * chronicle, network, updates, map) only name the problem and its arguments; the UI turns it into a text in the current
+ * chronicle, network, updates, map, Windows) only name the problem and its arguments; the UI turns it into a text in the current
  * language (see {@code ErrorText}), so these layers never need the texts.
  */
 public enum Problem {
@@ -50,5 +50,11 @@ public enum Problem {
     UPDATE_CHECKSUM_MISMATCH,
     UPDATE_BAD_ARCHIVE,
     /** Updates are only possible in the built program. */
-    UPDATES_UNAVAILABLE
+    UPDATES_UNAVAILABLE,
+    /** Registering the file type is only possible in the built program. */
+    FILE_ASSOCIATION_ONLY_EXE,
+    /** Args: exit code of {@code reg.exe}. */
+    FILE_ASSOCIATION_REJECTED,
+    /** Args: the command that took too long. */
+    FILE_ASSOCIATION_TIMEOUT
 }

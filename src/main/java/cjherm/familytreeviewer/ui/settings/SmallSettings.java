@@ -132,7 +132,7 @@ final class SmallSettings {
             AppSettings.setFileAssociationEnabled(wanted);
             try {
                 if (wanted) {
-                    FileAssociation.register();
+                    FileAssociation.register(Texts.get("fileAssociation.typeName"));
                 } else {
                     FileAssociation.unregister();
                 }

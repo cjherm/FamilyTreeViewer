@@ -140,6 +140,9 @@ released version as its release notes, which the program shows when it offers th
   - The log takes the file extension from MediaType.extension instead of an own copy.
   - portrait and plainPortrait share the portrait lookup.
   - Architecture docs explain the Edit helper of FamilyTree.
+- Reported file association problems as problem codes.
+  - FileAssociation throws ProblemExceptions instead of exceptions with translated texts, and gets the file type name for Explorer from its callers, so the windows package uses no texts.
+  - LayersTest checks windows like net, update and map.
 
 ## 0.1.1 – 2026-12-16
 

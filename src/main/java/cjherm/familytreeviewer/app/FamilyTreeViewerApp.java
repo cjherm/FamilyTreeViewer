@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.log.Logging;
+import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.AppIcon;
 import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
@@ -51,7 +52,7 @@ public class FamilyTreeViewerApp extends Application {
         AppIcon.install();
         Browser.init(getHostServices());
         AppIcon.apply(stage); // before showing, so the taskbar shows it right away
-        FileAssociation.ensureRegisteredInBackground();
+        FileAssociation.ensureRegisteredInBackground(Texts.get("fileAssociation.typeName"));
         // after an update: report how it went, once the first window is shown
         Platform.runLater(() -> failedUpdate = UpdateFlow.showResult(null));
         // double-click on a .chronik in Explorer: Windows passes the file as an argument

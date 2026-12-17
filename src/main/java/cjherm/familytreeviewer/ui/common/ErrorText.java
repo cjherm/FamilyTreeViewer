@@ -70,6 +70,9 @@ public final class ErrorText {
             case UPDATE_CHECKSUM_MISMATCH -> Texts.get("update.checksumMismatch");
             case UPDATE_BAD_ARCHIVE -> Texts.get("update.badArchive");
             case UPDATES_UNAVAILABLE -> Texts.get("settings.updatesUnavailable");
+            case FILE_ASSOCIATION_ONLY_EXE -> Texts.get("fileAssociation.onlyExe");
+            case FILE_ASSOCIATION_REJECTED -> Texts.get("fileAssociation.rejected", args);
+            case FILE_ASSOCIATION_TIMEOUT -> Texts.get("fileAssociation.timeout", args);
         };
     }
 }
