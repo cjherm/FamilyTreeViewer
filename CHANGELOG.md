@@ -62,6 +62,9 @@ released version as its release notes, which the program shows when it offers th
   - CalendarFilter decides which persons and days the calendar shows.
   - DocumentSaver's first save step and suggested file name are plain methods.
   - StartPerson picks the person shown on opening; Page is its own enum and knows what replaces the map.
+- Split the person page into its sections.
+  - PersonRows decides which sections and rows are shown, with tests.
+  - LifeSections and FamilySections build the sections; PersonViewParts holds the shared links, places and rows.
 
 ## 0.1.1 – 2026-12-16
 
