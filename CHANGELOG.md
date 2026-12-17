@@ -89,6 +89,11 @@ released version as its release notes, which the program shows when it offers th
   - The image and media windows share MediaList for paging, titles and removing, with tests.
   - The map knows the birthplace from the person instead of comparing a shown text.
   - Javadoc for the remaining public classes; examples in English; two silent catch blocks now log.
+- Made building easier for newcomers.
+  - Checked that a fresh clone builds, tests and runs with the Gradle wrapper alone.
+  - The build script explains its tasks and the test settings; all own tasks have a group and description.
+  - build-and-run.bat uses Windows' find.exe, so it also detects the running program from Git Bash.
+  - The README names the requirements and the fix for TLS errors behind an antivirus or proxy.
 
 ## 0.1.1 – 2026-12-16
 

@@ -36,5 +36,6 @@ start "" "%EXE%"
 exit /b 0
 
 :isRunning
-tasklist /FI "IMAGENAME eq %APP%" 2>nul | find /I "%APP%" >nul
+rem Windows' own find.exe: in Git Bash a Unix "find" comes first in the PATH.
+tasklist /FI "IMAGENAME eq %APP%" 2>nul | "%SystemRoot%\System32\find.exe" /I "%APP%" >nul
 exit /b %errorlevel%

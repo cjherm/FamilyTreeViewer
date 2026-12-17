@@ -24,6 +24,10 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+// ---------------------------------------------------------------------------
+// Tests: system properties keep them away from the user's data (settings in the registry, autosave, logs,
+// added languages under %LOCALAPPDATA%) and make them run in German.
+// ---------------------------------------------------------------------------
 tasks.test {
     useJUnitPlatform()
     // Don't put the tests' automatic backups into the real %LOCALAPPDATA%
@@ -38,6 +42,8 @@ tasks.test {
     systemProperty("familytreeviewer.logs", layout.buildDirectory.dir("tmp/test-logs").get().asFile.absolutePath)
 }
 
+// gradlew run: the language files are read from the source folder (the exe has them in its "texts" folder).
+// Unlike the tests, run uses the real settings, autosave and log folders.
 tasks.named<JavaExec>("run") {
     systemProperty("familytreeviewer.texts", languageSources.asFile.absolutePath)
 }
@@ -45,6 +51,8 @@ tasks.named<JavaExec>("run") {
 // Version and build time for the program (AppVersion): written anew at every build.
 val versionInfoDir = layout.buildDirectory.dir("generated/version")
 val generateVersionInfo by tasks.registering {
+    group = "build"
+    description = "Writes version.properties (version and build time) for AppVersion."
     val appVersion = project.version.toString()
     val output = versionInfoDir
     outputs.dir(output)
@@ -59,6 +67,7 @@ val generateVersionInfo by tasks.registering {
 sourceSets.main { resources.srcDir(versionInfoDir) }
 tasks.processResources { dependsOn(generateVersionInfo) }
 
+// Only English goes into the jar (see languageSources above).
 tasks.jar {
     exclude { it.path.startsWith("cjherm/familytreeviewer/texts/") && it.name.endsWith(".xml") && it.name != "default.xml" }
 }
@@ -133,7 +142,10 @@ val jpackageLauncher = javaToolchains.launcherFor {
 val jpackageInput = layout.buildDirectory.dir("jpackage-input")
 val jpackageOutput = layout.buildDirectory.dir("jpackage")
 
+// The jar, its libraries and the file icon: everything jpackage puts into the app folder.
 val prepareJpackageInput by tasks.registering(Sync::class) {
+    group = "distribution"
+    description = "Collects the jar, its libraries and chronik.ico for jpackage."
     from(tasks.jar)
     from(configurations.runtimeClasspath)
     from(chronikIcon)
@@ -167,6 +179,7 @@ tasks.register<Exec>("jpackage") {
         "--dest", outputDir.absolutePath
     )
 
+    // the other languages as editable files next to the exe (Texts.textsDirectory)
     doLast {
         copy {
             from(languageSources) {

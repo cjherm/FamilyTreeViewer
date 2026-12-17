@@ -78,6 +78,13 @@ gradlew.bat test       # unit tests
 gradlew.bat jpackage   # build build\jpackage\FamilyTreeViewer\FamilyTreeViewer.exe
 ```
 
+Requirements: Windows and a JDK 17 (Gradle finds it as a toolchain); the Gradle wrapper downloads
+everything else. `build-and-run.bat` builds the exe and starts it.
+
+**Troubleshooting:** if downloads fail with `PKIX path building failed`, an antivirus or company proxy
+intercepts TLS. Let Java use the Windows certificate store:
+`set GRADLE_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT` before running `gradlew.bat`.
+
 ### Releases
 
 The version is set in `build.gradle.kts`; the changes of each version are listed in
