@@ -1,6 +1,5 @@
 package cjherm.familytreeviewer.log;
 
-import cjherm.familytreeviewer.app.AppSettings;
 
 import java.io.IOException;
 import java.nio.file.FileAlreadyExistsException;
@@ -16,7 +15,7 @@ import java.util.stream.Stream;
 /**
  * The log files: one per program start in {@code %LOCALAPPDATA%\FamilyTreeViewer\logs}, named after
  * the start time ({@code 2026_12_16__23_22_12.log}; a second start in the same second gets
- * {@code _2}, {@code _3}, …). Only the newest {@link AppSettings#getMaxLogFiles()} files are kept.
+ * {@code _2}, {@code _3}, …). Only the newest files are kept (their number is a setting, passed in at the start).
  * <p>
  * Problems with the folder never stop the program: then there is simply no log file.
  */
@@ -50,12 +49,13 @@ public final class LogFiles {
     /**
      * Creates the log file of this program start and deletes the oldest ones above the limit.
      *
+     * @param maxFiles number of log files to keep (setting)
      * @return the new file, or {@code null} if it could not be created (the program runs anyway)
      */
-    static Path start() {
+    static Path start(int maxFiles) {
         try {
             current = create(directory(), LocalDateTime.now());
-            prune(directory(), AppSettings.getMaxLogFiles(), current);
+            prune(directory(), maxFiles, current);
         } catch (IOException | RuntimeException e) {
             current = null;
         }
@@ -113,10 +113,10 @@ public final class LogFiles {
         return current;
     }
 
-    /** Deletes the oldest log files above the limit (e.g. after the limit was lowered in the settings). */
-    public static void prune() {
+    /** Deletes the oldest log files above {@code maxFiles} (e.g. after the limit was lowered in the settings). */
+    public static void prune(int maxFiles) {
         try {
-            prune(directory(), AppSettings.getMaxLogFiles(), current);
+            prune(directory(), maxFiles, current);
         } catch (IOException | RuntimeException e) {
             // tried again at the next start
         }

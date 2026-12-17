@@ -7,7 +7,7 @@ import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
-import cjherm.familytreeviewer.ui.media.MediaSection;
+import cjherm.familytreeviewer.ui.person.MediaSection;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;

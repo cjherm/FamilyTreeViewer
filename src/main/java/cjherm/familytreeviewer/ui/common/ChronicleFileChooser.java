@@ -1,7 +1,7 @@
-package cjherm.familytreeviewer.ui.main;
+package cjherm.familytreeviewer.ui.common;
 
-import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.texts.Texts;
 import javafx.stage.FileChooser;
@@ -31,7 +31,7 @@ public final class ChronicleFileChooser {
     }
 
     /** @return the chosen file, or {@code null} if the dialog was cancelled */
-    static File showOpenDialog(Window owner) {
+    public static File showOpenDialog(Window owner) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(Texts.get("fileChooser.openTitle"));
         chooser.getExtensionFilters().addAll(ALL_SUPPORTED, CHRONICLE, GEDCOM, ALL_FILES);
@@ -104,7 +104,7 @@ public final class ChronicleFileChooser {
      *
      * @return the target file, or {@code null} on cancel
      */
-    static File showSaveDialog(Window owner, File suggestion) {
+    public static File showSaveDialog(Window owner, File suggestion) {
         return showTargetDialog(owner, Texts.get("fileChooser.saveAsTitle"), suggestion, CHRONICLE, ChronicleDocument.CHRONICLE_EXTENSION);
     }
 

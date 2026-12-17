@@ -1,6 +1,5 @@
 /**
- * Start and program-wide parts: the entry point ({@link cjherm.familytreeviewer.app.Launcher}), the JavaFX
- * application, the settings ({@link cjherm.familytreeviewer.app.AppSettings}), the version and the Windows file
- * association of {@code .chronik} files.
+ * The start: the entry point ({@link cjherm.familytreeviewer.app.Launcher}) and the JavaFX application, which
+ * put the parts together. The top of the program: no other package uses it.
  */
 package cjherm.familytreeviewer.app;

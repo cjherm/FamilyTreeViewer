@@ -1,4 +1,4 @@
-package cjherm.familytreeviewer.app;
+package cjherm.familytreeviewer.config;
 
 import java.io.IOException;
 import java.io.InputStream;

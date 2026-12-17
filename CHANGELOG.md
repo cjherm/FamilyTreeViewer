@@ -119,6 +119,11 @@ released version as its release notes, which the program shows when it offers th
   - A map server error names only the host, no longer the full address (a place search address contains the place name).
   - OsmClient takes the language for Accept-Language from the default locale instead of the texts.
   - LayersTest checks that net, update and map use no texts, JavaFX or UI.
+- Removed the cycles between packages.
+  - New package config with AppSettings and AppVersion, new package windows with FileAssociation; app is now only the start (Launcher, FamilyTreeViewerApp) and no other package uses it.
+  - The log gets its settings from the app at the start (Logging.Setup) instead of reading them; AppSettings stores the colour scheme by name, so it no longer depends on the UI.
+  - ChronicleFileChooser and MediaTiles moved to ui.common, PortraitView and MediaSection to ui.person, so ui.person no longer uses ui.media.
+  - LayersTest checks that no packages depend on each other in a cycle; architecture docs and package descriptions updated.
 
 ## 0.1.1 – 2026-12-16
 

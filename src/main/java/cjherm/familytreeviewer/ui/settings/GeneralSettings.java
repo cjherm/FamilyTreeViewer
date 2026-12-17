@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.ui.settings;
 
-import cjherm.familytreeviewer.app.AppSettings;
+import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;

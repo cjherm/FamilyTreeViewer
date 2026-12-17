@@ -1,10 +1,9 @@
-package cjherm.familytreeviewer.app;
+package cjherm.familytreeviewer.config;
 
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.EditHistory;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
-import cjherm.familytreeviewer.ui.common.Theme;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -191,7 +190,7 @@ public final class AppSettings {
 
     /** The settings in one line for the log (no file names or other personal data). */
     public static String summary() {
-        return "language=" + getLanguage() + ", theme=" + getTheme()
+        return "language=" + getLanguage() + ", theme=" + (getTheme() == null ? "default" : getTheme())
                 + ", openLastFile=" + isOpenLastFileOnStartup() + ", maxUndo=" + getMaxUndoSteps()
                 + ", nameDays=" + isNameDaysEnabled() + "/" + getNameDayCalendar()
                 + ", fileAssociation=" + isFileAssociationEnabled()
@@ -200,21 +199,21 @@ public final class AppSettings {
                 + ", maxLogFiles=" + getMaxLogFiles() + ", detailedLogging=" + isDetailedLogging();
     }
 
-    /** Colour scheme of the UI (default: light; unknown values are light as well). */
-    public static Theme getTheme() {
-        try {
-            return Theme.valueOf(PREFS.get(THEME, Theme.LIGHT.name()));
-        } catch (IllegalArgumentException e) {
-            return Theme.LIGHT;
-        }
+    /**
+     * Colour scheme of the UI: the name of a {@code ui.common.Theme} constant, or {@code null} if none was chosen
+     * (the UI then uses its default; unknown values too).
+     */
+    public static String getTheme() {
+        return PREFS.get(THEME, null);
     }
 
-    public static void setTheme(Theme theme) {
-        PREFS.put(THEME, theme.name());
+    /** @param theme the name of a {@code ui.common.Theme} constant (stored as is: never rename the constants) */
+    public static void setTheme(String theme) {
+        PREFS.put(THEME, theme);
     }
 
     /** Use name days (default: yes). */
-    /** Whether {@code .chronik} should be registered with Windows (default: yes), see {@link FileAssociation}. */
+    /** Whether {@code .chronik} should be registered with Windows (default: yes), see {@code windows.FileAssociation}. */
     public static boolean isFileAssociationEnabled() {
         return PREFS.getBoolean(FILE_ASSOCIATION, true);
     }
@@ -260,11 +259,11 @@ public final class AppSettings {
     }
 
     /** The .exe that {@code .chronik} was last registered for, or {@code null}. */
-    static String getRegisteredExecutable() {
+    public static String getRegisteredExecutable() {
         return PREFS.get(REGISTERED_EXECUTABLE, null);
     }
 
-    static void setRegisteredExecutable(String path) {
+    public static void setRegisteredExecutable(String path) {
         if (path == null) {
             PREFS.remove(REGISTERED_EXECUTABLE);
         } else {

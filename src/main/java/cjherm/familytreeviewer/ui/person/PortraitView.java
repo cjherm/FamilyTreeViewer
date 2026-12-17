@@ -1,4 +1,4 @@
-package cjherm.familytreeviewer.ui.media;
+package cjherm.familytreeviewer.ui.person;
 
 import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.ui.common.Styles;
@@ -23,7 +23,7 @@ public final class PortraitView extends StackPane {
      * @param portrait the crop, or {@code null} for the silhouette
      * @param height   height in pixels; the width follows from the passport format
      */
-    PortraitView(Image image, Portrait portrait, double height) {
+    public PortraitView(Image image, Portrait portrait, double height) {
         double width = width(height);
         setMinSize(width, height);
         setPrefSize(width, height);

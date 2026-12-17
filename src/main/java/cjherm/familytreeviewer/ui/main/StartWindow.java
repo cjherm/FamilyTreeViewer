@@ -1,8 +1,9 @@
 package cjherm.familytreeviewer.ui.main;
 
-import cjherm.familytreeviewer.app.AppSettings;
+import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.AppIcon;
+import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;

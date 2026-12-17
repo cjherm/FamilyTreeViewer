@@ -2,8 +2,8 @@ package cjherm.familytreeviewer.ui.person;
 
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Styles;
-import cjherm.familytreeviewer.ui.main.ChronicleFileChooser;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;

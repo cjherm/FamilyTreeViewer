@@ -14,12 +14,15 @@ All code lives under `cjherm.familytreeviewer`. From the bottom up:
 | Layer | Packages | May use |
 |---|---|---|
 | Core | `problem`, `gedcom`, `model`, `chronicle` | each other, the JDK – **no JavaFX, no texts, no UI, no app** |
-| Services | `net`, `map`, `update`, `log`, `background`, `texts` | the core |
-| UI | `ui.common`, `ui.format`, `ui.main`, `ui.person`, `ui.tree`, `ui.media`, `ui.calendar`, `ui.map`, `ui.export`, `ui.settings`, `ui.update` | everything below |
-| App | `app` (entry point, settings, version, file association) | everything |
+| Services | `log`, `background`, `texts`, `config` (settings, version), `net`, `map`, `update`, `windows` (file association) | the core and the services listed before them; `net`, `map`, `update` **no texts, no UI** |
+| UI | `ui.common`, `ui.format`, `ui.person`, `ui.media`, `ui.tree`, `ui.calendar`, `ui.map`, `ui.export`, `ui.update`, `ui.settings`, `ui.main` | everything below |
+| App | `app` (entry point) | everything; nothing uses it |
 
-`LayersTest` checks the rules, including: within the UI only `ui.main` and `ui.settings` read the settings
-(`AppSettings`); every other view gets values or a `BooleanSupplier` through its constructor.
+`LayersTest` checks the rules, including: **no package cycles** (no two packages depend on each other, also not
+through others); within the UI only `ui.main` and `ui.settings` read the settings (`AppSettings`), plus the file
+dialogs (`ui.common.ChronicleFileChooser`, which remember the folder used last); every other view gets values or
+a `BooleanSupplier` through its constructor. The log gets its settings from the app at the start
+(`Logging.Setup`), so it does not depend on `config`.
 
 The entry point is `app.Launcher` (not an `Application` subclass, so JavaFX also starts from the class
 path). `FamilyTreeViewerApp` shows the start window or opens a file, and creates one `ui.main.MainWindow` per

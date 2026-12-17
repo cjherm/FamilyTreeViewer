@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.app;
 
 import cjherm.familytreeviewer.chronicle.Autosave;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.log.Logging;
@@ -14,6 +15,7 @@ import cjherm.familytreeviewer.ui.main.RecoveryPrompt;
 import cjherm.familytreeviewer.ui.main.StartWindow;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;
 import cjherm.familytreeviewer.update.Updater;
+import cjherm.familytreeviewer.windows.FileAssociation;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;
@@ -45,7 +47,7 @@ public class FamilyTreeViewerApp extends Application {
     public void start(Stage stage) {
         Logging.watchUserInterface(Platform::runLater);
         logScreens();
-        Theme.apply(AppSettings.getTheme());
+        Theme.apply(Theme.named(AppSettings.getTheme()));
         AppIcon.install();
         Browser.init(getHostServices());
         AppIcon.apply(stage); // before showing, so the taskbar shows it right away

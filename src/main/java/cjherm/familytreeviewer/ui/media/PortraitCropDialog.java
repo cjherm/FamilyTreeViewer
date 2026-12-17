@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.person.PortraitView;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;

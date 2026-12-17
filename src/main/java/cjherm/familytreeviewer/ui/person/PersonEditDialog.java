@@ -13,7 +13,7 @@ import cjherm.familytreeviewer.ui.common.PlaceField;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
-import cjherm.familytreeviewer.ui.media.PortraitView;
+import cjherm.familytreeviewer.ui.person.PortraitView;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
 import javafx.geometry.VPos;

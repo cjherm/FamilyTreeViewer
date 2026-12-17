@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.net;
 
-import cjherm.familytreeviewer.app.AppSettings;
-import cjherm.familytreeviewer.app.AppVersion;
+import cjherm.familytreeviewer.config.AppSettings;
+import cjherm.familytreeviewer.config.AppVersion;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.problem.Problem;
 import cjherm.familytreeviewer.problem.ProblemException;

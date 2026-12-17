@@ -1,11 +1,12 @@
 package cjherm.familytreeviewer.ui.main;
 
-import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Shortcuts;
 import cjherm.familytreeviewer.ui.common.Styles;

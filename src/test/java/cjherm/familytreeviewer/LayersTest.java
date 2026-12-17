@@ -2,11 +2,19 @@ package cjherm.familytreeviewer;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -64,6 +72,62 @@ class LayersTest {
         assertEquals(List.of(), violations);
     }
 
+    /**
+     * No two packages depend on each other, directly or through others: each package can be understood (and
+     * changed) by looking only at the packages below it. The app package is the top: nothing uses it.
+     */
+    @Test
+    void packagesHaveNoCycles() throws IOException {
+        Map<String, Set<String>> uses = new TreeMap<>();
+        try (Stream<Path> files = Files.walk(SOURCES)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                String pkg = SOURCES.relativize(file.getParent()).toString().replace(File.separatorChar, '.');
+                Set<String> targets = uses.computeIfAbsent(pkg, p -> new TreeSet<>());
+                for (String line : Files.readAllLines(file)) {
+                    if (line.startsWith("import cjherm.familytreeviewer.")) {
+                        String imported = line.substring("import cjherm.familytreeviewer.".length(), line.length() - 1);
+                        String target = imported.substring(0, imported.lastIndexOf('.'));
+                        if (!target.equals(pkg)) {
+                            targets.add(target);
+                        }
+                    }
+                }
+            }
+        }
+        List<String> cycles = new ArrayList<>();
+        Set<String> reported = new HashSet<>();
+        for (String pkg : uses.keySet()) {
+            if (reported.contains(pkg)) {
+                continue;
+            }
+            Set<String> cycle = new TreeSet<>();
+            for (String other : reachable(uses, pkg)) {
+                if (!other.equals(pkg) && reachable(uses, other).contains(pkg)) {
+                    cycle.add(other);
+                }
+            }
+            if (!cycle.isEmpty()) {
+                cycle.add(pkg);
+                reported.addAll(cycle);
+                cycles.add(String.join(" <-> ", cycle));
+            }
+        }
+        assertEquals(List.of(), cycles);
+    }
+
+    private static Set<String> reachable(Map<String, Set<String>> uses, String start) {
+        Set<String> seen = new HashSet<>();
+        Deque<String> todo = new ArrayDeque<>(List.of(start));
+        while (!todo.isEmpty()) {
+            for (String next : uses.getOrDefault(todo.pop(), Set.of())) {
+                if (seen.add(next)) {
+                    todo.push(next);
+                }
+            }
+        }
+        return seen;
+    }
+
     @Test
     void onlyMainWindowAndSettingsDialogReadTheSettings() throws IOException {
         Path ui = SOURCES.resolve("ui");
@@ -71,10 +135,11 @@ class LayersTest {
         try (Stream<Path> files = Files.walk(ui)) {
             for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
                 String pkg = ui.relativize(file).getName(0).toString();
-                if (pkg.equals("main") || pkg.equals("settings")) {
+                // the file dialogs remember the folder used last, wherever they are opened
+                if (pkg.equals("main") || pkg.equals("settings") || file.endsWith("ChronicleFileChooser.java")) {
                     continue;
                 }
-                if (Files.readAllLines(file).contains("import cjherm.familytreeviewer.app.AppSettings;")) {
+                if (Files.readAllLines(file).contains("import cjherm.familytreeviewer.config.AppSettings;")) {
                     violations.add(SOURCES.relativize(file).toString());
                 }
             }

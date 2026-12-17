@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.net;
 
-import cjherm.familytreeviewer.app.AppSettings;
+import cjherm.familytreeviewer.config.AppSettings;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

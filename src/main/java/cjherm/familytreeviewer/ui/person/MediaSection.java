@@ -1,8 +1,9 @@
-package cjherm.familytreeviewer.ui.media;
+package cjherm.familytreeviewer.ui.person;
 
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.MediaTiles;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.person.PersonView;
 import javafx.geometry.Pos;

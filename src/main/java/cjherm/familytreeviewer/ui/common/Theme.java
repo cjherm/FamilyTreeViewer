@@ -31,6 +31,16 @@ public enum Theme {
         this.stylesheet = resource(file);
     }
 
+    /** The scheme with this name (as stored in the settings); light if {@code name} is unknown or {@code null}. */
+    public static Theme named(String name) {
+        for (Theme theme : values()) {
+            if (theme.name().equals(name)) {
+                return theme;
+            }
+        }
+        return LIGHT;
+    }
+
     /**
      * Applies the scheme to all open and future windows. On the first call the window list is
      * observed for this; afterwards calling it again is enough to switch.

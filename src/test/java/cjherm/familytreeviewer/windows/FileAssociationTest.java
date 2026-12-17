@@ -1,4 +1,4 @@
-package cjherm.familytreeviewer.app;
+package cjherm.familytreeviewer.windows;
 
 import org.junit.jupiter.api.Test;
 

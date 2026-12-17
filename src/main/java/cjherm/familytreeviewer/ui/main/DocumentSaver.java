@@ -1,9 +1,10 @@
 package cjherm.familytreeviewer.ui.main;
 
-import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;

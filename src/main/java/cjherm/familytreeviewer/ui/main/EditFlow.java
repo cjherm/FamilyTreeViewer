@@ -1,6 +1,6 @@
 package cjherm.familytreeviewer.ui.main;
 
-import cjherm.familytreeviewer.app.AppSettings;
+import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.Conflict;

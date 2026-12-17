@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.ui.update;
 
-import cjherm.familytreeviewer.app.AppVersion;
 import cjherm.familytreeviewer.background.Background;
+import cjherm.familytreeviewer.config.AppVersion;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.net.Http;
 import cjherm.familytreeviewer.texts.Texts;

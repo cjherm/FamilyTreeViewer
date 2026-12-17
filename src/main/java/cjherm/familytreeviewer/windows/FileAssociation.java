@@ -1,6 +1,7 @@
-package cjherm.familytreeviewer.app;
+package cjherm.familytreeviewer.windows;
 
 import cjherm.familytreeviewer.background.Background;
+import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
 
@@ -53,7 +54,7 @@ public final class FileAssociation {
      * points to another program folder. Runs in the background; errors are ignored (the file
      * type is only a convenience).
      */
-    static void ensureRegisteredInBackground() {
+    public static void ensureRegisteredInBackground() {
         if (!isAvailable() || !AppSettings.isFileAssociationEnabled()) {
             return;
         }

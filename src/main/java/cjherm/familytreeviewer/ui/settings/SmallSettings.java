@@ -1,7 +1,6 @@
 package cjherm.familytreeviewer.ui.settings;
 
-import cjherm.familytreeviewer.app.AppSettings;
-import cjherm.familytreeviewer.app.FileAssociation;
+import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.log.LogFiles;
 import cjherm.familytreeviewer.model.NameDays;
@@ -10,6 +9,7 @@ import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.format.NameDayCalendars;
+import cjherm.familytreeviewer.windows.FileAssociation;
 import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -39,14 +39,14 @@ final class SmallSettings {
         @Override
         public void addTo(SettingsGrid grid) {
             theme.getItems().setAll(Theme.values());
-            theme.setValue(AppSettings.getTheme());
+            theme.setValue(Theme.named(AppSettings.getTheme()));
             grid.section(Texts.get("settings.appearance"));
             grid.row(Texts.get("settings.theme"), theme);
         }
 
         @Override
         public void save() {
-            AppSettings.setTheme(theme.getValue());
+            AppSettings.setTheme(theme.getValue().name());
         }
 
         Theme theme() {
@@ -192,7 +192,7 @@ final class SmallSettings {
         public void save() {
             AppSettings.setMaxLogFiles(SettingsGrid.input(maxLogFiles, AppSettings.MIN_LOG_FILES_SETTING,
                     AppSettings.MAX_LOG_FILES_SETTING));
-            LogFiles.prune(); // a lower limit takes effect at once
+            LogFiles.prune(AppSettings.getMaxLogFiles()); // a lower limit takes effect at once
             AppSettings.setDetailedLogging(detailedLogging.isSelected());
             Log.setDebug(detailedLogging.isSelected());
         }

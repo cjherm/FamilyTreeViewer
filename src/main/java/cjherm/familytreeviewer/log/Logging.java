@@ -1,12 +1,11 @@
 package cjherm.familytreeviewer.log;
 
-import cjherm.familytreeviewer.app.AppSettings;
-import cjherm.familytreeviewer.app.AppVersion;
-
 import java.lang.management.ManagementFactory;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogManager;
@@ -29,16 +28,30 @@ public final class Logging {
     private Logging() {
     }
 
+    /**
+     * What the log needs to know at the start; the app reads it from the settings and the version, so the log
+     * does not depend on them.
+     *
+     * @param maxFiles         number of log files to keep
+     * @param detailed         detailed logging (DEBUG entries) switched on
+     * @param version          program version
+     * @param built            build time, or {@code null}
+     * @param settingsSummary  one line with the settings for the header (no personal data)
+     */
+    public record Setup(int maxFiles, boolean detailed, String version, Instant built,
+                        Supplier<String> settingsSummary) {
+    }
+
     /** First thing at program start; never throws. */
-    public static void start() {
+    public static void start(Setup setup) {
         try {
-            Path file = LogFiles.start();
+            Path file = LogFiles.start(setup.maxFiles());
             if (file == null) {
                 return; // no log this time
             }
             Log.open(file);
-            Log.setDebug(AppSettings.isDetailedLogging());
-            header(file);
+            Log.setDebug(setup.detailed());
+            header(file, setup);
             checkPreviousRun(file);
             collectCrashReports();
             Thread.setDefaultUncaughtExceptionHandler((thread, error) ->
@@ -60,12 +73,12 @@ public final class Logging {
         Log.close();
     }
 
-    private static void header(Path file) {
+    private static void header(Path file, Setup setup) {
         Runtime runtime = Runtime.getRuntime();
-        String built = AppVersion.built() == null ? "unknown" : AppVersion.built().toString();
+        String built = setup.built() == null ? "unknown" : setup.built().toString();
         String exe = System.getProperty("jpackage.app-path");
         Log.info("app", String.join(System.lineSeparator(),
-                "FamilyTreeViewer " + AppVersion.version() + " (built " + built + ") started",
+                "FamilyTreeViewer " + setup.version() + " (built " + built + ") started",
                 "Log file: " + file.getFileName() + ", detailed logging " + (Log.isDebug() ? "on" : "off"),
                 "Program: " + (exe == null ? "not the built program (development)" : Log.path(Path.of(exe))),
                 "Windows: " + System.getProperty("os.name") + " " + System.getProperty("os.version")
@@ -75,7 +88,7 @@ public final class Logging {
                         + runtime.availableProcessors() + " processors",
                 "JVM options: " + Log.withoutUserName(String.join(" ", ManagementFactory.getRuntimeMXBean().getInputArguments())),
                 "Locale: " + java.util.Locale.getDefault() + ", time zone " + java.util.TimeZone.getDefault().getID(),
-                "Settings: " + AppSettings.summary()));
+                "Settings: " + setup.settingsSummary().get()));
     }
 
     private static void checkPreviousRun(Path current) {
