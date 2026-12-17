@@ -84,6 +84,15 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
 }
 
+// gradlew javadoc: API documentation of the sources in build/docs/javadoc (private members included).
+tasks.javadoc {
+    (options as StandardJavadocDocletOptions).apply {
+        encoding = "UTF-8"
+        memberLevel = JavadocMemberLevel.PRIVATE
+        addStringOption("Xdoclint:none", "-quiet")
+    }
+}
+
 javafx {
     // JavaFX 21 is the LTS version that still runs on Java 17.
     version = "21.0.5"

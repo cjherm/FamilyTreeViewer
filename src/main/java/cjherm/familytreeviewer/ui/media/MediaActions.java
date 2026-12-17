@@ -312,16 +312,17 @@ public final class MediaActions implements PersonView.MediaSupport {
         return new MediaPlayerWindow(window, tree, file, group, start, persons, onChanged).showAndWait();
     }
 
-    /**
-     * @param imagesOnly allow images only (e.g. for portraits)
-     * @return the new media (without tags), or {@code null} on an error
-     */
+    /** File extension for the log, e.g. {@code .jpg} (never the file name: it may be personal). */
     private static String extension(File f) {
         String name = f.getName();
         int dot = name.lastIndexOf('.');
         return dot < 0 ? "(no extension)" : name.substring(dot).toLowerCase(java.util.Locale.ROOT);
     }
 
+    /**
+     * @param imagesOnly allow images only (e.g. for portraits)
+     * @return the new media (without tags), or {@code null} on an error
+     */
     private List<MediaItem> importFiles(List<File> files, boolean imagesOnly) {
         List<MediaItem> imported = new ArrayList<>();
         for (File f : files) {

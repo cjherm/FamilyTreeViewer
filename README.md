@@ -78,6 +78,9 @@ gradlew.bat test       # unit tests
 gradlew.bat jpackage   # build build\jpackage\FamilyTreeViewer\FamilyTreeViewer.exe
 ```
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules and [docs/architecture.md](docs/architecture.md) for
+how the code is organised.
+
 Requirements: Windows and a JDK 17 (Gradle finds it as a toolchain); the Gradle wrapper downloads
 everything else. `build-and-run.bat` builds the exe and starts it.
 

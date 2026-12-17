@@ -96,6 +96,10 @@ released version as its release notes, which the program shows when it offers th
   - The README names the requirements and the fix for TLS errors behind an antivirus or proxy.
 - Shared the sample data of the tests.
   - TestData loads or copies the sample family; 21 test classes used to repeat its path.
+- Added developer documentation.
+  - CONTRIBUTING.md: requirements, build and test, the code rules, adding a language, commits, releases.
+  - docs/architecture.md: layers, the model, undo, the file format, texts, online features, updates, logging.
+  - A package-info.java for every package; gradlew javadoc works and runs without warnings.
 
 ## 0.1.1 – 2026-12-16
 

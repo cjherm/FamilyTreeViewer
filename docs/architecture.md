@@ -1,0 +1,120 @@
+# Architecture
+
+FamilyTreeViewer is a Windows desktop program (Java 17, JavaFX 21, Gradle) that imports GEDCOM files and
+keeps family trees with their media in its own `.chronik` format. This page explains how the code is
+organised and why. For building and the rules of the project see [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+Every package has a `package-info.java` with a short description; `gradlew javadoc` builds the API
+documentation in `build/docs/javadoc`.
+
+## Layers and packages
+
+All code lives under `cjherm.familytreeviewer`. From the bottom up:
+
+| Layer | Packages | May use |
+|---|---|---|
+| Core | `problem`, `gedcom`, `model`, `chronicle` | each other, the JDK – **no JavaFX, no texts, no UI, no app** |
+| Services | `net`, `map`, `update`, `log`, `background`, `texts` | the core |
+| UI | `ui.common`, `ui.format`, `ui.main`, `ui.person`, `ui.tree`, `ui.media`, `ui.calendar`, `ui.map`, `ui.export`, `ui.settings`, `ui.update` | everything below |
+| App | `app` (entry point, settings, version, file association) | everything |
+
+`LayersTest` checks the rules, including: within the UI only `ui.main` and `ui.settings` read the settings
+(`AppSettings`); every other view gets values or a `BooleanSupplier` through its constructor.
+
+The entry point is `app.Launcher` (not an `Application` subclass, so JavaFX also starts from the class
+path). `FamilyTreeViewerApp` shows the start window or opens a file, and creates one `ui.main.MainWindow` per
+opened chronicle. `MainWindow` composes the parts: `BookPages` (two A4 pages with bookmarks), `ChronicleMenu`,
+`UndoButtons`, `EditFlow` (edit dialog → conflict questions → change) and `DocumentSaver`.
+
+## The model: the GEDCOM node tree is the truth
+
+`gedcom.GedcomNode` is a tree of GEDCOM lines (level, xref, tag, value, children). `model.FamilyTree` holds
+the records; `Person` and `Family` *read* from their nodes, and edits are *written* into the nodes
+(`PersonWriter`), after which the objects are read again. So data the program doesn't understand – custom
+tags of other programs, unusual structures – is never lost.
+
+Things the program computes are never stored: ages (`Age`, with ranges for imprecise dates), conflicts
+(`Conflict`: "no children" flag vs. existing children), anniversaries for the calendar.
+
+Program-specific GEDCOM tags: `_NAMEDAY` (name day, e.g. `1 _NAMEDAY 29 JUN`) and `_NOSIBLINGS Y`.
+Media, person tags on media and portraits are not GEDCOM: they live in `ChronicleData`
+(`MediaItem`, `MediaTag`, `Portrait`).
+
+## Undo
+
+`EditHistory` is snapshot-based: each change stores copies of the affected nodes (and, for media edits, the
+`ChronicleData`) before and after. Undo/redo restore the copies. A change records an `EditDescription` (a
+sealed type: no texts in the model); `ui.format.EditText` turns it into the tooltip text. State ids
+track whether the document is modified. The number of steps is a setting (default 20).
+
+## The `.chronik` file and the working copy
+
+A `.chronik` is a ZIP archive (detected by its `PK` bytes, not by the extension) containing `chronik.xml`
+and `media/`. Format versions:
+
+| Version | Adds |
+|---|---|
+| 1 | images with person tags |
+| 2 | portraits |
+| 3 | audio and video |
+| 4 | the GEDCOM tree itself, mirrored as nested `<node>` elements (earlier versions had `stammbaum.ged`) |
+
+Reading accepts all versions; saving always writes version 4. The element names (`<chronik>`, `<image>`,
+`<media>`, `<tag>`, `<portrait>`, `<stammbaum>`, `<node>`) are stored in users' files and never change.
+
+`chronicle.ChronicleDocument` is an open chronicle (or an imported `.ged`, which is saved as a new
+`.chronik`). It works in a **working copy** (`Autosave`) in
+`%LOCALAPPDATA%\FamilyTreeViewer\autosave\<uuid>\`: after every change `chronik.xml` is written there
+atomically. A lock file keeps the same chronicle from being opened twice. Closing deletes the directory; after
+a crash it stays, and the next opening offers to restore it (`ui.main.RecoveryPrompt`). Saving writes a temp
+file and moves it atomically over the target. GEDCOM is only exported (`GedcomExport`, GEDCOM 5.5.1,
+optionally with the media in a folder).
+
+## Texts and languages
+
+No user-visible text is a literal in code. Texts live in
+`src/main/resources/cjherm/familytreeviewer/texts/`: `default.xml` (English, also the fallback),
+`german.xml`, `polish.xml`. `texts.Texts.get(key, args…)` fills `{0}`, `{1}`, …; `Texts.count(key, n, …)`
+picks `.one`/`.few`/`.other`. Only English is inside the jar; the other files are copied into a `texts` folder
+next to the exe, where users can add or change languages (`LanguageFiles` checks them, so a broken file
+never crashes the program). The core layer has no texts: problems are `problem.Problem` codes that
+`ui.common.ErrorText` turns into messages.
+
+## Background work
+
+All background work goes through `background.Background` (named daemon threads, failures logged; results go
+back to the JavaFX thread with `Platform.runLater`). The only exception is `log.HangWatchdog`, which must keep running when everything
+else hangs.
+
+## Online features
+
+`net.Http.send(feature, request, handler)` is the only way to the network; the `HttpClient` is private.
+Each request names an `Http.Feature` – `MAP_TILES` (OpenStreetMap tiles, `ui.map.TileCache`), `PLACE_SEARCH`
+(Nominatim, `map.Geocoder`), `UPDATES` (GitHub releases) – and the user can switch each one, or all, off.
+A switched-off feature throws `Http.NotAllowedException`; nothing is sent. Only place names are sent to
+Nominatim, never personal data.
+
+## Updates
+
+`update.Updater` reads the latest GitHub release, downloads the zip, checks its SHA-256 and starts
+`update.ps1` (a resource), which waits for the program to end, replaces the program folder (keeping a backup),
+starts the new version, checks it keeps running and otherwise rolls back. It writes a result file that the
+next start shows (`ui.update.UpdateFlow`). Releases are built by `.github/workflows/release.yml` from a tag
+`v<version>`.
+
+## Logging
+
+One log file per start in `%LOCALAPPDATA%\FamilyTreeViewer\logs\` (`log.LogFiles`, old ones are pruned).
+`log.Log.debug/info/warn/error(area, message)`; areas: app, file, edit, ui, media, map, online, update,
+settings, java. INFO for user actions, WARN for problems the user doesn't see, DEBUG for details. **No
+personal data**: only person ids and counts, never names, dates, places or notes; the Windows user name is
+removed from every line.
+
+## UI conventions
+
+- **Themes:** `ui/theme/app.css` holds the rules; `light.css` and `dark.css` only define `-ftv-*` colour
+  variables. No colours in Java code: add a CSS class and set it with `Styles.style(node, cls)`.
+- **Dialogs:** every alert goes through `ui.common.Dialogs` (`ask`, `error`, `button`, `cancelButton`).
+- **Null vs. Optional:** model getters of optional data return `null` (as GEDCOM leaves things out);
+  searches, computations and user choices that may give nothing return `Optional`.
+- Static state is kept to what is really program-wide (log, texts, theme, caches); each such field says why.

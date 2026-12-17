@@ -33,7 +33,7 @@ public final class Log {
     /** Importance of an entry; DEBUG is only written with detailed logging. */
     public enum Level { DEBUG, INFO, WARN, ERROR }
 
-    /** Last line of a log whose program ended normally (see {@link LogFiles#previousRunEndedNormally}). */
+    /** Last line of a log whose program ended normally (see {@link LogFiles#endOf}). */
     static final String END_MARKER = "=== Program ended normally ===";
     static final long MAX_BYTES = 10L * 1024 * 1024;
 
