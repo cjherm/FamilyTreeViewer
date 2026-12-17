@@ -89,9 +89,10 @@ class ImageTaggingTest {
         try (ChronicleDocument doc = open()) {
             FamilyTree tree = doc.getTree();
             MediaItem image = doc.importImage(image("a.png"));
-            tree.editMedia("Bild hinzufügen", d -> d.addMediaItem(image));
+            tree.editMedia(EditDescription.Media.added(1), d -> d.addMediaItem(image));
             MediaItem tagged = image.withTag(new MediaTag("@I1@", 0.5, 0.5));
-            tree.editMedia("„Heinrich Müller“ auf Bild markieren", d -> d.replaceMediaItem(tagged));
+            tree.editMedia(EditDescription.Media.ofPerson(EditDescription.MediaChange.TAG, "@I1@", tree.getPerson("@I1@"),
+                    MediaType.IMAGE), d -> d.replaceMediaItem(tagged));
 
             assertEquals("„Heinrich Müller“ auf Bild markieren", EditText.of(tree.getUndoDescription()));
             assertEquals(1, tree.getChronicleData().getMediaOf("@I1@").size());
@@ -114,7 +115,7 @@ class ImageTaggingTest {
     @Test
     void unchangedImageEditIsNotRecorded() throws Exception {
         try (ChronicleDocument doc = open()) {
-            assertFalse(doc.getTree().editMedia("nichts", d -> { }));
+            assertFalse(doc.getTree().editMedia(EditDescription.Media.added(0), d -> { }));
             assertFalse(doc.getTree().canUndo());
         }
     }
@@ -140,8 +141,8 @@ class ImageTaggingTest {
         try (ChronicleDocument doc = open()) {
             FamilyTree tree = doc.getTree();
             MediaItem image = doc.importImage(image("a.png")).withTag(new MediaTag("@I1@", 0.2, 0.2));
-            tree.editMedia("Bild hinzufügen", d -> d.addMediaItem(image));
-            tree.editMedia("Bild entfernen", d -> d.removeMediaItem(image.file()));
+            tree.editMedia(EditDescription.Media.added(1), d -> d.addMediaItem(image));
+            tree.editMedia(EditDescription.Media.of(EditDescription.MediaChange.REMOVE, MediaType.IMAGE), d -> d.removeMediaItem(image.file()));
             assertTrue(tree.getChronicleData().isEmpty());
 
             tree.undo();
@@ -162,11 +163,11 @@ class ImageTaggingTest {
             FamilyTree tree = doc.getTree();
             MediaItem a = doc.importImage(image("a.png")).withTag(new MediaTag("@I1@", 0.3, 0.3));
             MediaItem b = doc.importImage(image("b.png"));
-            tree.editMedia("Bilder hinzufügen", d -> {
+            tree.editMedia(EditDescription.Media.added(2), d -> {
                 d.addMediaItem(a);
                 d.addMediaItem(b);
             });
-            tree.editMedia("Bild entfernen", d -> d.removeMediaItem(b.file()));
+            tree.editMedia(EditDescription.Media.of(EditDescription.MediaChange.REMOVE, MediaType.IMAGE), d -> d.removeMediaItem(b.file()));
             doc.saveAs(chronicle);
             kept = a.file();
             removed = b.file();

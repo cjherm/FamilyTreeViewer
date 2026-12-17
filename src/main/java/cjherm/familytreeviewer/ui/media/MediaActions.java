@@ -3,6 +3,8 @@ package cjherm.familytreeviewer.ui.media;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronicleData;
+import cjherm.familytreeviewer.model.EditDescription.MediaChange;
+import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
@@ -133,9 +135,8 @@ public final class MediaActions implements PersonView.MediaSupport {
      * the person is linked to the image if needed).
      */
     private void choosePortrait(Window window, String personId, MediaItem image) {
-        String name = PersonFormat.name(tree, personId);
         cropPortrait(window, personId, image, tree.getChronicleData().getPortrait(personId)).ifPresent(portrait -> {
-            if (tree.editMedia(Texts.get("undo.setPortrait", name), d -> d.setPortrait(portrait))) {
+            if (tree.editMedia(portraitEdit(MediaChange.SET_PORTRAIT, personId), d -> d.setPortrait(portrait))) {
                 onChanged.run();
             }
         });
@@ -246,9 +247,12 @@ public final class MediaActions implements PersonView.MediaSupport {
         return tree.getChronicleData().getMediaItem(portrait.file());
     }
 
+    private EditDescription.Media portraitEdit(MediaChange change, String personId) {
+        return EditDescription.Media.ofPerson(change, personId, tree.getPerson(personId), null);
+    }
+
     private void removePortrait(String personId) {
-        String name = PersonFormat.name(tree, personId);
-        if (tree.editMedia(Texts.get("undo.removePortrait", name), d -> d.removePortrait(personId))) {
+        if (tree.editMedia(portraitEdit(MediaChange.REMOVE_PORTRAIT, personId), d -> d.removePortrait(personId))) {
             onChanged.run();
         }
     }
@@ -289,8 +293,7 @@ public final class MediaActions implements PersonView.MediaSupport {
         if (imported == null || imported.isEmpty()) {
             return null;
         }
-        String description = Texts.count("undo.addMedia", imported.size());
-        tree.editMedia(description, d -> imported.forEach(d::addMediaItem));
+        tree.editMedia(EditDescription.Media.added(imported.size()), d -> imported.forEach(d::addMediaItem));
         onChanged.run();
         return openMedia(window, imported, 0);
     }

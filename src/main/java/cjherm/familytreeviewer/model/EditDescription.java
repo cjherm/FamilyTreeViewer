@@ -6,8 +6,60 @@ package cjherm.familytreeviewer.model;
  */
 public sealed interface EditDescription {
 
-    /** A text the UI has already built (media edits, portraits). */
-    record Text(String text) implements EditDescription {
+    /** What was done to media or portraits. */
+    enum MediaChange {
+        /** Media files added ({@code count}). */
+        ADD,
+        /** A medium removed. */
+        REMOVE,
+        /** The title of a medium changed. */
+        TITLE,
+        /** A person tagged on a spot of an image. */
+        TAG,
+        /** A person linked with a medium without a spot. */
+        LINK,
+        /** A person's tag moved. */
+        MOVE_TAG,
+        /** A tag changed to another person. */
+        CHANGE_TAG,
+        /** A tag removed from an image. */
+        REMOVE_TAG,
+        /** A link removed from audio or video. */
+        REMOVE_LINK,
+        SET_PORTRAIT,
+        REMOVE_PORTRAIT
+    }
+
+    /**
+     * Media or portraits were changed.
+     *
+     * @param change   what was done
+     * @param personId the person concerned, or {@code null}
+     * @param name     that person's full name at the time (may be empty), or {@code null} if the person is unknown
+     * @param type     the type of the medium, or {@code null} (portraits, adding)
+     * @param count    number of media added (only for {@link MediaChange#ADD})
+     */
+    record Media(MediaChange change, String personId, String name, MediaType type, int count)
+            implements EditDescription {
+
+        /** A change of a medium of this type that concerns no particular person. */
+        public static Media of(MediaChange change, MediaType type) {
+            return new Media(change, null, null, type, 0);
+        }
+
+        /** {@code count} media files added. */
+        public static Media added(int count) {
+            return new Media(MediaChange.ADD, null, null, null, count);
+        }
+
+        /**
+         * A change that concerns a person.
+         *
+         * @param person the person with {@code personId}, or {@code null} if there is none in the tree
+         */
+        public static Media ofPerson(MediaChange change, String personId, Person person, MediaType type) {
+            return new Media(change, personId, person == null ? null : person.getFullName(), type, 0);
+        }
     }
 
     /** A person was edited; {@code name} is the full name after the edit (may be empty). */

@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui.media;
 
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
@@ -71,7 +72,7 @@ class MediaPlayerWindow extends MediaWindow {
         mediaArea.setMinSize(300, 200);
 
         Button add = addPersonButton(Texts.get("player.addPerson"), Texts.get("player.whoAppears"),
-                p -> apply(Texts.get("undo.linkWithMedia", personName(p.getId()), typeName()),
+                p -> apply(personEdit(MediaChange.LINK, p.getId()),
                         current().withTag(MediaTag.withoutPosition(p.getId()))));
         Button external = new Button(Texts.get("player.openExternal"));
         external.setOnAction(e -> {
@@ -185,18 +186,13 @@ class MediaPlayerWindow extends MediaWindow {
     @Override
     protected void refresh() {
         showPersons(Texts.get("player.noneLinked"), Texts.get("player.removeLink"),
-                tag -> apply(Texts.get("undo.removeLink", personName(tag.personId())), current().withoutTag(tag)),
+                tag -> apply(personEdit(MediaChange.REMOVE_LINK, tag.personId()), current().withoutTag(tag)),
                 tag -> null);
     }
 
     @Override
     protected String windowTitle(String title) {
         return Texts.get("player.title", typeName(), title);
-    }
-
-    @Override
-    protected String titleUndoText() {
-        return Texts.get("undo.mediaTitle");
     }
 
     /** Large symbol with title (for audio and unplayable files). */

@@ -132,6 +132,9 @@ released version as its release notes, which the program shows when it offers th
   - New FamilyTree.Edit: an edit touches the nodes (and the media data) before changing them and then records the step; it is the only caller of EditHistory.record.
   - updatePerson, removeNameDays, setPlaceCoordinates and editMedia use it instead of copying nodes and building the changes each on their own, so new edits (e.g. adding persons) stay short.
   - New test for setPlaceCoordinates with undo and redo.
+- Made the undo descriptions of media changes typed.
+  - FamilyTree.editMedia takes an EditDescription.Media (what was done, the person, the media type) instead of a text built by the UI; EditDescription.Text is gone.
+  - EditText makes the same tooltip texts as before from it, so the model gets no translated texts any more.
 
 ## 0.1.1 – 2026-12-16
 

@@ -1,8 +1,10 @@
 package cjherm.familytreeviewer.ui.media;
 
 import cjherm.familytreeviewer.TestData;
+import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
+import cjherm.familytreeviewer.model.MediaType;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -19,6 +21,9 @@ class MediaListTest {
         items.forEach(tree.getChronicleData()::addMediaItem);
         return tree;
     }
+
+    private static final EditDescription.Media TITLE = EditDescription.Media.of(EditDescription.MediaChange.TITLE,
+            MediaType.IMAGE);
 
     private static final MediaItem A = new MediaItem("media/a.jpg", "A", List.of());
     private static final MediaItem B = new MediaItem("media/b.jpg", "B", List.of());
@@ -41,7 +46,7 @@ class MediaListTest {
         FamilyTree tree = treeWith(List.of(A, B, C));
         MediaList list = new MediaList(tree, List.of(A, B, C), 1);
 
-        assertTrue(list.removeCurrent("Remove"));
+        assertTrue(list.removeCurrent());
 
         assertEquals(C, list.current());
         assertEquals(2, list.size());
@@ -55,9 +60,9 @@ class MediaListTest {
     void removingTheLastShowsThePreviousOneAndThenNothing() throws Exception {
         MediaList list = new MediaList(treeWith(List.of(A, B)), List.of(A, B), 1);
 
-        list.removeCurrent("Remove");
+        list.removeCurrent();
         assertEquals(A, list.current());
-        list.removeCurrent("Remove");
+        list.removeCurrent();
         assertTrue(list.isEmpty());
         assertNull(list.current());
         assertFalse(list.titleDiffers("anything"));
@@ -68,9 +73,9 @@ class MediaListTest {
         FamilyTree tree = treeWith(List.of(A));
         MediaList list = new MediaList(tree, List.of(A), 0);
 
-        assertTrue(list.replace("Title", A.withTitle("New")));
+        assertTrue(list.replace(TITLE, A.withTitle("New")));
         assertEquals("New", list.current().title());
-        assertFalse(list.replace("Title", A.withTitle("New")));
+        assertFalse(list.replace(TITLE, A.withTitle("New")));
         tree.undo();
         assertEquals("A", list.current().title());
     }

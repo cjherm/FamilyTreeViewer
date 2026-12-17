@@ -144,10 +144,12 @@ class PortraitTest {
         try (ChronicleDocument doc = ChronicleDocument.open(ged)) {
             FamilyTree tree = doc.getTree();
             MediaItem image = doc.importImage(source);
-            tree.editMedia("Bild hinzufügen", d -> d.addMediaItem(image));
+            tree.editMedia(EditDescription.Media.added(1), d -> d.addMediaItem(image));
             Portrait portrait = new Portrait("@I1@", image.file(), 0.5, 0.4, 0.3);
 
-            assertTrue(tree.editMedia("Porträt festlegen", d -> d.setPortrait(portrait)));
+            EditDescription.Media setPortrait = EditDescription.Media.ofPerson(
+                    EditDescription.MediaChange.SET_PORTRAIT, "@I1@", tree.getPerson("@I1@"), null);
+            assertTrue(tree.editMedia(setPortrait, d -> d.setPortrait(portrait)));
             tree.undo();
             assertNull(tree.getChronicleData().getPortrait("@I1@"));
             tree.redo();

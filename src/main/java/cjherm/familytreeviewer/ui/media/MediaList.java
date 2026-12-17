@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.media;
 
+import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 
@@ -70,7 +71,7 @@ final class MediaList {
      *
      * @return {@code true} if the chronicle changed
      */
-    boolean replace(String description, MediaItem updated) {
+    boolean replace(EditDescription.Media description, MediaItem updated) {
         return tree.editMedia(description, d -> d.replaceMediaItem(updated));
     }
 
@@ -80,8 +81,11 @@ final class MediaList {
      *
      * @return {@code true} if the chronicle changed
      */
-    boolean removeCurrent(String description) {
+    boolean removeCurrent() {
         String file = files.get(index);
+        MediaItem item = current();
+        EditDescription.Media description = EditDescription.Media.of(EditDescription.MediaChange.REMOVE,
+                item == null ? null : item.type());
         boolean changed = tree.editMedia(description, d -> d.removeMediaItem(file));
         files.remove(index);
         moveTo(index);

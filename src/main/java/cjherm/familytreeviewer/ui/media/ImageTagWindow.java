@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.media;
 
+import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
@@ -128,11 +129,6 @@ class ImageTagWindow extends MediaWindow {
         return Texts.get("imageWindow.title", title);
     }
 
-    @Override
-    protected String titleUndoText() {
-        return Texts.get("undo.imageTitle");
-    }
-
     /** Scales the image to the available space and redraws the tags. */
     private void relayout() {
         if (image == null || image.isError() || image.getWidth() <= 0) {
@@ -195,19 +191,18 @@ class ImageTagWindow extends MediaWindow {
     private void setTag(MediaTag tag, MediaTag replaced) {
         MediaItem image = current();
         MediaItem updated = replaced == null ? image.withTag(tag) : image.withTagReplaced(replaced, tag);
-        String name = personName(tag.personId());
-        String description;
+        MediaChange change;
         if (replaced == null) {
-            description = Texts.get(tag.isPositioned() ? "undo.tagOnImage" : "undo.linkWithImage", name);
+            change = tag.isPositioned() ? MediaChange.TAG : MediaChange.LINK;
         } else if (replaced.personId().equals(tag.personId())) {
-            description = Texts.get("undo.moveTag", name);
+            change = MediaChange.MOVE_TAG;
         } else {
-            description = Texts.get("undo.changeTag", name);
+            change = MediaChange.CHANGE_TAG;
         }
-        apply(description, updated);
+        apply(personEdit(change, tag.personId()), updated);
     }
 
     private void removeTag(MediaTag tag) {
-        apply(Texts.get("undo.removeTag", personName(tag.personId())), current().withoutTag(tag));
+        apply(personEdit(MediaChange.REMOVE_TAG, tag.personId()), current().withoutTag(tag));
     }
 }

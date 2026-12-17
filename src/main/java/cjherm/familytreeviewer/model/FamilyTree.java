@@ -179,17 +179,17 @@ public final class FamilyTree {
     /**
      * Changes images or tags as one undo step.
      *
-     * @param description text for the undo/redo tooltips, built by the UI, e.g. "Remove tag"
+     * @param description what the step does, for the undo/redo tooltips
      * @return {@code false} if nothing changed
      */
-    public boolean editMedia(String description, Consumer<ChronicleData> edit) {
+    public boolean editMedia(EditDescription.Media description, Consumer<ChronicleData> edit) {
         Edit step = new Edit();
         step.touchData();
         edit.accept(chronicleData);
         if (step.dataUnchanged()) {
             return false;
         }
-        step.record(new EditDescription.Text(description), null, List.of());
+        step.record(description, null, List.of());
         return true;
     }
 

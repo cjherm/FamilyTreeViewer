@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.ui.main;
 import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.Conflict;
+import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Person;
@@ -82,7 +83,7 @@ class PersonEditingTest {
     void portraitChangesOnlyWhenItDiffersOrComesFromDisk() {
         MediaItem image = new MediaItem("media/a.jpg", null, List.of());
         Portrait portrait = new Portrait(karl.getId(), image.file(), 0.5, 0.5, 0.5);
-        tree.editMedia("setup", d -> {
+        tree.editMedia(EditDescription.Media.added(1), d -> {
             d.addMediaItem(image);
             d.setPortrait(portrait);
         });

@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
 import cjherm.familytreeviewer.gedcom.GedcomWriter;
+import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
@@ -140,7 +141,7 @@ class GedcomExportTest {
             MediaItem a = doc.importMedia(photo1).withTag(new MediaTag("@I1@", 0.5, 0.5));
             MediaItem b = doc.importMedia(photo2).withTag(MediaTag.withoutPosition("@I1@"));
             MediaItem c = doc.importMedia(audio).withTitle("Oma: erzählt").withTag(MediaTag.withoutPosition("@I1@"));
-            doc.getTree().editMedia("Medien", d -> {
+            doc.getTree().editMedia(EditDescription.Media.added(2), d -> {
                 d.addMediaItem(a);
                 d.addMediaItem(b);
                 d.addMediaItem(c);

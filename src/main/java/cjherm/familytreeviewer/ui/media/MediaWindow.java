@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.ui.media;
 
+import cjherm.familytreeviewer.model.EditDescription.MediaChange;
+import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
@@ -97,8 +99,6 @@ abstract class MediaWindow {
     /** The window title for a medium with this (shown) title. */
     protected abstract String windowTitle(String title);
 
-    /** Text of the undo step that changes the title. */
-    protected abstract String titleUndoText();
 
     /** The shown medium, or {@code null} if there is none (any more). */
     protected final MediaItem current() {
@@ -107,6 +107,11 @@ abstract class MediaWindow {
 
     protected final String personName(String personId) {
         return PersonFormat.name(tree, personId);
+    }
+
+    /** Undo description of a change of the current medium that concerns a person. */
+    protected final EditDescription.Media personEdit(MediaChange change, String personId) {
+        return EditDescription.Media.ofPerson(change, personId, tree.getPerson(personId), current().type());
     }
 
     /** Sets title, window title, position and paging buttons of the current medium; call from {@link #loadCurrent}. */
@@ -220,7 +225,7 @@ abstract class MediaWindow {
     }
 
     /** Replaces the current medium by {@code updated} as one undo step and updates the window. */
-    protected final void apply(String description, MediaItem updated) {
+    protected final void apply(EditDescription.Media description, MediaItem updated) {
         if (media.replace(description, updated)) {
             onChanged.run();
         }
@@ -231,7 +236,7 @@ abstract class MediaWindow {
     protected final void commitTitle() {
         String title = titleField.getText().trim();
         if (media.titleDiffers(title)) {
-            apply(titleUndoText(), current().withTitle(title));
+            apply(EditDescription.Media.of(MediaChange.TITLE, current().type()), current().withTitle(title));
             stage.setTitle(windowTitle(title.isEmpty() ? Texts.get("media.untitled") : title));
         }
     }
@@ -250,7 +255,7 @@ abstract class MediaWindow {
             return;
         }
         beforeRemove.run();
-        if (media.removeCurrent(title)) {
+        if (media.removeCurrent()) {
             onChanged.run();
         }
         if (media.isEmpty()) {
