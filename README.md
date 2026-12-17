@@ -28,16 +28,16 @@ from another genealogy program, or keep everything together in FamilyTreeViewer'
 
 | Feature | What it does |
 |---|---|
-| 🌳 **Family tree** | Parents, grandparents, partners, children and grandchildren around one person; click to move on. |
-| 👤 **Person pages** | Life events, education, occupations, family, notes, portrait and current age. |
-| 🖼️ **Photos** | Mark on a photo who is in it; cut a passport-style portrait from any photo. |
-| 🎵 **Audio and video** | Play recordings and films in the app and link the persons who appear in them. |
-| 📅 **Calendar** | Birthdays, death days and name days per month. |
-| 🗺️ **Map** | Birthplaces of the whole family on OpenStreetMap. |
-| ↩️ **Safe editing** | Undo and redo, and recovery of unsaved changes after a crash. |
-| 📤 **GEDCOM** | Import `.ged` files and export to GEDCOM 5.5.1, with media if you like. |
-| 🌙 **Light and dark** | Two colour schemes, switchable at any time. |
-| 🌍 **Three languages** | English, German and Polish; more can be added as a language file. |
+| **Family tree** | Parents, grandparents, partners, children and grandchildren around one person; click to move on. |
+| **Person pages** | Life events, education, occupations, family, notes, portrait and current age. |
+| **Photos** | Mark on a photo who is in it; cut a passport-style portrait from any photo. |
+| **Audio and video** | Play recordings and films in the app and link the persons who appear in them. |
+| **Calendar** | Birthdays, death days and name days per month. |
+| **Map** | Birthplaces of the whole family on OpenStreetMap. |
+| **Safe editing** | Undo and redo, and recovery of unsaved changes after a crash. |
+| **GEDCOM** | Import `.ged` files and export to GEDCOM 5.5.1, with media if you like. |
+| **Light and dark** | Two colour schemes, switchable at any time. |
+| **Three languages** | English, German and Polish; more can be added as a language file. |
 
 ## Download and install
 

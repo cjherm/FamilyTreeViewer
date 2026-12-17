@@ -149,6 +149,8 @@ released version as its release notes, which the program shows when it offers th
   - Badges for the latest release, platform, languages and licence, and quick links to the main sections.
   - A feature table with icons, GitHub note and warning boxes for the install hints.
   - Updates, privacy, logs and uninstalling as short lists and tables; details, troubleshooting and the release steps fold out.
+- Removed the icons from the README feature table.
+  - The feature names stand alone in the first column.
 
 ## 0.1.1 – 2026-12-16
 
