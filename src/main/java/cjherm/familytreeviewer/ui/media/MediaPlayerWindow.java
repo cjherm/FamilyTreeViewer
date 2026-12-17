@@ -43,7 +43,6 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -60,8 +59,7 @@ class MediaPlayerWindow {
     private final ChronicleDocument document;
     private final Supplier<List<Person>> persons;
     private final Runnable onChanged;
-    private final List<String> files;
-    private int index;
+    private final MediaList media;
 
     private final StackPane mediaArea = new StackPane();
     private final Button playButton = new Button("▶");
@@ -81,19 +79,18 @@ class MediaPlayerWindow {
     private Person jumpTarget;
 
     /**
-     * @param media     the audio and video files to page through
+     * @param items     the audio and video files to page through
      * @param index     the file shown first
      * @param persons   persons for the choice list (sorted)
      * @param onChanged called after every change
      */
-    MediaPlayerWindow(Window owner, FamilyTree tree, ChronicleDocument document, List<MediaItem> media, int index,
+    MediaPlayerWindow(Window owner, FamilyTree tree, ChronicleDocument document, List<MediaItem> items, int index,
                       Supplier<List<Person>> persons, Runnable onChanged) {
         this.tree = tree;
         this.document = document;
         this.persons = persons;
         this.onChanged = onChanged;
-        this.files = new ArrayList<>(media.stream().map(MediaItem::file).toList());
-        this.index = index;
+        this.media = new MediaList(tree, items, index);
 
         stage.initOwner(owner);
         stage.initModality(Modality.WINDOW_MODAL);
@@ -190,8 +187,8 @@ class MediaPlayerWindow {
     }
 
     private Node bottomBar() {
-        previousButton.setOnAction(e -> show(index - 1));
-        nextButton.setOnAction(e -> show(index + 1));
+        previousButton.setOnAction(e -> show(media.index() - 1));
+        nextButton.setOnAction(e -> show(media.index() + 1));
         Button external = new Button(Texts.get("player.openExternal"));
         external.setOnAction(e -> {
             pause();
@@ -213,12 +210,12 @@ class MediaPlayerWindow {
     // --- Display ---------------------------------------------------------------
 
     private MediaItem current() {
-        return files.isEmpty() ? null : tree.getChronicleData().getMediaItem(files.get(index));
+        return media.current();
     }
 
     private void show(int newIndex) {
         commitTitle();
-        index = Math.max(0, Math.min(files.size() - 1, newIndex));
+        media.moveTo(newIndex);
         loadCurrent();
     }
 
@@ -227,9 +224,9 @@ class MediaPlayerWindow {
         MediaItem current = current();
         titleField.setText(current.title() == null ? "" : current.title());
         stage.setTitle(Texts.get("player.title", typeName(), MediaTiles.title(current)));
-        positionLabel.setText(Texts.get("player.position", typeName(), index + 1, files.size()));
-        previousButton.setDisable(index == 0);
-        nextButton.setDisable(index >= files.size() - 1);
+        positionLabel.setText(Texts.get("player.position", typeName(), media.index() + 1, media.size()));
+        previousButton.setDisable(!media.hasPrevious());
+        nextButton.setDisable(!media.hasNext());
         removeButton.setText(Texts.get("player.removeButton", typeName()));
         refreshPersons();
 
@@ -376,20 +373,15 @@ class MediaPlayerWindow {
     // --- Changes -------------------------------------------------------------
 
     private void commitTitle() {
-        MediaItem item = current();
-        if (item == null) {
-            return;
-        }
         String title = titleField.getText().trim();
-        String old = item.title() == null ? "" : item.title();
-        if (!title.equals(old)) {
-            apply(Texts.get("undo.mediaTitle"), item.withTitle(title));
+        if (media.titleDiffers(title)) {
+            apply(Texts.get("undo.mediaTitle"), current().withTitle(title));
             stage.setTitle(Texts.get("player.title", typeName(), title.isEmpty() ? Texts.get("media.untitled") : title));
         }
     }
 
     private void apply(String description, MediaItem updated) {
-        if (tree.editMedia(description, d -> d.replaceMediaItem(updated))) {
+        if (media.replace(description, updated)) {
             onChanged.run();
         }
         refreshPersons();
@@ -405,18 +397,14 @@ class MediaPlayerWindow {
         if (result != remove) {
             return;
         }
-        String file = files.get(index);
         disposePlayer();
-        if (tree.editMedia(Texts.get("player.remove", kind), d -> d.removeMediaItem(file))) {
+        if (media.removeCurrent(Texts.get("player.remove", kind))) {
             onChanged.run();
         }
-        files.remove(index);
-        if (files.isEmpty()) {
+        if (media.isEmpty()) {
             stage.close();
         } else {
-            // not show(): the title field still holds the removed one's title, which must not go to the next one
-            index = Math.min(index, files.size() - 1);
-            loadCurrent();
+            loadCurrent(); // not show(): the title field still holds the removed one's title
         }
     }
 

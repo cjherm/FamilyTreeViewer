@@ -22,8 +22,8 @@ public final class PersonFormat {
     }
 
     /**
-     * Age as text: living e.g. "76 Jahre", "74–75 Jahre", "ca. 75 Jahre", "mindestens 75 Jahre";
-     * deceased "Wurde 75 Jahre alt" (or "wurde …" in the middle of a sentence).
+     * Age as text (English examples): living e.g. "76 years", "74–75 years", "about 75 years", "at least 75 years";
+     * deceased "Died at the age of 75 years" (or "died …" in the middle of a sentence).
      */
     public static String age(Age age, boolean sentenceStart) {
         String years = switch (age.kind()) {
@@ -43,7 +43,7 @@ public final class PersonFormat {
     }
 
     /**
-     * "Hat heute Geburtstag!", "Hat morgen Geburtstag!" or "Hat in 5 Tagen Geburtstag!";
+     * "Birthday today!", "Birthday tomorrow!" or "Birthday in 5 days!";
      * for deceased persons "Would have had a birthday today" or "… tomorrow".
      */
     public static String birthday(int daysUntil, boolean deceased) {

@@ -6,6 +6,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * A family from the GEDCOM file ({@code FAM} record): two partners (either may be missing), their children and the
+ * events of the partnership (engagement, marriage, divorce). Reads from its node; the links to the persons are set
+ * by {@link FamilyTree}.
+ */
 public final class Family {
 
     static final String ENGAGEMENT_TAG = "ENGA";

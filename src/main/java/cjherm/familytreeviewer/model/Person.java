@@ -11,6 +11,12 @@ import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * A person from the GEDCOM file ({@code INDI} record) with the data the program shows and edits: names, sex,
+ * events, education and occupations, notes, name day, the "no children"/"no siblings" flags, and the links to the
+ * families. The GEDCOM node is the single source of truth: the fields are read from it, edits are written into
+ * it ({@link PersonWriter}) and read again.
+ */
 public final class Person {
 
     private static final Pattern YEAR = Pattern.compile("(\\d{3,4})(?!.*\\d{3,4})");

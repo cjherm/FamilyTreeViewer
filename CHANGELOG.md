@@ -84,6 +84,11 @@ released version as its release notes, which the program shows when it offers th
   - The static state that stays (logging, texts, place search, map tiles, theme, toast) explains why.
 - Fixed that removing an image or audio/video file gave its title to the next one.
   - After removing, the image and media windows showed the next file but first stored the title field, which still held the removed file's title.
+- Made the code more consistent.
+  - Every alert goes through Dialogs, which got a variant with own content (conflict question, update offer).
+  - The image and media windows share MediaList for paging, titles and removing, with tests.
+  - The map knows the birthplace from the person instead of comparing a shown text.
+  - Javadoc for the remaining public classes; examples in English; two silent catch blocks now log.
 
 ## 0.1.1 – 2026-12-16
 

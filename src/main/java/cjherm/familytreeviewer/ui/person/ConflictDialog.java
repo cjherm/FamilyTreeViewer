@@ -38,24 +38,20 @@ public final class ConflictDialog {
                 Texts.count("count.children", conflict.others().size()));
         String flagRight = Texts.get("conflict.flagRight." + kind, PersonFormat.fullName(person));
 
-        ButtonType flagRightButton = new ButtonType(Texts.get("conflict.flagRightButton", flag), ButtonBar.ButtonData.LEFT);
-        ButtonType entriesRightButton = new ButtonType(Texts.get("conflict.entriesRightButton", entries),
+        ButtonType flagRightButton = Dialogs.button(Texts.get("conflict.flagRightButton", flag),
                 ButtonBar.ButtonData.LEFT);
-        ButtonType keepBothButton = new ButtonType(Texts.get("conflict.keepBoth"), ButtonBar.ButtonData.LEFT);
+        ButtonType entriesRightButton = Dialogs.button(Texts.get("conflict.entriesRightButton", entries),
+                ButtonBar.ButtonData.LEFT);
+        ButtonType keepBothButton = Dialogs.button(Texts.get("conflict.keepBoth"), ButtonBar.ButtonData.LEFT);
         ButtonType cancelButton = Dialogs.cancelButton();
 
         Label text = new Label(Texts.get("conflict.text", situation, list, flag, flagRight, entries));
         text.setWrapText(true);
         text.setMaxWidth(520);
 
-        Alert alert = new Alert(Alert.AlertType.WARNING, "", flagRightButton, entriesRightButton,
-                keepBothButton, cancelButton);
-        alert.initOwner(owner);
-        alert.setTitle(Texts.get("conflict.title"));
-        alert.setHeaderText(Texts.get("conflict.header", flag));
-        alert.getDialogPane().setContent(new VBox(text));
-
-        ButtonType result = alert.showAndWait().orElse(cancelButton);
+        ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING, Texts.get("conflict.title"),
+                Texts.get("conflict.header", flag), new VBox(text),
+                flagRightButton, entriesRightButton, keepBothButton, cancelButton);
         if (result == flagRightButton) {
             return Optional.of(Conflict.Resolution.FLAG_IS_RIGHT);
         }

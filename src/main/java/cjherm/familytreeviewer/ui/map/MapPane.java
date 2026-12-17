@@ -134,7 +134,8 @@ public class MapPane extends BorderPane {
     public void showPlace(Person person, String what, Event event) {
         this.person = person;
         fitPending = false;
-        boolean birth = Texts.get("event.birth").equals(what);
+        // the birthplaces are on the map anyway: no extra marker for them
+        boolean birth = event.equals(person.getBirth());
         focusWhat = birth ? null : what;
         focusEvent = birth ? null : event;
         rebuild();

@@ -41,7 +41,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -55,7 +54,7 @@ import java.util.function.Supplier;
  * </ul>
  * Every change is an undo step of its own. With several images you can page through them.
  */
-public class ImageTagWindow {
+class ImageTagWindow {
 
     /** Sets a crop of the image as the person's portrait (with the crop dialog). */
     @FunctionalInterface
@@ -71,8 +70,7 @@ public class ImageTagWindow {
     private final Supplier<List<Person>> persons;
     private final Runnable onChanged;
     private final PortraitChooser portraitChooser;
-    private final List<String> files;
-    private int index;
+    private final MediaList media;
 
     private final StackPane imageArea = new StackPane();
     private final Pane canvas = new Pane();
@@ -101,8 +99,7 @@ public class ImageTagWindow {
         this.persons = persons;
         this.onChanged = onChanged;
         this.portraitChooser = portraitChooser;
-        this.files = new ArrayList<>(images.stream().map(MediaItem::file).toList());
-        this.index = index;
+        this.media = new MediaList(tree, images, index);
 
         stage.initOwner(owner);
         stage.initModality(Modality.WINDOW_MODAL);
@@ -185,8 +182,8 @@ public class ImageTagWindow {
     }
 
     private Node bottomBar() {
-        previousButton.setOnAction(e -> show(index - 1));
-        nextButton.setOnAction(e -> show(index + 1));
+        previousButton.setOnAction(e -> show(media.index() - 1));
+        nextButton.setOnAction(e -> show(media.index() + 1));
 
         Button removeButton = new Button(Texts.get("imageWindow.removeButton"));
         removeButton.setOnAction(e -> removeImage());
@@ -206,12 +203,12 @@ public class ImageTagWindow {
 
     /** The shown image, or {@code null} if there is none (any more). */
     private MediaItem current() {
-        return files.isEmpty() ? null : tree.getChronicleData().getMediaItem(files.get(index));
+        return media.current();
     }
 
     private void show(int newIndex) {
         commitTitle();
-        index = Math.max(0, Math.min(files.size() - 1, newIndex));
+        media.moveTo(newIndex);
         loadCurrent();
     }
 
@@ -222,9 +219,9 @@ public class ImageTagWindow {
         errorLabel.setText(image.isError() ? Texts.get("portrait.loadFailed") : "");
         titleField.setText(current.title() == null ? "" : current.title());
         stage.setTitle(Texts.get("imageWindow.title", MediaTiles.title(current)));
-        positionLabel.setText(Texts.get("imageWindow.position", index + 1, files.size()));
-        previousButton.setDisable(index == 0);
-        nextButton.setDisable(index >= files.size() - 1);
+        positionLabel.setText(Texts.get("imageWindow.position", media.index() + 1, media.size()));
+        previousButton.setDisable(!media.hasPrevious());
+        nextButton.setDisable(!media.hasNext());
         refreshTags();
         Platform.runLater(this::relayout);
     }
@@ -339,20 +336,15 @@ public class ImageTagWindow {
     }
 
     private void commitTitle() {
-        MediaItem image = current();
-        if (image == null) {
-            return;
-        }
         String title = titleField.getText().trim();
-        String old = image.title() == null ? "" : image.title();
-        if (!title.equals(old)) {
-            apply(Texts.get("undo.imageTitle"), image.withTitle(title));
+        if (media.titleDiffers(title)) {
+            apply(Texts.get("undo.imageTitle"), current().withTitle(title));
             stage.setTitle(Texts.get("imageWindow.title", title.isEmpty() ? Texts.get("media.untitled") : title));
         }
     }
 
     private void apply(String description, MediaItem updated) {
-        if (tree.editMedia(description, d -> d.replaceMediaItem(updated))) {
+        if (media.replace(description, updated)) {
             onChanged.run();
         }
         refreshTags();
@@ -367,17 +359,13 @@ public class ImageTagWindow {
         if (result != removeButton) {
             return;
         }
-        String file = files.get(index);
-        if (tree.editMedia(Texts.get("imageWindow.remove"), d -> d.removeMediaItem(file))) {
+        if (media.removeCurrent(Texts.get("imageWindow.remove"))) {
             onChanged.run();
         }
-        files.remove(index);
-        if (files.isEmpty()) {
+        if (media.isEmpty()) {
             stage.close();
         } else {
-            // not show(): the title field still holds the removed one's title, which must not go to the next one
-            index = Math.min(index, files.size() - 1);
-            loadCurrent();
+            loadCurrent(); // not show(): the title field still holds the removed one's title
         }
     }
 

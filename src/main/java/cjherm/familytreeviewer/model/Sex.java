@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.model;
 
+/** Sex of a person as stored in GEDCOM ({@code M}, {@code F}; anything else is unknown). */
 public enum Sex {
     MALE, FEMALE, UNKNOWN;
 

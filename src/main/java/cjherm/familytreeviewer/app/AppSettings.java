@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.app;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.EditHistory;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
@@ -89,6 +90,7 @@ public final class AppSettings {
             prefs.flush();
         } catch (Exception e) {
             // start with default settings
+            Log.warn("settings", "Old settings could not be taken over", e);
         }
         return prefs;
     }

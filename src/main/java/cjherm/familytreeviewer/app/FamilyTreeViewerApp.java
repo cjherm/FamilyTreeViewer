@@ -26,6 +26,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+/**
+ * The JavaFX application: shows the start window or opens a chronicle directly (a file passed by a double-click
+ * in Explorer, or the last one if the setting says so), asks about crash recovery and creates a {@link MainWindow}
+ * per opened chronicle. Owns what lasts for the whole program start, e.g. the automatic update check.
+ */
 public class FamilyTreeViewerApp extends Application {
 
     /** Whether the automatic update check ran in this program start (it runs at most once). */

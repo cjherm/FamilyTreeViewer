@@ -110,8 +110,8 @@ public final class GedcomDateFormatter {
     }
 
     /**
-     * Converts input such as {@code 14.03.1920}, {@code März 1950}, {@code ca. 1980},
-     * {@code zwischen 1900 und 1910} to GEDCOM format. Unrecognised input is returned
+     * Converts input such as {@code 14.03.1920}, {@code March 1950}, {@code about 1980},
+     * {@code between 1900 and 1910} (words of the UI language) to GEDCOM format. Unrecognised input is returned
      * unchanged (trimmed), empty input as {@code null}.
      */
     public static String toGedcom(String input) {
@@ -161,7 +161,7 @@ public final class GedcomDateFormatter {
                 return MONTHS.get(month - 1) + " " + p[1];
             }
         }
-        // month name and year, optionally with a day: "März 1950" / "14. März 1950" (German input)
+        // month name and year, optionally with a day: "March 1950" / "14. March 1950" (month names of the UI language)
         String[] parts = t.split(" ");
         if (parts.length >= 2 && parts.length <= 3 && parts[parts.length - 1].matches("\\d{3,4}")) {
             int month = monthNameIndex(parts[parts.length - 2]);

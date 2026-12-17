@@ -113,12 +113,6 @@ public final class UpdateFlow {
         String title = Texts.get("update.title");
         ButtonType install = Dialogs.button(Texts.get("update.install"), ButtonBar.ButtonData.OK_DONE);
         ButtonType later = Dialogs.button(Texts.get("update.later"), ButtonBar.ButtonData.CANCEL_CLOSE);
-        Alert alert = new Alert(Alert.AlertType.INFORMATION, "", install, later);
-        if (owner != null) {
-            alert.initOwner(owner);
-        }
-        alert.setTitle(title);
-        alert.setHeaderText(Texts.get("update.availableHeader", release.version()));
         String published = release.published() == null ? "–" : dateTime(release.published());
         Label text = new Label(Texts.get("update.availableText", published, currentVersion()));
         text.setWrapText(true);
@@ -131,8 +125,8 @@ public final class UpdateFlow {
             notes.setPrefColumnCount(50);
             content.getChildren().addAll(new Label(Texts.get("update.notes")), notes);
         }
-        alert.getDialogPane().setContent(content);
-        if (alert.showAndWait().orElse(later) != install) {
+        if (Dialogs.ask(owner, Alert.AlertType.INFORMATION, title,
+                Texts.get("update.availableHeader", release.version()), content, install, later) != install) {
             Log.info("update", "Offer of " + release.version() + ": later");
             return null;
         }

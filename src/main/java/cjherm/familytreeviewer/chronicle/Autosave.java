@@ -178,6 +178,7 @@ public final class Autosave implements AutoCloseable {
             channel.close();
         } catch (IOException e) {
             // The lock ends with the program at the latest.
+            Log.debug("file", "Lock of the working copy not released: " + e.getMessage());
         }
     }
 
