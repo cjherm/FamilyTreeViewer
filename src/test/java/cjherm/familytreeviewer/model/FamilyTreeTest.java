@@ -21,6 +21,30 @@ class FamilyTreeTest {
         tree = TestData.sampleTree();
     }
 
+    /** Coordinates go into every event at that place, as one undo step. */
+    @Test
+    void setsPlaceCoordinatesAsOneUndoStep() throws Exception {
+        FamilyTree t = TestData.sampleTree();
+        String stuttgart = "Stuttgart, Baden-Württemberg, Deutschland";
+        Person heinrich = t.getPerson("@I1@");
+        assertFalse(heinrich.getBirth().hasCoordinates());
+
+        assertTrue(t.setPlaceCoordinates(stuttgart, 48.77585, -9.18293));
+        Event birth = t.getPerson("@I1@").getBirth();
+        assertEquals(48.77585, birth.latitude(), 1e-9);
+        assertEquals(-9.18293, birth.longitude(), 1e-9);
+        assertTrue(t.getPerson("@I1@").getDeath().hasCoordinates());
+        assertFalse(t.setPlaceCoordinates(stuttgart, 1, 1)); // already set: nothing changes
+        assertFalse(t.setPlaceCoordinates("Atlantis", 1, 1));
+
+        t.undo();
+        assertFalse(t.getPerson("@I1@").getBirth().hasCoordinates());
+        assertFalse(t.getPerson("@I1@").getDeath().hasCoordinates());
+        assertFalse(t.isModified());
+        t.redo();
+        assertTrue(t.getPerson("@I1@").getBirth().hasCoordinates());
+    }
+
     @Test
     void readsAllPersonsAndFamilies() {
         assertEquals(11, tree.getPersons().size());

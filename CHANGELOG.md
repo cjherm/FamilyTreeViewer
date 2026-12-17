@@ -128,6 +128,10 @@ released version as its release notes, which the program shows when it offers th
   - New MediaWindow holds what both windows had twice: paging, title field, list of linked persons, "add person" button, bottom bar, remove with question, jumping to a person.
   - ImageTagWindow and MediaPlayerWindow only add the image with tags and the player.
   - New PlayerTime with the time display and the end-of-media rule, with tests (PlayerTimeTest).
+- Simplified recording undo steps in the family tree.
+  - New FamilyTree.Edit: an edit touches the nodes (and the media data) before changing them and then records the step; it is the only caller of EditHistory.record.
+  - updatePerson, removeNameDays, setPlaceCoordinates and editMedia use it instead of copying nodes and building the changes each on their own, so new edits (e.g. adding persons) stay short.
+  - New test for setPlaceCoordinates with undo and redo.
 
 ## 0.1.1 – 2026-12-16
 

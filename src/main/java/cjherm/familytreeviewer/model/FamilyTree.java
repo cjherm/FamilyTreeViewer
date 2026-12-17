@@ -183,12 +183,13 @@ public final class FamilyTree {
      * @return {@code false} if nothing changed
      */
     public boolean editMedia(String description, Consumer<ChronicleData> edit) {
-        ChronicleData before = chronicleData.copy();
+        Edit step = new Edit();
+        step.touchData();
         edit.accept(chronicleData);
-        if (chronicleData.equals(before)) {
+        if (step.dataUnchanged()) {
             return false;
         }
-        history.record(new EditDescription.Text(description), List.of(), null, List.of(), before, chronicleData.copy());
+        step.record(new EditDescription.Text(description), null, List.of());
         return true;
     }
 
@@ -264,19 +265,23 @@ public final class FamilyTree {
         if (PersonData.of(person).equals(data) && removeConflictingLinks.isEmpty() && imageEdit == null) {
             return false;
         }
-        ChronicleData dataBefore = imageEdit != null ? chronicleData.copy() : null;
         List<LinkRemoval> removals = linkRemovals(person, removeConflictingLinks);
-
-        List<GedcomNode> touched = nodesOf(person);
+        Edit step = new Edit();
+        nodesOf(person).forEach(step::touch);
         // engagement, marriage and divorce live in the family records
-        person.getSpouseFamilies().forEach(f -> addIfAbsent(touched, f.getNode()));
+        person.getSpouseFamilies().forEach(f -> step.touch(f.getNode()));
         List<Person> affected = new ArrayList<>(List.of(person));
         for (LinkRemoval r : removals) {
-            addIfAbsent(touched, r.family().getNode());
-            addIfAbsent(touched, r.child().getNode());
-            addIfAbsent(affected, r.child());
+            step.touch(r.family().getNode());
+            step.touch(r.child().getNode());
+            if (!affected.contains(r.child())) {
+                affected.add(r.child());
+            }
         }
-        List<GedcomNode> before = touched.stream().map(GedcomNode::deepCopy).toList();
+        if (imageEdit != null) {
+            step.touchData();
+        }
+
         PersonWriter.write(person, data);
         for (LinkRemoval r : removals) {
             removeLink(r.family().getNode(), "CHIL", r.child().getId());
@@ -287,13 +292,7 @@ public final class FamilyTree {
         }
 
         reload(affected);
-
-        List<EditHistory.NodeChange> changes = new ArrayList<>();
-        for (int i = 0; i < touched.size(); i++) {
-            changes.add(new EditHistory.NodeChange(touched.get(i), before.get(i), touched.get(i).deepCopy()));
-        }
-        history.record(new EditDescription.EditPerson(person.getFullName()), changes, person, List.copyOf(affected),
-                dataBefore, dataBefore != null ? chronicleData.copy() : null);
+        step.record(new EditDescription.EditPerson(person.getFullName()), person, List.copyOf(affected));
         return true;
     }
 
@@ -312,15 +311,11 @@ public final class FamilyTree {
         if (affected.isEmpty()) {
             return false;
         }
-        List<GedcomNode> before = affected.stream().map(p -> p.getNode().deepCopy()).toList();
+        Edit step = new Edit();
+        affected.forEach(p -> step.touch(p.getNode()));
         affected.forEach(p -> p.getNode().child(Person.NAME_DAY_TAG).ifPresent(p.getNode()::removeChild));
         reload(affected);
-        List<EditHistory.NodeChange> changes = new ArrayList<>();
-        for (int i = 0; i < affected.size(); i++) {
-            GedcomNode node = affected.get(i).getNode();
-            changes.add(new EditHistory.NodeChange(node, before.get(i), node.deepCopy()));
-        }
-        history.record(new EditDescription.RemoveNameDays(), changes, null, affected, null, null);
+        step.record(new EditDescription.RemoveNameDays(), null, affected);
         return true;
     }
 
@@ -342,33 +337,27 @@ public final class FamilyTree {
         List<GedcomNode> records = new ArrayList<>();
         persons.values().forEach(p -> records.add(p.getNode()));
         families.values().forEach(f -> records.add(f.getNode()));
-        List<EditHistory.NodeChange> changes = new ArrayList<>();
+        Edit step = new Edit();
         for (GedcomNode record : records) {
-            GedcomNode before = record.deepCopy();
-            boolean changed = false;
             for (GedcomNode event : record.getChildren()) {
                 GedcomNode plac = event.child("PLAC").orElse(null);
                 Coordinates point = plac == null ? null : wanted.get(plac.getValue().trim());
                 if (point != null && plac.child("MAP").isEmpty()) {
+                    step.touch(record);
                     GedcomNode map = plac.addChild("MAP", "");
                     map.addChild("LATI", coordinate(point.latitude(), 'N', 'S'));
                     map.addChild("LONG", coordinate(point.longitude(), 'E', 'W'));
-                    changed = true;
                 }
             }
-            if (changed) {
-                changes.add(new EditHistory.NodeChange(record, before, record.deepCopy()));
-            }
         }
-        if (changes.isEmpty()) {
+        if (step.nodesUnchanged()) {
             return false;
         }
-        List<Person> affected = persons.values().stream()
-                .filter(p -> changes.stream().anyMatch(c -> c.node() == p.getNode())).toList();
+        List<Person> affected = persons.values().stream().filter(p -> step.touches(p.getNode())).toList();
         reload(persons.values().stream().toList());
         EditDescription description = new EditDescription.PlaceCoordinates(
                 wanted.size() == 1 ? wanted.keySet().iterator().next() : null, wanted.size());
-        history.record(description, changes, null, affected, null, null);
+        step.record(description, null, affected);
         return true;
     }
 
@@ -404,9 +393,55 @@ public final class FamilyTree {
                 .forEach(node::removeChild);
     }
 
-    private static <T> void addIfAbsent(List<T> list, T item) {
-        if (!list.contains(item)) {
-            list.add(item);
+    /**
+     * One undo step being made: {@link #touch} every node (and with {@link #touchData} the chronicle data) <em>before
+     * </em> changing it, then change them and {@link #record} the step. Undo restores the copies taken by touch.
+     */
+    private final class Edit {
+        private final List<GedcomNode> nodes = new ArrayList<>();
+        private final List<GedcomNode> before = new ArrayList<>();
+        private ChronicleData dataBefore;
+
+        /** Keeps a copy of {@code node} as it is now (only the first time for the same node). */
+        void touch(GedcomNode node) {
+            if (!touches(node)) {
+                nodes.add(node);
+                before.add(node.deepCopy());
+            }
+        }
+
+        /** Keeps a copy of the chronicle data as it is now. */
+        void touchData() {
+            if (dataBefore == null) {
+                dataBefore = chronicleData.copy();
+            }
+        }
+
+        boolean touches(GedcomNode node) {
+            return nodes.stream().anyMatch(n -> n == node);
+        }
+
+        boolean nodesUnchanged() {
+            return nodes.isEmpty();
+        }
+
+        boolean dataUnchanged() {
+            return dataBefore == null || dataBefore.equals(chronicleData);
+        }
+
+        /**
+         * Stores the step in the history.
+         *
+         * @param person   the edited person (shown afterwards), or {@code null}
+         * @param affected all persons whose data changed (reloaded on undo/redo)
+         */
+        void record(EditDescription description, Person person, List<Person> affected) {
+            List<EditHistory.NodeChange> changes = new ArrayList<>();
+            for (int i = 0; i < nodes.size(); i++) {
+                changes.add(new EditHistory.NodeChange(nodes.get(i), before.get(i), nodes.get(i).deepCopy()));
+            }
+            history.record(description, changes, person, affected, dataBefore,
+                    dataBefore != null ? chronicleData.copy() : null);
         }
     }
 
