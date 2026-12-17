@@ -140,24 +140,14 @@ public class CalendarView extends BorderPane {
                 month.getYear()));
 
         List<Person> all = persons.get();
-        List<Person> shown = all.stream()
-                .filter(p -> selection == null || selection.contains(p.getId()))
-                .filter(p -> deceased.isSelected() || !p.isDeceased())
-                .toList();
-        selectionLabel.setText(selection == null ? Texts.get("calendar.allPersons")
-                : Texts.get("calendar.somePersons", all.stream().filter(p -> selection.contains(p.getId())).count(),
-                        all.size()));
         boolean nameDaysEnabled = AppSettings.isNameDaysEnabled();
         nameDays.setVisible(nameDaysEnabled);
         nameDays.setManaged(nameDaysEnabled);
-        List<Anniversary> entries = Anniversary.inMonth(shown, month, nameDaysEnabled && nameDays.isSelected())
-                .stream()
-                .filter(a -> switch (a.type()) {
-                    case BIRTH -> birthdays.isSelected();
-                    case DEATH -> deathDays.isSelected();
-                    case NAME_DAY -> true;
-                })
-                .toList();
+        CalendarFilter filter = new CalendarFilter(selection, deceased.isSelected(), birthdays.isSelected(),
+                deathDays.isSelected(), nameDaysEnabled && nameDays.isSelected());
+        selectionLabel.setText(selection == null ? Texts.get("calendar.allPersons")
+                : Texts.get("calendar.somePersons", filter.chosenCount(all), all.size()));
+        List<Anniversary> entries = filter.entries(all, month);
         countLabel.setText(entries.isEmpty() ? Texts.get("calendar.noEntries") : Texts.count("count.entries", entries.size()));
 
         grid.getChildren().clear();

@@ -95,21 +95,6 @@ public class MainWindow {
     private final PersonView personView;
     private final FamilyTreeView treeView;
 
-    /**
-     * What a page shows; chosen via the bookmarks on its outer edge, in this order from top
-     * to bottom (user's wish).
-     */
-    private enum Page {
-        PERSON("page.person"), LIST("page.list"), MEDIA("page.media"), TREE("page.tree"), CALENDAR("page.calendar"),
-        MAP("page.map");
-
-        private final String title;
-
-        Page(String key) {
-            this.title = Texts.get(key);
-        }
-    }
-
     /** One of the two book pages with its bookmarks. */
     private static final class Side {
         private final StackPane holder = new StackPane();
@@ -225,13 +210,8 @@ public class MainWindow {
 
     /** The person last selected in this chronicle, otherwise a random one (or {@code null}). */
     private Person startPerson() {
-        String last = AppSettings.getLastPerson(file.getFile());
-        Person person = last == null ? null : tree.getPerson(last);
-        if (person != null || tree.getPersons().isEmpty()) {
-            return person;
-        }
-        List<Person> all = List.copyOf(tree.getPersons());
-        return all.get(ThreadLocalRandom.current().nextInt(all.size()));
+        return StartPerson.choose(tree, AppSettings.getLastPerson(file.getFile()),
+                ThreadLocalRandom.current()::nextInt);
     }
 
     /** Shows the person (person view, centre of the family tree, map, list). */
@@ -407,7 +387,7 @@ public class MainWindow {
         Side showing = sideShowing(Page.MAP);
         if (!available && showing != null) {
             Side other = showing == leftSide ? rightSide : leftSide;
-            showPage(showing, other.page == Page.PERSON ? Page.TREE : Page.PERSON);
+            showPage(showing, Page.insteadOfMap(other.page));
         }
     }
 

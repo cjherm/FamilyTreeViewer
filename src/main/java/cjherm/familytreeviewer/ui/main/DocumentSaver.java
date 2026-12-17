@@ -12,6 +12,7 @@ import javafx.stage.Window;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 
 /**
  * Saving an open file with all prompts: overwriting on the first save and unsaved changes.
@@ -35,10 +36,11 @@ final class DocumentSaver {
 
     /** Saves to the open chronicle. @return {@code true} if it was saved */
     boolean save() {
-        if (file.isImported()) {
+        Step step = firstStep(file.isImported(), overwriteConfirmed);
+        if (step == Step.SAVE_AS) {
             return saveAs();
         }
-        if (!overwriteConfirmed) {
+        if (step == Step.ASK_OVERWRITE) {
             Boolean overwrite = askOverwrite();
             if (overwrite == null) {
                 return false;
@@ -60,7 +62,7 @@ final class DocumentSaver {
         return true;
     }
 
-    private void logSaved(String what, java.nio.file.Path target, long started) {
+    private void logSaved(String what, Path target, long started) {
         long millis = Log.millisSince(started);
         String text = what + " " + Log.path(target) + " (" + target.toFile().length() / 1024 + " KB) in " + millis + " ms";
         if (millis > 5_000) {
@@ -137,18 +139,38 @@ final class DocumentSaver {
 
     /**
      * Suggestion for "save as": for an imported GEDCOM file the same name as a chronicle, for a
-     * chronicle "…_bearbeitet.chronik", each in the same directory.
+     * chronicle "…_edited.chronik" (suffix from the texts), each in the same directory.
      */
     private File suggestedNewFile() {
-        String suffix = file.isImported() ? "" : Texts.get("save.editedSuffix");
-        return file.getFile().resolveSibling(baseName() + suffix + ChronicleDocument.CHRONICLE_EXTENSION).toFile();
+        return suggestedNewFile(file.getFile(), file.isImported(), Texts.get("save.editedSuffix")).toFile();
     }
 
-    /** File name without extension. */
-    private String baseName() {
-        String name = fileName();
+    /** What "Save" does first. */
+    enum Step {
+        /** An imported GEDCOM file is never overwritten: it becomes a new chronicle. */
+        SAVE_AS,
+        /** The first save in this session asks whether to overwrite the open chronicle. */
+        ASK_OVERWRITE,
+        /** Overwriting was already confirmed. */
+        SAVE
+    }
+
+    static Step firstStep(boolean imported, boolean overwriteConfirmed) {
+        if (imported) {
+            return Step.SAVE_AS;
+        }
+        return overwriteConfirmed ? Step.SAVE : Step.ASK_OVERWRITE;
+    }
+
+    /**
+     * Suggestion for "save as" in the same directory: an imported file keeps its name, a chronicle gets the
+     * suffix; always with the chronicle extension.
+     */
+    static Path suggestedNewFile(Path file, boolean imported, String editedSuffix) {
+        String name = file.getFileName().toString();
         int dot = name.lastIndexOf('.');
-        return dot > 0 ? name.substring(0, dot) : name;
+        String baseName = dot > 0 ? name.substring(0, dot) : name;
+        return file.resolveSibling(baseName + (imported ? "" : editedSuffix) + ChronicleDocument.CHRONICLE_EXTENSION);
     }
 
     private String fileName() {

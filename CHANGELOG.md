@@ -58,6 +58,10 @@ released version as its release notes, which the program shows when it offers th
 - Moved the family tree layout and the edit decisions out of the UI, with tests.
   - FamilyTreeLayout computes where cards and lines go; FamilyTreeView only draws them.
   - PersonEditing holds the conflict resolution, the portrait check and the media edit of the edit flow.
+- Moved the remaining decisions of the calendar, saving and start out of the UI, with tests.
+  - CalendarFilter decides which persons and days the calendar shows.
+  - DocumentSaver's first save step and suggested file name are plain methods.
+  - StartPerson picks the person shown on opening; Page is its own enum and knows what replaces the map.
 
 ## 0.1.1 – 2026-12-16
 
