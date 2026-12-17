@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui.tree;
 
 import cjherm.familytreeviewer.model.FamilyCircle;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.model.Sex;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -12,6 +13,10 @@ import java.util.List;
  * centre of the person in the middle, y = 0 the top of the highest row. Rows from top to bottom:
  * grandparents, parents, the person with partners and the next older/younger sibling, children per
  * partnership, grandchildren below each child.
+ * <p>
+ * Every recorded person in the ancestor rows shows two parents (user's wish): the person in the middle always has
+ * a father and a mother slot, each recorded parent two grandparent slots. A missing one is a dashed
+ * {@link Placeholder}; a placeholder has no parents of its own (otherwise the tree would never end).
  */
 final class FamilyTreeLayout {
 
@@ -44,8 +49,17 @@ final class FamilyTreeLayout {
     record Card(Person person, Role role, double x, double y, boolean focus) {
     }
 
-    /** A connecting line; {@code more} is the dashed extension towards hidden siblings. */
-    record Connector(double x1, double y1, double x2, double y2, boolean more) {
+    /** A connecting line; dashed towards hidden siblings and towards missing parents. */
+    record Connector(double x1, double y1, double x2, double y2, boolean dashed) {
+    }
+
+    /**
+     * A dashed card for a parent or grandparent who is not recorded.
+     *
+     * @param role {@link Role#FATHER}, {@link Role#MOTHER} or {@link Role#GRANDPARENT}
+     * @param sex  male for a father's slot, female for a mother's slot
+     */
+    record Placeholder(Role role, Sex sex, double x, double y) {
     }
 
     /** Hint "+ N older/younger" below the card at x/y (top left of that card). */
@@ -55,6 +69,7 @@ final class FamilyTreeLayout {
     private final List<Card> cards = new ArrayList<>();
     private final List<Connector> lines = new ArrayList<>();
     private final List<More> more = new ArrayList<>();
+    private final List<Placeholder> placeholders = new ArrayList<>();
     private double minX;
     private double maxX;
     private double maxY;
@@ -85,6 +100,10 @@ final class FamilyTreeLayout {
         return more;
     }
 
+    List<Placeholder> placeholders() {
+        return placeholders;
+    }
+
     double minX() {
         return minX;
     }
@@ -104,15 +123,12 @@ final class FamilyTreeLayout {
 
     private void build(Person person) {
         FamilyCircle circle = FamilyCircle.of(person);
-        List<Person> fatherParents = circle.father() == null ? List.of() : FamilyCircle.grandparents(circle.father());
-        List<Person> motherParents = circle.mother() == null ? List.of() : FamilyCircle.grandparents(circle.mother());
-        boolean hasGrandparents = !fatherParents.isEmpty() || !motherParents.isEmpty();
-        double parentTop = hasGrandparents ? CARD_HEIGHT + ROW_GAP : 0;
-        double centerTop = circle.hasParents() ? parentTop + CARD_HEIGHT + ROW_GAP : 0;
+        // grandparent row only above a recorded parent (who then always shows two slots)
+        double parentTop = circle.hasParents() ? CARD_HEIGHT + ROW_GAP : 0;
+        double centerTop = parentTop + CARD_HEIGHT + ROW_GAP;
 
-        if (circle.hasParents()) {
-            parents(circle, fatherParents, motherParents, parentTop, centerTop - ROW_GAP / 2);
-        }
+        // without siblings (no parents' family) the line goes down to the person
+        parents(circle, parentTop, circle.hasParents() ? centerTop - ROW_GAP / 2 : centerTop);
         card(person, Role.CENTER, -CARD_WIDTH / 2, centerTop, true);
         List<Anchor> anchors = new ArrayList<>();
         double[] edges = partners(circle, centerTop, anchors);
@@ -122,50 +138,53 @@ final class FamilyTreeLayout {
         children(anchors, centerTop + CARD_HEIGHT);
     }
 
-    /** Parents and their parents above them; the line ends above the sibling row. */
-    private void parents(FamilyCircle circle, List<Person> fatherParents, List<Person> motherParents,
-                         double top, double siblingBarY) {
+    /**
+     * Father and mother (or their placeholders) and above each recorded parent their two parents; the line ends at
+     * {@code lineEndY} (above the sibling row, or at the person if there are no siblings).
+     */
+    private void parents(FamilyCircle circle, double top, double lineEndY) {
         double width = CARD_WIDTH;
-        if (circle.father() != null && circle.mother() != null) {
-            // grandparent couples must not overlap
-            double distance = Math.max(width + PARENT_GAP,
-                    rowWidth(fatherParents.size(), CARD_WIDTH, CHILD_GAP) / 2
-                            + rowWidth(motherParents.size(), CARD_WIDTH, CHILD_GAP) / 2 + GROUP_GAP);
-            double fatherX = -distance / 2;
-            double motherX = distance / 2;
-            card(circle.father(), Role.FATHER, fatherX - width / 2, top, true);
-            card(circle.mother(), Role.MOTHER, motherX - width / 2, top, true);
-            grandparents(fatherParents, fatherX, top);
-            grandparents(motherParents, motherX, top);
-            double lineY = top + CARD_HEIGHT / 2;
-            line(fatherX + width / 2, lineY, motherX - width / 2, lineY);
-            line(0, lineY, 0, siblingBarY);
-        } else {
-            Person parent = circle.father() != null ? circle.father() : circle.mother();
-            card(parent, circle.father() != null ? Role.FATHER : Role.MOTHER, -width / 2, top, true);
-            grandparents(circle.father() != null ? fatherParents : motherParents, 0, top);
-            line(0, top + CARD_HEIGHT, 0, siblingBarY);
+        // grandparent couples must not overlap
+        double fatherRow = circle.father() == null ? 0 : rowWidth(2, CARD_WIDTH, CHILD_GAP);
+        double motherRow = circle.mother() == null ? 0 : rowWidth(2, CARD_WIDTH, CHILD_GAP);
+        double distance = Math.max(width + PARENT_GAP, fatherRow / 2 + motherRow / 2 + GROUP_GAP);
+        double fatherX = -distance / 2;
+        double motherX = distance / 2;
+        slot(circle.father(), Role.FATHER, Sex.MALE, fatherX - width / 2, top, true);
+        slot(circle.mother(), Role.MOTHER, Sex.FEMALE, motherX - width / 2, top, true);
+        if (circle.father() != null) {
+            grandparents(circle.father(), fatherX, top);
         }
+        if (circle.mother() != null) {
+            grandparents(circle.mother(), motherX, top);
+        }
+        double lineY = top + CARD_HEIGHT / 2;
+        line(fatherX + width / 2, lineY, motherX - width / 2, lineY, circle.father() == null || circle.mother() == null);
+        line(0, lineY, 0, lineEndY, !circle.hasParents());
     }
 
-    /** Grandparents centred above the parent at {@code parentX}. */
-    private void grandparents(List<Person> grandparents, double parentX, double parentTop) {
-        if (grandparents.isEmpty()) {
+    /** The two parents of {@code parent} (or their placeholders), centred above the parent at {@code parentX}. */
+    private void grandparents(Person parent, double parentX, double parentTop) {
+        double width = CARD_WIDTH;
+        double x = parentX - rowWidth(2, width, CHILD_GAP) / 2;
+        FamilyCircle parents = FamilyCircle.of(parent);
+        slot(parents.father(), Role.GRANDPARENT, Sex.MALE, x, 0, false);
+        slot(parents.mother(), Role.GRANDPARENT, Sex.FEMALE, x + width + CHILD_GAP, 0, false);
+        boolean noFather = parents.father() == null;
+        boolean noMother = parents.mother() == null;
+        double lineY = CARD_HEIGHT / 2;
+        line(parentX - CHILD_GAP / 2, lineY, parentX + CHILD_GAP / 2, lineY, noFather || noMother);
+        line(parentX, lineY, parentX, parentTop, noFather && noMother);
+    }
+
+    /** The card of a recorded (grand)parent, or a dashed placeholder if {@code person} is {@code null}. */
+    private void slot(Person person, Role role, Sex sex, double x, double y, boolean focus) {
+        if (person != null) {
+            card(person, role, x, y, focus);
             return;
         }
-        double width = CARD_WIDTH;
-        double x = parentX - rowWidth(grandparents.size(), width, CHILD_GAP) / 2;
-        for (Person grandparent : grandparents) {
-            card(grandparent, Role.GRANDPARENT, x, 0, false);
-            x += width + CHILD_GAP;
-        }
-        if (grandparents.size() == 2) {
-            double lineY = CARD_HEIGHT / 2;
-            line(parentX - CHILD_GAP / 2, lineY, parentX + CHILD_GAP / 2, lineY);
-            line(parentX, lineY, parentX, parentTop);
-        } else {
-            line(parentX, CARD_HEIGHT, parentX, parentTop);
-        }
+        placeholders.add(new Placeholder(role, sex, x, y));
+        area(x, y, focus);
     }
 
     /** Attachment point of the line to a group of children. */
@@ -328,11 +347,20 @@ final class FamilyTreeLayout {
     }
 
     private void line(double x1, double y1, double x2, double y2) {
-        lines.add(new Connector(x1, y1, x2, y2, false));
+        line(x1, y1, x2, y2, false);
+    }
+
+    private void line(double x1, double y1, double x2, double y2, boolean dashed) {
+        lines.add(new Connector(x1, y1, x2, y2, dashed));
     }
 
     private void card(Person person, Role role, double x, double y, boolean focus) {
         cards.add(new Card(person, role, x, y, focus));
+        area(x, y, focus);
+    }
+
+    /** Takes a card at x/y into the drawing area and, with {@code focus}, into the focus area. */
+    private void area(double x, double y, boolean focus) {
         extend(x, x + CARD_WIDTH, y + CARD_HEIGHT);
         if (focus) {
             focusMinX = Math.min(focusMinX, x);

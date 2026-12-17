@@ -221,6 +221,15 @@
     -fx-background-color: -fx-control-inner-background;
 }
 
+/* A parent or grandparent who is not recorded: only a dashed frame with the relationship. */
+.family-tree-card.missing,
+.family-tree-card.missing:hover {
+    -fx-background-color: transparent;
+    -fx-border-color: -ftv-tree-line;
+    -fx-border-style: dashed;
+    -fx-cursor: default;
+}
+
 .family-tree-role {
     -fx-text-fill: -ftv-secondary;
     -fx-font-size: 11px;

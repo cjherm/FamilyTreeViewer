@@ -163,6 +163,10 @@ released version as its release notes, which the program shows when it offers th
   - Unexpected errors no longer show technical (often English) messages but point to the log file, with a button to open its folder.
   - New: "Save now" when the automatic backup fails, "Choose another place …" when the export fails, and a button that shows the changes of a new version in a window of their own.
   - The German texts no longer use "du".
+- Showed missing parents in the family tree.
+  - The person in the middle always shows a father and a mother; a parent who is not recorded is a dashed card with only "Father" or "Mother".
+  - Each recorded parent likewise shows two grandparents, missing ones dashed; a missing parent shows no parents of its own.
+  - Lines to missing parents are dashed too.
 
 ## 0.1.1 – 2026-12-16
 

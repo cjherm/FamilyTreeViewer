@@ -429,7 +429,7 @@ public class FamilyTreeView extends BorderPane {
         Collections.reverse(lines);
         for (FamilyTreeLayout.Connector c : lines) {
             Line line = Styles.style(new Line(c.x1(), c.y1(), c.x2(), c.y2()), "family-tree-line");
-            if (c.more()) {
+            if (c.dashed()) {
                 Styles.style(line, "more");
             }
             content.getChildren().add(line);
@@ -439,6 +439,9 @@ public class FamilyTreeView extends BorderPane {
             if (c.role() == FamilyTreeLayout.Role.CENTER) {
                 centerCard = card;
             }
+        }
+        for (FamilyTreeLayout.Placeholder p : layout.placeholders()) {
+            placeholderCard(p);
         }
         for (FamilyTreeLayout.More m : layout.more()) {
             moreLabel(m);
@@ -541,6 +544,23 @@ public class FamilyTreeView extends BorderPane {
         }
         content.getChildren().add(card);
         return card;
+    }
+
+    /** Dashed card of a parent or grandparent who is not recorded: only the relationship, e.g. "Mother". */
+    private void placeholderCard(FamilyTreeLayout.Placeholder placeholder) {
+        String role = switch (placeholder.role()) {
+            case FATHER -> Texts.get("personView.father");
+            case MOTHER -> Texts.get("personView.mother");
+            default -> Texts.get("role.grandparent." + placeholder.sex().name().toLowerCase(Locale.ROOT));
+        };
+        Label label = Styles.label(role, "family-tree-role");
+        StackPane card = Styles.style(new StackPane(label), "family-tree-card");
+        Styles.style(card, "missing");
+        card.setMinSize(CARD_WIDTH, CARD_HEIGHT);
+        card.setPrefSize(CARD_WIDTH, CARD_HEIGHT);
+        card.setMaxSize(CARD_WIDTH, CARD_HEIGHT);
+        card.relocate(placeholder.x(), placeholder.y());
+        content.getChildren().add(card);
     }
 
     // --- Roles ----------------------------------------------------------------
