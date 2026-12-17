@@ -50,6 +50,10 @@ Media, person tags on media and portraits are not GEDCOM: they live in `Chronicl
 sealed type: no texts in the model); `ui.format.EditText` turns it into the tooltip text. State ids
 track whether the document is modified. The number of steps is a setting (default 20).
 
+Inside `FamilyTree`, every edit goes through the small helper `Edit`: it *touches* each node (and, if needed, the
+`ChronicleData`) before changing it, which keeps a copy, and afterwards *records* the step. A new kind of edit (e.g.
+adding a person) only has to touch what it changes.
+
 ## The `.chronik` file and the working copy
 
 A `.chronik` is a ZIP archive (detected by its `PK` bytes, not by the extension) containing `chronik.xml`

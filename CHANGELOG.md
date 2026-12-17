@@ -135,6 +135,11 @@ released version as its release notes, which the program shows when it offers th
 - Made the undo descriptions of media changes typed.
   - FamilyTree.editMedia takes an EditDescription.Media (what was done, the person, the media type) instead of a text built by the UI; EditDescription.Text is gone.
   - EditText makes the same tooltip texts as before from it, so the model gets no translated texts any more.
+- Tidied up MediaActions.
+  - importFor and importing files return an Optional instead of null on errors, as the convention says.
+  - The log takes the file extension from MediaType.extension instead of an own copy.
+  - portrait and plainPortrait share the portrait lookup.
+  - Architecture docs explain the Edit helper of FamilyTree.
 
 ## 0.1.1 – 2026-12-16
 

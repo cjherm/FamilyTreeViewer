@@ -8,6 +8,7 @@ import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
+import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.texts.Texts;
@@ -91,10 +92,9 @@ public final class MediaActions implements PersonView.MediaSupport {
 
     @Override
     public Node portrait(Person person, double height) {
-        ChronicleData data = tree.getChronicleData();
-        Portrait portrait = data.getPortrait(person.getId());
-        MediaItem image = portrait == null ? null : data.getMediaItem(portrait.file());
-        PortraitView view = new PortraitView(image == null ? null : cache.portraitSource(image), portrait, height);
+        Portrait portrait = tree.getChronicleData().getPortrait(person.getId());
+        MediaItem image = imageOf(portrait);
+        PortraitView view = portraitView(portrait, image, height);
         if (image == null) {
             Tooltip.install(view, new Tooltip(Texts.get("portrait.noneTooltip")));
             return view;
@@ -119,9 +119,17 @@ public final class MediaActions implements PersonView.MediaSupport {
 
     /** Portrait for viewing only (no click, no context menu), e.g. in the calendar. */
     public Node plainPortrait(Person person, double height) {
-        ChronicleData data = tree.getChronicleData();
-        Portrait portrait = data.getPortrait(person.getId());
-        MediaItem image = portrait == null ? null : data.getMediaItem(portrait.file());
+        Portrait portrait = tree.getChronicleData().getPortrait(person.getId());
+        return portraitView(portrait, imageOf(portrait), height);
+    }
+
+    /** The image a portrait is cut from, or {@code null} if there is no portrait (or its image is gone). */
+    private MediaItem imageOf(Portrait portrait) {
+        return portrait == null ? null : tree.getChronicleData().getMediaItem(portrait.file());
+    }
+
+    /** The portrait cut from {@code image}, or the placeholder if {@code image} is {@code null}. */
+    private PortraitView portraitView(Portrait portrait, MediaItem image, double height) {
         return new PortraitView(image == null ? null : cache.portraitSource(image), portrait, height);
     }
 
@@ -178,8 +186,7 @@ public final class MediaActions implements PersonView.MediaSupport {
             @Override
             public Node preview(PersonEditDialog.PortraitChange change, double height) {
                 Portrait portrait = change == null ? tree.getChronicleData().getPortrait(personId) : change.portrait();
-                MediaItem source = portrait == null ? null : sourceOf(portrait, change);
-                return new PortraitView(source == null ? null : cache.portraitSource(source), portrait, height);
+                return portraitView(portrait, portrait == null ? null : sourceOf(portrait, change), height);
             }
 
             @Override
@@ -228,11 +235,11 @@ public final class MediaActions implements PersonView.MediaSupport {
         }
         if (choice instanceof PortraitSourceDialog.FromDisk) {
             File source = ChronicleFileChooser.showImageDialog(window, Texts.get("portrait.choosePhoto"));
-            List<MediaItem> imported = source == null ? null : importFiles(List.of(source), true);
-            if (imported == null) {
+            Optional<List<MediaItem>> imported = source == null ? Optional.empty() : importFiles(List.of(source), true);
+            if (imported.isEmpty()) {
                 return Optional.empty();
             }
-            MediaItem image = imported.get(0);
+            MediaItem image = imported.get().get(0);
             return cropPortrait(window, personId, image, null)
                     .map(p -> new PersonEditDialog.PortraitChange(p, image));
         }
@@ -276,21 +283,20 @@ public final class MediaActions implements PersonView.MediaSupport {
      * This does not add the media yet (that happens together with the person edit, see
      * {@link FamilyTree#updatePerson}).
      *
-     * @return the new media, or {@code null} on an error
+     * @return the new media, or empty on an error (it was shown to the user)
      */
-    public List<MediaItem> importFor(Person person, List<File> files) {
-        List<MediaItem> imported = importFiles(files, false);
-        return imported == null ? null : imported.stream()
+    public Optional<List<MediaItem>> importFor(Person person, List<File> files) {
+        return importFiles(files, false).map(imported -> imported.stream()
                 .map(i -> i.withTag(MediaTag.withoutPosition(person.getId())))
-                .toList();
+                .toList());
     }
 
     // --- Internal ------------------------------------------------------------------------
 
     /** @return person to jump to, or {@code null} */
     private Person addMedia(Window window) {
-        List<MediaItem> imported = importFiles(ChronicleFileChooser.showMediaDialog(window), false);
-        if (imported == null || imported.isEmpty()) {
+        List<MediaItem> imported = importFiles(ChronicleFileChooser.showMediaDialog(window), false).orElse(List.of());
+        if (imported.isEmpty()) {
             return null;
         }
         tree.editMedia(EditDescription.Media.added(imported.size()), d -> imported.forEach(d::addMediaItem));
@@ -316,31 +322,25 @@ public final class MediaActions implements PersonView.MediaSupport {
         return new MediaPlayerWindow(window, tree, file, group, start, persons, onChanged).showAndWait();
     }
 
-    /** File extension for the log, e.g. {@code .jpg} (never the file name: it may be personal). */
-    private static String extension(File f) {
-        String name = f.getName();
-        int dot = name.lastIndexOf('.');
-        return dot < 0 ? "(no extension)" : name.substring(dot).toLowerCase(java.util.Locale.ROOT);
-    }
-
     /**
      * @param imagesOnly allow images only (e.g. for portraits)
-     * @return the new media (without tags), or {@code null} on an error
+     * @return the new media (without tags), or empty on an error (it was shown to the user)
      */
-    private List<MediaItem> importFiles(List<File> files, boolean imagesOnly) {
+    private Optional<List<MediaItem>> importFiles(List<File> files, boolean imagesOnly) {
         List<MediaItem> imported = new ArrayList<>();
         for (File f : files) {
             try {
                 MediaItem media = imagesOnly ? file.importImage(f.toPath()) : file.importMedia(f.toPath());
                 imported.add(media);
-                Log.info("media", "Added " + media.type() + " " + extension(f) + " (" + f.length() / 1024 + " KB) as "
-                        + media.file());
+                // only the extension, never the file name: it may be personal
+                Log.info("media", "Added " + media.type() + " " + MediaType.extension(f.getName()) + " ("
+                        + f.length() / 1024 + " KB) as " + media.file());
             } catch (IOException e) {
                 Dialogs.error(owner, e, "media.addFailed", "common.file", f.getAbsolutePath());
-                return null;
+                return Optional.empty();
             }
         }
-        return imported;
+        return Optional.of(imported);
     }
 
     private void jump(Person person) {

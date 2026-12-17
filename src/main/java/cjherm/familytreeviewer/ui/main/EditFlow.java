@@ -59,10 +59,11 @@ final class EditFlow {
             Log.info("edit", "Edit cancelled at a conflict question");
             return; // cancel: change nothing at all
         }
-        List<MediaItem> newImages = images.importFor(person, result.newImages());
-        if (newImages == null) {
+        Optional<List<MediaItem>> imported = images.importFor(person, result.newImages());
+        if (imported.isEmpty()) {
             return; // error while copying the media: change nothing
         }
+        List<MediaItem> newImages = imported.get();
         Consumer<ChronicleData> imageEdit = PersonEditing.mediaEdit(newImages,
                 PersonEditing.portraitChanged(tree, person, result.portrait())
                         ? MediaActions.portraitEdit(person, result.portrait()) : null);
