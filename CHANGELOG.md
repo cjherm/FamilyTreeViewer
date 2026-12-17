@@ -170,6 +170,8 @@ released version as its release notes, which the program shows when it offers th
 - Showed the parents of partners in the family tree.
   - Above each partner are their father and mother ("Father-in-law", "Mother-in-law"), dashed if not recorded, in the parents' row outside the person's own parents.
   - Nothing is shown above them.
+- Made the family tree slide to a clicked person.
+  - The tree first slides as a whole until the clicked person is in the middle, then fades over to the tree around that person.
 
 ## 0.1.1 – 2026-12-16
 

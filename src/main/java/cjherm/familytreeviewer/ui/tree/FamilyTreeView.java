@@ -6,10 +6,17 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.media.MediaActions;
+import javafx.animation.FadeTransition;
+import javafx.animation.Interpolator;
+import javafx.animation.ParallelTransition;
+import javafx.animation.SequentialTransition;
+import javafx.animation.Animation;
+import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
+import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
@@ -33,11 +40,14 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.Line;
 import javafx.scene.text.TextAlignment;
 import javafx.scene.transform.Scale;
+import javafx.util.Duration;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import static cjherm.familytreeviewer.ui.tree.FamilyTreeLayout.CARD_HEIGHT;
@@ -51,7 +61,8 @@ import static cjherm.familytreeviewer.ui.tree.FamilyTreeLayout.ROW_GAP;
  * another person puts them in the centre.
  * <p>
  * The tree may be larger than the window; after every rebuild it scrolls so that the person
- * in the centre is visible. −/+ (or Ctrl+mouse wheel) zooms.
+ * in the centre is visible. −/+ (or Ctrl+mouse wheel) zooms. After a click on a card the old tree slides until the
+ * clicked card is in the middle, then it fades into the new tree (user's wish: nothing jumps).
  * <p>
  * "Family tree" page of the main window: follows the selected person, a click selects the person.
  */
@@ -62,6 +73,9 @@ public class FamilyTreeView extends BorderPane {
     private static final double MARGIN = 30;
     /** Width of the fades at the edges. */
     private static final double FADE = 90;
+    /** Duration of the slide after a click on a card, and of the fade to the new tree after it. */
+    private static final Duration GLIDE = Duration.millis(400);
+    private static final Duration SWAP = Duration.millis(200);
 
     private static final double[] ZOOM_LEVELS = {0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0};
     private static final double MIN_ZOOM = ZOOM_LEVELS[0];
@@ -103,6 +117,8 @@ public class FamilyTreeView extends BorderPane {
     /** Choose the zoom automatically; off as soon as the user zooms by hand, on again for the next person. */
     private boolean autoZoom = true;
     private boolean autoFitPending;
+    /** The glide running after a click, or {@code null}. */
+    private Animation glide;
     private double minX;
     private double maxX;
     private double maxY;
@@ -253,12 +269,92 @@ public class FamilyTreeView extends BorderPane {
         render();
     }
 
-    /** Click on a card: person into the centre, in the main window also select them there. */
+    /** Click on a card: person into the centre (gliding there), in the main window also select them there. */
     private void navigate(Person person) {
+        if (person.getId().equals(centerId)) {
+            return;
+        }
+        Map<Node, Point2D> before = new HashMap<>();
+        Point2D clicked = null;
+        for (Node node : content.getChildren()) {
+            Point2D at = node.localToScene(0, 0);
+            before.put(node, at);
+            if (person.getId().equals(node.getUserData())) {
+                clicked = at;
+            }
+        }
         showPerson(person);
+        glide(before, clicked);
         if (embedded) {
             jumpTo.accept(person);
         }
+    }
+
+    /**
+     * Slides the old picture as a whole until the clicked card is where the person will be in the new tree, then
+     * fades over to the new tree (user's wish: the tree only moves, nothing else).
+     *
+     * @param clicked where the clicked card was (scene coordinates)
+     */
+    private void glide(Map<Node, Point2D> before, Point2D clicked) {
+        if (clicked == null || centerCard == null || getScene() == null) {
+            return;
+        }
+        // final zoom and scroll position now instead of later, so the target is known
+        if (autoZoom) {
+            fitNow();
+        }
+        centerNow();
+        Point2D slide = centerCard.localToScene(0, 0).subtract(clicked).multiply(1 / zoom);
+        List<Node> fresh = new ArrayList<>(content.getChildren());
+        fresh.forEach(node -> node.setOpacity(0));
+        List<Node> old = new ArrayList<>(before.keySet());
+        ParallelTransition sliding = new ParallelTransition();
+        for (Node node : old) {
+            node.setTranslateX(0);
+            node.setTranslateY(0);
+            node.setOpacity(1);
+            node.setMouseTransparent(true);
+            content.getChildren().add(node);
+            Point2D start = before.get(node).subtract(node.localToScene(0, 0)).multiply(1 / zoom);
+            sliding.getChildren().add(move(node, start, start.add(slide)));
+        }
+        ParallelTransition swap = new ParallelTransition();
+        old.forEach(node -> swap.getChildren().add(fade(node, 1, 0)));
+        fresh.forEach(node -> swap.getChildren().add(fade(node, 0, 1)));
+        // the fades set the opacity at once: start values again for the slide
+        fresh.forEach(node -> node.setOpacity(0));
+        old.forEach(node -> node.setOpacity(1));
+        SequentialTransition all = new SequentialTransition(sliding, swap);
+        all.setOnFinished(e -> {
+            content.getChildren().removeAll(old);
+            content.setMouseTransparent(false);
+            glide = null;
+        });
+        content.setMouseTransparent(true); // no clicks on the invisible new cards meanwhile
+        glide = all;
+        all.play();
+    }
+
+    private static TranslateTransition move(Node node, Point2D from, Point2D to) {
+        node.setTranslateX(from.getX());
+        node.setTranslateY(from.getY());
+        TranslateTransition move = new TranslateTransition(GLIDE, node);
+        move.setFromX(from.getX());
+        move.setFromY(from.getY());
+        move.setToX(to.getX());
+        move.setToY(to.getY());
+        move.setInterpolator(Interpolator.EASE_BOTH);
+        return move;
+    }
+
+    private static FadeTransition fade(Node node, double from, double to) {
+        node.setOpacity(from);
+        FadeTransition fade = new FadeTransition(GLIDE, node);
+        fade.setFromValue(from);
+        fade.setDuration(SWAP);
+        fade.setToValue(to);
+        return fade;
     }
 
     // --- Edges ------------------------------------------------------------------
@@ -333,25 +429,30 @@ public class FamilyTreeView extends BorderPane {
         autoFitPending = true;
         Platform.runLater(() -> {
             autoFitPending = false;
-            if (centerCard == null || getScene() == null) {
-                return;
-            }
-            scroll.applyCss();
-            scroll.layout();
-            Bounds viewport = scroll.getViewportBounds();
-            if (viewport.getWidth() <= 0 || viewport.getHeight() <= 0) {
-                return;
-            }
-            double fadeX = Math.min(FADE, viewport.getWidth() / 4);
-            double fadeY = Math.min(FADE, viewport.getHeight() / 4);
-            double width = focusMaxX - focusMinX;
-            double height = focusMaxY - focusMinY;
-            double byWidth = (viewport.getWidth() - 2 * fadeX) / width;
-            // the fades at the top and bottom lie over the cut-off grandparents and grandchildren
-            double byHeight = viewport.getHeight() / (height + 2 * (ROW_GAP + CARD_HEIGHT / 2));
-            double byFocusHeight = (viewport.getHeight() - 2 * fadeY) / height;
-            setZoom(Math.min(1.0, Math.min(byWidth, Math.min(byHeight, byFocusHeight))));
+            fitNow();
         });
+    }
+
+    /** {@link #autoFit()} at once. */
+    private void fitNow() {
+        if (centerCard == null || getScene() == null) {
+            return;
+        }
+        scroll.applyCss();
+        scroll.layout();
+        Bounds viewport = scroll.getViewportBounds();
+        if (viewport.getWidth() <= 0 || viewport.getHeight() <= 0) {
+            return;
+        }
+        double fadeX = Math.min(FADE, viewport.getWidth() / 4);
+        double fadeY = Math.min(FADE, viewport.getHeight() / 4);
+        double width = focusMaxX - focusMinX;
+        double height = focusMaxY - focusMinY;
+        double byWidth = (viewport.getWidth() - 2 * fadeX) / width;
+        // the fades at the top and bottom lie over the cut-off grandparents and grandchildren
+        double byHeight = viewport.getHeight() / (height + 2 * (ROW_GAP + CARD_HEIGHT / 2));
+        double byFocusHeight = (viewport.getHeight() - 2 * fadeY) / height;
+        setZoom(Math.min(1.0, Math.min(byWidth, Math.min(byHeight, byFocusHeight))));
     }
 
     /** Zooms so that the whole tree fits into the window (at most 100 %). */
@@ -379,19 +480,22 @@ public class FamilyTreeView extends BorderPane {
 
     /** Scrolls so that person, parents and children are centred in the window. */
     private void scrollToCenter() {
-        Platform.runLater(() -> {
-            if (centerCard == null || centerCard.getScene() == null) {
-                return;
-            }
-            scroll.applyCss();
-            scroll.layout();
-            Bounds card = holder.sceneToLocal(content.localToScene(new BoundingBox(
-                    focusMinX, focusMinY, focusMaxX - focusMinX, focusMaxY - focusMinY)));
-            Bounds viewport = scroll.getViewportBounds();
-            scroll.setHvalue(scrollValue(card.getCenterX(), holder.getWidth(), viewport.getWidth()));
-            scroll.setVvalue(scrollValue(card.getCenterY(), holder.getHeight(), viewport.getHeight()));
-            updateFades();
-        });
+        Platform.runLater(this::centerNow);
+    }
+
+    /** {@link #scrollToCenter()} at once. */
+    private void centerNow() {
+        if (centerCard == null || centerCard.getScene() == null) {
+            return;
+        }
+        scroll.applyCss();
+        scroll.layout();
+        Bounds card = holder.sceneToLocal(content.localToScene(new BoundingBox(
+                focusMinX, focusMinY, focusMaxX - focusMinX, focusMaxY - focusMinY)));
+        Bounds viewport = scroll.getViewportBounds();
+        scroll.setHvalue(scrollValue(card.getCenterX(), holder.getWidth(), viewport.getWidth()));
+        scroll.setVvalue(scrollValue(card.getCenterY(), holder.getHeight(), viewport.getHeight()));
+        updateFades();
     }
 
     private static double scrollValue(double target, double content, double viewport) {
@@ -404,6 +508,11 @@ public class FamilyTreeView extends BorderPane {
     // --- Layout ----------------------------------------------------------------
 
     private void render() {
+        if (glide != null) {
+            glide.stop();
+            glide = null;
+            content.setMouseTransparent(false);
+        }
         content.getChildren().clear();
         centerCard = null;
         focusMinX = Double.MAX_VALUE;
@@ -525,6 +634,7 @@ public class FamilyTreeView extends BorderPane {
         card.setPrefSize(CARD_WIDTH, CARD_HEIGHT);
         card.setMaxSize(CARD_WIDTH, CARD_HEIGHT);
         card.relocate(x, y);
+        card.setUserData(person.getId()); // finds the card again after a click (glide)
 
         if (!embedded) {
             MenuItem show = new MenuItem(Texts.get("tree.showInMain"));
