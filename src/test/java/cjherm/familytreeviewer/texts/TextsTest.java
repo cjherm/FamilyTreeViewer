@@ -155,7 +155,7 @@ class TextsTest {
             assertEquals("Testisch", added.name());
             Texts.use(added.id());
             assertEquals("Abbruch", Texts.get("common.cancel"));
-            assertEquals("OK", Texts.get("common.ok")); // missing → English
+            assertEquals("Close", Texts.get("common.close")); // missing → English
             assertEquals(Locale.forLanguageTag("de-AT"), Texts.locale());
         } finally {
             Texts.removeLanguage(added);

@@ -11,6 +11,7 @@ import javafx.collections.transformation.FilteredList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.ListView;
@@ -78,10 +79,11 @@ public class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selectio
         VBox content = new VBox(8, search, list, buttons);
         content.setPadding(new Insets(10));
         getDialogPane().setContent(content);
-        getDialogPane().getButtonTypes().addAll(ButtonType.OK, Dialogs.cancelButton());
+        ButtonType apply = Dialogs.button(Texts.get("common.apply"), ButtonBar.ButtonData.OK_DONE);
+        getDialogPane().getButtonTypes().addAll(apply, Dialogs.cancelButton());
 
         setResultConverter(button -> {
-            if (button != ButtonType.OK) {
+            if (button != apply) {
                 return null;
             }
             if (checked.values().stream().allMatch(BooleanProperty::get)) {

@@ -23,6 +23,9 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -173,7 +176,11 @@ public class MainWindow {
         try {
             Updater.install(staged);
         } catch (IOException e) {
-            Dialogs.error(stage, e, "update.title", "update.installFailedHeader");
+            ButtonType openLogs = Dialogs.button(Texts.get("common.openLogFolder"), ButtonBar.ButtonData.LEFT);
+            if (Dialogs.failure(stage, e, "update.title", Texts.get("update.installFailedHeader"),
+                    Texts.get("update.installFailedText"), openLogs, ButtonType.OK) == openLogs) {
+                Dialogs.openLogFolder(stage);
+            }
             return;
         }
         file.close();
@@ -257,8 +264,14 @@ public class MainWindow {
             file.writeWorkingCopy();
             Log.debug("file", "Working copy written in " + Log.millisSince(started) + " ms");
         } catch (IOException e) {
-            Dialogs.error(stage, e, "main.workingCopyFailed", "main.workingCopyFailedText",
-                    file.getWorkingDirectory());
+            // the change is in memory; only the crash protection is missing, so saving soon is the remedy
+            Log.error("file", "Working copy could not be written", e);
+            ButtonType saveNow = Dialogs.button(Texts.get("autosave.saveNow"), ButtonBar.ButtonData.OK_DONE);
+            ButtonType later = Dialogs.button(Texts.get("common.later"), ButtonBar.ButtonData.CANCEL_CLOSE);
+            if (Dialogs.ask(stage, Alert.AlertType.WARNING, Texts.get("autosave.failedTitle"),
+                    Texts.get("autosave.failedHeader"), Texts.get("autosave.failedText"), saveNow, later) == saveNow) {
+                saver.save();
+            }
         }
     }
 

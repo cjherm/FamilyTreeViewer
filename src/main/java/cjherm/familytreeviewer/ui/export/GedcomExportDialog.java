@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
+import cjherm.familytreeviewer.ui.common.ErrorText;
 import cjherm.familytreeviewer.ui.common.Styles;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
@@ -57,31 +58,37 @@ public final class GedcomExportDialog {
         }
 
         File suggestion = file.getFile().resolveSibling(baseName + ChronicleDocument.GEDCOM_EXTENSION).toFile();
-        File target = ChronicleFileChooser.showExportDialog(owner, suggestion);
-        if (target == null) {
-            return;
-        }
-        GedcomExport.Result result;
-        long started = System.nanoTime();
-        try {
-            result = file.exportGedcom(target.toPath(), withMedia.isSelected(), words());
-            Log.info("file", "Exported GEDCOM to " + Log.path(target.toPath()) + ": " + result.persons() + " persons, "
-                    + (result.mediaDir() == null ? "no media" : result.mediaFiles() + " media files") + ", "
-                    + Log.millisSince(started) + " ms");
-        } catch (IOException e) {
-            Dialogs.error(owner, e, "export.failed", "export.failedText", target);
-            return;
-        }
+        File target;
+        GedcomExport.Result result = null;
+        do {
+            target = ChronicleFileChooser.showExportDialog(owner, suggestion);
+            if (target == null) {
+                return;
+            }
+            long started = System.nanoTime();
+            try {
+                result = file.exportGedcom(target.toPath(), withMedia.isSelected(), words());
+                Log.info("file", "Exported GEDCOM to " + Log.path(target.toPath()) + ": " + result.persons()
+                        + " persons, " + (result.mediaDir() == null ? "no media" : result.mediaFiles() + " media files")
+                        + ", " + Log.millisSince(started) + " ms");
+            } catch (IOException e) {
+                // "Choose another place …" opens the file chooser again
+                ButtonType otherPlace = Dialogs.button(Texts.get("export.otherPlace"), ButtonBar.ButtonData.OK_DONE);
+                if (Dialogs.failure(owner, e, "export.title", Texts.get("export.failedHeader", target.getName()),
+                        ErrorText.of(e), otherPlace, Dialogs.closeButton()) != otherPlace) {
+                    return;
+                }
+                suggestion = target;
+            }
+        } while (result == null);
 
-        String persons = Texts.count("count.persons", result.persons());
-        String text = result.mediaDir() == null
-                ? Texts.get("export.done", target.getAbsolutePath(), persons)
-                : Texts.get("export.doneWithMedia", target.getAbsolutePath(), persons,
-                        Texts.count("count.mediaFiles", result.mediaFiles()), result.mediaDir().getFileName());
+        String text = Texts.get("export.doneText", target.getName(), target.getAbsoluteFile().getParent());
+        if (result.mediaDir() != null) {
+            text += "\n" + Texts.get("export.doneMedia", result.mediaDir().getFileName());
+        }
         ButtonType openFolder = Dialogs.button(Texts.get("export.openFolder"), ButtonBar.ButtonData.LEFT);
-        ButtonType ok = Dialogs.button(Texts.get("common.ok"), ButtonBar.ButtonData.CANCEL_CLOSE);
-        ButtonType choice = Dialogs.ask(owner, Alert.AlertType.INFORMATION, Texts.get("export.doneTitle"),
-                Texts.get("export.doneHeader"), text, openFolder, ok);
+        ButtonType choice = Dialogs.ask(owner, Alert.AlertType.INFORMATION, Texts.get("export.title"),
+                Texts.get("export.doneHeader"), text, openFolder, Dialogs.closeButton());
         if (choice == openFolder) {
             Browser.openFile(target.getAbsoluteFile().getParentFile().toPath());
         }

@@ -105,14 +105,16 @@ final class DocumentSaver {
         if (!file.isModified()) {
             return true;
         }
-        String text = file.isImported()
-                ? Texts.get("save.askImported")
-                : Texts.get("save.askUnsaved");
-        ButtonType saveButton = Dialogs.button(Texts.get(file.isImported() ? "save.asChronik" : "save.save"),
+        boolean imported = file.isImported();
+        ButtonType saveButton = Dialogs.button(Texts.get(imported ? "save.asChronik" : "save.save"),
                 ButtonBar.ButtonData.YES);
         ButtonType discardButton = Dialogs.button(Texts.get("save.dontSave"), ButtonBar.ButtonData.NO);
-        ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING, Texts.get("recovery.title"), fileName(),
-                text, saveButton, discardButton, Dialogs.cancelButton());
+        // the question for an imported GEDCOM file keeps its layout (user's decision): the file name as header
+        String title = Texts.get(imported ? "recovery.title" : "save.title");
+        String header = imported ? fileName() : Texts.get("save.askUnsavedHeader", fileName());
+        String text = Texts.get(imported ? "save.askImported" : "save.askUnsaved");
+        ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING, title, header, text,
+                saveButton, discardButton, Dialogs.cancelButton());
         if (result == saveButton) {
             return save();
         }

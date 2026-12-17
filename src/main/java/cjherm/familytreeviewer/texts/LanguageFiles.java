@@ -111,26 +111,26 @@ final class LanguageFiles {
         try {
             size = Files.size(file);
         } catch (IOException | RuntimeException e) {
-            throw new IOException(Texts.get("language.unreadable", fileName), e);
+            throw new LanguageFileException(Texts.get("language.unreadable", fileName), e);
         }
         if (size > MAX_FILE_SIZE) {
-            throw new IOException(Texts.get("language.tooLarge", fileName));
+            throw new LanguageFileException(Texts.get("language.tooLarge", fileName));
         }
         Element root;
         try (InputStream in = Files.newInputStream(file)) {
             root = parse(in).getDocumentElement();
         } catch (IOException e) {
-            throw new IOException(Texts.get("language.unreadable", fileName), e);
+            throw new LanguageFileException(Texts.get("language.unreadable", fileName), e);
         } catch (Exception e) {
-            throw new IOException(Texts.get("language.notLanguageFile", fileName), e);
+            throw new LanguageFileException(Texts.get("language.notLanguageFile", fileName), e);
         }
         if (!"texts".equals(root.getTagName())) {
-            throw new IOException(Texts.get("language.notLanguageFile", fileName));
+            throw new LanguageFileException(Texts.get("language.notLanguageFile", fileName));
         }
         Map<String, String> usable = usable(texts(root));
         Map<String, String> english = defaults.get();
         if (usable.keySet().stream().noneMatch(english::containsKey)) {
-            throw new IOException(Texts.get("language.noKnownTexts", fileName));
+            throw new LanguageFileException(Texts.get("language.noKnownTexts", fileName));
         }
         List<String> missing = english.keySet().stream().filter(k -> !usable.containsKey(k)).toList();
         String name = root.getAttribute("name").strip();

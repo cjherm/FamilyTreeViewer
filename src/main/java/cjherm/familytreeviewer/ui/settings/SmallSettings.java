@@ -5,8 +5,8 @@ import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.log.LogFiles;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
-import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
+import cjherm.familytreeviewer.ui.common.ErrorText;
 import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.format.NameDayCalendars;
 import cjherm.familytreeviewer.windows.FileAssociation;
@@ -23,7 +23,6 @@ import javafx.scene.layout.Region;
 import javafx.stage.Window;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.util.function.Supplier;
 
 /** The short sections of the settings dialog, each a few rows. */
@@ -137,8 +136,9 @@ final class SmallSettings {
                     FileAssociation.unregister();
                 }
             } catch (IOException e) {
-                Dialogs.error(owner, e, "settings.fileAssociationError",
-                        wanted ? "settings.registerFailed" : "settings.unregisterFailed");
+                String text = ErrorText.of(e) + (wanted ? "\n" + Texts.get("settings.registerFailedText") : "");
+                Dialogs.failure(owner, e, "settings.title",
+                        Texts.get(wanted ? "settings.registerFailed" : "settings.unregisterFailed"), text, ButtonType.OK);
             }
         }
     }
@@ -197,14 +197,8 @@ final class SmallSettings {
             Log.setDebug(detailedLogging.isSelected());
         }
 
-        /** Opens the log folder in Explorer (created if missing, so it can always be opened). */
         private void openLogFolder() {
-            try {
-                Files.createDirectories(LogFiles.directory());
-                Browser.openFile(LogFiles.directory());
-            } catch (IOException e) {
-                Dialogs.error(dialog.get(), e, "settings.logs", "settings.openLogFolderFailed");
-            }
+            Dialogs.openLogFolder(dialog.get());
         }
     }
 }

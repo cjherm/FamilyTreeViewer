@@ -9,6 +9,7 @@ import cjherm.familytreeviewer.ui.update.UpdateFlow;
 import cjherm.familytreeviewer.update.Updater;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.stage.Window;
@@ -49,14 +50,15 @@ public class SettingsDialog extends Dialog<Boolean> {
         getDialogPane().setContent(grid.pane());
         // language files in the texts folder may have been changed by hand: point out the ones that do not fit
         setOnShown(e -> Platform.runLater(general::showLanguageProblems));
-        getDialogPane().getButtonTypes().addAll(ButtonType.OK, Dialogs.cancelButton());
-        getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
+        ButtonType apply = Dialogs.button(Texts.get("common.apply"), ButtonBar.ButtonData.OK_DONE);
+        getDialogPane().getButtonTypes().addAll(apply, Dialogs.cancelButton());
+        getDialogPane().lookupButton(apply).addEventFilter(ActionEvent.ACTION, e -> {
             if (!nameDays.confirm(window.get(), nameDaysInFile)) {
                 e.consume(); // dialog stays open
             }
         });
         setResultConverter(button -> {
-            if (button != ButtonType.OK) {
+            if (button != apply) {
                 return false;
             }
             sections.forEach(SettingsSection::save);

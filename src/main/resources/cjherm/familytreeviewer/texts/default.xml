@@ -14,8 +14,8 @@
     <!-- Windows file type -->
     <text key="fileAssociation.onlyExe">Only possible in the built FamilyTreeViewer.exe.</text>
     <text key="fileAssociation.typeName">FamilyTreeViewer chronicle</text>
-    <text key="fileAssociation.rejected">Windows rejected the change (reg import, code {0}).</text>
-    <text key="fileAssociation.timeout">Timeout while running {0}</text>
+    <text key="fileAssociation.rejected">Windows refused the setting (code {0}).</text>
+    <text key="fileAssociation.timeout">Windows did not answer in time.</text>
 
     <!-- Chronik file format -->
     <text key="chronik.invalidEntry">Invalid entry in the chronicle: {0}</text>
@@ -82,10 +82,11 @@
     <text key="common.cancel">Cancel</text>
     <text key="common.interrupted">Interrupted</text>
     <text key="common.apply">Apply</text>
-    <text key="common.ok">OK</text>
     <text key="common.label">{0}:</text>
     <text key="common.file">File: {0}</text>
     <text key="common.close">Close</text>
+    <text key="common.openLogFolder">Open log folder</text>
+    <text key="common.later">Later</text>
     <text key="common.remove">Remove</text>
 
     <!-- Error messages -->
@@ -93,8 +94,8 @@
     <text key="error.accessDenied">Access denied. The file may be read-only or open in another program:\n{0}</text>
     <text key="error.exists">The file already exists:\n{0}</text>
     <text key="error.unknown">Unknown error</text>
+    <text key="error.unexpected">An unexpected error occurred. Details are in the log file.</text>
     <text key="error.fileSystem">{0}:\n{1}</text>
-    <text key="error.unknownType">Unknown error ({0})</text>
 
     <!-- Keyboard shortcuts -->
     <text key="shortcut.ctrl">Ctrl+{0}</text>
@@ -104,7 +105,12 @@
     <text key="media.playTooltip">{0}: {1}\nClick to play and to link persons</text>
     <text key="media.imageTooltip">{0}\nClick to view and tag\nRight-click: use as portrait</text>
     <text key="portrait.use">Use as portrait …</text>
-    <text key="media.addFailed">Could not add the file</text>
+    <text key="media.othersAdded.other">The other {0} files were added.</text>
+    <text key="media.othersAdded.one">The other file was added.</text>
+    <text key="media.unsupportedFormats">FamilyTreeViewer cannot take these formats. Possible are, for example, photos as JPG or PNG, music as MP3 and videos as MP4.</text>
+    <text key="media.addFailed.other">{0} files could not be added.</text>
+    <text key="media.addFailed.one">1 file could not be added.</text>
+    <text key="media.addTitle">Add media</text>
 
     <!-- Media types -->
     <text key="mediaType.audio">Audio</text>
@@ -203,8 +209,6 @@
     <text key="count.persons.other">{0} persons</text>
     <text key="count.families.one">{0} family</text>
     <text key="count.families.other">{0} families</text>
-    <text key="count.children.one">{0} child</text>
-    <text key="count.children.other">{0} children</text>
     <text key="count.mediaFiles.one">{0} media file</text>
     <text key="count.mediaFiles.other">{0} media files</text>
     <text key="count.entries.one">{0} entry</text>
@@ -219,6 +223,7 @@
 
     <!-- Portrait crop -->
     <text key="portraitCrop.title">Crop portrait</text>
+    <text key="portraitCrop.apply">Use portrait</text>
     <text key="portraitCrop.header">Portrait of "{0}"</text>
     <text key="portraitCrop.preview">Preview</text>
     <text key="portraitCrop.size">Size of the crop:</text>
@@ -264,24 +269,28 @@
     <!-- Conflicts -->
     <text key="conflict.flag.children">Has no children</text>
     <text key="conflict.flag.siblings">Has no siblings</text>
-    <text key="conflict.entries.children">children</text>
-    <text key="conflict.entries.siblings">siblings</text>
-    <text key="conflict.situation.children">The chronicle lists {1} for {0}:</text>
-    <text key="conflict.situation.siblings">According to the chronicle, the parents of {0} have more children:</text>
     <text key="conflict.flagRight.children">The children are removed from the families of {0}, and therefore also from the respective partner.</text>
     <text key="conflict.flagRight.siblings">The siblings are removed from the parents' family and no longer have these parents.</text>
-    <text key="conflict.flagRightButton">"{0}" is right</text>
-    <text key="conflict.entriesRightButton">The {0} are right</text>
-    <text key="conflict.keepBoth">Keep both</text>
-    <text key="conflict.text">{0}\n{1}\n\nWhat is right?\n\n"{2}" is right:\n    {3}\n\nThe {4} are right:\n    "{2}" is not set.\n\nKeep both:\n    Both entries are marked red as "conflict" and can be resolved later.</text>
-    <text key="conflict.title">Conflict</text>
-    <text key="conflict.header">"{0}" contradicts the chronicle</text>
+    <text key="conflict.keepBoth">Decide later</text>
+    <text key="conflict.keepBothDetail">Both stay and are marked red.</text>
+    <text key="conflict.title">Contradiction</text>
+    <text key="conflict.entriesRightDetail">"{0}" is not set.</text>
+    <text key="conflict.entriesAreRight.siblings">{0} does have siblings</text>
+    <text key="conflict.entriesAreRight.children">{0} does have children</text>
+    <text key="conflict.flagIsRight.siblings">{0} has no siblings</text>
+    <text key="conflict.flagIsRight.children">{0} has no children</text>
+    <text key="conflict.text.siblings">Other children of the parents:\n{0}\n\nWhat is right?</text>
+    <text key="conflict.text.children">Recorded children:\n{0}\n\nWhat is right?</text>
+    <text key="conflict.header.siblings">{0}: "{1}" – but the parents have more children</text>
+    <text key="conflict.header.children">{0}: "{1}" – but children are recorded</text>
 
     <!-- Saving -->
     <text key="save.failed">Saving failed</text>
+    <text key="save.title">Save</text>
     <text key="save.failedText">Could not save the file {0}.</text>
-    <text key="save.askImported">The GEDCOM file has not been saved as a chronicle yet. Save it as a chronicle now?</text>
-    <text key="save.askUnsaved">There are unsaved changes. Save them?</text>
+    <text key="save.askImported">Save the current GEDCOM file (.ged) as a chronicle? This way all data can be kept without restrictions.</text>
+    <text key="save.askUnsaved">Without saving, all changes since the last save are lost.</text>
+    <text key="save.askUnsavedHeader">Save the changes to "{0}"?</text>
     <text key="save.asChronik">Save as chronicle …</text>
     <text key="save.save">Save</text>
     <text key="save.dontSave">Don't save</text>
@@ -293,20 +302,19 @@
     <text key="save.editedSuffix">_edited</text>
 
     <!-- GEDCOM export -->
-    <text key="export.title">Export as GEDCOM</text>
-    <text key="export.header">Export the family tree as a GEDCOM file</text>
+    <text key="export.title">Export</text>
+    <text key="export.header">Save the family tree for other genealogy programs</text>
     <text key="export.button">Export …</text>
-    <text key="export.info">The GEDCOM file (version 5.5.1) can be opened in almost all genealogy programs. It contains only the family tree.\n\nNot included are tagged spots on images, portrait crops, name days and the "No siblings" flag.</text>
+    <text key="export.info">This creates a GEDCOM file (.ged) – the format almost all genealogy programs can open. It contains all persons and families.\n\nNot included: tagged spots on images, portrait crops, name days and the "No siblings" flag.</text>
     <text key="export.withMedia">Also export images, audio and videos</text>
     <text key="export.noMedia">This chronicle does not contain any media.</text>
     <text key="export.mediaHint">The {0} are copied into a folder "{1}" next to the GEDCOM file and linked with the persons.</text>
-    <text key="export.failed">Export failed</text>
-    <text key="export.failedText">Could not write the file {0}.</text>
-    <text key="export.done">{0}\n\n{1}.</text>
-    <text key="export.doneWithMedia">{0}\n\n{1}, {2} in the folder "{3}".</text>
     <text key="export.openFolder">Open folder</text>
-    <text key="export.doneTitle">Export finished</text>
-    <text key="export.doneHeader">Exported as GEDCOM</text>
+    <text key="export.doneHeader">Export finished</text>
+    <text key="export.otherPlace">Choose another place …</text>
+    <text key="export.failedHeader">"{0}" could not be saved.</text>
+    <text key="export.doneMedia">The media files are next to it in the folder "{0}".</text>
+    <text key="export.doneText">Saved as "{0}" in the folder {1}.</text>
 
     <!-- Calendar -->
     <text key="calendar.weekdays">Mon,Tue,Wed,Thu,Fri,Sat,Sun</text>
@@ -368,7 +376,7 @@
     <text key="settings.languageHint">Another language takes effect at the next start of the app.</text>
     <text key="settings.languageTitle">Language</text>
     <text key="settings.languageChanged">Language changed to "{0}".</text>
-    <text key="settings.languageRestart">The new language is used from the next start of the app.</text>
+    <text key="settings.languageRestart">The new language appears at the next start of FamilyTreeViewer.</text>
     <text key="settings.addLanguage">Add …</text>
     <text key="settings.appearance">Appearance</text>
     <text key="settings.theme">Colour scheme:</text>
@@ -379,21 +387,22 @@
     <text key="settings.fileAssociationUnavailable">Only available when FamilyTreeViewer runs as a program (FamilyTreeViewer.exe).</text>
     <text key="settings.editing">Editing</text>
     <text key="settings.maxUndo">Maximum "Undo" steps:</text>
-    <text key="settings.disableNameDaysButton">Disable and delete</text>
-    <text key="settings.disableNameDaysTitle">Disable name days</text>
-    <text key="settings.disableNameDaysHeader">Disable name days?</text>
-    <text key="settings.disableNameDaysText.one">This deletes all name days in the open chronicle (for one person).\nThey can be restored with "Undo".</text>
-    <text key="settings.disableNameDaysText.other">This deletes all name days in the open chronicle (for {0} persons).\nThey can be restored with "Undo".</text>
-    <text key="settings.fileAssociationError">Windows file association</text>
-    <text key="settings.registerFailed">Could not register ".chronik" with Windows.</text>
-    <text key="settings.unregisterFailed">Could not remove the association from Windows.</text>
+    <text key="settings.disableNameDaysButton">Switch off and delete</text>
+    <text key="settings.disableNameDaysTitle">Name days</text>
+    <text key="settings.disableNameDaysHeader">Switch off and delete name days?</text>
+    <text key="settings.disableNameDaysText.one">In the open chronicle, 1 person has a name day. This entry is deleted.</text>
+    <text key="settings.disableNameDaysText.other">In the open chronicle, {0} persons have a name day. These entries are deleted.</text>
+    <text key="settings.registerFailed">Chronicles do not open with a double-click.</text>
+    <text key="settings.registerFailedText">Chronicles can still be opened with "Open" in FamilyTreeViewer.</text>
+    <text key="settings.unregisterFailed">The link between chronicles and FamilyTreeViewer could not be removed from Windows.</text>
 
     <!-- Portraits -->
     <text key="portrait.noneTooltip">No portrait yet.\nRight-click an image below: "Use as portrait …"</text>
     <text key="portrait.tooltip">Click to open the image\nRight-click for more options</text>
     <text key="portrait.changeCrop">Change crop …</text>
     <text key="portrait.remove">Remove portrait</text>
-    <text key="portrait.loadFailed">The image could not be loaded.</text>
+    <text key="portrait.loadFailed">The image for the portrait could not be loaded.</text>
+    <text key="portrait.loadFailedText">The image file may be damaged. Please choose another image.</text>
     <text key="portrait.title">Portrait</text>
     <text key="portrait.choosePhoto">Choose a photo for the portrait</text>
 
@@ -409,8 +418,10 @@
     <text key="menu.open">Open …</text>
     <text key="menu.saveAs">Save as …</text>
     <text key="menu.settings">Settings …</text>
-    <text key="main.workingCopyFailed">Could not write the working copy</text>
-    <text key="main.workingCopyFailedText">The change exists in the program, but not in the automatic backup {0}.</text>
+    <text key="autosave.saveNow">Save now</text>
+    <text key="autosave.failedText">The change is not lost. Please save soon so that it survives a crash too.</text>
+    <text key="autosave.failedHeader">The last change could not be backed up automatically.</text>
+    <text key="autosave.failedTitle">Automatic backup</text>
     <text key="main.title">FamilyTreeViewer - {0}</text>
     <text key="main.titleUnsaved">FamilyTreeViewer - {0} - UNSAVED</text>
     <text key="main.undo">Undo ({0})</text>
@@ -472,8 +483,7 @@
     <text key="personEdit.addOccupation">Add occupation</text>
     <text key="personEdit.occupationHint">Several occupations one after another are possible; period as for education.</text>
     <text key="personEdit.familyHint">Check if it is certain that there are none (instead of "not recorded").</text>
-    <text key="personEdit.invalidNameDay">The name day is invalid.</text>
-    <text key="personEdit.invalidNameDayText">Please enter day and month, e.g. 29.06. or 29 June, or clear the field.</text>
+    <text key="personEdit.invalidNameDay">Invalid date. Correct: 29.06. or 29 June.</text>
     <text key="personEdit.partnershipUnknown">Partnership (partner not recorded)</text>
     <text key="personEdit.partnershipWith">Partnership with {0}</text>
     <text key="personEdit.appliesToFamily">Applies to this family.</text>
@@ -591,21 +601,25 @@
     <text key="language.tooLarge">"{0}" is too large for a language file.</text>
     <text key="language.noKnownTexts">"{0}" does not contain a single text this version of the program knows.</text>
     <text key="language.incompleteHeader">"{0}" is incomplete.</text>
-    <text key="language.incompleteText">{0} of {1} texts are missing or unusable; they appear in English.\nFor example: {2}\n\nAdd the language anyway?</text>
-    <text key="language.add">Add</text>
+    <text key="language.incompleteText">{0} of {1} texts are missing or do not fit; they appear in English.</text>
+    <text key="language.addAnyway">Add anyway</text>
     <text key="language.replace">Replace</text>
-    <text key="language.replaceHeader">A language file "{0}" was added before.</text>
-    <text key="language.replaceText">Replace it with the new file?</text>
-    <text key="language.copyFailed">The language file could not be copied.</text>
+    <text key="language.replaceHeader">Replace the "{0}" added before?</text>
+    <text key="language.replaceText">The previous file is replaced by the new one.</text>
+    <text key="language.copyFailed">The language could not be added.</text>
+    <text key="language.copyFailedText">The file could not be copied into the languages folder of FamilyTreeViewer. Please try again.</text>
     <text key="language.removeTitle">Remove language</text>
     <text key="language.removeHeader">Remove the language "{0}"?</text>
-    <text key="language.removeText">The added file is deleted. If this language is selected, the app starts in English afterwards.</text>
-    <text key="language.removeFailed">The language file could not be deleted.</text>
+    <text key="language.removeText">The added language file is deleted. If this language is selected, FamilyTreeViewer starts in English afterwards.</text>
+    <text key="language.removeButton">Remove language</text>
+    <text key="language.removeFailed">The language "{0}" could not be removed.</text>
+    <text key="language.removeFailedText">The file may be open in another program. The language stays in the list for now.</text>
     <text key="language.unreadable">"{0}" cannot be read.</text>
-    <text key="language.incompleteLine">"{0}": {1} of {2} texts are missing or unusable; they appear in English.</text>
-    <text key="language.problemsTitle">Language files</text>
-    <text key="language.problemsHeader">Some language files do not fit this version of the program.</text>
-    <text key="language.unavailableHeader">The language cannot be used.</text>
+    <text key="language.incompleteLine">"{0}": {1} of {2} texts are missing; they appear in English.</text>
+    <text key="language.problemsTitle">Languages</text>
+    <text key="language.problemsHeader">Some language files are incomplete or damaged.</text>
+    <text key="language.unavailableHeader">The language "{0}" cannot be used.</text>
+    <text key="language.unavailableText">The language file "{0}" is missing or damaged. The previous language stays.</text>
     <!-- Updates -->
     <text key="settings.version">Version:</text>
     <text key="settings.versionText">{0} from {1}</text>
@@ -614,31 +628,34 @@
     <text key="settings.updatesUnavailable">Updates are only possible in the built program (FamilyTreeViewer.exe).</text>
     <text key="update.title">Update</text>
     <text key="update.checking">Looking for a new version …</text>
-    <text key="update.checkFailedHeader">Could not look for updates.</text>
+    <text key="update.checkFailedHeader">Could not check whether there is a new version.</text>
+    <text key="update.tryLater">Please check the internet connection and try again later.</text>
+    <text key="update.unreachable">The update server cannot be reached right now.</text>
     <text key="update.upToDateHeader">FamilyTreeViewer is up to date.</text>
-    <text key="update.upToDateText">You have the newest version: {0}.</text>
-    <text key="update.availableHeader">Version {0} is available.</text>
-    <text key="update.availableText">Published on {0}. Installed: {1}.\nFamilyTreeViewer is closed for the update and then started again; your chronicles and settings stay as they are.</text>
-    <text key="update.notes">Changes:</text>
+    <text key="update.upToDateText">The newest version is installed: {0}.</text>
+    <text key="update.availableHeader">New version {0} available</text>
+    <text key="update.availableText">Published on {0}. Installed is version {1}.\nTo install it, FamilyTreeViewer closes briefly and then starts again. Chronicles and settings are kept.</text>
+    <text key="update.notesHeader">Changes in version {0}</text>
+    <text key="update.showNotes">Show changes …</text>
     <text key="update.install">Download and install</text>
-    <text key="update.later">Later</text>
     <text key="update.downloading">Downloading version {0} …</text>
     <text key="update.progress">{0} of {1} MB</text>
-    <text key="update.downloadFailedHeader">The update could not be downloaded.</text>
+    <text key="update.downloadFailedHeader">The new version could not be downloaded.</text>
+    <text key="update.oldVersionStays">The installed version stays as it is.</text>
     <text key="update.installFailedHeader">The update could not be started.</text>
+    <text key="update.installFailedText">The installed version stays as it is. Details are in the log file.</text>
     <text key="update.noRelease">No version has been published yet.</text>
-    <text key="update.httpError">The server answered with error {0}.</text>
+    <text key="update.httpError">The update server cannot be reached right now (error {0}).</text>
     <text key="update.badAnswer">The answer of the update server cannot be read.</text>
     <text key="update.noDownload">Version {0} contains no program file to download.</text>
-    <text key="update.checksumMismatch">The downloaded file is damaged (the checksum does not match). Please try again later.</text>
+    <text key="update.checksumMismatch">The downloaded file is incomplete or damaged. Please try again later.</text>
     <text key="update.badArchive">The downloaded file does not contain the program.</text>
     <text key="update.doneHeader">FamilyTreeViewer was updated to version {0}.</text>
-    <text key="update.doneText">Installed now: {0}.</text>
-    <text key="update.failedHeader">The update to version {0} failed.</text>
-    <text key="update.failedText">{0}\n\nThe previous version is still installed: {1}.</text>
-    <text key="update.problemStartFailed">The new version could not be started. A virus scanner may have blocked or removed it, because the program is not signed.</text>
+    <text key="update.failedHeader">The update to version {0} did not work.</text>
+    <text key="update.failedText">{0}\n\nThe previous version {1} keeps running.</text>
+    <text key="update.problemStartFailed">The new version could not be started. A virus scanner probably blocked it, because the program has no digital signature yet.</text>
     <text key="update.problemStillRunning">FamilyTreeViewer was still running. Please close all its windows and try again.</text>
-    <text key="update.problemNoAdmin">The program folder can only be changed with administrator rights, and they were not granted.</text>
+    <text key="update.problemNoAdmin">Windows did not allow changing the program folder.</text>
     <text key="settings.onlineMap">Show the map (map tiles from OpenStreetMap)</text>
     <text key="map.disabled">The map is switched off.\nIt can be switched on in the settings under "Online functions".</text>
     <text key="settings.online">Online functions</text>
@@ -654,6 +671,7 @@
     <text key="settings.maxLogFiles">Keep log files:</text>
     <text key="settings.openLogFolder">Open folder</text>
     <text key="settings.logsHint">Each start of the program writes a log file to\n{0}\nOnly the newest ones are kept, older ones are deleted.\nThey help to find out why the program crashed or stopped responding.</text>
-    <text key="settings.openLogFolderFailed">The log folder could not be opened.</text>
+    <text key="settings.openLogFolderFailed">The folder with the log files could not be opened.</text>
+    <text key="settings.logFolderAt">It is here:\n{0}</text>
     <text key="settings.detailedLogging">Detailed logging (helps to find errors)</text>
 </texts>

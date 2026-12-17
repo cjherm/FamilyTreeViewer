@@ -4,13 +4,17 @@ import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.config.AppVersion;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.net.Http;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
+import cjherm.familytreeviewer.ui.common.ErrorText;
 import cjherm.familytreeviewer.ui.common.ProgressDialog;
 import cjherm.familytreeviewer.update.Release;
 import cjherm.familytreeviewer.update.Updater;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
@@ -57,7 +61,8 @@ public final class UpdateFlow {
         try {
             release = ProgressDialog.run(owner, title, Texts.get("update.checking"), progress -> Updater.latest());
         } catch (Exception e) {
-            Dialogs.error(owner, e, "update.title", "update.checkFailedHeader");
+            Dialogs.failure(owner, e, "update.title", Texts.get("update.checkFailedHeader"),
+                    reason(e) + (offline(e) ? "" : "\n" + Texts.get("update.tryLater")));
             return null;
         }
         if (release == null) {
@@ -112,18 +117,16 @@ public final class UpdateFlow {
     private static Updater.Staged offer(Window owner, Release release) {
         String title = Texts.get("update.title");
         ButtonType install = Dialogs.button(Texts.get("update.install"), ButtonBar.ButtonData.OK_DONE);
-        ButtonType later = Dialogs.button(Texts.get("update.later"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType later = Dialogs.button(Texts.get("common.later"), ButtonBar.ButtonData.CANCEL_CLOSE);
         String published = release.published() == null ? "–" : dateTime(release.published());
         Label text = new Label(Texts.get("update.availableText", published, currentVersion()));
         text.setWrapText(true);
+        text.setMaxWidth(460);
         VBox content = new VBox(10, text);
         if (!release.notes().isBlank()) {
-            TextArea notes = new TextArea(release.notes());
-            notes.setEditable(false);
-            notes.setWrapText(true);
-            notes.setPrefRowCount(8);
-            notes.setPrefColumnCount(50);
-            content.getChildren().addAll(new Label(Texts.get("update.notes")), notes);
+            Button showNotes = new Button(Texts.get("update.showNotes"));
+            showNotes.setOnAction(e -> showNotes(showNotes.getScene().getWindow(), release));
+            content.getChildren().add(showNotes);
         }
         if (Dialogs.ask(owner, Alert.AlertType.INFORMATION, title,
                 Texts.get("update.availableHeader", release.version()), content, install, later) != install) {
@@ -139,9 +142,34 @@ public final class UpdateFlow {
                     : "Downloaded and checked in " + Log.millisSince(started) / 1000 + " s");
             return staged;
         } catch (Exception e) {
-            Dialogs.error(owner, e, "update.title", "update.downloadFailedHeader");
+            Dialogs.failure(owner, e, "update.title", Texts.get("update.downloadFailedHeader"),
+                    reason(e) + "\n\n" + Texts.get("update.oldVersionStays"));
             return null;
         }
+    }
+
+    /** The changes of the new version (the release notes) in a window of their own. */
+    private static void showNotes(Window owner, Release release) {
+        TextArea notes = new TextArea(release.notes());
+        notes.setEditable(false);
+        notes.setWrapText(true);
+        notes.setPrefRowCount(14);
+        notes.setPrefColumnCount(60);
+        Dialogs.ask(owner, Alert.AlertType.NONE, Texts.get("update.title"),
+                Texts.get("update.notesHeader", release.version()), notes, Dialogs.closeButton());
+    }
+
+    /**
+     * Why talking to the update server failed: the known problems have their own text, anything else (no internet,
+     * connection lost) means the server cannot be reached.
+     */
+    private static String reason(Exception e) {
+        return ErrorText.isUnexpected(e) ? Texts.get("update.unreachable") : ErrorText.of(e);
+    }
+
+    /** Online functions are switched off in the settings: checking the internet connection would not help. */
+    private static boolean offline(Exception e) {
+        return e instanceof ProblemException p && p.problem() == Problem.ONLINE_NOT_ALLOWED;
     }
 
     /**
@@ -156,8 +184,7 @@ public final class UpdateFlow {
                     + (result.ok() ? "ok" : "failed, " + result.message()));
             if (result.ok()) {
                 Dialogs.ask(owner, Alert.AlertType.INFORMATION, Texts.get("update.title"),
-                        Texts.get("update.doneHeader", result.version()),
-                        Texts.get("update.doneText", currentVersion()), ButtonType.OK);
+                        Texts.get("update.doneHeader", result.version()), (String) null, ButtonType.OK);
             } else {
                 Dialogs.ask(owner, Alert.AlertType.ERROR, Texts.get("update.title"),
                         Texts.get("update.failedHeader", result.version()),

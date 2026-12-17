@@ -98,12 +98,10 @@ final class GeneralSettings implements SettingsSection {
             return;
         }
         if (!check.missing().isEmpty()) {
-            ButtonType add = Dialogs.button(Texts.get("language.add"), ButtonBar.ButtonData.YES);
-            String examples = String.join(", ", check.missing().stream().limit(5).toList())
-                    + (check.missing().size() > 5 ? ", …" : "");
+            ButtonType add = Dialogs.button(Texts.get("language.addAnyway"), ButtonBar.ButtonData.YES);
             if (Dialogs.ask(window, Alert.AlertType.WARNING, Texts.get("language.addTitle"),
                     Texts.get("language.incompleteHeader", check.name()),
-                    Texts.get("language.incompleteText", check.missing().size(), check.total(), examples),
+                    Texts.get("language.incompleteText", check.missing().size(), check.total()),
                     add, Dialogs.cancelButton()) != add) {
                 return;
             }
@@ -122,7 +120,8 @@ final class GeneralSettings implements SettingsSection {
             language.setValue(language.getItems().stream().filter(l -> l.id().equals(added.id())).findFirst()
                     .orElse(null));
         } catch (IOException e) {
-            Dialogs.error(window, e, "language.addTitle", "language.copyFailed");
+            Dialogs.failure(window, e, "language.addTitle", Texts.get("language.copyFailed"),
+                    Texts.get("language.copyFailedText"), ButtonType.OK);
         }
     }
 
@@ -140,7 +139,7 @@ final class GeneralSettings implements SettingsSection {
     private void removeLanguage() {
         Window window = dialog.get();
         Texts.Language selected = language.getValue();
-        ButtonType remove = Dialogs.button(Texts.get("common.remove"), ButtonBar.ButtonData.YES);
+        ButtonType remove = Dialogs.button(Texts.get("language.removeButton"), ButtonBar.ButtonData.YES);
         if (Dialogs.ask(window, Alert.AlertType.CONFIRMATION, Texts.get("language.removeTitle"),
                 Texts.get("language.removeHeader", selected), Texts.get("language.removeText"),
                 remove, Dialogs.cancelButton()) != remove) {
@@ -149,7 +148,8 @@ final class GeneralSettings implements SettingsSection {
         try {
             Texts.removeLanguage(selected);
         } catch (IOException e) {
-            Dialogs.error(window, e, "language.removeTitle", "language.removeFailed");
+            Dialogs.failure(window, e, "language.removeTitle", Texts.get("language.removeFailed", selected.name()),
+                    Texts.get("language.removeFailedText"), ButtonType.OK);
             return;
         }
         if (selected.id().equals(AppSettings.getLanguage())) {
@@ -170,7 +170,9 @@ final class GeneralSettings implements SettingsSection {
             try {
                 Texts.inspect(chosen.path()); // may have been deleted or changed since the settings opened
             } catch (IOException e) {
-                Dialogs.error(owner, e, "settings.languageTitle", "language.unavailableHeader");
+                Dialogs.failure(owner, e, "settings.languageTitle",
+                        Texts.get("language.unavailableHeader", chosen.name()),
+                        Texts.get("language.unavailableText", chosen.path().getFileName()), ButtonType.OK);
                 return;
             }
         }

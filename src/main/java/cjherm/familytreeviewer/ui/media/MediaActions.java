@@ -3,23 +3,27 @@ package cjherm.familytreeviewer.ui.media;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronicleData;
-import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.EditDescription;
+import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.Portrait;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
+import cjherm.familytreeviewer.ui.common.ErrorText;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.person.PersonEditDialog;
 import cjherm.familytreeviewer.ui.person.PersonView;
 import cjherm.familytreeviewer.ui.person.PortraitView;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.Tooltip;
@@ -30,10 +34,13 @@ import javafx.stage.Window;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Media of an open file (images, audio, video): add, view or play, tag or link persons,
@@ -160,8 +167,9 @@ public final class MediaActions implements PersonView.MediaSupport {
         Image full = cache.full(image);
         if (full.isError() || full.getWidth() <= 0) {
             Exception cause = full.getException() != null ? full.getException()
-                    : new IOException(Texts.get("portrait.loadFailed"));
-            Dialogs.error(window, cause, "portrait.title", "portrait.loadFailed");
+                    : new IOException("Image could not be loaded");
+            Dialogs.failure(window, cause, "portrait.title", Texts.get("portrait.loadFailed"),
+                    Texts.get("portrait.loadFailedText"), ButtonType.OK);
             return Optional.empty();
         }
         Portrait initial;
@@ -235,11 +243,11 @@ public final class MediaActions implements PersonView.MediaSupport {
         }
         if (choice instanceof PortraitSourceDialog.FromDisk) {
             File source = ChronicleFileChooser.showImageDialog(window, Texts.get("portrait.choosePhoto"));
-            Optional<List<MediaItem>> imported = source == null ? Optional.empty() : importFiles(List.of(source), true);
+            List<MediaItem> imported = source == null ? List.of() : importFiles(window, List.of(source), true);
             if (imported.isEmpty()) {
                 return Optional.empty();
             }
-            MediaItem image = imported.get().get(0);
+            MediaItem image = imported.get(0);
             return cropPortrait(window, personId, image, null)
                     .map(p -> new PersonEditDialog.PortraitChange(p, image));
         }
@@ -283,19 +291,19 @@ public final class MediaActions implements PersonView.MediaSupport {
      * This does not add the media yet (that happens together with the person edit, see
      * {@link FamilyTree#updatePerson}).
      *
-     * @return the new media, or empty on an error (it was shown to the user)
+     * @return the new media; files that could not be copied are left out (they were shown to the user)
      */
-    public Optional<List<MediaItem>> importFor(Person person, List<File> files) {
-        return importFiles(files, false).map(imported -> imported.stream()
+    public List<MediaItem> importFor(Person person, List<File> files) {
+        return importFiles(owner, files, false).stream()
                 .map(i -> i.withTag(MediaTag.withoutPosition(person.getId())))
-                .toList());
+                .toList();
     }
 
     // --- Internal ------------------------------------------------------------------------
 
     /** @return person to jump to, or {@code null} */
     private Person addMedia(Window window) {
-        List<MediaItem> imported = importFiles(ChronicleFileChooser.showMediaDialog(window), false).orElse(List.of());
+        List<MediaItem> imported = importFiles(window, ChronicleFileChooser.showMediaDialog(window), false);
         if (imported.isEmpty()) {
             return null;
         }
@@ -323,11 +331,14 @@ public final class MediaActions implements PersonView.MediaSupport {
     }
 
     /**
+     * Copies the files into the chronicle. Files that fail are skipped and reported together in one message.
+     *
      * @param imagesOnly allow images only (e.g. for portraits)
-     * @return the new media (without tags), or empty on an error (it was shown to the user)
+     * @return the new media (without tags)
      */
-    private Optional<List<MediaItem>> importFiles(List<File> files, boolean imagesOnly) {
+    private List<MediaItem> importFiles(Window window, List<File> files, boolean imagesOnly) {
         List<MediaItem> imported = new ArrayList<>();
+        Map<File, IOException> failed = new LinkedHashMap<>();
         for (File f : files) {
             try {
                 MediaItem media = imagesOnly ? file.importImage(f.toPath()) : file.importMedia(f.toPath());
@@ -336,11 +347,33 @@ public final class MediaActions implements PersonView.MediaSupport {
                 Log.info("media", "Added " + media.type() + " " + MediaType.extension(f.getName()) + " ("
                         + f.length() / 1024 + " KB) as " + media.file());
             } catch (IOException e) {
-                Dialogs.error(owner, e, "media.addFailed", "common.file", f.getAbsolutePath());
-                return Optional.empty();
+                Log.warn("media", "Could not add a " + MediaType.extension(f.getName()) + " file", e);
+                failed.put(f, e);
             }
         }
-        return Optional.of(imported);
+        if (!failed.isEmpty()) {
+            showImportFailures(window, failed, imported.size());
+        }
+        return imported;
+    }
+
+    /** One message for all files that could not be added (instead of one window per file). */
+    private static void showImportFailures(Window window, Map<File, IOException> failed, int added) {
+        boolean onlyFormats = failed.values().stream().allMatch(e -> e instanceof ProblemException p
+                && (p.problem() == Problem.UNSUPPORTED_MEDIA || p.problem() == Problem.UNSUPPORTED_IMAGE));
+        StringBuilder text = new StringBuilder();
+        if (onlyFormats) {
+            text.append(failed.keySet().stream().map(File::getName).collect(Collectors.joining(", ")))
+                    .append("\n\n").append(Texts.get("media.unsupportedFormats"));
+        } else {
+            failed.forEach((f, e) -> text.append("• ").append(f.getName()).append(": ").append(ErrorText.of(e))
+                    .append('\n'));
+        }
+        if (added > 0) {
+            text.append('\n').append(Texts.count("media.othersAdded", added));
+        }
+        Dialogs.failure(window, failed.values().iterator().next(), "media.addTitle",
+                Texts.count("media.addFailed", failed.size()), text.toString().strip(), ButtonType.OK);
     }
 
     private void jump(Person person) {

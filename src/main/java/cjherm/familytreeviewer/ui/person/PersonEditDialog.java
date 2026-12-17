@@ -20,6 +20,7 @@ import javafx.geometry.VPos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
@@ -113,6 +114,8 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
             Texts.get("personEdit.jobTitle"), Texts.get("personEdit.employer"));
     /** {@code null} while name days are switched off in the settings. */
     private final NameDayField nameDay;
+    /** Shown below the name day when "Apply" finds it invalid; hidden again as soon as it is changed. */
+    private final Label nameDayError = Styles.label(Texts.get("personEdit.invalidNameDay"), Styles.CONFLICT_TEXT);
     private final CheckBox noChildren = new CheckBox(Texts.get("conflict.flag.children"));
     private final CheckBox noSiblings = new CheckBox(Texts.get("conflict.flag.siblings"));
     private final NotesField notes;
@@ -233,6 +236,14 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         if (nameDay != null) {
             grid.add(label(Texts.get("personView.nameDay")), 0, row);
             grid.add(nameDay, 1, row++, 3, 1);
+            nameDayError.setWrapText(true);
+            nameDayError.setVisible(false);
+            nameDayError.setManaged(false);
+            nameDay.textField().textProperty().addListener((obs, old, now) -> {
+                nameDayError.setVisible(false);
+                nameDayError.setManaged(false);
+            });
+            grid.add(nameDayError, 1, row++, 3, 1);
         }
         grid.add(label(Texts.get("personEdit.family")), 0, row);
         grid.add(noChildren, 1, row);
@@ -250,19 +261,19 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         scroll.setPrefViewportHeight(480);
         getDialogPane().setContent(scroll);
         getDialogPane().setPrefWidth(640);
-        getDialogPane().getButtonTypes().addAll(ButtonType.OK, Dialogs.cancelButton());
+        ButtonType apply = Dialogs.button(Texts.get("common.apply"), ButtonBar.ButtonData.OK_DONE);
+        getDialogPane().getButtonTypes().addAll(apply, Dialogs.cancelButton());
 
         setOnShown(e -> givenName.requestFocus());
-        getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
+        getDialogPane().lookupButton(apply).addEventFilter(ActionEvent.ACTION, e -> {
             if (nameDay != null && !nameDay.isValid()) {
-                e.consume();
-                Dialogs.ask(getDialogPane().getScene().getWindow(), Alert.AlertType.WARNING,
-                        Texts.get("personView.nameDay"), Texts.get("personEdit.invalidNameDay"),
-                        Texts.get("personEdit.invalidNameDayText"), ButtonType.OK);
+                e.consume(); // the hint below the field says what is wrong
+                nameDayError.setVisible(true);
+                nameDayError.setManaged(true);
                 nameDay.textField().requestFocus();
             }
         });
-        setResultConverter(button -> button == ButtonType.OK
+        setResultConverter(button -> button == apply
                 ? new Result(collect(), newMedia.files(), portraitChange)
                 : null);
     }

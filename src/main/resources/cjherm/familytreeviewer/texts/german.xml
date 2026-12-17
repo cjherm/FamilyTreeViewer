@@ -13,8 +13,8 @@
     <!-- Windows file type -->
     <text key="fileAssociation.onlyExe">Nur in der gebauten FamilyTreeViewer.exe möglich.</text>
     <text key="fileAssociation.typeName">FamilyTreeViewer-Chronik</text>
-    <text key="fileAssociation.rejected">Windows hat die Änderung abgelehnt (reg import, Code {0}).</text>
-    <text key="fileAssociation.timeout">Zeitüberschreitung bei {0}</text>
+    <text key="fileAssociation.rejected">Windows hat die Einstellung abgelehnt (Code {0}).</text>
+    <text key="fileAssociation.timeout">Windows hat nicht rechtzeitig geantwortet.</text>
 
     <!-- Chronik file format -->
     <text key="chronik.invalidEntry">Ungültiger Eintrag in der Chronik: {0}</text>
@@ -81,10 +81,11 @@
     <text key="common.cancel">Abbrechen</text>
     <text key="common.interrupted">Abgebrochen</text>
     <text key="common.apply">Übernehmen</text>
-    <text key="common.ok">OK</text>
     <text key="common.label">{0}:</text>
     <text key="common.file">Datei: {0}</text>
     <text key="common.close">Schließen</text>
+    <text key="common.openLogFolder">Log-Ordner öffnen</text>
+    <text key="common.later">Später</text>
     <text key="common.remove">Entfernen</text>
 
     <!-- Error messages -->
@@ -92,8 +93,8 @@
     <text key="error.accessDenied">Zugriff verweigert. Die Datei ist möglicherweise schreibgeschützt oder in einem anderen Programm geöffnet:\n{0}</text>
     <text key="error.exists">Die Datei existiert bereits:\n{0}</text>
     <text key="error.unknown">Unbekannter Fehler</text>
+    <text key="error.unexpected">Ein unerwarteter Fehler ist aufgetreten. Details stehen in der Log-Datei.</text>
     <text key="error.fileSystem">{0}:\n{1}</text>
-    <text key="error.unknownType">Unbekannter Fehler ({0})</text>
 
     <!-- Keyboard shortcuts -->
     <text key="shortcut.ctrl">Strg+{0}</text>
@@ -103,7 +104,12 @@
     <text key="media.playTooltip">{0}: {1}\nKlicken zum Abspielen und Verknüpfen von Personen</text>
     <text key="media.imageTooltip">{0}\nKlicken zum Ansehen und Markieren\nRechtsklick: als Porträt verwenden</text>
     <text key="portrait.use">Als Porträt verwenden …</text>
-    <text key="media.addFailed">Datei konnte nicht hinzugefügt werden</text>
+    <text key="media.othersAdded.other">Die übrigen {0} Dateien wurden hinzugefügt.</text>
+    <text key="media.othersAdded.one">Die übrige Datei wurde hinzugefügt.</text>
+    <text key="media.unsupportedFormats">Diese Formate kann FamilyTreeViewer nicht aufnehmen. Möglich sind z. B. Fotos als JPG oder PNG, Musik als MP3 und Videos als MP4.</text>
+    <text key="media.addFailed.other">{0} Dateien konnten nicht hinzugefügt werden.</text>
+    <text key="media.addFailed.one">1 Datei konnte nicht hinzugefügt werden.</text>
+    <text key="media.addTitle">Medien hinzufügen</text>
 
     <!-- Media types -->
     <text key="mediaType.audio">Audio</text>
@@ -201,8 +207,6 @@
     <text key="count.persons.other">{0} Personen</text>
     <text key="count.families.one">{0} Familie</text>
     <text key="count.families.other">{0} Familien</text>
-    <text key="count.children.one">{0} Kind</text>
-    <text key="count.children.other">{0} Kinder</text>
     <text key="count.mediaFiles.one">{0} Mediendatei</text>
     <text key="count.mediaFiles.other">{0} Mediendateien</text>
     <text key="count.entries.one">{0} Eintrag</text>
@@ -217,6 +221,7 @@
 
     <!-- Portrait crop -->
     <text key="portraitCrop.title">Porträt zuschneiden</text>
+    <text key="portraitCrop.apply">Porträt übernehmen</text>
     <text key="portraitCrop.header">Porträt von „{0}“</text>
     <text key="portraitCrop.preview">Vorschau</text>
     <text key="portraitCrop.size">Größe des Ausschnitts:</text>
@@ -262,24 +267,28 @@
     <!-- Conflicts -->
     <text key="conflict.flag.children">Hat keine Kinder</text>
     <text key="conflict.flag.siblings">Hat keine Geschwister</text>
-    <text key="conflict.entries.children">Kinder</text>
-    <text key="conflict.entries.siblings">Geschwister</text>
-    <text key="conflict.situation.children">Für {0} sind in der Chronik {1} eingetragen:</text>
-    <text key="conflict.situation.siblings">Die Eltern von {0} haben laut Chronik weitere Kinder:</text>
     <text key="conflict.flagRight.children">Die Kinder werden aus den Familien von {0} entfernt – damit auch beim jeweiligen Partner.</text>
     <text key="conflict.flagRight.siblings">Die Geschwister werden aus der Familie der Eltern entfernt und haben danach diese Eltern nicht mehr.</text>
-    <text key="conflict.flagRightButton">„{0}“ stimmt</text>
-    <text key="conflict.entriesRightButton">Die {0} stimmen</text>
-    <text key="conflict.keepBoth">Beides behalten</text>
-    <text key="conflict.text">{0}\n{1}\n\nWas ist richtig?\n\n„{2}“ stimmt:\n    {3}\n\nDie {4} stimmen:\n    „{2}“ wird nicht gesetzt.\n\nBeides behalten:\n    Beide Einträge werden rot als „Konflikt“ markiert und können später geklärt werden.</text>
-    <text key="conflict.title">Konflikt</text>
-    <text key="conflict.header">„{0}“ widerspricht der Chronik</text>
+    <text key="conflict.keepBoth">Später klären</text>
+    <text key="conflict.keepBothDetail">Beides bleibt und wird rot markiert.</text>
+    <text key="conflict.title">Widerspruch</text>
+    <text key="conflict.entriesRightDetail">„{0}“ wird nicht gesetzt.</text>
+    <text key="conflict.entriesAreRight.siblings">{0} hat sehr wohl Geschwister</text>
+    <text key="conflict.entriesAreRight.children">{0} hat sehr wohl Kinder</text>
+    <text key="conflict.flagIsRight.siblings">{0} hat keine Geschwister</text>
+    <text key="conflict.flagIsRight.children">{0} hat keine Kinder</text>
+    <text key="conflict.text.siblings">Weitere Kinder der Eltern:\n{0}\n\nWas stimmt?</text>
+    <text key="conflict.text.children">Eingetragene Kinder:\n{0}\n\nWas stimmt?</text>
+    <text key="conflict.header.siblings">{0}: „{1}“ – aber die Eltern haben weitere Kinder</text>
+    <text key="conflict.header.children">{0}: „{1}“ – aber es sind Kinder eingetragen</text>
 
     <!-- Saving -->
     <text key="save.failed">Speichern fehlgeschlagen</text>
+    <text key="save.title">Speichern</text>
     <text key="save.failedText">Die Datei {0} konnte nicht gespeichert werden.</text>
-    <text key="save.askImported">Die GEDCOM-Datei wurde noch nicht als Chronik gespeichert. Soll sie jetzt als Chronik gespeichert werden?</text>
-    <text key="save.askUnsaved">Es gibt ungespeicherte Änderungen. Sollen sie gespeichert werden?</text>
+    <text key="save.askImported">Soll die aktuelle GEDCOM-Datei (.ged) als Chronik gespeichert werden? Dadurch können alle Daten ohne Einschränkungen erhalten bleiben.</text>
+    <text key="save.askUnsaved">Ohne Speichern gehen alle Änderungen seit dem letzten Speichern verloren.</text>
+    <text key="save.askUnsavedHeader">Änderungen an „{0}“ speichern?</text>
     <text key="save.asChronik">Als Chronik speichern …</text>
     <text key="save.save">Speichern</text>
     <text key="save.dontSave">Nicht speichern</text>
@@ -291,20 +300,19 @@
     <text key="save.editedSuffix">_bearbeitet</text>
 
     <!-- GEDCOM export -->
-    <text key="export.title">Als GEDCOM exportieren</text>
-    <text key="export.header">Stammbaum als GEDCOM-Datei exportieren</text>
+    <text key="export.title">Exportieren</text>
+    <text key="export.header">Stammbaum für andere Ahnenforschungs-Programme speichern</text>
     <text key="export.button">Exportieren …</text>
-    <text key="export.info">Die GEDCOM-Datei (Version 5.5.1) lässt sich in fast allen Programmen für Ahnenforschung öffnen. Sie enthält nur den Stammbaum.\n\nNicht übernommen werden markierte Stellen auf Bildern, Porträt-Ausschnitte, Namenstage und die Angabe „Keine Geschwister“.</text>
+    <text key="export.info">Es entsteht eine GEDCOM-Datei (.ged) – das Format, das fast alle Ahnenforschungs-Programme öffnen können. Sie enthält alle Personen und Familien.\n\nNicht enthalten: markierte Stellen auf Bildern, Porträt-Ausschnitte, Namenstage und die Angabe „Keine Geschwister“.</text>
     <text key="export.withMedia">Bilder, Audio und Videos mitexportieren</text>
     <text key="export.noMedia">Diese Chronik enthält keine Medien.</text>
     <text key="export.mediaHint">Die {0} werden in einen Ordner „{1}“ neben der GEDCOM-Datei kopiert und mit den Personen verknüpft.</text>
-    <text key="export.failed">Export fehlgeschlagen</text>
-    <text key="export.failedText">Die Datei {0} konnte nicht geschrieben werden.</text>
-    <text key="export.done">{0}\n\n{1}.</text>
-    <text key="export.doneWithMedia">{0}\n\n{1}, {2} im Ordner „{3}“.</text>
     <text key="export.openFolder">Ordner öffnen</text>
-    <text key="export.doneTitle">Export abgeschlossen</text>
-    <text key="export.doneHeader">Als GEDCOM exportiert</text>
+    <text key="export.doneHeader">Export fertiggestellt</text>
+    <text key="export.otherPlace">Anderen Ort wählen …</text>
+    <text key="export.failedHeader">„{0}“ konnte nicht gespeichert werden.</text>
+    <text key="export.doneMedia">Die Mediendateien liegen daneben im Ordner „{0}“.</text>
+    <text key="export.doneText">Gespeichert als „{0}“ im Ordner {1}.</text>
 
     <!-- Calendar -->
     <text key="calendar.weekdays">Mo,Di,Mi,Do,Fr,Sa,So</text>
@@ -366,7 +374,7 @@
     <text key="settings.languageHint">Eine andere Sprache wird beim nächsten Start der App übernommen.</text>
     <text key="settings.languageTitle">Sprache</text>
     <text key="settings.languageChanged">Sprache auf „{0}“ umgestellt.</text>
-    <text key="settings.languageRestart">Die neue Sprache wird beim nächsten Start der App verwendet.</text>
+    <text key="settings.languageRestart">Die neue Sprache erscheint beim nächsten Start von FamilyTreeViewer.</text>
     <text key="settings.addLanguage">Hinzufügen …</text>
     <text key="settings.appearance">Darstellung</text>
     <text key="settings.theme">Farbschema:</text>
@@ -377,21 +385,22 @@
     <text key="settings.fileAssociationUnavailable">Nur verfügbar, wenn FamilyTreeViewer als Programm (FamilyTreeViewer.exe) läuft.</text>
     <text key="settings.editing">Bearbeiten</text>
     <text key="settings.maxUndo">Maximale „Rückgängig“-Schritte:</text>
-    <text key="settings.disableNameDaysButton">Deaktivieren und löschen</text>
-    <text key="settings.disableNameDaysTitle">Namenstage deaktivieren</text>
-    <text key="settings.disableNameDaysHeader">Namenstage deaktivieren?</text>
-    <text key="settings.disableNameDaysText.one">Dadurch werden alle Namenstage in der geöffneten Chronik gelöscht (bei einer Person).\nMit „Rückgängig“ lassen sie sich wiederherstellen.</text>
-    <text key="settings.disableNameDaysText.other">Dadurch werden alle Namenstage in der geöffneten Chronik gelöscht (bei {0} Personen).\nMit „Rückgängig“ lassen sie sich wiederherstellen.</text>
-    <text key="settings.fileAssociationError">Windows-Verknüpfung</text>
-    <text key="settings.registerFailed">„.chronik“ konnte nicht bei Windows angemeldet werden.</text>
-    <text key="settings.unregisterFailed">Die Verknüpfung konnte nicht aus Windows entfernt werden.</text>
+    <text key="settings.disableNameDaysButton">Ausschalten und löschen</text>
+    <text key="settings.disableNameDaysTitle">Namenstage</text>
+    <text key="settings.disableNameDaysHeader">Namenstage ausschalten und löschen?</text>
+    <text key="settings.disableNameDaysText.one">In der geöffneten Chronik hat 1 Person einen Namenstag. Dieser Eintrag wird gelöscht.</text>
+    <text key="settings.disableNameDaysText.other">In der geöffneten Chronik haben {0} Personen einen Namenstag. Diese Einträge werden gelöscht.</text>
+    <text key="settings.registerFailed">Chroniken öffnen sich nicht per Doppelklick.</text>
+    <text key="settings.registerFailedText">Chroniken lassen sich weiterhin über „Öffnen“ in FamilyTreeViewer öffnen.</text>
+    <text key="settings.unregisterFailed">Die Verknüpfung von Chroniken mit FamilyTreeViewer konnte nicht aus Windows entfernt werden.</text>
 
     <!-- Portraits -->
     <text key="portrait.noneTooltip">Noch kein Porträt.\nRechtsklick auf ein Bild unten: „Als Porträt verwenden …“</text>
     <text key="portrait.tooltip">Klicken, um das Bild zu öffnen\nRechtsklick für weitere Möglichkeiten</text>
     <text key="portrait.changeCrop">Ausschnitt ändern …</text>
     <text key="portrait.remove">Porträt entfernen</text>
-    <text key="portrait.loadFailed">Das Bild konnte nicht geladen werden.</text>
+    <text key="portrait.loadFailed">Das Bild für das Porträt konnte nicht geladen werden.</text>
+    <text key="portrait.loadFailedText">Die Bilddatei ist vielleicht beschädigt. Bitte ein anderes Bild wählen.</text>
     <text key="portrait.title">Porträt</text>
     <text key="portrait.choosePhoto">Foto für das Porträt wählen</text>
 
@@ -407,8 +416,10 @@
     <text key="menu.open">Öffnen …</text>
     <text key="menu.saveAs">Speichern unter …</text>
     <text key="menu.settings">Einstellungen …</text>
-    <text key="main.workingCopyFailed">Arbeitskopie konnte nicht geschrieben werden</text>
-    <text key="main.workingCopyFailedText">Die Änderung ist im Programm vorhanden, aber nicht in der automatischen Sicherung {0}.</text>
+    <text key="autosave.saveNow">Jetzt speichern</text>
+    <text key="autosave.failedText">Die Änderung ist nicht verloren. Bitte bald speichern, damit sie auch bei einem Absturz erhalten bleibt.</text>
+    <text key="autosave.failedHeader">Die letzte Änderung konnte nicht automatisch gesichert werden.</text>
+    <text key="autosave.failedTitle">Automatische Sicherung</text>
     <text key="main.title">FamilyTreeViewer - {0}</text>
     <text key="main.titleUnsaved">FamilyTreeViewer - {0} - UNGESPEICHERT</text>
     <text key="main.undo">Rückgängig ({0})</text>
@@ -470,8 +481,7 @@
     <text key="personEdit.addOccupation">Beruf hinzufügen</text>
     <text key="personEdit.occupationHint">Mehrere Berufe nacheinander möglich; Zeitraum wie bei der Bildung.</text>
     <text key="personEdit.familyHint">Ankreuzen, wenn sicher bekannt ist, dass es keine gibt (statt „nicht erfasst“).</text>
-    <text key="personEdit.invalidNameDay">Der Namenstag ist ungültig.</text>
-    <text key="personEdit.invalidNameDayText">Bitte Tag und Monat eingeben, z. B. 29.06. oder 29. Juni, oder das Feld leeren.</text>
+    <text key="personEdit.invalidNameDay">Ungültiges Datum. Korrekt: 29.06. oder 29. Juni.</text>
     <text key="personEdit.partnershipUnknown">Partnerschaft (Partner nicht erfasst)</text>
     <text key="personEdit.partnershipWith">Partnerschaft mit {0}</text>
     <text key="personEdit.appliesToFamily">Gilt für diese Familie.</text>
@@ -545,7 +555,7 @@
     <text key="imageWindow.jumpTo">Zu „{0}“ springen</text>
     <text key="imageWindow.remove">Bild entfernen</text>
     <text key="imageWindow.removeHeader">Bild aus der Chronik entfernen?</text>
-    <text key="imageWindow.removeText">Das Bild, alle seine Markierungen und die Porträts daraus werden aus der Chronik entfernt. Das lässt sich mit „Rückgängig“ wieder herstellen.</text>
+    <text key="imageWindow.removeText">Das Bild, alle seine Markierungen und die Porträts daraus werden aus der Chronik entfernt. Das lässt sich mit „Rückgängig“ wiederherstellen.</text>
     <text key="imageWindow.whoIsThis">Wer ist hier zu sehen?</text>
     <text key="imageWindow.titlePrompt">Titel des Bildes</text>
     <text key="imageWindow.linkWithoutSpot">Person ohne Stelle verknüpfen …</text>
@@ -570,7 +580,7 @@
     <text key="player.unplayable">{0}\nMit „Mit Standardprogramm öffnen“ lässt sie sich im passenden Programm von Windows abspielen.</text>
     <text key="player.remove">{0} entfernen</text>
     <text key="player.removeHeader">{0} aus der Chronik entfernen?</text>
-    <text key="player.removeText">Die Datei und alle Verknüpfungen mit Personen werden aus der Chronik entfernt. Das lässt sich mit „Rückgängig“ wieder herstellen.</text>
+    <text key="player.removeText">Die Datei und alle Verknüpfungen mit Personen werden aus der Chronik entfernt. Das lässt sich mit „Rückgängig“ wiederherstellen.</text>
     <text key="player.playPause">Abspielen / Pause</text>
     <text key="player.addPerson">Person hinzufügen …</text>
     <text key="player.whoAppears">Wer kommt vor?</text>
@@ -589,21 +599,25 @@
     <text key="language.tooLarge">„{0}“ ist zu groß für eine Sprachdatei.</text>
     <text key="language.noKnownTexts">„{0}“ enthält keinen einzigen Text, den diese Programmversion kennt.</text>
     <text key="language.incompleteHeader">„{0}“ ist unvollständig.</text>
-    <text key="language.incompleteText">{0} von {1} Texten fehlen oder sind unbrauchbar; sie erscheinen auf Englisch.\nZum Beispiel: {2}\n\nSprache trotzdem hinzufügen?</text>
-    <text key="language.add">Hinzufügen</text>
+    <text key="language.incompleteText">{0} von {1} Texten fehlen oder passen nicht; sie erscheinen auf Englisch.</text>
+    <text key="language.addAnyway">Trotzdem hinzufügen</text>
     <text key="language.replace">Ersetzen</text>
-    <text key="language.replaceHeader">Eine Sprachdatei „{0}“ wurde schon hinzugefügt.</text>
-    <text key="language.replaceText">Soll sie durch die neue Datei ersetzt werden?</text>
-    <text key="language.copyFailed">Die Sprachdatei konnte nicht kopiert werden.</text>
+    <text key="language.replaceHeader">Die schon hinzugefügte „{0}“ ersetzen?</text>
+    <text key="language.replaceText">Die bisherige Datei wird durch die neue ersetzt.</text>
+    <text key="language.copyFailed">Die Sprache konnte nicht hinzugefügt werden.</text>
+    <text key="language.copyFailedText">Die Datei ließ sich nicht in den Sprachen-Ordner von FamilyTreeViewer kopieren. Bitte noch einmal versuchen.</text>
     <text key="language.removeTitle">Sprache entfernen</text>
     <text key="language.removeHeader">Sprache „{0}“ entfernen?</text>
-    <text key="language.removeText">Die hinzugefügte Datei wird gelöscht. Ist diese Sprache eingestellt, startet die App danach auf Englisch.</text>
-    <text key="language.removeFailed">Die Sprachdatei konnte nicht gelöscht werden.</text>
+    <text key="language.removeText">Die hinzugefügte Sprachdatei wird gelöscht. Ist diese Sprache gerade eingestellt, startet FamilyTreeViewer danach auf Englisch.</text>
+    <text key="language.removeButton">Sprache entfernen</text>
+    <text key="language.removeFailed">Die Sprache „{0}“ konnte nicht entfernt werden.</text>
+    <text key="language.removeFailedText">Die Datei ist vielleicht in einem anderen Programm geöffnet. Die Sprache bleibt vorerst in der Liste.</text>
     <text key="language.unreadable">„{0}“ kann nicht gelesen werden.</text>
-    <text key="language.incompleteLine">„{0}“: {1} von {2} Texten fehlen oder sind unbrauchbar; sie erscheinen auf Englisch.</text>
-    <text key="language.problemsTitle">Sprachdateien</text>
-    <text key="language.problemsHeader">Einige Sprachdateien passen nicht zu dieser Programmversion.</text>
-    <text key="language.unavailableHeader">Die Sprache kann nicht übernommen werden.</text>
+    <text key="language.incompleteLine">„{0}“: {1} von {2} Texten fehlen; sie erscheinen auf Englisch.</text>
+    <text key="language.problemsTitle">Sprachen</text>
+    <text key="language.problemsHeader">Einige Sprachdateien sind unvollständig oder beschädigt.</text>
+    <text key="language.unavailableHeader">Die Sprache „{0}“ kann nicht verwendet werden.</text>
+    <text key="language.unavailableText">Die Sprachdatei „{0}“ fehlt oder ist beschädigt. Es bleibt bei der bisherigen Sprache.</text>
     <!-- Updates -->
     <text key="settings.version">Version:</text>
     <text key="settings.versionText">{0} vom {1}</text>
@@ -612,31 +626,34 @@
     <text key="settings.updatesUnavailable">Updates sind nur im fertig gebauten Programm (FamilyTreeViewer.exe) möglich.</text>
     <text key="update.title">Update</text>
     <text key="update.checking">Suche nach einer neuen Version …</text>
-    <text key="update.checkFailedHeader">Die Suche nach Updates ist fehlgeschlagen.</text>
-    <text key="update.upToDateHeader">FamilyTreeViewer ist aktuell.</text>
-    <text key="update.upToDateText">Du hast die neueste Version: {0}.</text>
-    <text key="update.availableHeader">Version {0} ist verfügbar.</text>
-    <text key="update.availableText">Veröffentlicht am {0}. Installiert: {1}.\nFamilyTreeViewer wird für das Update geschlossen und danach wieder gestartet; deine Chroniken und Einstellungen bleiben erhalten.</text>
-    <text key="update.notes">Änderungen:</text>
+    <text key="update.checkFailedHeader">Es konnte nicht geprüft werden, ob es eine neue Version gibt.</text>
+    <text key="update.tryLater">Bitte die Internetverbindung prüfen und es später noch einmal versuchen.</text>
+    <text key="update.unreachable">Der Update-Server ist gerade nicht erreichbar.</text>
+    <text key="update.upToDateHeader">FamilyTreeViewer ist auf dem neuesten Stand.</text>
+    <text key="update.upToDateText">Installiert ist die neueste Version: {0}.</text>
+    <text key="update.availableHeader">Neue Version {0} verfügbar</text>
+    <text key="update.availableText">Veröffentlicht am {0}. Installiert ist Version {1}.\nZum Installieren schließt sich FamilyTreeViewer kurz und startet dann neu. Chroniken und Einstellungen bleiben erhalten.</text>
+    <text key="update.notesHeader">Änderungen in Version {0}</text>
+    <text key="update.showNotes">Änderungen anzeigen …</text>
     <text key="update.install">Herunterladen und installieren</text>
-    <text key="update.later">Später</text>
     <text key="update.downloading">Version {0} wird heruntergeladen …</text>
     <text key="update.progress">{0} von {1} MB</text>
-    <text key="update.downloadFailedHeader">Das Update konnte nicht heruntergeladen werden.</text>
+    <text key="update.downloadFailedHeader">Die neue Version konnte nicht heruntergeladen werden.</text>
+    <text key="update.oldVersionStays">Die installierte Version bleibt unverändert.</text>
     <text key="update.installFailedHeader">Das Update konnte nicht gestartet werden.</text>
+    <text key="update.installFailedText">Die installierte Version bleibt unverändert. Details stehen in der Log-Datei.</text>
     <text key="update.noRelease">Es wurde noch keine Version veröffentlicht.</text>
-    <text key="update.httpError">Der Server hat mit Fehler {0} geantwortet.</text>
+    <text key="update.httpError">Der Update-Server ist gerade nicht erreichbar (Fehler {0}).</text>
     <text key="update.badAnswer">Die Antwort des Update-Servers ist nicht lesbar.</text>
     <text key="update.noDownload">Version {0} enthält keine Programmdatei zum Herunterladen.</text>
-    <text key="update.checksumMismatch">Die heruntergeladene Datei ist beschädigt (die Prüfsumme stimmt nicht). Bitte später noch einmal versuchen.</text>
+    <text key="update.checksumMismatch">Die heruntergeladene Datei ist unvollständig oder beschädigt. Bitte später noch einmal versuchen.</text>
     <text key="update.badArchive">Die heruntergeladene Datei enthält das Programm nicht.</text>
     <text key="update.doneHeader">FamilyTreeViewer wurde auf Version {0} aktualisiert.</text>
-    <text key="update.doneText">Jetzt installiert: {0}.</text>
-    <text key="update.failedHeader">Das Update auf Version {0} ist fehlgeschlagen.</text>
-    <text key="update.failedText">{0}\n\nDie bisherige Version ist weiterhin installiert: {1}.</text>
-    <text key="update.problemStartFailed">Die neue Version konnte nicht gestartet werden. Möglicherweise hat ein Virenscanner sie blockiert oder entfernt, weil das Programm nicht signiert ist.</text>
+    <text key="update.failedHeader">Das Update auf Version {0} hat nicht geklappt.</text>
+    <text key="update.failedText">{0}\n\nEs läuft weiter die bisherige Version {1}.</text>
+    <text key="update.problemStartFailed">Die neue Version ließ sich nicht starten. Wahrscheinlich hat ein Virenscanner sie blockiert, weil das Programm noch keine digitale Signatur hat.</text>
     <text key="update.problemStillRunning">FamilyTreeViewer lief noch. Bitte alle Fenster schließen und es noch einmal versuchen.</text>
-    <text key="update.problemNoAdmin">Der Programmordner lässt sich nur mit Administratorrechten ändern, und diese wurden nicht erteilt.</text>
+    <text key="update.problemNoAdmin">Windows hat nicht erlaubt, den Programmordner zu ändern.</text>
     <text key="settings.onlineMap">Karte anzeigen (Kartenbilder von OpenStreetMap)</text>
     <text key="map.disabled">Die Karte ist ausgeschaltet.\nSie lässt sich in den Einstellungen unter „Online-Funktionen“ einschalten.</text>
     <text key="settings.online">Online-Funktionen</text>
@@ -652,6 +669,7 @@
     <text key="settings.maxLogFiles">Log-Dateien behalten:</text>
     <text key="settings.openLogFolder">Ordner öffnen</text>
     <text key="settings.logsHint">Jeder Programmstart schreibt eine Log-Datei nach\n{0}\nNur die neuesten werden behalten, ältere werden gelöscht.\nSie helfen herauszufinden, warum das Programm abgestürzt ist oder hängt.</text>
-    <text key="settings.openLogFolderFailed">Der Log-Ordner konnte nicht geöffnet werden.</text>
+    <text key="settings.openLogFolderFailed">Der Ordner mit den Log-Dateien konnte nicht geöffnet werden.</text>
+    <text key="settings.logFolderAt">Er liegt hier:\n{0}</text>
     <text key="settings.detailedLogging">Ausführliches Logging (hilft bei der Fehlersuche)</text>
 </texts>

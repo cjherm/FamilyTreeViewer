@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.ui.common;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.problem.Problem;
 import cjherm.familytreeviewer.problem.ProblemException;
+import cjherm.familytreeviewer.texts.LanguageFileException;
 import cjherm.familytreeviewer.texts.Texts;
 
 import java.nio.file.AccessDeniedException;
@@ -36,8 +37,20 @@ public final class ErrorText {
             String reason = f.getReason() != null ? f.getReason() : Texts.get("error.unknown");
             return Texts.get("error.fileSystem", reason, f.getFile());
         }
-        String message = e.getMessage();
-        return message != null && !message.isBlank() ? message : Texts.get("error.unknownType", e.getClass().getSimpleName());
+        if (e instanceof LanguageFileException) {
+            return e.getMessage(); // already a text for the user
+        }
+        // never a technical message (often English): the details are in the log
+        return Texts.get("error.unexpected");
+    }
+
+    /**
+     * Whether the program has no understandable text for the error; the message then points to the log file
+     * (see {@link Dialogs#error}).
+     */
+    public static boolean isUnexpected(Exception e) {
+        return !(e instanceof ProblemException || e instanceof GedcomParseException
+                || e instanceof FileSystemException || e instanceof LanguageFileException);
     }
 
     /** The text for a problem reported by the lower layers (GEDCOM, model, chronicle, network, updates). */

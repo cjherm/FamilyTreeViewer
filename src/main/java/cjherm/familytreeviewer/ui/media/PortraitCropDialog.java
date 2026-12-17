@@ -9,6 +9,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Cursor;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
@@ -119,8 +120,9 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         content.setPadding(new Insets(12));
 
         getDialogPane().setContent(content);
-        getDialogPane().getButtonTypes().addAll(ButtonType.OK, Dialogs.cancelButton());
-        setResultConverter(button -> button == ButtonType.OK
+        ButtonType apply = Dialogs.button(Texts.get("portraitCrop.apply"), ButtonBar.ButtonData.OK_DONE);
+        getDialogPane().getButtonTypes().addAll(apply, Dialogs.cancelButton());
+        setResultConverter(button -> button == apply
                 ? Portrait.fromPixels(initial.personId(), initial.file(), left, top, height, w, h)
                 : null);
         update();

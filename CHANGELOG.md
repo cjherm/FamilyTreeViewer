@@ -154,6 +154,15 @@ released version as its release notes, which the program shows when it offers th
 - Removed the sibling buttons from the person page.
   - The rotated buttons on the left and right edge that jumped to the next older or younger sibling are gone; siblings are still listed in the "Siblings" section and shown in the family tree.
   - Removed the texts "Brother" and "Sister", which only these buttons used.
+- Made the dialogs easier to understand.
+  - Reviewed every message, question and dialog window with the user: plain words, a header that says what happened or asks the question, buttons named after their action, and error messages that say whether anything is lost.
+  - Forms close with "Apply" instead of "OK"; the portrait crop with "Use portrait".
+  - The conflict question offers three large answers, each with a line saying what happens.
+  - An invalid name day is shown in red below the field instead of in a window of its own.
+  - Media that cannot be added are reported in one message; the other files are still added.
+  - Unexpected errors no longer show technical (often English) messages but point to the log file, with a button to open its folder.
+  - New: "Save now" when the automatic backup fails, "Choose another place …" when the export fails, and a button that shows the changes of a new version in a window of their own.
+  - The German texts no longer use "du".
 
 ## 0.1.1 – 2026-12-16
 
