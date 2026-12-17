@@ -1,0 +1,307 @@
+package cjherm.familytreeviewer.ui.main;
+
+import cjherm.familytreeviewer.app.AppSettings;
+import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.model.Event;
+import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.net.Http;
+import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.calendar.CalendarView;
+import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.common.Toast;
+import cjherm.familytreeviewer.ui.map.MapPane;
+import cjherm.familytreeviewer.ui.media.GalleryView;
+import cjherm.familytreeviewer.ui.media.MediaActions;
+import cjherm.familytreeviewer.ui.person.PersonListPane;
+import cjherm.familytreeviewer.ui.person.PersonView;
+import cjherm.familytreeviewer.ui.tree.FamilyTreeView;
+import javafx.scene.Group;
+import javafx.scene.Node;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The two book pages of the main window and their bookmarks: which content is on which page (each content can
+ * only be on one page), the lazy creation of map, calendar, gallery and list page, and whether the map may be
+ * shown. Start: left the family tree, right the person.
+ */
+final class BookPages {
+
+    /** One of the two book pages with its bookmarks. */
+    private static final class Side {
+        private final StackPane holder = new StackPane();
+        private final Map<Page, ToggleButton> bookmarks = new EnumMap<>(Page.class);
+        private final boolean left;
+        private Page page;
+
+        Side(boolean left, Page page) {
+            this.left = left;
+            this.page = page;
+        }
+    }
+
+    private final Stage stage;
+    private final FamilyTree tree;
+    private final MediaActions images;
+    private final PersonListPane personList;
+    private final PersonView personView;
+    private final FamilyTreeView treeView;
+    private final Runnable afterChange;
+
+    private final Side leftSide = new Side(true, Page.TREE);
+    private final Side rightSide = new Side(false, Page.PERSON);
+    // only created when first opened (the map only loads something from the internet then)
+    private MapPane mapPane;
+    private CalendarView calendarView;
+    private GalleryView galleryView;
+    /** Person list of the "List" page (own instance besides the one in the person view). */
+    private PersonListPane listPage;
+    private boolean syncingListPage;
+
+    /**
+     * @param personList  the selection of the window: selecting a person there shows it everywhere
+     * @param afterChange called after the map stored coordinates found for places
+     */
+    BookPages(Stage stage, FamilyTree tree, MediaActions images, PersonListPane personList, PersonView personView,
+              FamilyTreeView treeView, Runnable afterChange) {
+        this.stage = stage;
+        this.tree = tree;
+        this.images = images;
+        this.personList = personList;
+        this.personView = personView;
+        this.treeView = treeView;
+        this.afterChange = afterChange;
+        leftSide.holder.getChildren().setAll(treeView);
+        rightSide.holder.getChildren().setAll(personView);
+    }
+
+    /** The two pages with their bookmarks. */
+    PagesPane create() {
+        PagesPane pages = new PagesPane(leftSide.holder, rightSide.holder,
+                createBookmarks(leftSide), createBookmarks(rightSide));
+        updateMapBookmarks();
+        return pages;
+    }
+
+    /**
+     * Bookmarks like in a book, rotated by 90° on the outer edge of the page: on the right the
+     * text runs top to bottom, on the left bottom to top.
+     */
+    private Node createBookmarks(Side side) {
+        ToggleGroup group = new ToggleGroup();
+        VBox box = new VBox(4);
+        for (Page p : Page.values()) {
+            ToggleButton button = new ToggleButton(p.title);
+            button.setToggleGroup(group);
+            button.setFocusTraversable(false);
+            button.setRotate(side.left ? -90 : 90); // the rounded edge points outwards
+            Styles.style(button, "bookmark");
+            // the selected bookmark stays selected (no "deselecting" by click)
+            button.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
+                if (button.isSelected()) {
+                    e.consume();
+                }
+            });
+            if (p == Page.MAP) {
+                // switched off: greyed out (CSS class "unavailable"), a click only explains why
+                button.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
+                    if (!mapAvailable()) {
+                        e.consume();
+                    }
+                });
+            }
+            button.setOnAction(e -> showPage(side, p));
+            side.bookmarks.put(p, button);
+            box.getChildren().add(new Group(button)); // Group: the rotation counts for the layout
+        }
+        side.bookmarks.get(side.page).setSelected(true);
+        return box;
+    }
+
+    /** Brings the open pages besides person view and family tree to the newly selected person. */
+    void personShown(Person person) {
+        if (sideShowing(Page.MAP) != null) {
+            mapPane.update(person);
+        }
+        syncListPage(person);
+    }
+
+    /**
+     * Shows a place of the selected person on the map; opens the map on the other page if possible, so the
+     * person stays visible.
+     */
+    void showPlace(String what, Event event) {
+        if (!mapAvailable()) {
+            return;
+        }
+        if (sideShowing(Page.MAP) == null) {
+            showPage(leftSide.page == Page.PERSON ? rightSide : leftSide, Page.MAP);
+        }
+        mapPane.showPlace(personList.getSelected(), what, event);
+    }
+
+    /**
+     * Whether the map may be shown (online functions and the map allowed in the settings); if not,
+     * a toast says where to switch it on.
+     */
+    private boolean mapAvailable() {
+        if (Http.Feature.MAP_TILES.allowed()) {
+            return true;
+        }
+        Log.info("ui", "Map requested while switched off: message shown");
+        Toast.show(stage, AppSettings.isOnlineAllowed() ? Texts.get("map.disabledToast") : Texts.get("online.disabledToast"));
+        return false;
+    }
+
+    /**
+     * Greys out the "Map" bookmarks while the map is switched off; a page showing the map then
+     * shows another content.
+     */
+    void updateMapBookmarks() {
+        boolean available = Http.Feature.MAP_TILES.allowed();
+        for (Side side : List.of(leftSide, rightSide)) {
+            ToggleButton bookmark = side.bookmarks.get(Page.MAP);
+            bookmark.getStyleClass().remove("unavailable");
+            if (!available) {
+                bookmark.getStyleClass().add("unavailable");
+            }
+        }
+        Side showing = sideShowing(Page.MAP);
+        if (!available && showing != null) {
+            Side other = showing == leftSide ? rightSide : leftSide;
+            showPage(showing, Page.insteadOfMap(other.page));
+        }
+    }
+
+    /** The page currently showing {@code page}, or {@code null}. */
+    private Side sideShowing(Page page) {
+        return leftSide.page == page ? leftSide : rightSide.page == page ? rightSide : null;
+    }
+
+    /**
+     * Opens a page. If the other page already shows this content, the two pages swap their
+     * content (each content can only be on one page).
+     */
+    private void showPage(Side side, Page newPage) {
+        Log.info("ui", "Page " + (side == leftSide ? "left" : "right") + ": " + newPage);
+        if (side.page == newPage) {
+            side.bookmarks.get(newPage).setSelected(true);
+            return;
+        }
+        Side other = side == leftSide ? rightSide : leftSide;
+        Page previous = side.page;
+        side.page = newPage;
+        if (other.page == newPage) {
+            other.page = previous;
+            other.holder.getChildren().clear(); // release it first, then put it on the other page
+            side.holder.getChildren().setAll(content(newPage));
+            other.holder.getChildren().setAll(content(previous));
+            other.bookmarks.get(previous).setSelected(true);
+        } else {
+            side.holder.getChildren().setAll(content(newPage));
+        }
+        side.bookmarks.get(newPage).setSelected(true);
+    }
+
+    /** Content of a page, brought up to date (created the first time). */
+    private Node content(Page page) {
+        Person person = personList.getSelected();
+        return switch (page) {
+            case PERSON -> {
+                personView.show(person);
+                yield personView;
+            }
+            case TREE -> {
+                treeView.show(person);
+                yield treeView;
+            }
+            case MAP -> {
+                if (mapPane == null) {
+                    mapPane = new MapPane(tree, images, personList::select, places -> {
+                        if (tree.setPlaceCoordinates(places)) {
+                            afterChange.run();
+                        }
+                    });
+                }
+                mapPane.activate(person);
+                yield mapPane;
+            }
+            case CALENDAR -> {
+                if (calendarView == null) {
+                    calendarView = new CalendarView(personList::getPersons, images,
+                            p -> jumpToPerson(Page.CALENDAR, p));
+                } else {
+                    calendarView.refresh();
+                }
+                yield calendarView;
+            }
+            case LIST -> {
+                if (listPage == null) {
+                    listPage = new PersonListPane(tree);
+                    // a selection selects the person (e.g. in the family tree); the list stays open
+                    listPage.setOnSelect(p -> {
+                        if (!syncingListPage && p != null) {
+                            personList.select(p);
+                        }
+                    });
+                } else {
+                    listPage.reload();
+                }
+                syncListPage(person);
+                yield listPage;
+            }
+            case MEDIA -> {
+                if (galleryView == null) {
+                    galleryView = images.galleryView(p -> jumpToPerson(Page.MEDIA, p));
+                } else {
+                    galleryView.refresh();
+                }
+                yield galleryView;
+            }
+        };
+    }
+
+    /** Marks the selected person in the "List" page without reporting the selection again. */
+    private void syncListPage(Person person) {
+        if (listPage != null && person != null && listPage.getSelected() != person) {
+            syncingListPage = true;
+            listPage.select(person);
+            syncingListPage = false;
+        }
+    }
+
+    /**
+     * Jumps to a person from the calendar or media: if "Person" is not open on any page, it is
+     * opened on the page of the calendar or media.
+     */
+    private void jumpToPerson(Page from, Person person) {
+        Side side = sideShowing(from);
+        if (sideShowing(Page.PERSON) == null && side != null) {
+            showPage(side, Page.PERSON);
+        }
+        personList.select(person);
+    }
+
+    /** Updates the open pages after changes (the others are updated when they are opened). */
+    void refresh() {
+        for (Side side : List.of(leftSide, rightSide)) {
+            switch (side.page) {
+                case TREE -> treeView.refresh();
+                case MAP -> mapPane.refresh();
+                case CALENDAR -> calendarView.refresh();
+                case MEDIA -> galleryView.refresh();
+                case LIST -> listPage.reload();
+                default -> { }
+            }
+        }
+    }
+}

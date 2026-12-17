@@ -1,0 +1,75 @@
+package cjherm.familytreeviewer.ui.main;
+
+import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.Shortcuts;
+import javafx.scene.Scene;
+import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
+
+/** The "Chronicle" button left of the person search, with the commands of the former menu bar. */
+final class ChronicleMenu {
+
+    /** What the menu items do. */
+    record Actions(Runnable open, Runnable save, Runnable saveAs, Runnable export, Runnable addMedia,
+                   Runnable settings, Runnable exit) {
+    }
+
+    private final MenuButton button = new MenuButton(Texts.get("menu.chronik"));
+    private final MenuItem saveItem;
+
+    ChronicleMenu(Actions actions) {
+        MenuItem newItem = item(Texts.get("menu.new"), Shortcuts.of(KeyCode.N), () -> { });
+        newItem.setDisable(true); // not implemented yet
+        saveItem = item(Texts.get("save.save"), Shortcuts.of(KeyCode.S), actions.save());
+
+        button.setFocusTraversable(false);
+        button.getItems().addAll(
+                newItem,
+                item(Texts.get("menu.open"), Shortcuts.of(KeyCode.O), actions.open()),
+                saveItem,
+                item(Texts.get("menu.saveAs"), Shortcuts.withShift(KeyCode.S), actions.saveAs()),
+                item(Texts.get("export.button"), Shortcuts.of(KeyCode.E), actions.export()),
+                new SeparatorMenuItem(),
+                item(Texts.get("media.add"), null, actions.addMedia()),
+                new SeparatorMenuItem(),
+                item(Texts.get("menu.settings"), null, actions.settings()),
+                new SeparatorMenuItem(),
+                item(Texts.get("start.exit"), null, actions.exit()));
+    }
+
+    MenuButton button() {
+        return button;
+    }
+
+    /** "Save" is only enabled while there are unsaved changes. */
+    void setSaveEnabled(boolean enabled) {
+        saveItem.setDisable(!enabled);
+    }
+
+    /** Shortcuts: a menu button does not register those of its items itself (unlike a menu bar). */
+    void registerShortcuts(Scene scene) {
+        for (MenuItem item : button.getItems()) {
+            if (item.getAccelerator() != null) {
+                scene.getAccelerators().put(item.getAccelerator(), () -> {
+                    if (!item.isDisable()) {
+                        item.fire();
+                    }
+                });
+            }
+        }
+    }
+
+    private static MenuItem item(String text, KeyCombination accelerator, Runnable action) {
+        MenuItem item = new MenuItem(text);
+        item.setAccelerator(accelerator);
+        item.setOnAction(e -> {
+            Log.info("ui", "Menu: " + text);
+            action.run();
+        });
+        return item;
+    }
+}

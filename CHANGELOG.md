@@ -71,6 +71,10 @@ released version as its release notes, which the program shows when it offers th
 - Split the person edit dialog into its parts.
   - EventFields, PartnershipFields and ActivityList are their own classes; EditFields holds the shared helpers.
   - NewMediaField and NotesField hold the media and notes parts.
+- Split the main window into its parts.
+  - BookPages holds the two pages, their bookmarks, the lazily created pages and the map availability.
+  - EditFlow runs the person edit, ChronicleMenu the menu with its shortcuts, UndoButtons the undo and redo buttons.
+  - MainWindow only wires them together.
 
 ## 0.1.1 – 2026-12-16
 
