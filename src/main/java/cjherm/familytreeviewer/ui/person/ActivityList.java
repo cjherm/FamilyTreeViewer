@@ -1,0 +1,123 @@
+package cjherm.familytreeviewer.ui.person;
+
+import cjherm.familytreeviewer.model.Activity;
+import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.PlaceField;
+import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
+import javafx.geometry.VPos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static cjherm.familytreeviewer.ui.person.EditFields.emptyToNull;
+import static cjherm.familytreeviewer.ui.person.EditFields.label;
+import static cjherm.familytreeviewer.ui.person.EditFields.nullToEmpty;
+
+/** List of education stages or occupations in the person edit dialog, with "Add …" and ✕ per entry. */
+final class ActivityList {
+
+    private final List<String> suggestions;
+    private final String namePrompt;
+    private final String agencyPrompt;
+    private final VBox box = new VBox(10);
+    private final List<Entry> entries = new ArrayList<>();
+
+    /** @param suggestions suggestions for the name (freely editable); empty = plain text field */
+    ActivityList(List<String> suggestions, String namePrompt, String agencyPrompt) {
+        this.suggestions = suggestions;
+        this.namePrompt = namePrompt;
+        this.agencyPrompt = agencyPrompt;
+    }
+
+    /** Adds an entry, empty for {@code null}. */
+    void add(Activity activity) {
+        addEntry(activity);
+    }
+
+    private Entry addEntry(Activity activity) {
+        Entry entry = new Entry(activity, suggestions, namePrompt, agencyPrompt);
+        entry.remove.setOnAction(e -> {
+            entries.remove(entry);
+            box.getChildren().remove(entry.box);
+        });
+        entries.add(entry);
+        box.getChildren().add(entry.box);
+        return entry;
+    }
+
+    int addTo(GridPane grid, int row, String text, String addText, String hint) {
+        Button addButton = new Button(addText);
+        addButton.setOnAction(e -> addEntry(null).name.requestFocus());
+        Label label = label(text);
+        GridPane.setValignment(label, VPos.TOP);
+        grid.add(label, 0, row);
+        grid.add(new VBox(8, box, addButton, Styles.hint(hint)), 1, row, 3, 1);
+        return row + 1;
+    }
+
+    List<Activity> values() {
+        return entries.stream().map(Entry::value).toList();
+    }
+
+    /** One entry: name (type or occupation), institution or employer, period, place. */
+    private static final class Entry {
+        /** Input field of the name: a ComboBox editor (with suggestions) or a text field. */
+        private final TextField name;
+        private final TextField agency = new TextField();
+        private final TextField date = new TextField();
+        private final PlaceField place;
+        private final Button remove = new Button("✕");
+        private final String originalDate;
+        private final VBox box;
+
+        Entry(Activity activity, List<String> suggestions, String namePrompt, String agencyPrompt) {
+            Node nameNode;
+            if (suggestions.isEmpty()) {
+                name = new TextField();
+                name.setPrefColumnCount(14);
+                name.setPromptText(namePrompt);
+                nameNode = name;
+            } else {
+                ComboBox<String> type = new ComboBox<>();
+                type.getItems().setAll(suggestions);
+                type.setEditable(true);
+                type.setPromptText(namePrompt);
+                type.setPrefWidth(180);
+                name = type.getEditor();
+                nameNode = type;
+            }
+            agency.setPromptText(agencyPrompt);
+            date.setPromptText(Texts.get("personEdit.period"));
+            place = new PlaceField(activity == null ? null : activity.place());
+            remove.setTooltip(new Tooltip(Texts.get("personEdit.removeEntry")));
+            originalDate = activity == null ? null : activity.date();
+            if (activity != null) {
+                name.setText(nullToEmpty(activity.name()));
+                agency.setText(nullToEmpty(activity.agency()));
+                date.setText(GedcomDateFormatter.format(activity.date()));
+            }
+            HBox first = new HBox(8, nameNode, agency);
+            HBox second = new HBox(8, date, place, remove);
+            HBox.setHgrow(agency, Priority.ALWAYS);
+            HBox.setHgrow(place, Priority.ALWAYS);
+            date.setPrefColumnCount(11);
+            box = new VBox(6, first, second);
+        }
+
+        Activity value() {
+            return new Activity(emptyToNull(name.getText()), emptyToNull(agency.getText()),
+                    EditFields.date(date, originalDate), place.getValue());
+        }
+    }
+}

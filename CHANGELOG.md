@@ -68,6 +68,9 @@ released version as its release notes, which the program shows when it offers th
 - Split the settings dialog into one class per section.
   - Each section adds its rows and saves its own values; the dialog only puts them together.
   - The log line after saving now lists all saved values (theme, language and name days were missing before).
+- Split the person edit dialog into its parts.
+  - EventFields, PartnershipFields and ActivityList are their own classes; EditFields holds the shared helpers.
+  - NewMediaField and NotesField hold the media and notes parts.
 
 ## 0.1.1 – 2026-12-16
 

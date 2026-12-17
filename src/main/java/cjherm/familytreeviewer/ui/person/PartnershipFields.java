@@ -1,0 +1,57 @@
+package cjherm.familytreeviewer.ui.person;
+
+import cjherm.familytreeviewer.model.Family;
+import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.model.PersonData;
+import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.format.PersonFormat;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Label;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+
+import static cjherm.familytreeviewer.ui.person.EditFields.label;
+
+/** Engagement, marriage and divorce of a partnership in the person edit dialog (they apply to both partners). */
+final class PartnershipFields {
+
+    private final String familyId;
+    private final String partnerName;
+    private final EventFields engagement;
+    private final EventFields marriage;
+    private final CheckBox divorced = new CheckBox(Texts.get("event.divorced"));
+    private final EventFields divorce;
+
+    PartnershipFields(Family family, Person partner) {
+        PersonData.Partnership data = PersonData.Partnership.of(family);
+        familyId = family.getId();
+        partnerName = partner == null ? null : PersonFormat.fullName(partner);
+        engagement = new EventFields(data.engagement());
+        marriage = new EventFields(data.marriage());
+        divorce = new EventFields(data.divorce());
+        divorced.setSelected(data.divorced());
+        divorce.date.disableProperty().bind(divorced.selectedProperty().not());
+        divorce.place.disableProperty().bind(divorced.selectedProperty().not());
+    }
+
+    int addTo(GridPane grid, int row) {
+        Label title = Styles.bold(partnerName == null ? Texts.get("personEdit.partnershipUnknown")
+                : Texts.get("personEdit.partnershipWith", partnerName));
+        grid.add(new VBox(2, title, Styles.hint(partnerName == null ? Texts.get("personEdit.appliesToFamily")
+                : Texts.get("personEdit.appliesTo", partnerName))), 1, row++, 3, 1);
+        row = engagement.addTo(grid, row, Texts.get("event.engagement"));
+        row = marriage.addTo(grid, row, Texts.get("event.marriage"));
+        grid.add(label(Texts.get("event.divorce")), 0, row);
+        grid.add(divorced, 1, row++);
+        grid.add(divorce.date, 1, row);
+        grid.add(divorce.place, 2, row++, 2, 1);
+        return row;
+    }
+
+    PersonData.Partnership value() {
+        boolean isDivorced = divorced.isSelected();
+        return new PersonData.Partnership(familyId, engagement.value(), marriage.value(), isDivorced,
+                isDivorced ? divorce.value() : null);
+    }
+}
