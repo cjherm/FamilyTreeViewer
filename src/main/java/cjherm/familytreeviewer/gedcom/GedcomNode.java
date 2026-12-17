@@ -100,7 +100,7 @@ public final class GedcomNode {
     }
 
     /** First sub-line with the tag; appended if it is missing. */
-    public GedcomNode getOrCreateChild(String tag) {
+    GedcomNode getOrCreateChild(String tag) {
         return child(tag).orElseGet(() -> addChild(tag, ""));
     }
 

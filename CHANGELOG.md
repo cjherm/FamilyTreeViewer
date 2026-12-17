@@ -100,6 +100,8 @@ released version as its release notes, which the program shows when it offers th
   - CONTRIBUTING.md: requirements, build and test, the code rules, adding a language, commits, releases.
   - docs/architecture.md: layers, the model, undo, the file format, texts, online features, updates, logging.
   - A package-info.java for every package; gradlew javadoc works and runs without warnings.
+- Made methods package-private that no other package uses.
+  - 30 methods were public only because of the move into packages; an unused one was removed.
 
 ## 0.1.1 – 2026-12-16
 

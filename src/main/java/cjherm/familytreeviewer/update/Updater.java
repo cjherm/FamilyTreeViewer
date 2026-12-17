@@ -76,7 +76,7 @@ public final class Updater {
     }
 
     /** The folder of the running {@code .exe}, or {@code null} when started from Gradle or the IDE. */
-    public static Path programDirectory() {
+    static Path programDirectory() {
         String exe = System.getProperty("jpackage.app-path");
         if (exe == null || exe.isBlank()) {
             return null;

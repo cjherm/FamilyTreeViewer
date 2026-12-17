@@ -72,7 +72,7 @@ public final class Autosave implements AutoCloseable {
     }
 
     /** {@code %LOCALAPPDATA%\FamilyTreeViewer\autosave} (or the system property {@link #ROOT_PROPERTY}). */
-    public static Path defaultRoot() {
+    static Path defaultRoot() {
         String configured = System.getProperty(ROOT_PROPERTY);
         if (configured != null && !configured.isBlank()) {
             return Path.of(configured);

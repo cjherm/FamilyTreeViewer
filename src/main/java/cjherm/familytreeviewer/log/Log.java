@@ -85,7 +85,7 @@ public final class Log {
         debug = on;
     }
 
-    public static boolean isDebug() {
+    static boolean isDebug() {
         return debug;
     }
 
@@ -171,7 +171,7 @@ public final class Log {
     }
 
     /** Text with every occurrence of the user folder replaced by {@code %USERPROFILE%}. */
-    public static String withoutUserName(String text) {
+    static String withoutUserName(String text) {
         String home = System.getProperty("user.home");
         if (text == null || home == null || home.isBlank()) {
             return text;

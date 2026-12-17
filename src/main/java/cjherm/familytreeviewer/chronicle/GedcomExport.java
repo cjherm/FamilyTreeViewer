@@ -73,7 +73,7 @@ public final class GedcomExport {
     }
 
     /** Folder for the media next to the GEDCOM file: {@code familie.ged} → {@code familie_Medien}. */
-    public static Path mediaDirFor(Path gedFile, Words words) {
+    static Path mediaDirFor(Path gedFile, Words words) {
         String name = gedFile.getFileName().toString();
         int dot = name.lastIndexOf('.');
         return gedFile.resolveSibling(words.mediaFolder().apply(dot > 0 ? name.substring(0, dot) : name));

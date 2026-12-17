@@ -33,7 +33,7 @@ public final class FileAssociation {
     }
 
     /** The running {@code .exe}, or {@code null} when started from Gradle or the IDE. */
-    public static Path executable() {
+    static Path executable() {
         String path = System.getProperty("jpackage.app-path");
         return path == null || path.isBlank() ? null : Path.of(path).toAbsolutePath();
     }
@@ -53,7 +53,7 @@ public final class FileAssociation {
      * points to another program folder. Runs in the background; errors are ignored (the file
      * type is only a convenience).
      */
-    public static void ensureRegisteredInBackground() {
+    static void ensureRegisteredInBackground() {
         if (!isAvailable() || !AppSettings.isFileAssociationEnabled()) {
             return;
         }

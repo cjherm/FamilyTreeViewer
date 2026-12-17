@@ -151,7 +151,7 @@ public final class Texts {
     }
 
     /** Folder of the languages shipped with the program, or {@code null} if it is unknown. */
-    public static Path textsDirectory() {
+    static Path textsDirectory() {
         return LanguageFiles.textsDirectory();
     }
 
@@ -207,7 +207,7 @@ public final class Texts {
     }
 
     /** Attribute {@code attribute} of the root element of a built-in language file, e.g. {@code name}. */
-    public static String attribute(String file, String attribute) {
+    static String attribute(String file, String attribute) {
         return LanguageFiles.attribute(file, attribute);
     }
 

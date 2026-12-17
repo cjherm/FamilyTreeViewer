@@ -58,7 +58,7 @@ public final class NameDays {
     }
 
     /** The Polish calendar. */
-    public static NameDays polish() {
+    static NameDays polish() {
         return of(Calendar.POLISH);
     }
 
@@ -107,7 +107,7 @@ public final class NameDays {
     }
 
     /** The days on which exactly this name is in the calendar (compared without accents). */
-    public List<MonthDay> daysOf(String name) {
+    List<MonthDay> daysOf(String name) {
         String n = normalize(name);
         return entries.stream().filter(e -> normalize(e.name()).equals(n)).map(Entry::day).toList();
     }

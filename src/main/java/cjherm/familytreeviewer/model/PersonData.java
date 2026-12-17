@@ -141,25 +141,25 @@ public record PersonData(
                 confirmation, partnerships, education, occupations);
     }
 
-    public PersonData withBirthSurname(String value) {
+    PersonData withBirthSurname(String value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, value, baptism, firstCommunion,
                 confirmation, partnerships, education, occupations);
     }
 
-    public PersonData withChurchEvents(Event baptism, Event firstCommunion, Event confirmation) {
+    PersonData withChurchEvents(Event baptism, Event firstCommunion, Event confirmation) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
                 confirmation, partnerships, education, occupations);
     }
 
-    public PersonData withPartnerships(List<Partnership> value) {
+    PersonData withPartnerships(List<Partnership> value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
                 confirmation, value, education, occupations);
     }
 
-    public PersonData withEducation(List<Activity> value) {
+    PersonData withEducation(List<Activity> value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
                 confirmation, partnerships, value, occupations);

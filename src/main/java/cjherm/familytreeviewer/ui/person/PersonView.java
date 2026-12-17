@@ -125,7 +125,7 @@ public class PersonView extends BorderPane {
         show(person);
     }
 
-    public void showEmpty() {
+    void showEmpty() {
         person = null;
         updateNavButtons();
         content.getChildren().setAll(new Label(Texts.get("personView.noPerson")));

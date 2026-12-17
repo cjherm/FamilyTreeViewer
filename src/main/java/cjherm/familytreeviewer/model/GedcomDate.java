@@ -22,12 +22,12 @@ public final class GedcomDate {
     }
 
     /** Day and month without year in GEDCOM style, e.g. {@code 29 JUN} (for name days). */
-    public static String formatDayMonth(MonthDay day) {
+    static String formatDayMonth(MonthDay day) {
         return day.getDayOfMonth() + " " + MONTHS.get(day.getMonthValue() - 1);
     }
 
     /** Reads {@code 29 JUN}; {@code null} if the text is not a valid day. */
-    public static MonthDay parseDayMonth(String text) {
+    static MonthDay parseDayMonth(String text) {
         if (text == null) {
             return null;
         }
@@ -47,7 +47,7 @@ public final class GedcomDate {
      * {@code null} for imprecise dates such as {@code 1920}, {@code MAR 1920}, {@code ABT …},
      * {@code BEF …} or ranges.
      */
-    public static LocalDate exactDay(String gedcomDate) {
+    static LocalDate exactDay(String gedcomDate) {
         Age.Span span = Age.Span.parse(gedcomDate);
         if (span == null || span.approx() || span.earliest() == null || !span.earliest().equals(span.latest())) {
             return null;

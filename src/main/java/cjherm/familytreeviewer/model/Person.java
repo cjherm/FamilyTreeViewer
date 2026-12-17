@@ -102,7 +102,7 @@ public final class Person {
         this.noSiblings = node.child(NO_SIBLINGS_TAG).isPresent();
     }
 
-    public GedcomNode getNode() {
+    GedcomNode getNode() {
         return node;
     }
 
@@ -174,7 +174,7 @@ public final class Person {
     }
 
     /** First job title, or {@code null}. */
-    public String getOccupation() {
+    String getOccupation() {
         return occupation;
     }
 
@@ -197,13 +197,13 @@ public final class Person {
     }
 
     /** Father from the first parent family that records one, or {@code null}. */
-    public Person getFather() {
+    Person getFather() {
         return parentFamilies.stream().map(Family::getHusband)
                 .filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     /** Mother from the first parent family that records one, or {@code null}. */
-    public Person getMother() {
+    Person getMother() {
         return parentFamilies.stream().map(Family::getWife)
                 .filter(Objects::nonNull).findFirst().orElse(null);
     }
@@ -217,7 +217,7 @@ public final class Person {
      * First-born child (see {@link #sortByBirth(List)}), or {@code null} if there are no
      * children.
      */
-    public Person getEldestChild() {
+    Person getEldestChild() {
         List<Person> children = sortByBirth(getChildren());
         return children.isEmpty() ? null : children.get(0);
     }
@@ -226,7 +226,7 @@ public final class Person {
      * All children of the parent families in birth order, including this person.
      * Empty if no parents are recorded.
      */
-    public List<Person> getSiblingsInBirthOrder() {
+    List<Person> getSiblingsInBirthOrder() {
         return sortByBirth(parentFamilies.stream()
                 .flatMap(f -> f.getChildren().stream()).distinct().toList());
     }
@@ -249,7 +249,7 @@ public final class Person {
      * Sorts by birth date. Persons without a readable birth date go to the end; among them
      * (and for equal dates) the file order is kept.
      */
-    public static List<Person> sortByBirth(List<Person> persons) {
+    static List<Person> sortByBirth(List<Person> persons) {
         return persons.stream()
                 .sorted(Comparator.comparing(Person::getBirthSortKey,
                         Comparator.nullsLast(Comparator.naturalOrder())))
@@ -257,7 +257,7 @@ public final class Person {
     }
 
     /** Sort key of the birth date (YYYYMMDD), or {@code null}. */
-    public Integer getBirthSortKey() {
+    Integer getBirthSortKey() {
         return birth == null ? null : GedcomDate.sortKey(birth.date());
     }
 

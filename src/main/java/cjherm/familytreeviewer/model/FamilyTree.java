@@ -227,11 +227,6 @@ public final class FamilyTree {
         return conflicts;
     }
 
-    /** All persons involved in a conflict. */
-    public List<Person> getPersonsWithConflicts() {
-        return persons.values().stream().filter(Person::hasConflict).toList();
-    }
-
     // --- Editing persons ---------------------------------------------------
 
     /**
@@ -432,7 +427,7 @@ public final class FamilyTree {
         return persons.get(id);
     }
 
-    public Family getFamily(String id) {
+    Family getFamily(String id) {
         return families.get(id);
     }
 }

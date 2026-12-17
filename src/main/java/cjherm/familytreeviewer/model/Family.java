@@ -28,7 +28,7 @@ public final class Family {
         this.id = node.getXref();
     }
 
-    public GedcomNode getNode() {
+    GedcomNode getNode() {
         return node;
     }
 
