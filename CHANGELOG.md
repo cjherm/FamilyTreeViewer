@@ -124,6 +124,10 @@ released version as its release notes, which the program shows when it offers th
   - The log gets its settings from the app at the start (Logging.Setup) instead of reading them; AppSettings stores the colour scheme by name, so it no longer depends on the UI.
   - ChronicleFileChooser and MediaTiles moved to ui.common, PortraitView and MediaSection to ui.person, so ui.person no longer uses ui.media.
   - LayersTest checks that no packages depend on each other in a cycle; architecture docs and package descriptions updated.
+- Gave the image window and the media player a shared frame.
+  - New MediaWindow holds what both windows had twice: paging, title field, list of linked persons, "add person" button, bottom bar, remove with question, jumping to a person.
+  - ImageTagWindow and MediaPlayerWindow only add the image with tags and the player.
+  - New PlayerTime with the time display and the end-of-media rule, with tests (PlayerTimeTest).
 
 ## 0.1.1 – 2026-12-16
 

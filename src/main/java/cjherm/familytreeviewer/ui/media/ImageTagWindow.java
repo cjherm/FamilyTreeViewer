@@ -5,41 +5,22 @@ import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
-import cjherm.familytreeviewer.ui.common.Dialogs;
-import cjherm.familytreeviewer.ui.common.MediaTiles;
-import cjherm.familytreeviewer.ui.common.Styles;
-import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
 import javafx.application.Platform;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
-import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.Separator;
-import javafx.scene.control.TextField;
-import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
 import javafx.stage.Window;
 
 import java.util.List;
@@ -55,7 +36,7 @@ import java.util.function.Supplier;
  * </ul>
  * Every change is an undo step of its own. With several images you can page through them.
  */
-class ImageTagWindow {
+class ImageTagWindow extends MediaWindow {
 
     /** Sets a crop of the image as the person's portrait (with the crop dialog). */
     @FunctionalInterface
@@ -65,26 +46,15 @@ class ImageTagWindow {
 
     private static final double MAX_UPSCALE = 3;
 
-    private final Stage stage = new Stage();
-    private final FamilyTree tree;
     private final ImageCache cache;
-    private final Supplier<List<Person>> persons;
-    private final Runnable onChanged;
     private final PortraitChooser portraitChooser;
-    private final MediaList media;
 
     private final StackPane imageArea = new StackPane();
     private final Pane canvas = new Pane();
     private final ImageView imageView = new ImageView();
     private final Label errorLabel = new Label();
-    private final TextField titleField = new TextField();
-    private final VBox tagList = new VBox(6);
-    private final Label positionLabel = new Label();
-    private final Button previousButton = new Button(Texts.get("media.previous"));
-    private final Button nextButton = new Button(Texts.get("media.next"));
 
     private Image image;
-    private Person jumpTarget;
 
     /**
      * @param images    the images to page through
@@ -95,15 +65,9 @@ class ImageTagWindow {
      */
     ImageTagWindow(Window owner, FamilyTree tree, ImageCache cache, List<MediaItem> images, int index,
                    Supplier<List<Person>> persons, Runnable onChanged, PortraitChooser portraitChooser) {
-        this.tree = tree;
+        super(owner, tree, images, index, persons, onChanged);
         this.cache = cache;
-        this.persons = persons;
-        this.onChanged = onChanged;
         this.portraitChooser = portraitChooser;
-        this.media = new MediaList(tree, images, index);
-
-        stage.initOwner(owner);
-        stage.initModality(Modality.WINDOW_MODAL);
 
         canvas.getChildren().add(imageView);
         canvas.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -123,108 +87,50 @@ class ImageTagWindow {
         imageArea.widthProperty().addListener((obs, o, n) -> relayout());
         imageArea.heightProperty().addListener((obs, o, n) -> relayout());
 
+        Button addWithoutPosition = addPersonButton(Texts.get("imageWindow.linkWithoutSpot"),
+                Texts.get("imageWindow.linkPerson"), p -> setTag(MediaTag.withoutPosition(p.getId()), null));
+        Button removeButton = new Button(Texts.get("imageWindow.removeButton"));
+        removeButton.setOnAction(e -> removeCurrent(Texts.get("imageWindow.remove"),
+                Texts.get("imageWindow.removeHeader"), Texts.get("imageWindow.removeText"), () -> { }));
+
         BorderPane root = new BorderPane(imageArea);
-        root.setRight(sidePanel());
-        root.setBottom(bottomBar());
+        root.setRight(sidePanel(Texts.get("imageWindow.titlePrompt"), Texts.get("imageWindow.persons"),
+                addWithoutPosition, Texts.get("imageWindow.hint")));
+        root.setBottom(bottomBar(removeButton));
         stage.setScene(new Scene(root, 1100, 720));
         stage.setOnHiding(e -> commitTitle());
 
         loadCurrent();
     }
 
-    /**
-     * Shows the window and waits until it is closed.
-     *
-     * @return the person to jump to, or {@code null}
-     */
-    Person showAndWait() {
-        stage.showAndWait();
-        return jumpTarget;
-    }
-
-    // --- Layout ---------------------------------------------------------------
-
-    private Node sidePanel() {
-        titleField.setPromptText(Texts.get("imageWindow.titlePrompt"));
-        titleField.setOnAction(e -> commitTitle());
-        titleField.focusedProperty().addListener((obs, was, focused) -> {
-            if (!focused) {
-                commitTitle();
-            }
-        });
-
-        Button addWithoutPosition = new Button(Texts.get("imageWindow.linkWithoutSpot"));
-        addWithoutPosition.setOnAction(e -> {
-            var bounds = addWithoutPosition.localToScreen(addWithoutPosition.getBoundsInLocal());
-            PersonPicker.show(addWithoutPosition, bounds.getMinX(), bounds.getMaxY(), Texts.get("imageWindow.linkPerson"),
-                    persons.get(), p -> {
-                        if (!current().shows(p.getId())) {
-                            setTag(MediaTag.withoutPosition(p.getId()), null);
-                        }
-                    });
-        });
-
-        Label hint = Styles.hint(Texts.get("imageWindow.hint"));
-
-
-        ScrollPane tagScroll = new ScrollPane(tagList);
-        tagScroll.setFitToWidth(true);
-        tagScroll.setStyle("-fx-background-color: transparent;");
-        VBox.setVgrow(tagScroll, Priority.ALWAYS);
-
-        VBox panel = new VBox(10,
-                Styles.bold(Texts.get("media.titleLabel")), titleField,
-                new Separator(),
-                Styles.bold(Texts.get("imageWindow.persons")), tagScroll, addWithoutPosition,
-                new Separator(), hint);
-        panel.setPadding(new Insets(12));
-        panel.setPrefWidth(290);
-        return panel;
-    }
-
-    private Node bottomBar() {
-        previousButton.setOnAction(e -> show(media.index() - 1));
-        nextButton.setOnAction(e -> show(media.index() + 1));
-
-        Button removeButton = new Button(Texts.get("imageWindow.removeButton"));
-        removeButton.setOnAction(e -> removeImage());
-        Button closeButton = new Button(Texts.get("common.close"));
-        closeButton.setCancelButton(true);
-        closeButton.setOnAction(e -> stage.close());
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox bar = new HBox(8, previousButton, positionLabel, nextButton, spacer, removeButton, closeButton);
-        bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setPadding(new Insets(8, 12, 8, 12));
-        return bar;
-    }
-
     // --- Display ---------------------------------------------------------------
 
-    /** The shown image, or {@code null} if there is none (any more). */
-    private MediaItem current() {
-        return media.current();
-    }
-
-    private void show(int newIndex) {
-        commitTitle();
-        media.moveTo(newIndex);
-        loadCurrent();
-    }
-
-    private void loadCurrent() {
+    @Override
+    protected void loadCurrent() {
         MediaItem current = current();
         image = cache.full(current);
         imageView.setImage(image);
         errorLabel.setText(image.isError() ? Texts.get("portrait.loadFailed") : "");
-        titleField.setText(current.title() == null ? "" : current.title());
-        stage.setTitle(Texts.get("imageWindow.title", MediaTiles.title(current)));
-        positionLabel.setText(Texts.get("imageWindow.position", media.index() + 1, media.size()));
-        previousButton.setDisable(!media.hasPrevious());
-        nextButton.setDisable(!media.hasNext());
-        refreshTags();
+        showFrame(Texts.get("imageWindow.position", media.index() + 1, media.size()));
+        refresh();
         Platform.runLater(this::relayout);
+    }
+
+    @Override
+    protected void refresh() {
+        showPersons(Texts.get("imageWindow.noneTagged"), Texts.get("imageWindow.removeTag"), this::removeTag,
+                tag -> tag.isPositioned() ? null : Texts.get("imageWindow.withoutSpot"));
+        relayout();
+    }
+
+    @Override
+    protected String windowTitle(String title) {
+        return Texts.get("imageWindow.title", title);
+    }
+
+    @Override
+    protected String titleUndoText() {
+        return Texts.get("undo.imageTitle");
     }
 
     /** Scales the image to the available space and redraws the tags. */
@@ -280,37 +186,6 @@ class ImageTagWindow {
         return new ContextMenu(change, portrait, remove, jump);
     }
 
-    /** List of the tagged persons with a remove button. */
-    private void refreshTags() {
-        tagList.getChildren().clear();
-        List<MediaTag> tags = current().tags();
-        if (tags.isEmpty()) {
-            tagList.getChildren().add(Styles.placeholder(Texts.get("imageWindow.noneTagged")));
-            return;
-        }
-        for (MediaTag tag : tags) {
-            Person person = tree.getPerson(tag.personId());
-            Hyperlink link = new Hyperlink(personName(tag.personId()));
-            link.setPadding(Insets.EMPTY);
-            link.setWrapText(true);
-            link.setDisable(person == null);
-            link.setTooltip(new Tooltip(Texts.get("media.jumpToPerson")));
-            link.setOnAction(e -> jumpTo(person));
-            VBox text = new VBox(link);
-            if (!tag.isPositioned()) {
-                text.getChildren().add(Styles.hint(Texts.get("imageWindow.withoutSpot")));
-            }
-            Button remove = new Button("✕");
-            remove.setTooltip(new Tooltip(Texts.get("imageWindow.removeTag")));
-            remove.setOnAction(e -> removeTag(tag));
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, Priority.ALWAYS);
-            HBox row = new HBox(6, text, spacer, remove);
-            row.setAlignment(Pos.CENTER_LEFT);
-            tagList.getChildren().add(row);
-        }
-    }
-
     // --- Changes -------------------------------------------------------------
 
     /**
@@ -334,51 +209,5 @@ class ImageTagWindow {
 
     private void removeTag(MediaTag tag) {
         apply(Texts.get("undo.removeTag", personName(tag.personId())), current().withoutTag(tag));
-    }
-
-    private void commitTitle() {
-        String title = titleField.getText().trim();
-        if (media.titleDiffers(title)) {
-            apply(Texts.get("undo.imageTitle"), current().withTitle(title));
-            stage.setTitle(Texts.get("imageWindow.title", title.isEmpty() ? Texts.get("media.untitled") : title));
-        }
-    }
-
-    private void apply(String description, MediaItem updated) {
-        if (media.replace(description, updated)) {
-            onChanged.run();
-        }
-        refreshTags();
-        relayout();
-    }
-
-    private void removeImage() {
-        ButtonType removeButton = Dialogs.button(Texts.get("common.remove"), ButtonBar.ButtonData.YES);
-        ButtonType result = Dialogs.ask(stage, Alert.AlertType.CONFIRMATION, Texts.get("imageWindow.remove"),
-                Texts.get("imageWindow.removeHeader"), Texts.get("imageWindow.removeText"),
-                removeButton, Dialogs.cancelButton());
-        if (result != removeButton) {
-            return;
-        }
-        if (media.removeCurrent(Texts.get("imageWindow.remove"))) {
-            onChanged.run();
-        }
-        if (media.isEmpty()) {
-            stage.close();
-        } else {
-            loadCurrent(); // not show(): the title field still holds the removed one's title
-        }
-    }
-
-    private void jumpTo(Person person) {
-        if (person != null) {
-            commitTitle();
-            jumpTarget = person;
-            stage.close();
-        }
-    }
-
-    private String personName(String personId) {
-        return PersonFormat.name(tree, personId);
     }
 }

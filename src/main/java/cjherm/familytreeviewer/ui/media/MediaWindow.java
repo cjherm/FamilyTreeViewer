@@ -1,0 +1,277 @@
+package cjherm.familytreeviewer.ui.media;
+
+import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.MediaItem;
+import cjherm.familytreeviewer.model.MediaTag;
+import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.Dialogs;
+import cjherm.familytreeviewer.ui.common.MediaTiles;
+import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.person.PersonPicker;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
+
+/**
+ * The frame shared by {@link ImageTagWindow} and {@link MediaPlayerWindow}: a modal window that pages through
+ * media ({@link MediaList}), with the title field and the list of linked persons on the right, and
+ * "previous / position / next … remove, close" at the bottom. Every change is an undo step of its own; closing the
+ * window or paging keeps a changed title. "Jump to a person" closes the window and {@link #showAndWait()} returns
+ * that person.
+ * <p>
+ * Subclasses build the centre, then call {@link #loadCurrent()} at the end of their constructor.
+ */
+abstract class MediaWindow {
+
+    protected final Stage stage = new Stage();
+    protected final FamilyTree tree;
+    protected final Supplier<List<Person>> persons;
+    protected final MediaList media;
+
+    private final Runnable onChanged;
+    private final TextField titleField = new TextField();
+    private final VBox personList = new VBox(6);
+    private final Label positionLabel = new Label();
+    private final Button previousButton = new Button(Texts.get("media.previous"));
+    private final Button nextButton = new Button(Texts.get("media.next"));
+    private Person jumpTarget;
+
+    /**
+     * @param items     the media to page through
+     * @param index     the medium shown first
+     * @param persons   persons for the choice list (sorted)
+     * @param onChanged called after every change
+     */
+    MediaWindow(Window owner, FamilyTree tree, List<MediaItem> items, int index, Supplier<List<Person>> persons,
+                Runnable onChanged) {
+        this.tree = tree;
+        this.persons = persons;
+        this.onChanged = onChanged;
+        this.media = new MediaList(tree, items, index);
+        stage.initOwner(owner);
+        stage.initModality(Modality.WINDOW_MODAL);
+    }
+
+    /**
+     * Shows the window and waits until it is closed.
+     *
+     * @return the person to jump to, or {@code null}
+     */
+    Person showAndWait() {
+        stage.showAndWait();
+        return jumpTarget;
+    }
+
+    // --- For the subclasses ----------------------------------------------------------
+
+    /** Shows the current medium: everything of it, after opening, paging or removing another one. */
+    protected abstract void loadCurrent();
+
+    /** Updates what shows the current medium's tags and title after a change. */
+    protected abstract void refresh();
+
+    /** The window title for a medium with this (shown) title. */
+    protected abstract String windowTitle(String title);
+
+    /** Text of the undo step that changes the title. */
+    protected abstract String titleUndoText();
+
+    /** The shown medium, or {@code null} if there is none (any more). */
+    protected final MediaItem current() {
+        return media.current();
+    }
+
+    protected final String personName(String personId) {
+        return PersonFormat.name(tree, personId);
+    }
+
+    /** Sets title, window title, position and paging buttons of the current medium; call from {@link #loadCurrent}. */
+    protected final void showFrame(String positionText) {
+        MediaItem current = current();
+        titleField.setText(current.title() == null ? "" : current.title());
+        stage.setTitle(windowTitle(MediaTiles.title(current)));
+        positionLabel.setText(positionText);
+        previousButton.setDisable(!media.hasPrevious());
+        nextButton.setDisable(!media.hasNext());
+    }
+
+    /**
+     * The panel on the right: title, the list of persons ({@link #showPersons}), the button that adds one and a
+     * hint.
+     */
+    protected final Node sidePanel(String titlePrompt, String personsHeading, Button addButton, String hint) {
+        titleField.setPromptText(titlePrompt);
+        titleField.setOnAction(e -> commitTitle());
+        titleField.focusedProperty().addListener((obs, was, focused) -> {
+            if (!focused) {
+                commitTitle();
+            }
+        });
+
+        ScrollPane scroll = new ScrollPane(personList);
+        scroll.setFitToWidth(true);
+        scroll.setStyle("-fx-background-color: transparent;");
+        VBox.setVgrow(scroll, Priority.ALWAYS);
+
+        VBox panel = new VBox(10,
+                Styles.bold(Texts.get("media.titleLabel")), titleField,
+                new Separator(),
+                Styles.bold(personsHeading), scroll, addButton,
+                new Separator(), Styles.hint(hint));
+        panel.setPadding(new Insets(12));
+        panel.setPrefWidth(290);
+        return panel;
+    }
+
+    /** A button that lets the user pick a person and calls {@code add} if the person is not linked yet. */
+    protected final Button addPersonButton(String text, String pickerTitle, Consumer<Person> add) {
+        Button button = new Button(text);
+        button.setOnAction(e -> {
+            var bounds = button.localToScreen(button.getBoundsInLocal());
+            PersonPicker.show(button, bounds.getMinX(), bounds.getMaxY(), pickerTitle, persons.get(), p -> {
+                if (!current().shows(p.getId())) {
+                    add.accept(p);
+                }
+            });
+        });
+        return button;
+    }
+
+    /**
+     * Fills the list of linked persons: each one a link (jumps to the person) with a remove button.
+     *
+     * @param emptyText     shown if nobody is linked
+     * @param removeTooltip tooltip of the remove buttons
+     * @param remove        removes a tag
+     * @param note          extra line below a person's name, or {@code null} for none
+     */
+    protected final void showPersons(String emptyText, String removeTooltip, Consumer<MediaTag> remove,
+                                     Function<MediaTag, String> note) {
+        personList.getChildren().clear();
+        List<MediaTag> tags = current().tags();
+        if (tags.isEmpty()) {
+            personList.getChildren().add(Styles.placeholder(emptyText));
+            return;
+        }
+        for (MediaTag tag : tags) {
+            Person person = tree.getPerson(tag.personId());
+            Hyperlink link = new Hyperlink(personName(tag.personId()));
+            link.setPadding(Insets.EMPTY);
+            link.setWrapText(true);
+            link.setDisable(person == null);
+            link.setTooltip(new Tooltip(Texts.get("media.jumpToPerson")));
+            link.setOnAction(e -> jumpTo(person));
+            VBox text = new VBox(link);
+            String extra = note.apply(tag);
+            if (extra != null) {
+                text.getChildren().add(Styles.hint(extra));
+            }
+            Button removeButton = new Button("✕");
+            removeButton.setTooltip(new Tooltip(removeTooltip));
+            removeButton.setOnAction(e -> remove.accept(tag));
+            Region spacer = new Region();
+            HBox.setHgrow(spacer, Priority.ALWAYS);
+            HBox row = new HBox(6, text, spacer, removeButton);
+            row.setAlignment(Pos.CENTER_LEFT);
+            personList.getChildren().add(row);
+        }
+    }
+
+    /** The bar at the bottom: paging on the left, then {@code actions} and "Close" on the right. */
+    protected final Node bottomBar(Node... actions) {
+        previousButton.setOnAction(e -> show(media.index() - 1));
+        nextButton.setOnAction(e -> show(media.index() + 1));
+        Button closeButton = new Button(Texts.get("common.close"));
+        closeButton.setCancelButton(true);
+        closeButton.setOnAction(e -> stage.close());
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox bar = new HBox(8, previousButton, positionLabel, nextButton, spacer);
+        bar.getChildren().addAll(actions);
+        bar.getChildren().add(closeButton);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        bar.setPadding(new Insets(8, 12, 8, 12));
+        return bar;
+    }
+
+    /** Replaces the current medium by {@code updated} as one undo step and updates the window. */
+    protected final void apply(String description, MediaItem updated) {
+        if (media.replace(description, updated)) {
+            onChanged.run();
+        }
+        refresh();
+    }
+
+    /** Takes over a changed title (one undo step). */
+    protected final void commitTitle() {
+        String title = titleField.getText().trim();
+        if (media.titleDiffers(title)) {
+            apply(titleUndoText(), current().withTitle(title));
+            stage.setTitle(windowTitle(title.isEmpty() ? Texts.get("media.untitled") : title));
+        }
+    }
+
+    /**
+     * Asks and then removes the current medium from the chronicle (one undo step); closes the window if it was the
+     * last one.
+     *
+     * @param beforeRemove called after the user agreed, right before removing (e.g. to release the file)
+     */
+    protected final void removeCurrent(String title, String header, String text, Runnable beforeRemove) {
+        ButtonType removeButton = Dialogs.button(Texts.get("common.remove"), ButtonBar.ButtonData.YES);
+        ButtonType result = Dialogs.ask(stage, Alert.AlertType.CONFIRMATION, title, header, text,
+                removeButton, Dialogs.cancelButton());
+        if (result != removeButton) {
+            return;
+        }
+        beforeRemove.run();
+        if (media.removeCurrent(title)) {
+            onChanged.run();
+        }
+        if (media.isEmpty()) {
+            stage.close();
+        } else {
+            loadCurrent(); // not show(): the title field still holds the removed one's title
+        }
+    }
+
+    /** Closes the window and lets {@link #showAndWait()} return the person (nothing if {@code null}). */
+    protected final void jumpTo(Person person) {
+        if (person != null) {
+            commitTitle();
+            jumpTarget = person;
+            stage.close();
+        }
+    }
+
+    private void show(int newIndex) {
+        commitTitle();
+        media.moveTo(newIndex);
+        loadCurrent();
+    }
+}
