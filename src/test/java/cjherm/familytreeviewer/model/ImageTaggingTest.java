@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.chronicle.ChronicleArchive;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.ui.format.EditText;
@@ -28,7 +29,7 @@ class ImageTaggingTest {
 
     private ChronicleDocument open() throws Exception {
         Path ged = dir.resolve("familie.ged");
-        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
+        TestData.copySample(ged);
         return ChronicleDocument.open(ged);
     }
 

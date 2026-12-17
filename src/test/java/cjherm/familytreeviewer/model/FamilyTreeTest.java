@@ -1,9 +1,9 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.TestData;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -18,7 +18,7 @@ class FamilyTreeTest {
 
     @BeforeAll
     static void load() throws Exception {
-        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        tree = TestData.sampleTree();
     }
 
     @Test

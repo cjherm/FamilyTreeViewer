@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.main;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.Conflict;
 import cjherm.familytreeviewer.model.FamilyTree;
@@ -11,7 +12,6 @@ import cjherm.familytreeviewer.ui.person.PersonEditDialog;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -31,7 +31,7 @@ class PersonEditingTest {
 
     @BeforeEach
     void load() throws Exception {
-        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        tree = TestData.sampleTree();
         karl = tree.getPerson("@I3@"); // has two children and a sister
     }
 

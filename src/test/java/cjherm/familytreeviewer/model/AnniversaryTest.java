@@ -1,9 +1,9 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.TestData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
@@ -18,7 +18,7 @@ class AnniversaryTest {
 
     @BeforeEach
     void load() throws Exception {
-        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        tree = TestData.sampleTree();
     }
 
     @Test

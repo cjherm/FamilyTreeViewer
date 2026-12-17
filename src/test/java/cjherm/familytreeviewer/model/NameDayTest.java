@@ -1,10 +1,10 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.MonthDay;
 import java.time.YearMonth;
@@ -22,7 +22,7 @@ class NameDayTest {
 
     @BeforeEach
     void load() throws Exception {
-        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        tree = TestData.sampleTree();
         karl = tree.getPerson("@I3@");
     }
 

@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.chronicle.ChronicleArchive;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.chronicle.ChronicleXml;
@@ -45,7 +46,7 @@ class MediaTest {
     @Test
     void importAcceptsAudioAndVideoButImportImageOnlyImages() throws Exception {
         Path ged = dir.resolve("familie.ged");
-        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
+        TestData.copySample(ged);
         try (ChronicleDocument doc = ChronicleDocument.open(ged)) {
             MediaItem video = doc.importMedia(file("Goldene Hochzeit.mp4"));
             assertEquals(MediaType.VIDEO, video.type());

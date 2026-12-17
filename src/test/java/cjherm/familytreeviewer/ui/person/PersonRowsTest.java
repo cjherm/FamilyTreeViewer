@@ -1,12 +1,12 @@
 package cjherm.familytreeviewer.ui.person;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.time.MonthDay;
 import java.util.List;
 
@@ -31,7 +31,7 @@ class PersonRowsTest {
 
     @BeforeEach
     void load() throws Exception {
-        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        tree = TestData.sampleTree();
     }
 
     @Test

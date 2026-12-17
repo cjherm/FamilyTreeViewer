@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.chronicle;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
-import cjherm.familytreeviewer.gedcom.GedcomParser;
 import cjherm.familytreeviewer.gedcom.GedcomWriter;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.MediaItem;
@@ -41,7 +41,7 @@ class ChronicleFormatTest {
 
     private Path sampleGed() throws IOException {
         Path ged = dir.resolve("familie.ged");
-        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
+        TestData.copySample(ged);
         return ged;
     }
 
@@ -54,7 +54,7 @@ class ChronicleFormatTest {
         String xml = "<chronik version=\"1\"><images><image file=\"media/heinrich.png\" title=\"Heinrich 1950\">"
                 + "<tag person=\"@I1@\" x=\"0.5\" y=\"0.25\"/></image></images></chronik>";
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(chronicle))) {
-            put(zip, "stammbaum.ged", Files.readAllBytes(Path.of("src/test/resources/familie-mueller.ged")));
+            put(zip, "stammbaum.ged", Files.readAllBytes(TestData.SAMPLE));
             put(zip, "chronik.xml", xml.getBytes(StandardCharsets.UTF_8));
             put(zip, "media/heinrich.png", FAKE_IMAGE);
         }
@@ -73,7 +73,7 @@ class ChronicleFormatTest {
         data.addMediaItem(new MediaItem("media/a.jpg", "Hochzeit & Feier <1946>",
                 List.of(new MediaTag("@I1@", 0.4213, 0.3102), MediaTag.withoutPosition("@I2@"))));
         data.addMediaItem(new MediaItem("media/b.jpg", null, List.of()));
-        List<GedcomNode> records = new GedcomParser().parse(Path.of("src/test/resources/familie-mueller.ged"));
+        List<GedcomNode> records = TestData.sampleRecords();
         GedcomNode note = new GedcomNode(0, "@N9@", "NOTE", " Zeile 1\nZeile 2\tmit Tab  und <&> \"Zeichen\" ");
         records.add(records.size() - 1, note);
         ByteArrayOutputStream out = new ByteArrayOutputStream();

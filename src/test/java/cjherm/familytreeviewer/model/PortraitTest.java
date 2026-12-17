@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.chronicle.ChronicleXml;
 import org.junit.jupiter.api.Test;
@@ -135,7 +136,7 @@ class PortraitTest {
     @Test
     void portraitCanBeUndoneAndIsSaved() throws Exception {
         Path ged = dir.resolve("familie.ged");
-        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
+        TestData.copySample(ged);
         Path source = dir.resolve("foto.jpg");
         Files.write(source, new byte[] {1, 2, 3});
         Path chronicle = dir.resolve("familie.chronik");

@@ -1,9 +1,9 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +15,7 @@ class FamilyCircleTest {
 
     @Test
     void showsParentsSiblingsAndChildren() throws Exception {
-        FamilyTree tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        FamilyTree tree = TestData.sampleTree();
         Person karl = tree.getPerson("@I3@");
 
         FamilyCircle circle = FamilyCircle.of(karl);
@@ -31,7 +31,7 @@ class FamilyCircleTest {
 
     @Test
     void partnersGrandparentsAndGrandchildren() throws Exception {
-        FamilyTree tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        FamilyTree tree = TestData.sampleTree();
         Person karl = tree.getPerson("@I3@");
         Person thomas = tree.getPerson("@I7@");
 
@@ -96,7 +96,7 @@ class FamilyCircleTest {
 
     @Test
     void personWithoutParentsHasNoSiblings() throws Exception {
-        FamilyTree tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        FamilyTree tree = TestData.sampleTree();
         FamilyCircle circle = FamilyCircle.of(tree.getPerson("@I1@"));
 
         assertFalse(circle.hasParents());

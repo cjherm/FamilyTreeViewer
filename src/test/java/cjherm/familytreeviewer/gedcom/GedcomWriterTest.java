@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.gedcom;
 
+import cjherm.familytreeviewer.TestData;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -14,7 +15,7 @@ class GedcomWriterTest {
 
     @Test
     void writesSampleFileUnchanged() throws Exception {
-        Path sample = Path.of("src/test/resources/familie-mueller.ged");
+        Path sample = TestData.SAMPLE;
         List<GedcomNode> records = new GedcomParser().parse(sample);
 
         String written = new GedcomWriter().format(records);

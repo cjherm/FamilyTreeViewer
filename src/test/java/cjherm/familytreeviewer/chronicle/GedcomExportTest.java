@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.chronicle;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
 import cjherm.familytreeviewer.gedcom.GedcomWriter;
@@ -35,7 +36,7 @@ class GedcomExportTest {
 
     private ChronicleDocument open() throws Exception {
         Path ged = dir.resolve("familie.ged");
-        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
+        TestData.copySample(ged);
         return ChronicleDocument.open(ged);
     }
 
@@ -85,7 +86,7 @@ class GedcomExportTest {
     @Test
     void existingSubmitterIsKept() throws Exception {
         List<GedcomNode> out = GedcomExport.prepare(
-                new GedcomParser().parse(Path.of("src/test/resources/familie-mueller.ged")), "x.ged", LocalDate.now(), WORDS.unknownSubmitter());
+                TestData.sampleRecords(), "x.ged", LocalDate.now(), WORDS.unknownSubmitter());
         assertEquals("@U1@", out.get(0).childValue("SUBM"));
         assertEquals(1, out.stream().filter(r -> r.getTag().equals("SUBM")).count());
     }

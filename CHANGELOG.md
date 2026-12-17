@@ -94,6 +94,8 @@ released version as its release notes, which the program shows when it offers th
   - The build script explains its tasks and the test settings; all own tasks have a group and description.
   - build-and-run.bat uses Windows' find.exe, so it also detects the running program from Git Bash.
   - The README names the requirements and the fix for TLS errors behind an antivirus or proxy.
+- Shared the sample data of the tests.
+  - TestData loads or copies the sample family; 21 test classes used to repeat its path.
 
 ## 0.1.1 – 2026-12-16
 

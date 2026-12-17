@@ -1,9 +1,9 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.TestData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
@@ -18,7 +18,7 @@ class ConflictTest {
 
     @BeforeEach
     void load() throws Exception {
-        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        tree = TestData.sampleTree();
         heinrich = tree.getPerson("@I1@");
         anna = tree.getPerson("@I2@");
         karl = tree.getPerson("@I3@");

@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.model;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
@@ -8,7 +9,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -25,7 +25,7 @@ class EditHistoryTest {
 
     @BeforeEach
     void load() throws Exception {
-        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        tree = TestData.sampleTree();
         karl = tree.getPerson("@I3@");
     }
 
@@ -168,7 +168,7 @@ class EditHistoryTest {
     @Test
     void undoingBackToSavedStateClearsModified(@TempDir Path dir) throws Exception {
         Path copy = dir.resolve("familie.ged");
-        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), copy);
+        TestData.copySample(copy);
         try (ChronicleDocument file = ChronicleDocument.open(copy)) {
             file.saveAs(dir.resolve("familie.chronik")); // an imported GEDCOM file counts as unsaved until then
             FamilyTree t = file.getTree();

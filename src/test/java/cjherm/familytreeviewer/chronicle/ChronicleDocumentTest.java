@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.chronicle;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
 import cjherm.familytreeviewer.ui.common.ErrorText;
@@ -30,7 +31,7 @@ class ChronicleDocumentTest {
     /** Sample family tree, saved once as a chronicle. */
     private Path sampleChronicle() throws Exception {
         Path ged = dir.resolve("familie.ged");
-        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
+        TestData.copySample(ged);
         Path chronicle = dir.resolve("familie.chronik");
         try (ChronicleDocument doc = open(ged, null)) {
             doc.saveAs(chronicle);
@@ -175,7 +176,7 @@ class ChronicleDocumentTest {
     @Test
     void importedGedcomIsAutosavedToo() throws Exception {
         Path ged = dir.resolve("import.ged");
-        Files.copy(Path.of("src/test/resources/familie-mueller.ged"), ged);
+        TestData.copySample(ged);
         Files.setLastModifiedTime(ged, FileTime.from(Instant.now().minus(1, ChronoUnit.HOURS)));
         ChronicleDocument crashed = open(ged, null);
         rename(crashed, "@I3@", "Karl-Heinz");

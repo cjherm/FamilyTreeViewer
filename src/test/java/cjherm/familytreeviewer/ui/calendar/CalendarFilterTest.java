@@ -1,12 +1,11 @@
 package cjherm.familytreeviewer.ui.calendar;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.model.Anniversary;
-import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Set;
@@ -22,7 +21,7 @@ class CalendarFilterTest {
 
     @BeforeEach
     void load() throws Exception {
-        all = List.copyOf(FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged")).getPersons());
+        all = List.copyOf(TestData.sampleTree().getPersons());
     }
 
     private List<String> entries(CalendarFilter filter) {

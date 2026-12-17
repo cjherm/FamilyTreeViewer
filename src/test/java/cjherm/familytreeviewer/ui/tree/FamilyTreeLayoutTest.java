@@ -1,11 +1,11 @@
 package cjherm.familytreeviewer.ui.tree;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.util.List;
 
 import static cjherm.familytreeviewer.ui.tree.FamilyTreeLayout.CARD_HEIGHT;
@@ -22,7 +22,7 @@ class FamilyTreeLayoutTest {
 
     @BeforeEach
     void load() throws Exception {
-        tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        tree = TestData.sampleTree();
     }
 
     private static FamilyTreeLayout.Card card(FamilyTreeLayout layout, Person person) {

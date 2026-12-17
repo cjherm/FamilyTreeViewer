@@ -1,10 +1,10 @@
 package cjherm.familytreeviewer.ui.media;
 
+import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 import org.junit.jupiter.api.Test;
 
-import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MediaListTest {
 
     private static FamilyTree treeWith(List<MediaItem> items) throws Exception {
-        FamilyTree tree = FamilyTree.load(Path.of("src/test/resources/familie-mueller.ged"));
+        FamilyTree tree = TestData.sampleTree();
         items.forEach(tree.getChronicleData()::addMediaItem);
         return tree;
     }
