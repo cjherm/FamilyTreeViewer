@@ -65,6 +65,9 @@ released version as its release notes, which the program shows when it offers th
 - Split the person page into its sections.
   - PersonRows decides which sections and rows are shown, with tests.
   - LifeSections and FamilySections build the sections; PersonViewParts holds the shared links, places and rows.
+- Split the settings dialog into one class per section.
+  - Each section adds its rows and saves its own values; the dialog only puts them together.
+  - The log line after saving now lists all saved values (theme, language and name days were missing before).
 
 ## 0.1.1 – 2026-12-16
 
