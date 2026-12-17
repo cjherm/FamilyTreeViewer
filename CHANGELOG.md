@@ -151,6 +151,9 @@ released version as its release notes, which the program shows when it offers th
   - Updates, privacy, logs and uninstalling as short lists and tables; details, troubleshooting and the release steps fold out.
 - Removed the icons from the README feature table.
   - The feature names stand alone in the first column.
+- Removed the sibling buttons from the person page.
+  - The rotated buttons on the left and right edge that jumped to the next older or younger sibling are gone; siblings are still listed in the "Siblings" section and shown in the family tree.
+  - Removed the texts "Brother" and "Sister", which only these buttons used.
 
 ## 0.1.1 – 2026-12-16
 

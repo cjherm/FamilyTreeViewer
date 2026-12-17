@@ -448,8 +448,6 @@
     <text key="personView.parents">Parents</text>
     <text key="personView.partnersAndChildren">Partners and children</text>
     <text key="personView.notes">Notes</text>
-    <text key="personView.brother">Brother</text>
-    <text key="personView.sister">Sister</text>
     <text key="personView.edit">Edit</text>
     <text key="personView.sex">Sex</text>
     <text key="personView.nameDay">Name day</text>

@@ -22,7 +22,6 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
@@ -38,10 +37,8 @@ import static cjherm.familytreeviewer.ui.person.PersonViewParts.section;
 /**
  * Shows the data of a person and their immediate family.
  * <p>
- * The buttons on the left and right jump to the next older or next younger sibling
- * (parents and children are reached via the family tree or the links in the text).
  * The pencil button at the top right opens the edit dialog.
- * Relatives in the text are also shown as links.
+ * Relatives in the text are shown as links.
  */
 public class PersonView extends BorderPane {
 
@@ -63,16 +60,9 @@ public class PersonView extends BorderPane {
         void usePortrait(Person person, MediaItem image);
     }
 
-    private static final double NAV_BUTTON_WIDTH = 110;
-    /** Width of the side bars; kept even when the button is hidden. */
-    private static final double SIDE_BAR_WIDTH = 40;
-
-    private final Consumer<Person> navigator;
     private final VBox content = new VBox(16);
 
     private final Button editButton = editButton();
-    private final Button olderSiblingButton = navButton(Texts.get("personView.siblings"));
-    private final Button youngerSiblingButton = navButton(Texts.get("personView.siblings"));
 
     /** Height of the portrait; width in passport format. */
     private static final double PORTRAIT_HEIGHT = 140;
@@ -93,7 +83,6 @@ public class PersonView extends BorderPane {
      */
     public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, MediaSupport images,
                       BooleanSupplier nameDays) {
-        this.navigator = navigator;
         this.nameDays = nameDays;
         this.images = images;
         this.media = new MediaSection(images);
@@ -108,14 +97,10 @@ public class PersonView extends BorderPane {
         setCenter(scroll);
 
         editButton.setOnAction(e -> onEdit.accept(person));
-        olderSiblingButton.setOnAction(e -> navigateTo(person.getOlderSibling()));
-        youngerSiblingButton.setOnAction(e -> navigateTo(person.getYoungerSibling()));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         setTop(navBar(spacer, editButton));
-        setLeft(sideBar(olderSiblingButton, -90));
-        setRight(sideBar(youngerSiblingButton, 90));
 
         showEmpty();
     }
@@ -127,7 +112,7 @@ public class PersonView extends BorderPane {
 
     void showEmpty() {
         person = null;
-        updateNavButtons();
+        editButton.setDisable(true);
         content.getChildren().setAll(new Label(Texts.get("personView.noPerson")));
     }
 
@@ -137,7 +122,7 @@ public class PersonView extends BorderPane {
             return;
         }
         this.person = person;
-        updateNavButtons();
+        editButton.setDisable(false);
         List<Node> items = new ArrayList<>();
 
         Label name = new Label(PersonFormat.fullName(person));
@@ -191,45 +176,6 @@ public class PersonView extends BorderPane {
         content.getChildren().setAll(items);
     }
 
-    // --- Navigation --------------------------------------------------------
-
-    private void updateNavButtons() {
-        editButton.setDisable(person == null);
-        showIfPresent(olderSiblingButton, person == null ? null : person.getOlderSibling(), null);
-        showIfPresent(youngerSiblingButton, person == null ? null : person.getYoungerSibling(), null);
-    }
-
-    /**
-     * Hides the button if there is no target; its space stays free.
-     *
-     * @param text label, or {@code null} for "Brother"/"Sister" depending on the target
-     */
-    private static void showIfPresent(Button button, Person target, String text) {
-        button.setVisible(target != null);
-        button.setTooltip(tooltip(target));
-        if (target != null) {
-            button.setText(text != null ? text : siblingLabel(target));
-        }
-    }
-
-    private static String siblingLabel(Person sibling) {
-        return switch (sibling.getSex()) {
-            case MALE -> Texts.get("personView.brother");
-            case FEMALE -> Texts.get("personView.sister");
-            case UNKNOWN -> Texts.get("personView.siblings");
-        };
-    }
-
-    private static Tooltip tooltip(Person target) {
-        return target == null ? null : new Tooltip(PersonFormat.nameWithLifespan(target));
-    }
-
-    private void navigateTo(Person target) {
-        if (target != null) {
-            navigator.accept(target);
-        }
-    }
-
     /** Pencil symbol (Material Icons "edit", Apache License 2.0), 24 × 24. */
     private static final String PENCIL = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
             + "M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
@@ -245,22 +191,6 @@ public class PersonView extends BorderPane {
         button.setTooltip(new Tooltip(Texts.get("personView.edit")));
         button.setAccessibleText(Texts.get("personView.edit"));
         return button;
-    }
-
-    private static Button navButton(String text) {
-        Button button = new Button(text);
-        button.setMinWidth(NAV_BUTTON_WIDTH);
-        return button;
-    }
-
-    /** Side bar with a button rotated by {@code angle} degrees, vertically centred. */
-    private static StackPane sideBar(Button button, double angle) {
-        button.setRotate(angle);
-        StackPane bar = new StackPane(new Group(button));
-        bar.setMinWidth(SIDE_BAR_WIDTH);
-        bar.setPrefWidth(SIDE_BAR_WIDTH);
-        bar.setStyle("-fx-background-color: -fx-background;");
-        return bar;
     }
 
     private static HBox navBar(Node... nodes) {

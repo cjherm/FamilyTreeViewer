@@ -446,8 +446,6 @@
     <text key="personView.parents">Eltern</text>
     <text key="personView.partnersAndChildren">Partner und Kinder</text>
     <text key="personView.notes">Notizen</text>
-    <text key="personView.brother">Bruder</text>
-    <text key="personView.sister">Schwester</text>
     <text key="personView.edit">Bearbeiten</text>
     <text key="personView.sex">Geschlecht</text>
     <text key="personView.nameDay">Namenstag</text>
