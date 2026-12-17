@@ -6,39 +6,70 @@
 
 <p align="center">Your family's chronicle: family tree, photos, audio and video in one place.</p>
 
-Windows desktop application for viewing and editing family trees. It imports GEDCOM (`.ged`)
-files and keeps the family tree together with photos, audio and video in its own `.chronik`
-format. The user interface is available in English, German and Polish.
+<p align="center">
+  <a href="https://github.com/cjherm/FamilyTreeViewer/releases/latest"><img src="https://img.shields.io/github/v/release/cjherm/FamilyTreeViewer?label=download" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6" alt="Platform: Windows 10 and 11">
+  <img src="https://img.shields.io/badge/languages-English%20%7C%20Deutsch%20%7C%20Polski-6a8f3c" alt="Languages: English, German, Polish">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/cjherm/FamilyTreeViewer" alt="Licence"></a>
+</p>
+
+<p align="center">
+  <a href="#download-and-install">Download</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#log-files">Log files</a> ·
+  <a href="#development">Development</a>
+</p>
+
+A Windows desktop application for viewing and editing family trees. Import a GEDCOM (`.ged`) file
+from another genealogy program, or keep everything together in FamilyTreeViewer's own `.chronik` file.
+
+## Features
+
+| Feature | What it does |
+|---|---|
+| 🌳 **Family tree** | Parents, grandparents, partners, children and grandchildren around one person; click to move on. |
+| 👤 **Person pages** | Life events, education, occupations, family, notes, portrait and current age. |
+| 🖼️ **Photos** | Mark on a photo who is in it; cut a passport-style portrait from any photo. |
+| 🎵 **Audio and video** | Play recordings and films in the app and link the persons who appear in them. |
+| 📅 **Calendar** | Birthdays, death days and name days per month. |
+| 🗺️ **Map** | Birthplaces of the whole family on OpenStreetMap. |
+| ↩️ **Safe editing** | Undo and redo, and recovery of unsaved changes after a crash. |
+| 📤 **GEDCOM** | Import `.ged` files and export to GEDCOM 5.5.1, with media if you like. |
+| 🌙 **Light and dark** | Two colour schemes, switchable at any time. |
+| 🌍 **Three languages** | English, German and Polish; more can be added as a language file. |
 
 ## Download and install
 
 1. Download `FamilyTreeViewer-<version>.zip` from the
    [Releases](https://github.com/cjherm/FamilyTreeViewer/releases) page.
-2. Unpack it to a folder of your choice, preferably one you can write to without administrator
-   rights (e.g. `%LOCALAPPDATA%\Programs`), so updates run without a prompt.
-3. Start `FamilyTreeViewer.exe`. No Java installation is needed; the folder contains its own runtime.
+2. Unpack it to a folder you can write to without administrator rights, e.g.
+   `%LOCALAPPDATA%\Programs`. Then updates run without a prompt.
+3. Start `FamilyTreeViewer.exe`.
 
-Windows may warn about an unknown publisher on the first start, because the program is not signed
-("More info" → "Run anyway").
+**Requirements:** Windows 10 or 11 (64 bit). No Java installation needed, the folder brings its own.
 
-Some virus scanners block new, unsigned programs downloaded from the internet. If the program is
-removed right after unpacking, add the folder as an exception in the virus scanner.
+> [!NOTE]
+> The program is not signed yet. On the first start Windows may warn about an unknown publisher:
+> choose "More info" → "Run anyway".
 
-Requirements: Windows 10 or 11, 64 bit. Internet is only used for the map (OpenStreetMap) and
-for looking for updates; both can be switched off (see [Privacy](#privacy)).
+> [!WARNING]
+> Some virus scanners block new, unsigned programs from the internet. If the program disappears
+> right after unpacking, add its folder as an exception in your virus scanner.
 
 ## Updates
 
-The program looks for a new release on GitHub at start (can be switched off in the settings) or
-on request via Settings → Online functions → "Check for updates …". An update is downloaded, checked
-against its SHA-256 checksum and installed after the program has closed; the program then starts
-again. If anything goes wrong, the previous version is kept.
+- At start the program looks for a new release on GitHub (can be switched off).
+- You can also look yourself: Settings → Online functions → "Check for updates …".
+- An update is downloaded, checked against its SHA-256 checksum and installed after the program
+  has closed; then the program starts again.
+- If anything goes wrong, the previous version is kept.
 
 ## Privacy
 
-FamilyTreeViewer has no account, no telemetry and no tracking. Chronicles, photos and settings stay
-on your computer. The program only goes online for these features, each of which can be switched
-off under Settings → Online functions:
+- ✅ No account, no telemetry, no tracking.
+- ✅ Chronicles, photos and settings stay on your computer.
+- ✅ Every online feature can be switched off under Settings → Online functions:
 
 | Feature | Server | What is sent | Setting |
 |---|---|---|---|
@@ -46,68 +77,96 @@ off under Settings → Online functions:
 | Map page: places without coordinates | `nominatim.openstreetmap.org` | the place name only (e.g. "Berlin, Germany") | "Look up places without coordinates" |
 | Looking for updates | `api.github.com`, `github.com` | nothing except the request itself | "Check for updates automatically" |
 
-The main switch "Allow online functions" turns all of them off at once; then the program does not
+The main switch **"Allow online functions"** turns all of them off at once. Then the program does not
 connect to the internet at all (every request goes through one place in the code that checks it).
 
-As with every web request, the servers see your IP address and the program name and version
-(user agent). See the privacy policies of
-[OpenStreetMap](https://osmfoundation.org/wiki/Privacy_Policy) and
-[GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
-Opening a place "in the browser" or a media file "with the default program" only happens when you
-choose it.
+<details>
+<summary>More details</summary>
+
+- As with every web request, the servers see your IP address and the program name and version
+  (user agent). See the privacy policies of
+  [OpenStreetMap](https://osmfoundation.org/wiki/Privacy_Policy) and
+  [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+- Opening a place "in the browser" or a media file "with the default program" only happens when you
+  choose it.
+
+</details>
 
 ## Log files
 
-Each start writes a log file to `%LOCALAPPDATA%\FamilyTreeViewer\logs` (Settings → Logs → "Open
-folder"). If the program crashed or stopped responding, please send the log of that start (its name
-is the start time, e.g. `2026_12_16__23_22_12.log`) and any `…_hs_err_pid….log` file. The logs stay
-on your computer and contain no personal data: no names, dates, places or notes of persons (only
-IDs such as `@I12@`), and the Windows user name is replaced by `%USERPROFILE%`. Only the newest 20
-are kept (adjustable).
+Each start writes a log file (Settings → Logs → "Open folder").
 
-Map tiles are cached in `%LOCALAPPDATA%\FamilyTreeViewer\tiles`; the working copies of open
-chronicles (for crash recovery) are kept in `%LOCALAPPDATA%\FamilyTreeViewer\autosave`.
+**Program crashed or stopped responding?** Please send:
+- the log of that start (its name is the start time, e.g. `2026_12_16__23_22_12.log`)
+- any `…_hs_err_pid….log` file
+
+The logs stay on your computer and contain **no personal data**: no names, dates, places or notes of
+persons (only IDs such as `@I12@`), and the Windows user name is replaced by `%USERPROFILE%`. Only the
+newest 20 are kept (adjustable).
+
+| Folder under `%LOCALAPPDATA%\FamilyTreeViewer` | Contents |
+|---|---|
+| `logs` | log files |
+| `tiles` | cached map tiles |
+| `autosave` | working copies of open chronicles (for crash recovery) |
 
 ## Uninstall
 
-Settings → Windows: untick the file association (removes the `.chronik` registration), then
-delete the program folder and `%LOCALAPPDATA%\FamilyTreeViewer`. The settings are stored in the
-registry under `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\cjherm\familytreeviewer`.
+1. Settings → Windows: untick the file association (removes the `.chronik` registration).
+2. Delete the program folder.
+3. Delete `%LOCALAPPDATA%\FamilyTreeViewer`.
+
+The settings are stored in the registry under
+`HKEY_CURRENT_USER\Software\JavaSoft\Prefs\cjherm\familytreeviewer`.
 
 ## Development
 
-Tech stack: Java 17, JavaFX 21, Gradle.
+**Tech stack:** Java 17 · JavaFX 21 · Gradle
+
+**Requirements:** Windows and a JDK 17 (Gradle finds it as a toolchain); the Gradle wrapper downloads
+everything else.
 
 ```
 gradlew.bat run        # start from the sources
 gradlew.bat test       # unit tests
 gradlew.bat jpackage   # build build\jpackage\FamilyTreeViewer\FamilyTreeViewer.exe
+build-and-run.bat      # build the exe and start it
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the rules and [docs/architecture.md](docs/architecture.md) for
-how the code is organised.
+- [CONTRIBUTING.md](CONTRIBUTING.md): the rules
+- [docs/architecture.md](docs/architecture.md): how the code is organised
+- [CHANGELOG.md](CHANGELOG.md): the changes of each version
 
-Requirements: Windows and a JDK 17 (Gradle finds it as a toolchain); the Gradle wrapper downloads
-everything else. `build-and-run.bat` builds the exe and starts it.
+<details>
+<summary>Troubleshooting: <code>PKIX path building failed</code></summary>
 
-**Troubleshooting:** if downloads fail with `PKIX path building failed`, an antivirus or company proxy
-intercepts TLS. Let Java use the Windows certificate store:
-`set GRADLE_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT` before running `gradlew.bat`.
+An antivirus or company proxy intercepts TLS. Let Java use the Windows certificate store before
+running `gradlew.bat`:
 
-### Releases
+```
+set GRADLE_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT
+```
 
-The version is set in `build.gradle.kts`; the changes of each version are listed in
-[CHANGELOG.md](CHANGELOG.md). To release, rename the heading "Unreleased" there to the new version,
-then push a tag `v<version>` (e.g. `git tag v0.1.0`, `git push origin v0.1.0`). That starts the
-workflow `.github/workflows/release.yml`, which tests and builds the program on GitHub, zips the
-program folder, adds its checksum and publishes the release with the version's section of the
-changelog as release notes (it stops if that section is missing).
+</details>
+
+<details>
+<summary>Making a release</summary>
+
+1. Set the version in `build.gradle.kts`.
+2. In [CHANGELOG.md](CHANGELOG.md), rename the heading "Unreleased" to the new version.
+3. Push a tag `v<version>`, e.g. `git tag v0.1.0` and `git push origin v0.1.0`.
+
+That starts the workflow `.github/workflows/release.yml`. It tests and builds the program on GitHub,
+zips the program folder, adds its checksum and publishes the release with the version's section of
+the changelog as release notes (it stops if that section is missing).
+
+</details>
 
 ## Licence
 
 GPL-3.0, see [LICENSE](LICENSE).
 
-The Polish name day calendar (`src/main/resources/cjherm/familytreeviewer/namedays/pl.txt`) is
-based on the Wikipedia article "Name days in Poland" and is licensed under
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Map data and tiles
-© OpenStreetMap contributors.
+- The Polish name day calendar (`src/main/resources/cjherm/familytreeviewer/namedays/pl.txt`) is
+  based on the Wikipedia article "Name days in Poland" and is licensed under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Map data and tiles © OpenStreetMap contributors.

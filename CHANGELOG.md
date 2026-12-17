@@ -145,6 +145,10 @@ released version as its release notes, which the program shows when it offers th
   - LayersTest checks windows like net, update and map.
 - Added the app logo to the README.
   - The README starts with the app icon, the centred title and a one-line description.
+- Made the README easier to scan.
+  - Badges for the latest release, platform, languages and licence, and quick links to the main sections.
+  - A feature table with icons, GitHub note and warning boxes for the install hints.
+  - Updates, privacy, logs and uninstalling as short lists and tables; details, troubleshooting and the release steps fold out.
 
 ## 0.1.1 – 2026-12-16
 
