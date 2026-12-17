@@ -108,6 +108,9 @@ released version as its release notes, which the program shows when it offers th
   - The edit dialog, the settings and the portrait crop used JavaFX's own Cancel button, which has no Polish text; they now use the translated one, and a test checks it.
 - Fixed that the media player stayed at the end after playing.
   - The button kept showing "pause" and the time stayed at the end; now the player goes back to the start and shows "play".
+- Fixed that playing again after the end continued at the end.
+  - At the end the player now goes back to the start and pauses (stop() ignored later seeks on Windows).
+  - Play at the very end (e.g. after dragging the time slider to the right) starts from the beginning.
 
 ## 0.1.1 – 2026-12-16
 

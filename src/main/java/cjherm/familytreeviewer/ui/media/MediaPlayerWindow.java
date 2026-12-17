@@ -249,13 +249,15 @@ class MediaPlayerWindow {
             updateTime();
         });
         player.currentTimeProperty().addListener((obs, old, time) -> updateTime());
-        player.statusProperty().addListener((obs, old, status) ->
-                playButton.setText(status == MediaPlayer.Status.PLAYING ? "❚❚" : "▶"));
-        // stop(), not pause() + seek(): at the end pause() doesn't change the status, so the button kept showing
-        // "pause" and the time stayed at the end; stop() goes back to the start and reports STOPPED
-        player.setOnEndOfMedia(() -> {
-            player.stop();
+        player.statusProperty().addListener((obs, old, status) -> {
+            playButton.setText(status == MediaPlayer.Status.PLAYING ? "❚❚" : "▶");
             updateTime();
+        });
+        // Back to the start first, then pause: pausing at the very end doesn't change the status (the button kept
+        // showing "pause"), and stop() ignores later seeks, so play would continue at the end.
+        player.setOnEndOfMedia(() -> {
+            player.seek(Duration.ZERO);
+            player.pause();
         });
         controls.setDisable(false);
         playButton.setText("▶");
@@ -324,9 +326,19 @@ class MediaPlayerWindow {
         }
         if (player.getStatus() == MediaPlayer.Status.PLAYING) {
             player.pause();
-        } else {
-            player.play();
+            return;
         }
+        if (isAtEnd()) {
+            // playing from the very end reports no end of media and leaves the player "playing" at the end
+            player.seek(Duration.ZERO);
+        }
+        player.play();
+    }
+
+    private boolean isAtEnd() {
+        Duration total = player.getMedia().getDuration();
+        return total != null && !total.isUnknown() && !total.isIndefinite()
+                && player.getCurrentTime().greaterThanOrEqualTo(total.subtract(Duration.millis(200)));
     }
 
     private void pause() {
