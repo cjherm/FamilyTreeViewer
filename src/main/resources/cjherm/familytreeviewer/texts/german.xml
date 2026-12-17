@@ -250,6 +250,7 @@
     <text key="start.continue">Fortfahren</text>
     <text key="start.open">Öffnen</text>
     <text key="start.new">Neu</text>
+    <text key="start.settings">Einstellungen …</text>
     <text key="start.exit">Beenden</text>
     <text key="start.autoOpenTooltip">Beim nächsten Programmstart wird das Hauptmenü übersprungen.\nWieder anzeigen: Chronik → Einstellungen …</text>
 

@@ -172,15 +172,7 @@ public class MainWindow {
         if (!saver.confirmUnsavedChanges()) {
             return; // downloaded again next time
         }
-        Log.info("update", "Installing version " + staged.version() + "; the program exits");
-        try {
-            Updater.install(staged);
-        } catch (IOException e) {
-            ButtonType openLogs = Dialogs.button(Texts.get("common.openLogFolder"), ButtonBar.ButtonData.LEFT);
-            if (Dialogs.failure(stage, e, "update.title", Texts.get("update.installFailedHeader"),
-                    Texts.get("update.installFailedText"), openLogs, ButtonType.OK) == openLogs) {
-                Dialogs.openLogFolder(stage);
-            }
+        if (!UpdateInstall.start(stage, staged)) {
             return;
         }
         file.close();

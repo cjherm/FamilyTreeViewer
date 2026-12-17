@@ -252,6 +252,7 @@
     <text key="start.continue">Continue</text>
     <text key="start.open">Open</text>
     <text key="start.new">New</text>
+    <text key="start.settings">Settings …</text>
     <text key="start.exit">Exit</text>
     <text key="start.autoOpenTooltip">The main menu is skipped at the next start.\nTo show it again: Chronicle → Settings …</text>
 

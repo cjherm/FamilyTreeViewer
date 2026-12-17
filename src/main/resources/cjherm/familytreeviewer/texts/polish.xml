@@ -260,6 +260,7 @@
     <text key="start.continue">Kontynuuj</text>
     <text key="start.open">Otwórz</text>
     <text key="start.new">Nowa</text>
+    <text key="start.settings">Ustawienia …</text>
     <text key="start.exit">Zakończ</text>
     <text key="start.autoOpenTooltip">Przy następnym uruchomieniu menu główne zostanie pominięte.\nAby je ponownie wyświetlić: Kronika → Ustawienia …</text>
 

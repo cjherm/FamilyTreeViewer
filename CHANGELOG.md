@@ -172,6 +172,8 @@ released version as its release notes, which the program shows when it offers th
   - Nothing is shown above them.
 - Made the family tree slide to a clicked person.
   - The tree first slides as a whole until the clicked person is in the middle, then fades over to the tree around that person.
+- Added a "Settings …" button to the start window.
+  - It opens the same settings as the main window; an update downloaded there is installed right away.
 
 ## 0.1.1 – 2026-12-16
 

@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.AppIcon;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
+import cjherm.familytreeviewer.ui.settings.SettingsDialog;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -21,7 +22,7 @@ import java.io.File;
 import java.util.function.BiPredicate;
 
 /**
- * Start window ("main menu") with logo and the actions continue, open, new and quit.
+ * Start window ("main menu") with logo and the actions continue, open, new, settings and quit.
  * At the bottom the user can choose to open the last chronicle directly on the next start and
  * skip the start window (can be undone in the settings).
  */
@@ -64,6 +65,8 @@ public class StartWindow {
         Button newButton = createButton(Texts.get("start.new"));
         newButton.setDisable(true); // not implemented yet
 
+        Button settingsButton = createButton(Texts.get("start.settings"));
+
         Button exitButton = createButton(Texts.get("start.exit"));
         exitButton.setOnAction(e -> Platform.exit());
 
@@ -71,6 +74,10 @@ public class StartWindow {
         autoOpen.setSelected(AppSettings.isOpenLastFileOnStartup());
         autoOpen.setOnAction(e -> AppSettings.setOpenLastFileOnStartup(autoOpen.isSelected()));
         autoOpen.setTooltip(new Tooltip(Texts.get("start.autoOpenTooltip")));
+        settingsButton.setOnAction(e -> {
+            openSettings();
+            autoOpen.setSelected(AppSettings.isOpenLastFileOnStartup()); // may have changed there
+        });
 
         VBox root = new VBox(12);
         Image logo = AppIcon.logo();
@@ -81,7 +88,7 @@ public class StartWindow {
             logoView.setSmooth(true);
             root.getChildren().add(logoView);
         }
-        root.getChildren().addAll(title, continueButton, openButton, newButton, exitButton, autoOpen);
+        root.getChildren().addAll(title, continueButton, openButton, newButton, settingsButton, exitButton, autoOpen);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(24, 30, 20, 30));
         VBox.setMargin(title, new Insets(0, 0, 12, 0));
@@ -97,6 +104,15 @@ public class StartWindow {
         Button button = new Button(text);
         button.setPrefWidth(BUTTON_WIDTH);
         return button;
+    }
+
+    /** The same settings as in the main window; there is no chronicle open, so it holds no name days. */
+    private void openSettings() {
+        SettingsDialog dialog = new SettingsDialog(stage, 0);
+        dialog.showAndWait();
+        if (dialog.stagedUpdate() != null && UpdateInstall.start(stage, dialog.stagedUpdate())) {
+            Platform.exit();
+        }
     }
 
     private void openGedFile() {
