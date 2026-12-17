@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.ui.settings;
 import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;
 import cjherm.familytreeviewer.update.Updater;
@@ -48,7 +49,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         getDialogPane().setContent(grid.pane());
         // language files in the texts folder may have been changed by hand: point out the ones that do not fit
         setOnShown(e -> Platform.runLater(general::showLanguageProblems));
-        getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        getDialogPane().getButtonTypes().addAll(ButtonType.OK, Dialogs.cancelButton());
         getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
             if (!nameDays.confirm(window.get(), nameDaysInFile)) {
                 e.consume(); // dialog stays open

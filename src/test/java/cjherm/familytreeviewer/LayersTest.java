@@ -58,4 +58,22 @@ class LayersTest {
         }
         assertEquals(List.of(), violations);
     }
+
+    /**
+     * JavaFX's own Cancel button has no translation for every language (e.g. Polish), so dialogs use
+     * {@code Dialogs.cancelButton()}, whose text comes from the language files.
+     */
+    @Test
+    void dialogsUseTheTranslatedCancelButton() throws IOException {
+        List<String> violations = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(SOURCES)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                if (!file.endsWith(Path.of("ui", "common", "Dialogs.java"))
+                        && Files.readString(file).contains("ButtonType.CANCEL")) {
+                    violations.add(SOURCES.relativize(file).toString());
+                }
+            }
+        }
+        assertEquals(List.of(), violations);
+    }
 }

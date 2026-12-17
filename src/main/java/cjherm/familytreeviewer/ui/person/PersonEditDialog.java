@@ -250,7 +250,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         scroll.setPrefViewportHeight(480);
         getDialogPane().setContent(scroll);
         getDialogPane().setPrefWidth(640);
-        getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        getDialogPane().getButtonTypes().addAll(ButtonType.OK, Dialogs.cancelButton());
 
         setOnShown(e -> givenName.requestFocus());
         getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {

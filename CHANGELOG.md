@@ -104,6 +104,8 @@ released version as its release notes, which the program shows when it offers th
   - 30 methods were public only because of the move into packages; an unused one was removed.
 - Fixed the Polish month names of name days.
   - After a day number the month is now in the genitive ("29 czerwca" instead of "29 czerwiec"); new text list date.monthsAfterDay.
+- Fixed the English "Cancel" button in Polish.
+  - The edit dialog, the settings and the portrait crop used JavaFX's own Cancel button, which has no Polish text; they now use the translated one, and a test checks it.
 
 ## 0.1.1 – 2026-12-16
 

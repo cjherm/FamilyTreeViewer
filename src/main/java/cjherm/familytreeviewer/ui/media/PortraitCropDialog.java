@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui.media;
 
 import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -117,7 +118,7 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         content.setPadding(new Insets(12));
 
         getDialogPane().setContent(content);
-        getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        getDialogPane().getButtonTypes().addAll(ButtonType.OK, Dialogs.cancelButton());
         setResultConverter(button -> button == ButtonType.OK
                 ? Portrait.fromPixels(initial.personId(), initial.file(), left, top, height, w, h)
                 : null);
