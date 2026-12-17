@@ -143,6 +143,8 @@ released version as its release notes, which the program shows when it offers th
 - Reported file association problems as problem codes.
   - FileAssociation throws ProblemExceptions instead of exceptions with translated texts, and gets the file type name for Explorer from its callers, so the windows package uses no texts.
   - LayersTest checks windows like net, update and map.
+- Added the app logo to the README.
+  - The README starts with the app icon, the centred title and a one-line description.
 
 ## 0.1.1 – 2026-12-16
 

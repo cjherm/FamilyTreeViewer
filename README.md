@@ -1,4 +1,10 @@
-# FamilyTreeViewer
+<p align="center">
+  <img src="packaging/icon.svg" alt="FamilyTreeViewer logo: an open book with a tree growing from it" width="128">
+</p>
+
+<h1 align="center">FamilyTreeViewer</h1>
+
+<p align="center">Your family's chronicle: family tree, photos, audio and video in one place.</p>
 
 Windows desktop application for viewing and editing family trees. It imports GEDCOM (`.ged`)
 files and keeps the family tree together with photos, audio and video in its own `.chronik`
