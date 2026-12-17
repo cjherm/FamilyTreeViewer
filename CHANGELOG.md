@@ -75,6 +75,8 @@ released version as its release notes, which the program shows when it offers th
   - BookPages holds the two pages, their bookmarks, the lazily created pages and the map availability.
   - EditFlow runs the person edit, ChronicleMenu the menu with its shortcuts, UndoButtons the undo and redo buttons.
   - MainWindow only wires them together.
+- Moved reading and checking the language files out of Texts.
+  - LanguageFiles finds, reads and checks the files; Texts looks the texts up and keeps its public methods.
 
 ## 0.1.1 – 2026-12-16
 
