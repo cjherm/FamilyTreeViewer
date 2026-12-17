@@ -3,7 +3,8 @@ package cjherm.familytreeviewer.net;
 import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.app.AppVersion;
 import cjherm.familytreeviewer.log.Log;
-import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
@@ -50,11 +51,11 @@ public final class Http {
     }
 
     /** Thrown instead of a connection when the online function is switched off. */
-    public static final class NotAllowedException extends IOException {
+    public static final class NotAllowedException extends ProblemException {
         private static final long serialVersionUID = 1L;
 
         NotAllowedException() {
-            super(Texts.get("online.notAllowed"));
+            super(Problem.ONLINE_NOT_ALLOWED);
         }
     }
 
@@ -80,7 +81,7 @@ public final class Http {
             return CLIENT.send(request, handler);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException(Texts.get("common.interrupted"), e);
+            throw new ProblemException(Problem.INTERRUPTED, e);
         }
     }
 

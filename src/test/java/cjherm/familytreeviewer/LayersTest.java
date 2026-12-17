@@ -41,6 +41,29 @@ class LayersTest {
         assertEquals(List.of(), violations);
     }
 
+    /**
+     * Network, updates and map report problems as {@code ProblemException}s too, so their messages carry no
+     * translated text and no personal data (e.g. a place name in a search address).
+     */
+    @Test
+    void serviceLayersUseNoUiOrTexts() throws IOException {
+        List<String> forbidden = List.of(
+                "import javafx.", "import cjherm.familytreeviewer.texts.", "import cjherm.familytreeviewer.ui.");
+        List<String> violations = new ArrayList<>();
+        for (String pkg : List.of("net", "update", "map")) {
+            try (Stream<Path> files = Files.walk(SOURCES.resolve(pkg))) {
+                for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                    for (String line : Files.readAllLines(file)) {
+                        if (forbidden.stream().anyMatch(line::startsWith)) {
+                            violations.add(SOURCES.relativize(file) + ": " + line);
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), violations);
+    }
+
     @Test
     void onlyMainWindowAndSettingsDialogReadTheSettings() throws IOException {
         Path ui = SOURCES.resolve("ui");

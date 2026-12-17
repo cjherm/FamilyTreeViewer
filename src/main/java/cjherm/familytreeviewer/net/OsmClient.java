@@ -1,12 +1,14 @@
 package cjherm.familytreeviewer.net;
 
-import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Locale;
 
 /**
  * HTTP access to the OpenStreetMap services (map tiles, place search Nominatim).
@@ -26,13 +28,14 @@ public final class OsmClient {
     public static byte[] get(Http.Feature feature, String url) throws IOException {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .header("User-Agent", Http.USER_AGENT)
-                .header("Accept-Language", Texts.locale().getLanguage())
+                .header("Accept-Language", Locale.getDefault().getLanguage()) // the UI language (set at start)
                 .timeout(Duration.ofSeconds(20))
                 .GET()
                 .build();
         HttpResponse<byte[]> response = Http.send(feature, request, HttpResponse.BodyHandlers.ofByteArray());
         if (response.statusCode() != 200) {
-            throw new IOException(Texts.get("map.httpError", response.statusCode(), url));
+            // only the host: the address of a place search contains the place name
+            throw new ProblemException(Problem.MAP_HTTP_ERROR, response.statusCode(), request.uri().getHost());
         }
         return response.body();
     }

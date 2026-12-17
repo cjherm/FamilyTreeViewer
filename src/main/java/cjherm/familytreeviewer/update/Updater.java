@@ -4,7 +4,8 @@ import cjherm.familytreeviewer.app.AppVersion;
 import cjherm.familytreeviewer.chronicle.ChronicleArchive;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.net.Http;
-import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -101,10 +102,10 @@ public final class Updater {
                 .build();
         HttpResponse<String> response = send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         if (response.statusCode() == 404) {
-            throw new IOException(Texts.get("update.noRelease"));
+            throw new ProblemException(Problem.UPDATE_NO_RELEASE);
         }
         if (response.statusCode() != 200) {
-            throw new IOException(Texts.get("update.httpError", response.statusCode()));
+            throw new ProblemException(Problem.UPDATE_HTTP_ERROR, response.statusCode());
         }
         return Release.fromJson(response.body(), !test);
     }
@@ -138,19 +139,19 @@ public final class Updater {
         }
         if (!actual.equals(expected)) {
             Files.deleteIfExists(zip);
-            throw new IOException(Texts.get("update.checksumMismatch"));
+            throw new ProblemException(Problem.UPDATE_CHECKSUM_MISMATCH);
         }
         Path unpacked = work.resolve(UNPACKED);
         try {
             ChronicleArchive.extract(zip, unpacked);
         } catch (IOException e) {
-            throw new IOException(Texts.get("update.badArchive"), e);
+            throw new ProblemException(Problem.UPDATE_BAD_ARCHIVE, e);
         } finally {
             Files.deleteIfExists(zip);
         }
         Path program = findProgram(unpacked);
         if (program == null) {
-            throw new IOException(Texts.get("update.badArchive"));
+            throw new ProblemException(Problem.UPDATE_BAD_ARCHIVE);
         }
         return new Staged(program, release.version());
     }
@@ -162,7 +163,7 @@ public final class Updater {
     public static void install(Staged staged) throws IOException {
         Path program = programDirectory();
         if (program == null) {
-            throw new IOException(Texts.get("settings.updatesUnavailable"));
+            throw new ProblemException(Problem.UPDATES_UNAVAILABLE);
         }
         Path work = workDirectory();
         Path script = work.resolve(SCRIPT);
@@ -244,7 +245,7 @@ public final class Updater {
     static String parseChecksum(String text) throws IOException {
         String first = text.replace("﻿", "").strip().split("\\s+")[0].toLowerCase(Locale.ROOT);
         if (!first.matches("[0-9a-f]{64}")) {
-            throw new IOException(Texts.get("update.badAnswer"));
+            throw new ProblemException(Problem.UPDATE_BAD_ANSWER);
         }
         return first;
     }
@@ -257,7 +258,7 @@ public final class Updater {
                 .build();
         HttpResponse<String> response = send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
         if (response.statusCode() != 200) {
-            throw new IOException(Texts.get("update.httpError", response.statusCode()));
+            throw new ProblemException(Problem.UPDATE_HTTP_ERROR, response.statusCode());
         }
         return parseChecksum(response.body());
     }
@@ -279,7 +280,7 @@ public final class Updater {
              InputStream in = new DigestInputStream(body, digest);
              OutputStream out = Files.newOutputStream(target)) {
             if (response.statusCode() != 200) {
-                throw new IOException(Texts.get("update.httpError", response.statusCode()));
+                throw new ProblemException(Problem.UPDATE_HTTP_ERROR, response.statusCode());
             }
             long total = response.headers().firstValueAsLong("Content-Length").orElse(release.size());
             byte[] buffer = new byte[BUFFER];

@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.update;
 
-import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 
 import java.io.IOException;
 import java.net.URI;
@@ -32,11 +33,11 @@ public record Release(String version, Instant published, String notes, URI zip, 
             }
             release = map;
         } catch (IllegalArgumentException e) {
-            throw new IOException(Texts.get("update.badAnswer"), e);
+            throw new ProblemException(Problem.UPDATE_BAD_ANSWER, e);
         }
         String tag = text(release.get("tag_name"));
         if (tag.isEmpty()) {
-            throw new IOException(Texts.get("update.badAnswer"));
+            throw new ProblemException(Problem.UPDATE_BAD_ANSWER);
         }
         String version = tag.startsWith("v") || tag.startsWith("V") ? tag.substring(1) : tag;
         Instant published = null;
@@ -65,7 +66,7 @@ public record Release(String version, Instant published, String notes, URI zip, 
             }
         }
         if (zip == null || checksum == null) {
-            throw new IOException(Texts.get("update.noDownload", version));
+            throw new ProblemException(Problem.UPDATE_NO_DOWNLOAD, version);
         }
         return new Release(version, published, text(release.get("body")).strip(), zip, checksum, size);
     }
@@ -83,7 +84,7 @@ public record Release(String version, Instant published, String notes, URI zip, 
             }
             return uri;
         } catch (IllegalArgumentException e) {
-            throw new IOException(Texts.get("update.badAnswer"), e);
+            throw new ProblemException(Problem.UPDATE_BAD_ANSWER, e);
         }
     }
 }

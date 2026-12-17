@@ -40,7 +40,7 @@ public final class ErrorText {
         return message != null && !message.isBlank() ? message : Texts.get("error.unknownType", e.getClass().getSimpleName());
     }
 
-    /** The text for a problem reported by the lower layers (GEDCOM, model, chronicle). */
+    /** The text for a problem reported by the lower layers (GEDCOM, model, chronicle, network, updates). */
     public static String of(Problem problem, Object... args) {
         return switch (problem) {
             case GEDCOM_INVALID_LINE -> Texts.get("gedcom.invalidLine", args);
@@ -60,6 +60,16 @@ public final class ErrorText {
             case CHRONICLE_WRITE_FAILED -> Texts.get("chronik.writeFailed", args);
             case UNSUPPORTED_IMAGE -> Texts.get("document.unsupportedImage", args);
             case UNSUPPORTED_MEDIA -> Texts.get("document.unsupportedMedia", args);
+            case INTERRUPTED -> Texts.get("common.interrupted");
+            case ONLINE_NOT_ALLOWED -> Texts.get("online.notAllowed");
+            case MAP_HTTP_ERROR -> Texts.get("map.httpError", args);
+            case UPDATE_NO_RELEASE -> Texts.get("update.noRelease");
+            case UPDATE_HTTP_ERROR -> Texts.get("update.httpError", args);
+            case UPDATE_BAD_ANSWER -> Texts.get("update.badAnswer");
+            case UPDATE_NO_DOWNLOAD -> Texts.get("update.noDownload", args);
+            case UPDATE_CHECKSUM_MISMATCH -> Texts.get("update.checksumMismatch");
+            case UPDATE_BAD_ARCHIVE -> Texts.get("update.badArchive");
+            case UPDATES_UNAVAILABLE -> Texts.get("settings.updatesUnavailable");
         };
     }
 }

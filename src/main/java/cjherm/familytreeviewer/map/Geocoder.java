@@ -4,7 +4,8 @@ import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.model.Coordinates;
 import cjherm.familytreeviewer.net.Http;
 import cjherm.familytreeviewer.net.OsmClient;
-import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.problem.Problem;
+import cjherm.familytreeviewer.problem.ProblemException;
 
 import java.io.IOException;
 import java.net.URLEncoder;
@@ -68,7 +69,7 @@ public final class Geocoder {
                 Thread.sleep(wait);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                throw new IOException(Texts.get("common.interrupted"), e);
+                throw new ProblemException(Problem.INTERRUPTED, e);
             }
         }
         lastRequest = System.currentTimeMillis();

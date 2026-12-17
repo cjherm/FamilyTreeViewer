@@ -2,7 +2,7 @@ package cjherm.familytreeviewer.problem;
 
 /**
  * A problem with a file or resource that the user is told about. The lower layers (GEDCOM, model,
- * chronicle) only name the problem and its arguments; the UI turns it into a text in the current
+ * chronicle, network, updates, map) only name the problem and its arguments; the UI turns it into a text in the current
  * language (see {@code ErrorText}), so these layers never need the texts.
  */
 public enum Problem {
@@ -33,5 +33,22 @@ public enum Problem {
     /** Args: file name. */
     UNSUPPORTED_IMAGE,
     /** Args: file name. */
-    UNSUPPORTED_MEDIA
+    UNSUPPORTED_MEDIA,
+    /** Waiting or a connection was interrupted. */
+    INTERRUPTED,
+    /** An online function was used although it is switched off in the settings. */
+    ONLINE_NOT_ALLOWED,
+    /** Args: HTTP status, server host name (never the full address: it may contain a place name). */
+    MAP_HTTP_ERROR,
+    /** No release has been published yet. */
+    UPDATE_NO_RELEASE,
+    /** Args: HTTP status. */
+    UPDATE_HTTP_ERROR,
+    UPDATE_BAD_ANSWER,
+    /** Args: version. */
+    UPDATE_NO_DOWNLOAD,
+    UPDATE_CHECKSUM_MISMATCH,
+    UPDATE_BAD_ARCHIVE,
+    /** Updates are only possible in the built program. */
+    UPDATES_UNAVAILABLE
 }

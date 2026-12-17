@@ -114,6 +114,11 @@ released version as its release notes, which the program shows when it offers th
 - Made the log English in every UI language.
   - Menu clicks and shown errors are logged with their text keys instead of the translated texts.
   - Error dialogs whose header was only a file name now say "File: …".
+- Reported network, update and map problems as problem codes.
+  - Http, OsmClient, Geocoder, Updater and Release throw ProblemExceptions instead of exceptions with translated texts; ErrorText turns them into the texts shown to the user.
+  - A map server error names only the host, no longer the full address (a place search address contains the place name).
+  - OsmClient takes the language for Accept-Language from the default locale instead of the texts.
+  - LayersTest checks that net, update and map use no texts, JavaFX or UI.
 
 ## 0.1.1 – 2026-12-16
 
