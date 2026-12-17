@@ -1,8 +1,8 @@
 package cjherm.familytreeviewer.ui.person;
 
-import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.model.Family;
 import cjherm.familytreeviewer.model.MediaItem;
+import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
 import cjherm.familytreeviewer.model.Portrait;
@@ -111,6 +111,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
             Texts.get("personEdit.educationType"), Texts.get("personEdit.institution"));
     private final ActivityList occupations = new ActivityList(List.of(),
             Texts.get("personEdit.jobTitle"), Texts.get("personEdit.employer"));
+    /** {@code null} while name days are switched off in the settings. */
     private final NameDayField nameDay;
     private final CheckBox noChildren = new CheckBox(Texts.get("conflict.flag.children"));
     private final CheckBox noSiblings = new CheckBox(Texts.get("conflict.flag.siblings"));
@@ -120,8 +121,11 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     /**
      * @param imageCount number of images the person is already linked to
      * @param portraits  preview and choice of the portrait
+     * @param nameDays   the name day calendar from the settings, or {@code null} while name days are switched off
+     *                   (then the field is not shown and the stored name day stays)
      */
-    public PersonEditDialog(Window owner, Person person, int imageCount, PortraitSupport portraits) {
+    public PersonEditDialog(Window owner, Person person, int imageCount, PortraitSupport portraits,
+                            NameDays.Calendar nameDays) {
         this.portraits = portraits;
         initOwner(owner);
         setTitle(Texts.get("personEdit.title"));
@@ -166,7 +170,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
 
         data.education().forEach(education::add);
         data.occupations().forEach(occupations::add);
-        nameDay = new NameDayField(data.nameDay(), givenName::getText);
+        nameDay = nameDays == null ? null : new NameDayField(data.nameDay(), nameDays, givenName::getText);
         noChildren.setSelected(data.noChildren());
         noSiblings.setSelected(data.noSiblings());
 
@@ -226,7 +230,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 Texts.get("personEdit.educationHint"));
         row = occupations.addTo(grid, row, Texts.get("personView.occupation"), Texts.get("personEdit.addOccupation"),
                 Texts.get("personEdit.occupationHint"));
-        if (AppSettings.isNameDaysEnabled()) {
+        if (nameDay != null) {
             grid.add(label(Texts.get("personView.nameDay")), 0, row);
             grid.add(nameDay, 1, row++, 3, 1);
         }
@@ -250,7 +254,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
 
         setOnShown(e -> givenName.requestFocus());
         getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
-            if (AppSettings.isNameDaysEnabled() && !nameDay.isValid()) {
+            if (nameDay != null && !nameDay.isValid()) {
                 e.consume();
                 Dialogs.ask(getDialogPane().getScene().getWindow(), Alert.AlertType.WARNING,
                         Texts.get("personView.nameDay"), Texts.get("personEdit.invalidNameDay"),
@@ -288,7 +292,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 notes.values(),
                 noChildren.isSelected(),
                 noSiblings.isSelected(),
-                AppSettings.isNameDaysEnabled() ? nameDay.getValue() : original.nameDay(),
+                nameDay != null ? nameDay.getValue() : original.nameDay(),
                 emptyToNull(birthSurname.getText()),
                 baptism.value(),
                 firstCommunion.value(),

@@ -41,6 +41,7 @@ public final class NameDays {
         }
     }
 
+    /** The bundled calendars, each loaded once (they never change). */
     private static final Map<Calendar, NameDays> LOADED = new EnumMap<>(Calendar.class);
 
     private final List<Entry> entries;

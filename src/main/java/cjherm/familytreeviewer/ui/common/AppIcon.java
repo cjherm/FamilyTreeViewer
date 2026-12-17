@@ -19,6 +19,7 @@ import java.util.List;
 public final class AppIcon {
 
     private static final int[] SIZES = {16, 24, 32, 48, 64, 128, 256};
+    /** Loaded once for all windows. */
     private static List<Image> icons;
 
     private AppIcon() {

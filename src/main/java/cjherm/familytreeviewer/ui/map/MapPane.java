@@ -55,7 +55,6 @@ public class MapPane extends BorderPane {
     /** At most this many portraits per marker, then "+n". */
     private static final int MAX_PORTRAITS = 3;
     private static final int MAX_TOOLTIP_NAMES = 15;
-    private static final String BIRTH = Texts.get("event.birth");
 
     /** Persons born at the same place. */
     private record Group(String place, Coordinates point, List<Person> persons) {
@@ -135,7 +134,7 @@ public class MapPane extends BorderPane {
     public void showPlace(Person person, String what, Event event) {
         this.person = person;
         fitPending = false;
-        boolean birth = BIRTH.equals(what);
+        boolean birth = Texts.get("event.birth").equals(what);
         focusWhat = birth ? null : what;
         focusEvent = birth ? null : event;
         rebuild();

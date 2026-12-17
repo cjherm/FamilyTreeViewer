@@ -29,7 +29,6 @@ public class StartWindow {
     private static final double BUTTON_WIDTH = 200;
     private static final double LOGO_SIZE = 120;
     /** Same text as in the settings. */
-    public static final String AUTO_OPEN_TEXT = Texts.get("start.autoOpen");
 
     private final Stage stage;
     private final BiPredicate<File, Stage> onOpenFile;
@@ -67,7 +66,7 @@ public class StartWindow {
         Button exitButton = createButton(Texts.get("start.exit"));
         exitButton.setOnAction(e -> Platform.exit());
 
-        CheckBox autoOpen = new CheckBox(AUTO_OPEN_TEXT);
+        CheckBox autoOpen = new CheckBox(Texts.get("start.autoOpen"));
         autoOpen.setSelected(AppSettings.isOpenLastFileOnStartup());
         autoOpen.setOnAction(e -> AppSettings.setOpenLastFileOnStartup(autoOpen.isSelected()));
         autoOpen.setTooltip(new Tooltip(Texts.get("start.autoOpenTooltip")));

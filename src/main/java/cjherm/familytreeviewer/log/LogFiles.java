@@ -29,7 +29,7 @@ public final class LogFiles {
     /** Names written by this class; nothing else in the folder is ever deleted. */
     private static final Pattern OWN_FILE = Pattern.compile("\\d{4}_\\d{2}_\\d{2}__\\d{2}_\\d{2}_\\d{2}(_\\d+)?\\.log");
 
-    /** The log file of this program start, or {@code null} if it could not be created. */
+    /** The log file of this program start, or {@code null} if it could not be created (static: see {@link Log}). */
     private static Path current;
 
     private LogFiles() {

@@ -72,6 +72,8 @@ public final class Texts {
 
     private static final LanguageFiles FILES = new LanguageFiles(Texts::defaults);
 
+    // Static on purpose: the language is chosen once at start and the texts are read everywhere; a changed
+    // language takes effect after a restart. Nothing else caches texts in static fields.
     private static Map<String, String> fallback;
     private static Map<String, String> texts;
     private static Language language;

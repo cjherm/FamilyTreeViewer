@@ -20,6 +20,7 @@ public enum Theme {
     DARK("theme.dark", "dark.css");
 
     private static final String APP_CSS = resource("app.css");
+    /** The theme of all windows of the program; switched live from the settings. */
     private static Theme current;
 
     private final String label;

@@ -1,6 +1,5 @@
 package cjherm.familytreeviewer.ui.person;
 
-import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Styles;
@@ -43,9 +42,10 @@ public class NameDayField extends HBox {
     private final Supplier<String> givenNames;
 
     /**
+     * @param calendar   the name day calendar chosen in the settings, for "From list …"
      * @param givenNames supplies the currently entered given names (for the search in the list)
      */
-    NameDayField(MonthDay initial, Supplier<String> givenNames) {
+    NameDayField(MonthDay initial, NameDays.Calendar calendar, Supplier<String> givenNames) {
         super(6);
         this.givenNames = givenNames;
         setAlignment(Pos.CENTER_LEFT);
@@ -59,7 +59,6 @@ public class NameDayField extends HBox {
                 showCalendar(text);
             }
         });
-        NameDays.Calendar calendar = AppSettings.getNameDayCalendar();
         Button list = new Button(Texts.get("nameDay.fromList"));
         list.setTooltip(new Tooltip(Texts.get("nameDay.fromListTooltip", NameDayCalendars.title(calendar))));
         list.setOnAction(e -> new NameDayListDialog(getScene().getWindow(), calendar, firstGivenName())

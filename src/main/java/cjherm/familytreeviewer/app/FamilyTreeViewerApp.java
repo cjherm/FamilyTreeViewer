@@ -14,16 +14,24 @@ import cjherm.familytreeviewer.ui.main.MainWindow;
 import cjherm.familytreeviewer.ui.main.RecoveryPrompt;
 import cjherm.familytreeviewer.ui.main.StartWindow;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;
+import cjherm.familytreeviewer.update.Updater;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 public class FamilyTreeViewerApp extends Application {
+
+    /** Whether the automatic update check ran in this program start (it runs at most once). */
+    private boolean updateChecked;
+    /** A version whose update failed before this start: not offered automatically again. */
+    private String failedUpdate;
 
     public static void main(String[] args) {
         launch(args);
@@ -39,7 +47,7 @@ public class FamilyTreeViewerApp extends Application {
         AppIcon.apply(stage); // before showing, so the taskbar shows it right away
         FileAssociation.ensureRegisteredInBackground();
         // after an update: report how it went, once the first window is shown
-        Platform.runLater(() -> UpdateFlow.showResult(null));
+        Platform.runLater(() -> failedUpdate = UpdateFlow.showResult(null));
         // double-click on a .chronik in Explorer: Windows passes the file as an argument
         List<String> args = getParameters().getRaw();
         if (!args.isEmpty()) {
@@ -80,6 +88,16 @@ public class FamilyTreeViewerApp extends Application {
      * Opens a chronicle or imports a GEDCOM file. If there are unsaved changes from an earlier
      * session (crash), the user is asked first whether to restore them.
      */
+    /**
+     * The automatic update check, once per program start and only if switched on in the settings; called by
+     * every main window when it is shown (opening another chronicle creates a new one).
+     */
+    private void checkForUpdateOnce(Window owner, Consumer<Updater.Staged> install) {
+        if (!updateChecked && AppSettings.isAutoUpdateCheck()) {
+            updateChecked = UpdateFlow.checkAutomatically(owner, () -> failedUpdate, install);
+        }
+    }
+
     private boolean openFile(File gedFile, Stage owner) {
         ChronicleDocument file;
         long started = System.nanoTime();
@@ -107,7 +125,7 @@ public class FamilyTreeViewerApp extends Application {
         Log.info("file", "Opened " + gedFile.getName() + " (" + file.getFormat() + "): "
                 + file.getTree().getPersons().size() + " persons, " + file.getTree().getFamilies().size()
                 + " families, " + file.getData().getMediaItems().size() + " media, " + Log.millisSince(started) + " ms");
-        new MainWindow(new Stage(), file, this::openFile).show();
+        new MainWindow(new Stage(), file, this::openFile, this::checkForUpdateOnce).show();
         return true;
     }
 }

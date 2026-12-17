@@ -238,7 +238,7 @@ final class BookPages {
             case CALENDAR -> {
                 if (calendarView == null) {
                     calendarView = new CalendarView(personList::getPersons, images,
-                            p -> jumpToPerson(Page.CALENDAR, p));
+                            p -> jumpToPerson(Page.CALENDAR, p), AppSettings::isNameDaysEnabled);
                 } else {
                     calendarView.refresh();
                 }

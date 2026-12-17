@@ -77,6 +77,11 @@ released version as its release notes, which the program shows when it offers th
   - MainWindow only wires them together.
 - Moved reading and checking the language files out of Texts.
   - LanguageFiles finds, reads and checks the files; Texts looks the texts up and keeps its public methods.
+- Reduced the global state.
+  - In the UI only the main window and the settings dialog read the settings; the views get them through their constructors (checked by a test).
+  - The automatic update check remembers in the app, not in static fields, that it ran and which update failed.
+  - Texts are no longer cached in static fields (month and weekday names, date words, a few labels).
+  - The static state that stays (logging, texts, place search, map tiles, theme, toast) explains why.
 
 ## 0.1.1 – 2026-12-16
 

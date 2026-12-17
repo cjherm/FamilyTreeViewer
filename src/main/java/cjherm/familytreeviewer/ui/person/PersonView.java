@@ -1,6 +1,5 @@
 package cjherm.familytreeviewer.ui.person;
 
-import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.model.Age;
 import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.MediaItem;
@@ -31,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 import static cjherm.familytreeviewer.ui.person.PersonViewParts.section;
@@ -82,15 +82,19 @@ public class PersonView extends BorderPane {
     private final PersonViewParts parts;
     private final LifeSections life;
     private final FamilySections family;
+    private final BooleanSupplier nameDays;
     private Person person;
 
     /**
      * @param navigator called when jumping to a relative
      * @param onEdit    called with the shown person when "Edit" is clicked
      * @param images    portrait on top and images for the media section
+     * @param nameDays  whether name days are switched on in the settings (asked on every display)
      */
-    public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, MediaSupport images) {
+    public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, MediaSupport images,
+                      BooleanSupplier nameDays) {
         this.navigator = navigator;
+        this.nameDays = nameDays;
         this.images = images;
         this.media = new MediaSection(images);
         this.parts = new PersonViewParts(navigator);
@@ -164,7 +168,7 @@ public class PersonView extends BorderPane {
         items.add(header);
 
         // which sections and rows are shown: see PersonRows
-        boolean nameDays = AppSettings.isNameDaysEnabled();
+        boolean nameDays = this.nameDays.getAsBoolean();
         for (PersonRows.Section section : PersonRows.sections(person, nameDays)) {
             items.add(switch (section) {
                 case PERSONAL_DATA -> section(Texts.get("personView.personalData"), life.personalData(person, nameDays));

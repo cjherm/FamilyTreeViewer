@@ -16,7 +16,6 @@ import cjherm.familytreeviewer.ui.person.PersonSearchField;
 import cjherm.familytreeviewer.ui.person.PersonView;
 import cjherm.familytreeviewer.ui.settings.SettingsDialog;
 import cjherm.familytreeviewer.ui.tree.FamilyTreeView;
-import cjherm.familytreeviewer.ui.update.UpdateFlow;
 import cjherm.familytreeviewer.update.Updater;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -30,11 +29,14 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 
 /**
  * Main window: on top "Chronicle" (menu), the person search, undo and redo, below two pages in A4 portrait format
@@ -57,6 +59,7 @@ public class MainWindow {
     private final ChronicleDocument file;
     private final FamilyTree tree;
     private final BiPredicate<File, Stage> onOpenFile;
+    private final BiConsumer<Window, Consumer<Updater.Staged>> autoUpdateCheck;
     private final DocumentSaver saver;
     private final MediaActions images;
 
@@ -67,21 +70,25 @@ public class MainWindow {
     private final UndoButtons undoButtons = new UndoButtons(this::undo, this::redo);
 
     /**
-     * @param onOpenFile opens another file (second argument: this window as owner for error
-     *                   messages); returns {@code true} on success, then this window closes
+     * @param onOpenFile      opens another file (second argument: this window as owner for error
+     *                        messages); returns {@code true} on success, then this window closes
+     * @param autoUpdateCheck the automatic update check of the app (runs once per program start), with
+     *                        this window as owner and the action that installs an update
      */
-    public MainWindow(Stage stage, ChronicleDocument file, BiPredicate<File, Stage> onOpenFile) {
+    public MainWindow(Stage stage, ChronicleDocument file, BiPredicate<File, Stage> onOpenFile,
+                      BiConsumer<Window, Consumer<Updater.Staged>> autoUpdateCheck) {
         this.stage = stage;
         this.file = file;
         this.tree = file.getTree();
         this.onOpenFile = onOpenFile;
+        this.autoUpdateCheck = autoUpdateCheck;
         this.saver = new DocumentSaver(stage, file, this::updateTitle);
 
         this.personList = new PersonListPane(tree);
         this.images = new MediaActions(stage, file, personList::getPersons, this::afterMediaChange,
                 personList::select);
         EditFlow editFlow = new EditFlow(stage, tree, images, this::afterChange);
-        this.personView = new PersonView(personList::select, editFlow::edit, images);
+        this.personView = new PersonView(personList::select, editFlow::edit, images, AppSettings::isNameDaysEnabled);
         FamilyTreeView treeView = new FamilyTreeView(tree, images, personList::select, true);
         this.pages = new BookPages(stage, tree, images, personList, personView, treeView, () -> afterChange(null));
         personView.setOnShowPlace(pages::showPlace);
@@ -137,7 +144,7 @@ public class MainWindow {
         personList.select(StartPerson.choose(tree, AppSettings.getLastPerson(file.getFile()),
                 ThreadLocalRandom.current()::nextInt));
         Log.info("ui", "Main window shown, " + (int) stage.getWidth() + "x" + (int) stage.getHeight());
-        UpdateFlow.checkAutomatically(stage, this::installUpdate);
+        autoUpdateCheck.accept(stage, this::installUpdate);
     }
 
     // --- Menu actions ------------------------------------------------------------

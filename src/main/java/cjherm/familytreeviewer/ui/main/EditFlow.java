@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.main;
 
+import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.Conflict;
@@ -42,7 +43,8 @@ final class EditFlow {
         int imageCount = images.mediaOf(person).size();
         Log.info("edit", "Edit dialog opened for " + person.getId());
         Optional<PersonEditDialog.Result> edited =
-                new PersonEditDialog(stage, person, imageCount, images.portraitSupport(person)).showAndWait();
+                new PersonEditDialog(stage, person, imageCount, images.portraitSupport(person),
+                        AppSettings.isNameDaysEnabled() ? AppSettings.getNameDayCalendar() : null).showAndWait();
         if (edited.isEmpty()) {
             Log.info("edit", "Edit dialog cancelled");
         }

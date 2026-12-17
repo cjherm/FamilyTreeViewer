@@ -20,7 +20,6 @@ public final class GedcomDateFormatter {
 
     private static final List<String> MONTHS = List.of(
             "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC");
-    private static final List<String> MONTH_NAMES = List.of(Texts.get("date.months").split(","));
 
     /** GEDCOM qualifiers that are shown as a word before the date ({@code INT} is left out). */
     private static final List<String> QUALIFIERS = List.of("ABT", "CAL", "EST", "BEF", "AFT", "FROM", "TO", "INT");
@@ -28,9 +27,14 @@ public final class GedcomDateFormatter {
     private GedcomDateFormatter() {
     }
 
+    /** The month names of the UI language (read from the texts each time, so nothing is cached per language). */
+    private static List<String> monthNames() {
+        return List.of(Texts.get("date.months").split(","));
+    }
+
     /** Name of the month (1 = January) in the UI language. */
     public static String monthName(int month) {
-        return MONTH_NAMES.get(month - 1);
+        return monthNames().get(month - 1);
     }
 
     public static String format(String gedcomDate) {
@@ -73,7 +77,7 @@ public final class GedcomDateFormatter {
                 case 2 -> {
                     int month = monthIndex(parts.get(0));
                     if (month >= 0) {
-                        return Texts.get("date.monthYear", MONTH_NAMES.get(month), parts.get(1));
+                        return Texts.get("date.monthYear", monthNames().get(month), parts.get(1));
                     }
                 }
                 case 1 -> {
@@ -91,13 +95,6 @@ public final class GedcomDateFormatter {
     // --- Input → GEDCOM -------------------------------------------------
 
     /** Words typed before a date (lower case) → GEDCOM qualifier; several words per qualifier. */
-    private static final Map<String, String> INPUT_PREFIXES = inputPrefixes();
-
-    private static final String BETWEEN = word("date.input.between");
-    private static final String AND = word("date.input.and");
-    private static final String FROM = word("date.input.from");
-    private static final String TO = word("date.input.to");
-
     private static Map<String, String> inputPrefixes() {
         Map<String, String> prefixes = new HashMap<>();
         for (String qualifier : List.of("ABT", "CAL", "EST", "BEF", "AFT", "FROM", "TO")) {
@@ -124,21 +121,24 @@ public final class GedcomDateFormatter {
         String text = input.trim().replaceAll("\\s+", " ");
         String lower = text.toLowerCase();
 
-        String and = " " + AND + " ";
-        if (lower.startsWith(BETWEEN + " ") && lower.contains(and)) {
+        String between = word("date.input.between");
+        String and = " " + word("date.input.and") + " ";
+        if (lower.startsWith(between + " ") && lower.contains(and)) {
             int at = lower.indexOf(and);
-            return "BET " + simpleToGedcom(text.substring(BETWEEN.length() + 1, at)) + " AND "
+            return "BET " + simpleToGedcom(text.substring(between.length() + 1, at)) + " AND "
                     + simpleToGedcom(text.substring(at + and.length()));
         }
-        String to = " " + TO + " ";
-        if (lower.startsWith(FROM + " ") && lower.contains(to)) {
+        String from = word("date.input.from");
+        String to = " " + word("date.input.to") + " ";
+        if (lower.startsWith(from + " ") && lower.contains(to)) {
             int at = lower.indexOf(to);
-            return "FROM " + simpleToGedcom(text.substring(FROM.length() + 1, at)) + " TO "
+            return "FROM " + simpleToGedcom(text.substring(from.length() + 1, at)) + " TO "
                     + simpleToGedcom(text.substring(at + to.length()));
         }
         int space = lower.indexOf(' ');
-        if (space > 0 && INPUT_PREFIXES.containsKey(lower.substring(0, space))) {
-            return INPUT_PREFIXES.get(lower.substring(0, space)) + " " + simpleToGedcom(text.substring(space + 1));
+        Map<String, String> prefixes = inputPrefixes();
+        if (space > 0 && prefixes.containsKey(lower.substring(0, space))) {
+            return prefixes.get(lower.substring(0, space)) + " " + simpleToGedcom(text.substring(space + 1));
         }
         return simpleToGedcom(text);
     }
@@ -182,8 +182,9 @@ public final class GedcomDateFormatter {
     }
 
     private static int monthNameIndex(String token) {
-        for (int i = 0; i < MONTH_NAMES.size(); i++) {
-            if (MONTH_NAMES.get(i).equalsIgnoreCase(token)) {
+        List<String> monthNames = monthNames();
+        for (int i = 0; i < monthNames.size(); i++) {
+            if (monthNames.get(i).equalsIgnoreCase(token)) {
                 return i;
             }
         }

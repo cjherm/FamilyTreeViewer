@@ -1,6 +1,5 @@
 package cjherm.familytreeviewer.ui.calendar;
 
-import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.model.Anniversary;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
@@ -31,6 +30,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -40,12 +40,12 @@ import java.util.function.Supplier;
  */
 public class CalendarView extends BorderPane {
 
-    private static final List<String> WEEKDAYS = List.of(Texts.get("calendar.weekdays").split(","));
     private static final double PORTRAIT_HEIGHT = 30;
 
     private final Supplier<List<Person>> persons;
     private final MediaActions images;
     private final Consumer<Person> jumpTo;
+    private final BooleanSupplier nameDaysEnabled;
 
     private final Label monthLabel = Styles.style(new Label(), "calendar-month");
     private final Label countLabel = Styles.label("", Styles.SECONDARY);
@@ -61,10 +61,13 @@ public class CalendarView extends BorderPane {
     private Set<String> selection;
 
     /**
-     * @param persons all persons, sorted as in the person list
-     * @param jumpTo  shows a person in the main window
+     * @param persons         all persons, sorted as in the person list
+     * @param jumpTo          shows a person in the main window
+     * @param nameDaysEnabled whether name days are switched on in the settings (asked on every display)
      */
-    public CalendarView(Supplier<List<Person>> persons, MediaActions images, Consumer<Person> jumpTo) {
+    public CalendarView(Supplier<List<Person>> persons, MediaActions images, Consumer<Person> jumpTo,
+                        BooleanSupplier nameDaysEnabled) {
+        this.nameDaysEnabled = nameDaysEnabled;
         this.persons = persons;
         this.images = images;
         this.jumpTo = jumpTo;
@@ -140,7 +143,7 @@ public class CalendarView extends BorderPane {
                 month.getYear()));
 
         List<Person> all = persons.get();
-        boolean nameDaysEnabled = AppSettings.isNameDaysEnabled();
+        boolean nameDaysEnabled = this.nameDaysEnabled.getAsBoolean();
         nameDays.setVisible(nameDaysEnabled);
         nameDays.setManaged(nameDaysEnabled);
         CalendarFilter filter = new CalendarFilter(selection, deceased.isSelected(), birthdays.isSelected(),
@@ -151,8 +154,9 @@ public class CalendarView extends BorderPane {
         countLabel.setText(entries.isEmpty() ? Texts.get("calendar.noEntries") : Texts.count("count.entries", entries.size()));
 
         grid.getChildren().clear();
+        List<String> weekdays = List.of(Texts.get("calendar.weekdays").split(","));
         for (int i = 0; i < 7; i++) {
-            grid.add(Styles.style(new Label(WEEKDAYS.get(i)), "calendar-weekday"), i, 0);
+            grid.add(Styles.style(new Label(weekdays.get(i)), "calendar-weekday"), i, 0);
         }
         LocalDate first = month.atDay(1);
         int offset = first.getDayOfWeek().getValue() - 1;

@@ -35,6 +35,8 @@ final class TileCache {
     private static final Duration MAX_AGE = Duration.ofDays(14);
     private static final int MEMORY_TILES = 300;
 
+    // Static on purpose: one cache and one download queue for the whole program, shared by the map pages of
+    // all chronicles opened while it runs (the tile server allows only few parallel downloads).
     private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(2, Background.threads("Map tiles", "map"));
     private static final Map<String, Image> MEMORY = new LinkedHashMap<>(64, 0.75f, true) {
         @Override

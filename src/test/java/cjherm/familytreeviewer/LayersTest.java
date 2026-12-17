@@ -13,7 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The lower layers (file formats and model) must not depend on the UI, the settings or the texts:
- * they only report facts and problems, the UI turns them into texts.
+ * they only report facts and problems, the UI turns them into texts. In the UI only the main window and the
+ * settings dialog read the settings; the views get what they need through their constructors.
  */
 class LayersTest {
 
@@ -34,6 +35,24 @@ class LayersTest {
                             violations.add(SOURCES.relativize(file) + ": " + line);
                         }
                     }
+                }
+            }
+        }
+        assertEquals(List.of(), violations);
+    }
+
+    @Test
+    void onlyMainWindowAndSettingsDialogReadTheSettings() throws IOException {
+        Path ui = SOURCES.resolve("ui");
+        List<String> violations = new ArrayList<>();
+        try (Stream<Path> files = Files.walk(ui)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                String pkg = ui.relativize(file).getName(0).toString();
+                if (pkg.equals("main") || pkg.equals("settings")) {
+                    continue;
+                }
+                if (Files.readAllLines(file).contains("import cjherm.familytreeviewer.app.AppSettings;")) {
+                    violations.add(SOURCES.relativize(file).toString());
                 }
             }
         }

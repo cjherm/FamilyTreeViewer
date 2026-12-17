@@ -39,6 +39,8 @@ public final class Log {
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss.SSS");
 
+    // Static on purpose: logging must work from the first line of Launcher.main and from any thread,
+    // before anything could be handed over to the classes that log.
     private static Writer writer;
     private static long written;
     private static volatile boolean debug = true;

@@ -1,6 +1,5 @@
 package cjherm.familytreeviewer.ui.update;
 
-import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.app.AppVersion;
 import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.log.Log;
@@ -22,17 +21,15 @@ import javafx.stage.Window;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * The dialogs around an update: checking (by button or automatically at start), the question
  * with the list of changes, the download with progress and the report after the restart.
  */
 public final class UpdateFlow {
-
-    private static boolean checkedAutomatically;
-    /** A version whose update just failed: not offered automatically again in this session. */
-    private static String failedVersion;
 
     private UpdateFlow() {
     }
@@ -77,17 +74,19 @@ public final class UpdateFlow {
     }
 
     /**
-     * Once per program start and only if enabled in the settings: asks GitHub in the background
-     * and offers a newer version. Errors (e.g. no internet) are not reported.
+     * Asks GitHub in the background and offers a newer version. Errors (e.g. no internet) are not
+     * reported. The app calls it once per program start if the automatic check is switched on.
      *
-     * @param install called with the downloaded update when the user wants to install it
+     * @param skippedVersion a version whose update just failed (not offered again), or {@code null};
+     *                       asked on the UI thread after the check
+     * @param install        called with the downloaded update when the user wants to install it
+     * @return {@code false} if no check was started (not the built program, or updates not allowed online)
      */
-    public static void checkAutomatically(Window owner, Consumer<Updater.Staged> install) {
-        if (checkedAutomatically || !Updater.isAvailable() || !AppSettings.isAutoUpdateCheck()
-                || !Http.Feature.UPDATES.allowed()) {
-            return;
+    public static boolean checkAutomatically(Window owner, Supplier<String> skippedVersion,
+                                             Consumer<Updater.Staged> install) {
+        if (!Updater.isAvailable() || !Http.Feature.UPDATES.allowed()) {
+            return false;
         }
-        checkedAutomatically = true;
         // errors (e.g. no internet) are only logged, no dialog
         Background.run("update-check", "update", "Automatic check failed (tried again at the next start)", () -> {
             Release release = Updater.latest();
@@ -96,7 +95,7 @@ public final class UpdateFlow {
             if (Updater.isNewer(release)) {
                 Platform.runLater(() -> {
                     // on the UI thread, after the report of a failed update (showResult) has run
-                    if (release.version().equals(failedVersion)) {
+                    if (release.version().equals(skippedVersion.get())) {
                         return;
                     }
                     Updater.Staged staged = offer(owner, release);
@@ -106,6 +105,7 @@ public final class UpdateFlow {
                 });
             }
         });
+        return true;
     }
 
     /** Shows the new version with its changes and downloads it if the user wants. */
@@ -150,9 +150,14 @@ public final class UpdateFlow {
         }
     }
 
-    /** Reports the outcome of the update that ran before this start (if there was one). */
-    public static void showResult(Window owner) {
-        Updater.takeResult().ifPresent(result -> {
+    /**
+     * Reports the outcome of the update that ran before this start (if there was one).
+     *
+     * @return the version whose update failed, or {@code null}
+     */
+    public static String showResult(Window owner) {
+        Optional<Updater.Result> taken = Updater.takeResult();
+        taken.ifPresent(result -> {
             Log.info("update", "Result of the update to " + result.version() + ": "
                     + (result.ok() ? "ok" : "failed, " + result.message()));
             if (result.ok()) {
@@ -160,12 +165,12 @@ public final class UpdateFlow {
                         Texts.get("update.doneHeader", result.version()),
                         Texts.get("update.doneText", currentVersion()), ButtonType.OK);
             } else {
-                failedVersion = result.version();
                 Dialogs.ask(owner, Alert.AlertType.ERROR, Texts.get("update.title"),
                         Texts.get("update.failedHeader", result.version()),
                         Texts.get("update.failedText", problem(result.message()), currentVersion()), ButtonType.OK);
             }
         });
+        return taken.filter(result -> !result.ok()).map(Updater.Result::version).orElse(null);
     }
 
     /** The update script reports known problems as {@code code:<name>}, other errors as system messages. */

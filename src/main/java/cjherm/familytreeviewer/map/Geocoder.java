@@ -30,6 +30,8 @@ public final class Geocoder {
     private static final Pattern LON = Pattern.compile("\"lon\"\\s*:\\s*\"(-?[0-9.]+)\"");
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(Background.threads("Place search", "map"));
+    // Static on purpose: Nominatim allows at most one request per second for the whole program, and places
+    // already looked up are not asked again while it runs (whichever chronicle is open).
     private static final Map<String, Optional<Coordinates>> RESULTS = new ConcurrentHashMap<>();
     private static long lastRequest;
 

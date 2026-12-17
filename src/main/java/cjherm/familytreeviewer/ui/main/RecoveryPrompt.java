@@ -20,14 +20,13 @@ public final class RecoveryPrompt {
 
     public enum Choice { RESTORE, DISCARD, CANCEL }
 
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern(Texts.get("common.dateTimeFormat"));
-
     private RecoveryPrompt() {
     }
 
     public static Choice ask(Window owner, Path file, Autosave.Recovery recovery) {
+        DateTimeFormatter time = DateTimeFormatter.ofPattern(Texts.get("common.dateTimeFormat"));
         String text = Texts.get("recovery.text", file.getFileName(),
-                TIME.format(recovery.changedAt().atZone(ZoneId.systemDefault())));
+                time.format(recovery.changedAt().atZone(ZoneId.systemDefault())));
 
         ButtonType restore = Dialogs.button(Texts.get("recovery.restore"), ButtonBar.ButtonData.YES);
         ButtonType discard = Dialogs.button(Texts.get("recovery.discard"), ButtonBar.ButtonData.NO);

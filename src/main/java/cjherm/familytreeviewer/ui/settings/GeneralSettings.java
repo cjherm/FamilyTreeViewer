@@ -3,7 +3,6 @@ package cjherm.familytreeviewer.ui.settings;
 import cjherm.familytreeviewer.app.AppSettings;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
-import cjherm.familytreeviewer.ui.main.StartWindow;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;
 import javafx.beans.binding.Bindings;
 import javafx.scene.control.Alert;
@@ -30,7 +29,7 @@ final class GeneralSettings implements SettingsSection {
     /** Width of the language selection, so long names of added languages do not squeeze the dialog. */
     private static final double LANGUAGE_WIDTH = 170;
 
-    private final CheckBox openLastFile = new CheckBox(StartWindow.AUTO_OPEN_TEXT);
+    private final CheckBox openLastFile = new CheckBox(Texts.get("start.autoOpen"));
     private final ComboBox<Texts.Language> language = new ComboBox<>();
     private final Supplier<Window> dialog;
     private final Window owner;

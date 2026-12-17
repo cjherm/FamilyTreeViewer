@@ -43,7 +43,7 @@ public class GalleryView extends BorderPane {
     }
 
     private static final double THUMB_SIZE = 150;
-    private static final String ALL = Texts.get("gallery.all");
+    private final String all = Texts.get("gallery.all");
 
     private final FamilyTree tree;
     private final ImageCache cache;
@@ -65,9 +65,9 @@ public class GalleryView extends BorderPane {
         this.mediaOpener = mediaOpener;
         this.jumpTo = jumpTo;
 
-        typeFilter.getItems().setAll(ALL, MediaTiles.typeName(MediaType.IMAGE), MediaTiles.typeName(MediaType.AUDIO),
+        typeFilter.getItems().setAll(all, MediaTiles.typeName(MediaType.IMAGE), MediaTiles.typeName(MediaType.AUDIO),
                 MediaTiles.typeName(MediaType.VIDEO));
-        typeFilter.setValue(ALL);
+        typeFilter.setValue(all);
         typeFilter.setOnAction(e -> refresh());
 
         Button addButton = new Button(Texts.get("media.add"));
@@ -90,12 +90,12 @@ public class GalleryView extends BorderPane {
     public void refresh() {
         String filter = typeFilter.getValue();
         List<MediaItem> images = tree.getChronicleData().getMediaItems().stream()
-                .filter(i -> ALL.equals(filter) || MediaTiles.typeName(i.type()).equals(filter))
+                .filter(i -> all.equals(filter) || MediaTiles.typeName(i.type()).equals(filter))
                 .toList();
         countLabel.setText(Texts.count("count.mediaFiles", images.size()));
         tiles.getChildren().clear();
         if (images.isEmpty()) {
-            tiles.getChildren().add(Styles.placeholder(ALL.equals(filter)
+            tiles.getChildren().add(Styles.placeholder(all.equals(filter)
                     ? Texts.get("gallery.empty") : Texts.get("gallery.emptyType")));
         }
         for (int i = 0; i < images.size(); i++) {

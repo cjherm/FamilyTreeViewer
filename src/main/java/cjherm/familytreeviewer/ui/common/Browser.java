@@ -5,6 +5,7 @@ import javafx.application.HostServices;
 /** Opens addresses in the default browser and files with the default program. */
 public final class Browser {
 
+    /** Set once at start ({@link #init}): JavaFX only hands them to the {@code Application}. */
     private static HostServices hostServices;
 
     private Browser() {
