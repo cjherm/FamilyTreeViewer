@@ -5,7 +5,6 @@ import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.log.Logging;
-import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.AppIcon;
 import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
@@ -123,7 +122,7 @@ public class FamilyTreeViewerApp extends Application {
             }
             file = ChronicleDocument.open(gedFile.toPath(), restore);
         } catch (IOException | GedcomParseException e) {
-            Dialogs.error(owner, Texts.get("app.openFailed"), gedFile.getName(), e);
+            Dialogs.error(owner, e, "app.openFailed", "common.file", gedFile.getName());
             return false;
         }
         AppSettings.setLastFile(gedFile);

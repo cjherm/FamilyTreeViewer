@@ -111,6 +111,9 @@ released version as its release notes, which the program shows when it offers th
 - Fixed that playing again after the end continued at the end.
   - At the end the player now goes back to the start and pauses (stop() ignored later seeks on Windows).
   - Play at the very end (e.g. after dragging the time slider to the right) starts from the beginning.
+- Made the log English in every UI language.
+  - Menu clicks and shown errors are logged with their text keys instead of the translated texts.
+  - Error dialogs whose header was only a file name now say "File: …".
 
 ## 0.1.1 – 2026-12-16
 

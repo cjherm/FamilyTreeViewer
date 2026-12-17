@@ -57,7 +57,7 @@ public final class UpdateFlow {
         try {
             release = ProgressDialog.run(owner, title, Texts.get("update.checking"), progress -> Updater.latest());
         } catch (Exception e) {
-            Dialogs.error(owner, title, Texts.get("update.checkFailedHeader"), e);
+            Dialogs.error(owner, e, "update.title", "update.checkFailedHeader");
             return null;
         }
         if (release == null) {
@@ -139,7 +139,7 @@ public final class UpdateFlow {
                     : "Downloaded and checked in " + Log.millisSince(started) / 1000 + " s");
             return staged;
         } catch (Exception e) {
-            Dialogs.error(owner, title, Texts.get("update.downloadFailedHeader"), e);
+            Dialogs.error(owner, e, "update.title", "update.downloadFailedHeader");
             return null;
         }
     }

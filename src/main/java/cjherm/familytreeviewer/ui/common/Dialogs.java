@@ -58,16 +58,22 @@ public final class Dialogs {
         return alert.showAndWait().orElse(fallback(buttons));
     }
 
-    /** Error message with an understandable text for the exception (see {@link ErrorText}). */
-    public static void error(Window owner, String title, String header, Exception e) {
-        // every error the user sees is in the log too (with the stack trace)
-        Log.error("ui", "Error shown: " + title + " / " + header, e);
+    /**
+     * Error message with an understandable text for the exception (see {@link ErrorText}).
+     *
+     * @param titleKey   text key of the window title
+     * @param headerKey  text key of the header, filled with {@code headerArgs}
+     */
+    public static void error(Window owner, Exception e, String titleKey, String headerKey, Object... headerArgs) {
+        // every error the user sees is in the log too (with the stack trace); the keys keep the log English and
+        // free of personal data
+        Log.error("ui", "Error shown: " + titleKey + " / " + headerKey, e);
         Alert alert = new Alert(Alert.AlertType.ERROR);
         if (owner != null) {
             alert.initOwner(owner);
         }
-        alert.setTitle(title);
-        alert.setHeaderText(header);
+        alert.setTitle(Texts.get(titleKey));
+        alert.setHeaderText(Texts.get(headerKey, headerArgs));
         alert.setContentText(ErrorText.of(e));
         alert.showAndWait();
     }

@@ -22,23 +22,23 @@ final class ChronicleMenu {
     private final MenuItem saveItem;
 
     ChronicleMenu(Actions actions) {
-        MenuItem newItem = item(Texts.get("menu.new"), Shortcuts.of(KeyCode.N), () -> { });
+        MenuItem newItem = item("menu.new", Shortcuts.of(KeyCode.N), () -> { });
         newItem.setDisable(true); // not implemented yet
-        saveItem = item(Texts.get("save.save"), Shortcuts.of(KeyCode.S), actions.save());
+        saveItem = item("save.save", Shortcuts.of(KeyCode.S), actions.save());
 
         button.setFocusTraversable(false);
         button.getItems().addAll(
                 newItem,
-                item(Texts.get("menu.open"), Shortcuts.of(KeyCode.O), actions.open()),
+                item("menu.open", Shortcuts.of(KeyCode.O), actions.open()),
                 saveItem,
-                item(Texts.get("menu.saveAs"), Shortcuts.withShift(KeyCode.S), actions.saveAs()),
-                item(Texts.get("export.button"), Shortcuts.of(KeyCode.E), actions.export()),
+                item("menu.saveAs", Shortcuts.withShift(KeyCode.S), actions.saveAs()),
+                item("export.button", Shortcuts.of(KeyCode.E), actions.export()),
                 new SeparatorMenuItem(),
-                item(Texts.get("media.add"), null, actions.addMedia()),
+                item("media.add", null, actions.addMedia()),
                 new SeparatorMenuItem(),
-                item(Texts.get("menu.settings"), null, actions.settings()),
+                item("menu.settings", null, actions.settings()),
                 new SeparatorMenuItem(),
-                item(Texts.get("start.exit"), null, actions.exit()));
+                item("start.exit", null, actions.exit()));
     }
 
     MenuButton button() {
@@ -63,11 +63,12 @@ final class ChronicleMenu {
         }
     }
 
-    private static MenuItem item(String text, KeyCombination accelerator, Runnable action) {
-        MenuItem item = new MenuItem(text);
+    /** A menu item with the text of {@code key}; the log names the key, so it stays English. */
+    private static MenuItem item(String key, KeyCombination accelerator, Runnable action) {
+        MenuItem item = new MenuItem(Texts.get(key));
         item.setAccelerator(accelerator);
         item.setOnAction(e -> {
-            Log.info("ui", "Menu: " + text);
+            Log.info("ui", "Menu: " + key);
             action.run();
         });
         return item;

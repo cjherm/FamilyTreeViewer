@@ -83,6 +83,7 @@
     <text key="common.apply">Übernehmen</text>
     <text key="common.ok">OK</text>
     <text key="common.label">{0}:</text>
+    <text key="common.file">Datei: {0}</text>
     <text key="common.close">Schließen</text>
     <text key="common.remove">Entfernen</text>
 

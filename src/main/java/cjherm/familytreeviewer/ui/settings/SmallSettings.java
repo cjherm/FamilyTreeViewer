@@ -137,8 +137,8 @@ final class SmallSettings {
                     FileAssociation.unregister();
                 }
             } catch (IOException e) {
-                Dialogs.error(owner, Texts.get("settings.fileAssociationError"),
-                        Texts.get(wanted ? "settings.registerFailed" : "settings.unregisterFailed"), e);
+                Dialogs.error(owner, e, "settings.fileAssociationError",
+                        wanted ? "settings.registerFailed" : "settings.unregisterFailed");
             }
         }
     }
@@ -203,7 +203,7 @@ final class SmallSettings {
                 Files.createDirectories(LogFiles.directory());
                 Browser.openFile(LogFiles.directory());
             } catch (IOException e) {
-                Dialogs.error(dialog.get(), Texts.get("settings.logs"), Texts.get("settings.openLogFolderFailed"), e);
+                Dialogs.error(dialog.get(), e, "settings.logs", "settings.openLogFolderFailed");
             }
         }
     }

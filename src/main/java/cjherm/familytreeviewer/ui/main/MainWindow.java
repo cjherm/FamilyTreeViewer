@@ -172,7 +172,7 @@ public class MainWindow {
         try {
             Updater.install(staged);
         } catch (IOException e) {
-            Dialogs.error(stage, Texts.get("update.title"), Texts.get("update.installFailedHeader"), e);
+            Dialogs.error(stage, e, "update.title", "update.installFailedHeader");
             return;
         }
         file.close();
@@ -256,8 +256,8 @@ public class MainWindow {
             file.writeWorkingCopy();
             Log.debug("file", "Working copy written in " + Log.millisSince(started) + " ms");
         } catch (IOException e) {
-            Dialogs.error(stage, Texts.get("main.workingCopyFailed"),
-                    Texts.get("main.workingCopyFailedText", file.getWorkingDirectory()), e);
+            Dialogs.error(stage, e, "main.workingCopyFailed", "main.workingCopyFailedText",
+                    file.getWorkingDirectory());
         }
     }
 

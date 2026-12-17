@@ -94,7 +94,7 @@ final class GeneralSettings implements SettingsSection {
         try {
             check = Texts.inspect(file);
         } catch (IOException e) {
-            Dialogs.error(window, Texts.get("language.addTitle"), Texts.get("language.invalidHeader"), e);
+            Dialogs.error(window, e, "language.addTitle", "language.invalidHeader");
             return;
         }
         if (!check.missing().isEmpty()) {
@@ -122,7 +122,7 @@ final class GeneralSettings implements SettingsSection {
             language.setValue(language.getItems().stream().filter(l -> l.id().equals(added.id())).findFirst()
                     .orElse(null));
         } catch (IOException e) {
-            Dialogs.error(window, Texts.get("language.addTitle"), Texts.get("language.copyFailed"), e);
+            Dialogs.error(window, e, "language.addTitle", "language.copyFailed");
         }
     }
 
@@ -149,7 +149,7 @@ final class GeneralSettings implements SettingsSection {
         try {
             Texts.removeLanguage(selected);
         } catch (IOException e) {
-            Dialogs.error(window, Texts.get("language.removeTitle"), Texts.get("language.removeFailed"), e);
+            Dialogs.error(window, e, "language.removeTitle", "language.removeFailed");
             return;
         }
         if (selected.id().equals(AppSettings.getLanguage())) {
@@ -170,7 +170,7 @@ final class GeneralSettings implements SettingsSection {
             try {
                 Texts.inspect(chosen.path()); // may have been deleted or changed since the settings opened
             } catch (IOException e) {
-                Dialogs.error(owner, Texts.get("settings.languageTitle"), Texts.get("language.unavailableHeader"), e);
+                Dialogs.error(owner, e, "settings.languageTitle", "language.unavailableHeader");
                 return;
             }
         }

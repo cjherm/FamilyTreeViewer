@@ -151,7 +151,7 @@ public final class MediaActions implements PersonView.MediaSupport {
         if (full.isError() || full.getWidth() <= 0) {
             Exception cause = full.getException() != null ? full.getException()
                     : new IOException(Texts.get("portrait.loadFailed"));
-            Dialogs.error(window, Texts.get("portrait.title"), Texts.get("portrait.loadFailed"), cause);
+            Dialogs.error(window, cause, "portrait.title", "portrait.loadFailed");
             return Optional.empty();
         }
         Portrait initial;
@@ -332,7 +332,7 @@ public final class MediaActions implements PersonView.MediaSupport {
                 Log.info("media", "Added " + media.type() + " " + extension(f) + " (" + f.length() / 1024 + " KB) as "
                         + media.file());
             } catch (IOException e) {
-                Dialogs.error(owner, Texts.get("media.addFailed"), f.getAbsolutePath(), e);
+                Dialogs.error(owner, e, "media.addFailed", "common.file", f.getAbsolutePath());
                 return null;
             }
         }

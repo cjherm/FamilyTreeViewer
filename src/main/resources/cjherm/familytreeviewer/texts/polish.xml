@@ -85,6 +85,7 @@
     <text key="common.apply">Zastosuj</text>
     <text key="common.ok">OK</text>
     <text key="common.label">{0}:</text>
+    <text key="common.file">Plik: {0}</text>
     <text key="common.close">Zamknij</text>
     <text key="common.remove">Usuń</text>
 

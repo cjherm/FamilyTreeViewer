@@ -69,7 +69,7 @@ public final class GedcomExportDialog {
                     + (result.mediaDir() == null ? "no media" : result.mediaFiles() + " media files") + ", "
                     + Log.millisSince(started) + " ms");
         } catch (IOException e) {
-            Dialogs.error(owner, Texts.get("export.failed"), Texts.get("export.failedText", target), e);
+            Dialogs.error(owner, e, "export.failed", "export.failedText", target);
             return;
         }
 

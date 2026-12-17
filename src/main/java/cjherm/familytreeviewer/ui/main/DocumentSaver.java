@@ -54,7 +54,7 @@ final class DocumentSaver {
             file.save();
             logSaved("Saved", file.getFile(), started);
         } catch (IOException e) {
-            Dialogs.error(owner, Texts.get("save.failed"), Texts.get("save.failedText", file.getFile()), e);
+            Dialogs.error(owner, e, "save.failed", "save.failedText", file.getFile());
             return false;
         }
         overwriteConfirmed = true;
@@ -83,7 +83,7 @@ final class DocumentSaver {
             file.saveAs(target.toPath());
             logSaved("Saved as", target.toPath(), started);
         } catch (IOException e) {
-            Dialogs.error(owner, Texts.get("save.failed"), Texts.get("save.failedText", target), e);
+            Dialogs.error(owner, e, "save.failed", "save.failedText", target);
             return false;
         }
         // The user chose the new file; further saves without asking.
