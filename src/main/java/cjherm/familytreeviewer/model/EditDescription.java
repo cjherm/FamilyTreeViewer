@@ -66,6 +66,14 @@ public sealed interface EditDescription {
     record EditPerson(String name) implements EditDescription {
     }
 
+    /** A person was added; {@code name} is the full name (may be empty). */
+    record AddPerson(String name) implements EditDescription {
+    }
+
+    /** A person was deleted; {@code name} is the full name (may be empty). */
+    record DeletePerson(String name) implements EditDescription {
+    }
+
     /** All name days were removed. */
     record RemoveNameDays() implements EditDescription {
     }

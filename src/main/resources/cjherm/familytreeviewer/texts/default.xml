@@ -43,6 +43,8 @@
 
     <!-- Undo steps -->
     <text key="undo.editPerson">Edit "{0}"</text>
+    <text key="undo.addPerson">Add "{0}"</text>
+    <text key="undo.deletePerson">Delete "{0}"</text>
     <text key="undo.removeNameDays">Remove name days</text>
     <text key="undo.coordinatesOne">Coordinates for "{0}"</text>
     <text key="undo.coordinatesMany">Coordinates for {0} places</text>

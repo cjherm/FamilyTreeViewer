@@ -174,6 +174,10 @@ released version as its release notes, which the program shows when it offers th
   - The tree first slides as a whole until the clicked person is in the middle, then fades over to the tree around that person.
 - Added a "Settings …" button to the start window.
   - It opens the same settings as the main window; an update downloaded there is installed right away.
+- Prepared adding and deleting persons in the model.
+  - New persons can be added unrelated or as father, mother, partner, child or sibling of a person, with the family links; undo and redo also add and remove whole persons and families.
+  - Deleting a person removes every reference to them, families left with at most one member, and their media tags and portrait.
+  - Merged two of the three ways to update a person.
 
 ## 0.1.1 – 2026-12-16
 

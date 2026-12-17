@@ -18,6 +18,12 @@ public final class EditText {
         if (description instanceof EditDescription.EditPerson p) {
             return Texts.get("undo.editPerson", p.name().isEmpty() ? Texts.get("person.noName") : p.name());
         }
+        if (description instanceof EditDescription.AddPerson p) {
+            return Texts.get("undo.addPerson", nameOrPlaceholder(p.name()));
+        }
+        if (description instanceof EditDescription.DeletePerson p) {
+            return Texts.get("undo.deletePerson", nameOrPlaceholder(p.name()));
+        }
         if (description instanceof EditDescription.RemoveNameDays) {
             return Texts.get("undo.removeNameDays");
         }
@@ -25,6 +31,10 @@ public final class EditText {
         return c.place() != null
                 ? Texts.get("undo.coordinatesOne", c.place())
                 : Texts.get("undo.coordinatesMany", c.count());
+    }
+
+    private static String nameOrPlaceholder(String name) {
+        return name.isEmpty() ? Texts.get("person.noName") : name;
     }
 
     private static String media(EditDescription.Media m) {

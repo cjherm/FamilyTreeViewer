@@ -10,14 +10,18 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Persons and families of a GEDCOM file, linked to each other.
+ * Persons and families of a GEDCOM file, linked to each other. Every change is one undo step; persons and families
+ * can be added ({@link #addPerson}) and persons deleted ({@link #deletePerson}).
  */
 public final class FamilyTree {
 
@@ -25,6 +29,12 @@ public final class FamilyTree {
     private final Map<String, Person> persons = new LinkedHashMap<>();
     private final Map<String, Family> families = new LinkedHashMap<>();
     private final Map<String, GedcomNode> noteRecords = new HashMap<>();
+    /**
+     * Every person and family ever built from a record, so undo/redo of adding or deleting gives back the same
+     * objects (the UI keeps references to persons).
+     */
+    private final Map<GedcomNode, Person> knownPersons = new IdentityHashMap<>();
+    private final Map<GedcomNode, Family> knownFamilies = new IdentityHashMap<>();
     private final EditHistory history = new EditHistory();
     /** Additional data of the chronicle (images); part of the undo history. */
     private final ChronicleData chronicleData = new ChronicleData();
@@ -32,7 +42,7 @@ public final class FamilyTree {
     private long savedState = 0;
 
     private FamilyTree(List<GedcomNode> records) {
-        this.records = records;
+        this.records = new ArrayList<>(records);
         build();
     }
 
@@ -44,22 +54,27 @@ public final class FamilyTree {
         return new FamilyTree(records);
     }
 
+    /** Builds persons and families from the records (again, after records were added or removed). */
     private void build() {
+        noteRecords.clear();
         for (GedcomNode record : records) {
             if (record.getTag().equals("NOTE") && record.getXref() != null) {
                 noteRecords.put(record.getXref(), record);
             }
         }
 
+        persons.clear();
         for (GedcomNode record : records) {
             if (record.getTag().equals("INDI") && record.getXref() != null) {
-                persons.put(record.getXref(), new Person(record, resolveNotes(record)));
+                persons.put(record.getXref(), knownPersons.computeIfAbsent(record,
+                        r -> new Person(r, resolveNotes(r))));
             }
         }
 
+        families.clear();
         for (GedcomNode record : records) {
             if (record.getTag().equals("FAM") && record.getXref() != null) {
-                families.put(record.getXref(), new Family(record));
+                families.put(record.getXref(), knownFamilies.computeIfAbsent(record, Family::new));
             }
         }
         relink();
@@ -155,7 +170,11 @@ public final class FamilyTree {
         if (change.dataBefore() != null) {
             chronicleData.restoreFrom(change.dataBefore());
         }
-        reload(change.affected());
+        if (change.records() != null) {
+            restoreRecords(change.records().before());
+        } else {
+            reload(change.affected());
+        }
         return change.person();
     }
 
@@ -165,8 +184,20 @@ public final class FamilyTree {
         if (change.dataAfter() != null) {
             chronicleData.restoreFrom(change.dataAfter());
         }
-        reload(change.affected());
+        if (change.records() != null) {
+            restoreRecords(change.records().after());
+        } else {
+            reload(change.affected());
+        }
         return change.person();
+    }
+
+    /** Puts back a list of records and rebuilds everything from it. */
+    private void restoreRecords(List<GedcomNode> list) {
+        records.clear();
+        records.addAll(list);
+        build();
+        persons.values().forEach(p -> p.load(resolveNotes(p.getNode())));
     }
 
     // --- Images -------------------------------------------------------------
@@ -237,28 +268,21 @@ public final class FamilyTree {
      * @return {@code false} if nothing changed (then everything stays as it was)
      */
     public boolean updatePerson(Person person, PersonData data) {
-        return updatePerson(person, data, Set.of());
+        return updatePerson(person, data, Set.of(), null);
     }
 
     /**
-     * Like {@link #updatePerson(Person, PersonData)}; in addition, the contradicting links are
-     * removed for the given conflict types ({@link Conflict.Resolution#FLAG_IS_RIGHT}):
+     * Like {@link #updatePerson(Person, PersonData)}, all of it as a single undo step; in addition:
      * <ul>
-     *   <li>{@code NO_CHILDREN}: the children are removed from the person's families
-     *       (and thus from the partner as well).</li>
-     *   <li>{@code NO_SIBLINGS}: the siblings are removed from the parents' family.</li>
+     *   <li>the contradicting links are removed for the given conflict types
+     *       ({@link Conflict.Resolution#FLAG_IS_RIGHT}): {@code NO_CHILDREN} removes the children from the person's
+     *       families (and thus from the partner as well), {@code NO_SIBLINGS} the siblings from the parents'
+     *       family;</li>
+     *   <li>the media are changed (e.g. new images of the person added).</li>
      * </ul>
-     * All of it is a single undo step.
-     */
-    public boolean updatePerson(Person person, PersonData data, Set<Conflict.Type> removeConflictingLinks) {
-        return updatePerson(person, data, removeConflictingLinks, null);
-    }
-
-    /**
-     * Like {@link #updatePerson(Person, PersonData, Set)}; in addition, the images are changed
-     * in the same undo step (e.g. new images of the person added).
      *
-     * @param imageEdit change to the images, or {@code null}
+     * @param removeConflictingLinks conflict types whose links are removed; empty for none
+     * @param imageEdit              change to the media, or {@code null}
      */
     public boolean updatePerson(Person person, PersonData data, Set<Conflict.Type> removeConflictingLinks,
                                 Consumer<ChronicleData> imageEdit) {
@@ -294,6 +318,352 @@ public final class FamilyTree {
         reload(affected);
         step.record(new EditDescription.EditPerson(person.getFullName()), person, List.copyOf(affected));
         return true;
+    }
+
+    // --- Adding and deleting persons ------------------------------------------
+
+    /** How a new person is related to an existing one. */
+    public enum Relation {
+        FATHER, MOTHER, PARTNER, CHILD, SIBLING
+    }
+
+    /**
+     * A new person who is already in the tree (so the edit dialog can show them with their family), but not yet an
+     * undo step: {@link #commit} it with the entered data, or {@link #cancel()} it to remove every trace.
+     */
+    public final class NewPerson {
+        private final Edit step;
+        private final Person person;
+        private boolean done;
+
+        private NewPerson(Edit step, Person person) {
+            this.step = step;
+            this.person = person;
+        }
+
+        public Person person() {
+            return person;
+        }
+
+        /**
+         * Writes the data and records adding the person (with their families) as one undo step.
+         *
+         * @param mediaEdit change to the media in the same step (e.g. new images of the person), or {@code null}
+         */
+        public void commit(PersonData data, Consumer<ChronicleData> mediaEdit) {
+            finish();
+            if (mediaEdit != null) {
+                step.touchData();
+            }
+            PersonWriter.write(person, data);
+            if (mediaEdit != null) {
+                mediaEdit.accept(chronicleData);
+            }
+            person.load(resolveNotes(person.getNode()));
+            List.copyOf(person.getSpouseFamilies()).forEach(f -> placeBySex(f, person));
+            reload(persons.values().stream().toList());
+            step.record(new EditDescription.AddPerson(person.getFullName()), person, step.touchedPersons());
+        }
+
+        /** Removes the person and everything added for them. */
+        public void cancel() {
+            finish();
+            step.rollback();
+        }
+
+        private void finish() {
+            if (done) {
+                throw new IllegalStateException("Already committed or cancelled");
+            }
+            done = true;
+        }
+    }
+
+    /** Starts adding a person who is not related to anyone yet. */
+    public NewPerson addPerson() {
+        Edit step = new Edit();
+        step.touchRecords();
+        GedcomNode node = newPersonRecord(Sex.UNKNOWN, "");
+        build();
+        return new NewPerson(step, persons.get(node.getXref()));
+    }
+
+    /**
+     * Starts adding a relative of {@code relative}, linked at once (see {@link NewPerson}):
+     * <ul>
+     *   <li>{@code FATHER}/{@code MOTHER}: into the relative's parents' family (a new one if there is none);</li>
+     *   <li>{@code PARTNER}: a new family of the two;</li>
+     *   <li>{@code CHILD}: into {@code family}, or with {@code null} into a new family with the relative as only
+     *       parent; the parents' "no children" flags are removed;</li>
+     *   <li>{@code SIBLING}: into the relative's parents' family (a new one without parents if there is none); the
+     *       "no siblings" flags of the children there are removed.</li>
+     * </ul>
+     * Sex and surname are suggested (father: male with the relative's surname, child: the father's surname, …).
+     *
+     * @param family for {@code CHILD}: one of the relative's partnerships, or {@code null}; ignored otherwise
+     * @throws IllegalStateException if the relative already has that parent
+     */
+    public NewPerson addPerson(Person relative, Relation relation, Family family) {
+        Family parents = relative.getParentFamilies().isEmpty() ? null : relative.getParentFamilies().get(0);
+        if (relation == Relation.FATHER && parents != null && parents.getHusband() != null
+                || relation == Relation.MOTHER && parents != null && parents.getWife() != null) {
+            throw new IllegalStateException(relative.getId() + " already has a " + relation);
+        }
+        Edit step = new Edit();
+        step.touchRecords();
+        GedcomNode person = newPersonRecord(suggestedSex(relative, relation), suggestedSurname(relative, relation,
+                family));
+        switch (relation) {
+            case FATHER, MOTHER -> {
+                GedcomNode fam = parents != null ? touched(step, parents.getNode()) : newFamily(step);
+                if (parents == null) {
+                    linkChild(step, fam, relative.getNode());
+                }
+                linkSpouse(step, fam, relation == Relation.FATHER ? "HUSB" : "WIFE", person);
+            }
+            case PARTNER -> {
+                String slot = slotOf(relative.getSex());
+                GedcomNode fam = newFamily(step);
+                linkSpouse(step, fam, slot, relative.getNode());
+                linkSpouse(step, fam, slot.equals("HUSB") ? "WIFE" : "HUSB", person);
+            }
+            case CHILD -> {
+                GedcomNode fam;
+                if (family != null) {
+                    fam = touched(step, family.getNode());
+                    for (Person parent : new Person[] {family.getHusband(), family.getWife()}) {
+                        if (parent != null && parent.hasNoChildrenFlag()) {
+                            removeFlag(step, parent.getNode(), "NCHI");
+                        }
+                    }
+                } else {
+                    fam = newFamily(step);
+                    linkSpouse(step, fam, slotOf(relative.getSex()), relative.getNode());
+                    if (relative.hasNoChildrenFlag()) {
+                        removeFlag(step, relative.getNode(), "NCHI");
+                    }
+                }
+                linkChild(step, fam, person);
+            }
+            case SIBLING -> {
+                GedcomNode fam = parents != null ? touched(step, parents.getNode()) : newFamily(step);
+                if (parents == null) {
+                    linkChild(step, fam, relative.getNode());
+                }
+                List<Person> siblings = parents != null ? parents.getChildren() : List.of(relative);
+                for (Person sibling : siblings) {
+                    if (sibling.hasNoSiblingsFlag()) {
+                        removeFlag(step, sibling.getNode(), Person.NO_SIBLINGS_TAG);
+                    }
+                }
+                linkChild(step, fam, person);
+            }
+        }
+        build();
+        step.touchedPersons().forEach(p -> p.load(resolveNotes(p.getNode())));
+        return new NewPerson(step, persons.get(person.getXref()));
+    }
+
+    /**
+     * Deletes the person as one undo step: their record, every reference to them (in families and other records),
+     * families left with at most one member, and their media tags and portrait.
+     */
+    public void deletePerson(Person person) {
+        Edit step = new Edit();
+        step.touchRecords();
+        List<Family> families = allFamiliesOf(person);
+        removeRecord(step, person.getNode());
+        // families that no longer connect anyone
+        for (Family family : families) {
+            GedcomNode fam = family.getNode();
+            long members = fam.getChildren().stream()
+                    .filter(n -> n.getTag().equals("HUSB") || n.getTag().equals("WIFE") || n.getTag().equals("CHIL"))
+                    .count();
+            if (members <= 1 && records.contains(fam)) {
+                removeRecord(step, fam);
+            }
+        }
+        String id = person.getId();
+        boolean tagged = chronicleData.getPortrait(id) != null
+                || chronicleData.getMediaItems().stream().anyMatch(m -> m.shows(id));
+        if (tagged) {
+            step.touchData();
+            chronicleData.removePortrait(id);
+            for (MediaItem item : List.copyOf(chronicleData.getMediaItems())) {
+                MediaItem without = item;
+                for (MediaTag tag : item.tags()) {
+                    if (tag.personId().equals(id)) {
+                        without = without.withoutTag(tag);
+                    }
+                }
+                if (without != item) {
+                    chronicleData.replaceMediaItem(without);
+                }
+            }
+        }
+        String name = person.getFullName();
+        build();
+        List<Person> affected = step.touchedPersons();
+        affected.forEach(p -> p.load(resolveNotes(p.getNode())));
+        step.record(new EditDescription.DeletePerson(name), null, affected);
+    }
+
+    private static List<Family> allFamiliesOf(Person person) {
+        List<Family> all = new ArrayList<>(person.getParentFamilies());
+        all.addAll(person.getSpouseFamilies());
+        return all;
+    }
+
+    /** Removes the record and every line in other records that points to it. */
+    private void removeRecord(Edit step, GedcomNode record) {
+        records.remove(record);
+        String id = record.getXref();
+        for (GedcomNode other : records) {
+            if (pointsTo(other, id)) {
+                step.touch(other);
+                removePointers(other, id);
+            }
+        }
+    }
+
+    private static boolean pointsTo(GedcomNode node, String id) {
+        return node.getChildren().stream().anyMatch(c -> c.getValue().trim().equals(id) || pointsTo(c, id));
+    }
+
+    private static void removePointers(GedcomNode node, String id) {
+        for (GedcomNode child : List.copyOf(node.getChildren())) {
+            if (child.getValue().trim().equals(id)) {
+                node.removeChild(child);
+            } else {
+                removePointers(child, id);
+            }
+        }
+    }
+
+    private static Sex suggestedSex(Person relative, Relation relation) {
+        return switch (relation) {
+            case FATHER -> Sex.MALE;
+            case MOTHER -> Sex.FEMALE;
+            case PARTNER -> switch (relative.getSex()) {
+                case MALE -> Sex.FEMALE;
+                case FEMALE -> Sex.MALE;
+                case UNKNOWN -> Sex.UNKNOWN;
+            };
+            case CHILD, SIBLING -> Sex.UNKNOWN;
+        };
+    }
+
+    /** Father and siblings: the relative's surname; child: the father's (else the relative's); others: none. */
+    private static String suggestedSurname(Person relative, Relation relation, Family family) {
+        return switch (relation) {
+            case FATHER -> relative.getSurname();
+            case SIBLING -> relative.getFather() != null ? relative.getFather().getSurname() : relative.getSurname();
+            case CHILD -> family != null && family.getHusband() != null ? family.getHusband().getSurname()
+                    : relative.getSurname();
+            case MOTHER, PARTNER -> "";
+        };
+    }
+
+    /** Husband's line for men and unknown sex, wife's line for women. */
+    private static String slotOf(Sex sex) {
+        return sex == Sex.FEMALE ? "WIFE" : "HUSB";
+    }
+
+    /**
+     * After the sex was entered: a new partner stands in the line that fits (a woman as {@code WIFE}), swapping
+     * with the other partner unless both have the same sex.
+     */
+    private void placeBySex(Family family, Person person) {
+        GedcomNode fam = family.getNode();
+        String id = person.getId();
+        String current = id.equals(fam.childValue("HUSB")) ? "HUSB" : "WIFE";
+        String wanted = person.getSex() == Sex.UNKNOWN ? current : slotOf(person.getSex());
+        if (wanted.equals(current)) {
+            return;
+        }
+        Person other = family.getPartnerOf(person);
+        if (other != null && other.getSex() == person.getSex()) {
+            return;
+        }
+        fam.child(current).ifPresent(fam::removeChild);
+        fam.child(wanted).ifPresent(fam::removeChild);
+        insertSpouseLine(fam, wanted, id);
+        if (other != null) {
+            insertSpouseLine(fam, current, other.getId());
+        }
+        relink();
+    }
+
+    /** Partners' lines first, the husband's before the wife's. */
+    private static void insertSpouseLine(GedcomNode fam, String tag, String id) {
+        int index = tag.equals("WIFE") && fam.child("HUSB").isPresent()
+                ? fam.getChildren().indexOf(fam.child("HUSB").get()) + 1 : 0;
+        fam.insertChild(index, tag, id);
+    }
+
+    private static GedcomNode touched(Edit step, GedcomNode node) {
+        step.touch(node);
+        return node;
+    }
+
+    private static void removeFlag(Edit step, GedcomNode person, String tag) {
+        step.touch(person);
+        person.children(tag).forEach(person::removeChild);
+    }
+
+    private void linkSpouse(Edit step, GedcomNode fam, String tag, GedcomNode person) {
+        step.touch(fam);
+        step.touch(person);
+        insertSpouseLine(fam, tag, person.getXref());
+        person.addChild("FAMS", fam.getXref());
+    }
+
+    private void linkChild(Edit step, GedcomNode fam, GedcomNode person) {
+        step.touch(fam);
+        step.touch(person);
+        fam.addChild("CHIL", person.getXref());
+        person.addChild("FAMC", fam.getXref());
+    }
+
+    private GedcomNode newPersonRecord(Sex sex, String surname) {
+        GedcomNode node = new GedcomNode(0, nextId("I"), "INDI", "");
+        if (surname != null && !surname.isBlank()) {
+            GedcomNode name = node.addChild("NAME", "/" + surname.trim() + "/");
+            name.addChild("SURN", surname.trim());
+        }
+        if (sex != Sex.UNKNOWN) {
+            node.addChild("SEX", sex.toGedcom());
+        }
+        insertRecord(node);
+        return node;
+    }
+
+    private GedcomNode newFamily(Edit step) {
+        GedcomNode fam = new GedcomNode(0, nextId("F"), "FAM", "");
+        insertRecord(fam);
+        step.touch(fam);
+        return fam;
+    }
+
+    /** New records go before the trailer ({@code TRLR} must stay last). */
+    private void insertRecord(GedcomNode record) {
+        int trailer = records.isEmpty() || !records.get(records.size() - 1).getTag().equals("TRLR")
+                ? records.size() : records.size() - 1;
+        records.add(trailer, record);
+    }
+
+    private static final Pattern XREF_NUMBER = Pattern.compile("@([A-Z]+)(\\d+)@");
+
+    /** The next free identifier with the prefix, e.g. {@code @I12@}: one more than the highest in use. */
+    private String nextId(String prefix) {
+        long highest = 0;
+        for (GedcomNode record : records) {
+            Matcher m = record.getXref() == null ? null : XREF_NUMBER.matcher(record.getXref());
+            if (m != null && m.matches() && m.group(1).equals(prefix)) {
+                highest = Math.max(highest, Long.parseLong(m.group(2)));
+            }
+        }
+        return "@" + prefix + (highest + 1) + "@";
     }
 
     /** Number of persons with a name day. */
@@ -401,12 +771,40 @@ public final class FamilyTree {
         private final List<GedcomNode> nodes = new ArrayList<>();
         private final List<GedcomNode> before = new ArrayList<>();
         private ChronicleData dataBefore;
+        private List<GedcomNode> recordsBefore;
 
         /** Keeps a copy of {@code node} as it is now (only the first time for the same node). */
         void touch(GedcomNode node) {
             if (!touches(node)) {
                 nodes.add(node);
                 before.add(node.deepCopy());
+            }
+        }
+
+        /** Keeps the list of records as it is now (before adding or removing records). */
+        void touchRecords() {
+            if (recordsBefore == null) {
+                recordsBefore = List.copyOf(records);
+            }
+        }
+
+        /** The persons whose records were touched and still exist. */
+        List<Person> touchedPersons() {
+            return persons.values().stream().filter(p -> touches(p.getNode())).toList();
+        }
+
+        /** Undoes everything touched so far without recording a step. */
+        void rollback() {
+            for (int i = 0; i < nodes.size(); i++) {
+                nodes.get(i).restoreFrom(before.get(i));
+            }
+            if (dataBefore != null) {
+                chronicleData.restoreFrom(dataBefore);
+            }
+            if (recordsBefore != null) {
+                restoreRecords(recordsBefore);
+            } else {
+                reload(persons.values().stream().filter(p -> touches(p.getNode())).toList());
             }
         }
 
@@ -441,7 +839,8 @@ public final class FamilyTree {
                 changes.add(new EditHistory.NodeChange(nodes.get(i), before.get(i), nodes.get(i).deepCopy()));
             }
             history.record(description, changes, person, affected, dataBefore,
-                    dataBefore != null ? chronicleData.copy() : null);
+                    dataBefore != null ? chronicleData.copy() : null,
+                    recordsBefore != null ? new EditHistory.RecordList(recordsBefore, List.copyOf(records)) : null);
         }
     }
 

@@ -81,7 +81,7 @@ class ConflictTest {
 
     @Test
     void flagIsRightRemovesChildrenFromFamily() {
-        tree.updatePerson(karl, PersonData.of(karl).withNoChildren(true), Set.of(Conflict.Type.NO_CHILDREN));
+        tree.updatePerson(karl, PersonData.of(karl).withNoChildren(true), Set.of(Conflict.Type.NO_CHILDREN), null);
 
         assertTrue(karl.getChildren().isEmpty());
         assertTrue(ingrid.getChildren().isEmpty());      // for the partner as well
@@ -94,7 +94,7 @@ class ConflictTest {
 
     @Test
     void flagIsRightRemovesSiblingsFromParentsFamily() {
-        tree.updatePerson(karl, PersonData.of(karl).withNoSiblings(true), Set.of(Conflict.Type.NO_SIBLINGS));
+        tree.updatePerson(karl, PersonData.of(karl).withNoSiblings(true), Set.of(Conflict.Type.NO_SIBLINGS), null);
 
         assertTrue(karl.getSiblings().isEmpty());
         assertEquals(List.of(karl), heinrich.getChildren());
@@ -105,7 +105,7 @@ class ConflictTest {
 
     @Test
     void undoRestoresRemovedLinksInOneStep() {
-        tree.updatePerson(karl, PersonData.of(karl).withNoChildren(true), Set.of(Conflict.Type.NO_CHILDREN));
+        tree.updatePerson(karl, PersonData.of(karl).withNoChildren(true), Set.of(Conflict.Type.NO_CHILDREN), null);
 
         tree.undo();
 

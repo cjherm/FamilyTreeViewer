@@ -32,9 +32,15 @@ public final class EditHistory {
      * @param affected    all persons whose data changed (they are reloaded)
      * @param dataBefore  additional data (images) before the change, or {@code null} if unchanged
      * @param dataAfter   additional data after the change, or {@code null} if unchanged
+     * @param records     the list of records before and after the change (persons or families added or removed),
+     *                    or {@code null} if it is unchanged
      */
     record Change(long id, EditDescription description, List<NodeChange> nodes, Person person, List<Person> affected,
-                  ChronicleData dataBefore, ChronicleData dataAfter) {
+                  ChronicleData dataBefore, ChronicleData dataAfter, RecordList records) {
+    }
+
+    /** The records of the file before and after a change that added or removed records. */
+    record RecordList(List<GedcomNode> before, List<GedcomNode> after) {
     }
 
     private final Deque<Change> undoStack = new ArrayDeque<>();
@@ -49,8 +55,8 @@ public final class EditHistory {
      * discards all redo steps.
      */
     void record(EditDescription description, List<NodeChange> nodes, Person person, List<Person> affected,
-                ChronicleData dataBefore, ChronicleData dataAfter) {
-        Change change = new Change(nextId++, description, nodes, person, affected, dataBefore, dataAfter);
+                ChronicleData dataBefore, ChronicleData dataAfter, RecordList records) {
+        Change change = new Change(nextId++, description, nodes, person, affected, dataBefore, dataAfter, records);
         undoStack.push(change);
         redoStack.clear();
         trim();

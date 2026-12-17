@@ -43,6 +43,8 @@
 
     <!-- Undo steps -->
     <text key="undo.editPerson">Edycja „{0}”</text>
+    <text key="undo.addPerson">Dodaj „{0}”</text>
+    <text key="undo.deletePerson">Usuń „{0}”</text>
     <text key="undo.removeNameDays">Usunięcie imienin</text>
     <text key="undo.coordinatesOne">Współrzędne dla „{0}”</text>
     <text key="undo.coordinatesMany">Współrzędne dla {0} miejsc</text>

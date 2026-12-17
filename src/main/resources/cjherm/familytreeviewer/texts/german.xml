@@ -42,6 +42,8 @@
 
     <!-- Undo steps -->
     <text key="undo.editPerson">„{0}“ bearbeiten</text>
+    <text key="undo.addPerson">„{0}“ hinzufügen</text>
+    <text key="undo.deletePerson">„{0}“ löschen</text>
     <text key="undo.removeNameDays">Namenstage entfernen</text>
     <text key="undo.coordinatesOne">Koordinaten für „{0}“</text>
     <text key="undo.coordinatesMany">Koordinaten für {0} Orte</text>
