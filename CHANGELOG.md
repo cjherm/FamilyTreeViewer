@@ -102,6 +102,8 @@ released version as its release notes, which the program shows when it offers th
   - A package-info.java for every package; gradlew javadoc works and runs without warnings.
 - Made methods package-private that no other package uses.
   - 30 methods were public only because of the move into packages; an unused one was removed.
+- Fixed the Polish month names of name days.
+  - After a day number the month is now in the genitive ("29 czerwca" instead of "29 czerwiec"); new text list date.monthsAfterDay.
 
 ## 0.1.1 – 2026-12-16
 

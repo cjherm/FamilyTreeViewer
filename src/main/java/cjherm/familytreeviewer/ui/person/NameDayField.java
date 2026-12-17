@@ -96,9 +96,9 @@ public class NameDayField extends HBox {
         return String.format("%02d.%02d.", day.getDayOfMonth(), day.getMonthValue());
     }
 
-    /** "29. Juni" */
+    /** Day and month name, e.g. "29 June" (German "29. Juni", Polish "29 czerwca"). */
     public static String longText(MonthDay day) {
-        return Texts.get("nameDay.long", day.getDayOfMonth(), GedcomDateFormatter.monthName(day.getMonthValue()));
+        return Texts.get("nameDay.long", day.getDayOfMonth(), GedcomDateFormatter.monthNameAfterDay(day.getMonthValue()));
     }
 
     /** Reads "29.06.", "29.6", "29. Juni" or "29 Jun"; {@code null} if it is not a valid day. */

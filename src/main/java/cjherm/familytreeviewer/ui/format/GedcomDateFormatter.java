@@ -32,9 +32,17 @@ public final class GedcomDateFormatter {
         return List.of(Texts.get("date.months").split(","));
     }
 
-    /** Name of the month (1 = January) in the UI language. */
+    /** Name of the month (1 = January) in the UI language, standing alone, e.g. in "June 1950". */
     public static String monthName(int month) {
         return monthNames().get(month - 1);
+    }
+
+    /**
+     * Name of the month (1 = January) after a day number, e.g. in "29 June"; some languages use another case
+     * there (Polish "29 czerwca", but "czerwiec 1950").
+     */
+    public static String monthNameAfterDay(int month) {
+        return List.of(Texts.get("date.monthsAfterDay").split(",")).get(month - 1);
     }
 
     public static String format(String gedcomDate) {

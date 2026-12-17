@@ -145,6 +145,8 @@
 
     <!-- Dates (display and input) -->
     <text key="date.months">styczeń,luty,marzec,kwiecień,maj,czerwiec,lipiec,sierpień,wrzesień,październik,listopad,grudzień</text>
+    <!-- genitive after a day number, e.g. "29 czerwca" -->
+    <text key="date.monthsAfterDay">stycznia,lutego,marca,kwietnia,maja,czerwca,lipca,sierpnia,września,października,listopada,grudnia</text>
     <text key="date.exact">{0}.{1}.{2}</text>
     <text key="date.monthYear">{0} {1}</text>
     <text key="date.between">między {0} a {1}</text>

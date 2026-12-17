@@ -51,7 +51,7 @@ final class LanguageFiles {
     private static final long MAX_FILE_SIZE = 5L * 1024 * 1024;
 
     /** Comma lists the program splits into a fixed number of entries. */
-    private static final Map<String, Integer> LIST_SIZES = Map.of("date.months", 12, "calendar.weekdays", 7);
+    private static final Map<String, Integer> LIST_SIZES = Map.of("date.months", 12, "date.monthsAfterDay", 12, "calendar.weekdays", 7);
 
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d+)}");
 

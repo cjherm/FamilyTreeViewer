@@ -143,6 +143,7 @@
 
     <!-- Dates (display and input) -->
     <text key="date.months">Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember</text>
+    <text key="date.monthsAfterDay">Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember</text>
     <text key="date.exact">{0}.{1}.{2}</text>
     <text key="date.monthYear">{0} {1}</text>
     <text key="date.between">zwischen {0} und {1}</text>
