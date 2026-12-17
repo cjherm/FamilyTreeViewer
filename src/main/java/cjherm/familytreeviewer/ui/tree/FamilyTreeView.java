@@ -551,6 +551,7 @@ public class FamilyTreeView extends BorderPane {
         String role = switch (placeholder.role()) {
             case FATHER -> Texts.get("personView.father");
             case MOTHER -> Texts.get("personView.mother");
+            case PARENT_IN_LAW -> Texts.get("role.parentInLaw." + placeholder.sex().name().toLowerCase(Locale.ROOT));
             default -> Texts.get("role.grandparent." + placeholder.sex().name().toLowerCase(Locale.ROOT));
         };
         Label label = Styles.label(role, "family-tree-role");
@@ -572,6 +573,7 @@ public class FamilyTreeView extends BorderPane {
             case FATHER -> Texts.get("personView.father");
             case MOTHER -> Texts.get("personView.mother");
             case GRANDPARENT -> role("grandparent", person);
+            case PARENT_IN_LAW -> role("parentInLaw", person);
             case OLDER_SIBLING -> role("olderSibling", person);
             case YOUNGER_SIBLING -> role("youngerSibling", person);
             case PARTNER -> role("partner", person);

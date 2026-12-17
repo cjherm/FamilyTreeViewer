@@ -107,7 +107,8 @@ class FamilyTreeLayoutTest {
             FamilyTreeLayout layout = FamilyTreeLayout.of(person);
             long parents = layout.cards().stream().filter(c -> c.role() == FamilyTreeLayout.Role.FATHER
                     || c.role() == FamilyTreeLayout.Role.MOTHER).count()
-                    + layout.placeholders().stream().filter(p -> p.role() != FamilyTreeLayout.Role.GRANDPARENT).count();
+                    + layout.placeholders().stream().filter(p -> p.role() == FamilyTreeLayout.Role.FATHER
+                    || p.role() == FamilyTreeLayout.Role.MOTHER).count();
             assertEquals(2, parents, person.getId());
             // two grandparent slots per recorded parent, none above a missing one
             FamilyCircle circle = FamilyCircle.of(person);
@@ -119,21 +120,43 @@ class FamilyTreeLayoutTest {
     }
 
     @Test
+    void everyPartnerShowsTwoParentsInTheParentsRow() {
+        for (Person person : tree.getPersons()) {
+            FamilyTreeLayout layout = FamilyTreeLayout.of(person);
+            long partners = layout.cards().stream().filter(c -> switch (c.role()) {
+                case PARTNER, SPOUSE, EX_PARTNER, EX_SPOUSE -> true;
+                default -> false;
+            }).count();
+            double parentTop = layout.cards().stream().filter(c -> c.role() == FamilyTreeLayout.Role.FATHER
+                    || c.role() == FamilyTreeLayout.Role.MOTHER).mapToDouble(FamilyTreeLayout.Card::y)
+                    .findFirst().orElse(layout.placeholders().get(0).y());
+            List<Double> inLaws = new ArrayList<>();
+            layout.cards().stream().filter(c -> c.role() == FamilyTreeLayout.Role.PARENT_IN_LAW)
+                    .forEach(c -> inLaws.add(c.y()));
+            layout.placeholders().stream().filter(p -> p.role() == FamilyTreeLayout.Role.PARENT_IN_LAW)
+                    .forEach(p -> inLaws.add(p.y()));
+            assertEquals(2 * partners, inLaws.size(), person.getId());
+            assertTrue(inLaws.stream().allMatch(y -> y == parentTop), person.getId());
+        }
+    }
+
+    @Test
     void missingParentsArePlaceholdersInTheirSlot() {
         Person karl = tree.getPerson("@I3@");
         FamilyTreeLayout layout = FamilyTreeLayout.of(karl);
         // Karl's parents are recorded, their parents are not: grandfather and grandmother above each parent
-        assertEquals(List.of(Sex.MALE, Sex.FEMALE, Sex.MALE, Sex.FEMALE),
-                layout.placeholders().stream().map(FamilyTreeLayout.Placeholder::sex).toList());
-        assertTrue(layout.placeholders().stream().allMatch(p -> p.y() == 0));
+        assertEquals(List.of(Sex.MALE, Sex.FEMALE, Sex.MALE, Sex.FEMALE), layout.placeholders().stream()
+                .filter(p -> p.role() == FamilyTreeLayout.Role.GRANDPARENT).map(FamilyTreeLayout.Placeholder::sex).toList());
+        assertTrue(layout.placeholders().stream().filter(p -> p.role() == FamilyTreeLayout.Role.GRANDPARENT)
+                .allMatch(p -> p.y() == 0));
         assertTrue(layout.lines().stream().anyMatch(FamilyTreeLayout.Connector::dashed));
 
         Person founder = tree.getPersons().stream().filter(p -> !FamilyCircle.of(p).hasParents())
                 .findFirst().orElseThrow();
         FamilyTreeLayout top = FamilyTreeLayout.of(founder);
         // no parents: father and mother slots in the first row, nothing above them
-        assertEquals(List.of(FamilyTreeLayout.Role.FATHER, FamilyTreeLayout.Role.MOTHER),
-                top.placeholders().stream().map(FamilyTreeLayout.Placeholder::role).toList());
+        assertEquals(List.of(FamilyTreeLayout.Role.FATHER, FamilyTreeLayout.Role.MOTHER), top.placeholders().stream()
+                .map(FamilyTreeLayout.Placeholder::role).filter(r -> r != FamilyTreeLayout.Role.PARENT_IN_LAW).toList());
         assertTrue(top.placeholders().stream().allMatch(p -> p.y() == 0));
         assertEquals(CARD_HEIGHT + ROW_GAP, card(top, founder).y());
     }

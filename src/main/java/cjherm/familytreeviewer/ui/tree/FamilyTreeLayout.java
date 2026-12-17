@@ -16,7 +16,8 @@ import java.util.List;
  * <p>
  * Every recorded person in the ancestor rows shows two parents (user's wish): the person in the middle always has
  * a father and a mother slot, each recorded parent two grandparent slots. A missing one is a dashed
- * {@link Placeholder}; a placeholder has no parents of its own (otherwise the tree would never end).
+ * {@link Placeholder}; a placeholder has no parents of its own (otherwise the tree would never end). Each partner
+ * shows their two parents too (parents-in-law), in the parents' row outside the person's own parents.
  */
 final class FamilyTreeLayout {
 
@@ -36,7 +37,7 @@ final class FamilyTreeLayout {
 
     /** Relationship of a card to the person in the middle. */
     enum Role {
-        CENTER, FATHER, MOTHER, GRANDPARENT, OLDER_SIBLING, YOUNGER_SIBLING,
+        CENTER, FATHER, MOTHER, GRANDPARENT, PARENT_IN_LAW, OLDER_SIBLING, YOUNGER_SIBLING,
         PARTNER, SPOUSE, EX_PARTNER, EX_SPOUSE, CHILD, GRANDCHILD
     }
 
@@ -56,7 +57,7 @@ final class FamilyTreeLayout {
     /**
      * A dashed card for a parent or grandparent who is not recorded.
      *
-     * @param role {@link Role#FATHER}, {@link Role#MOTHER} or {@link Role#GRANDPARENT}
+     * @param role {@link Role#FATHER}, {@link Role#MOTHER}, {@link Role#GRANDPARENT} or {@link Role#PARENT_IN_LAW}
      * @param sex  male for a father's slot, female for a mother's slot
      */
     record Placeholder(Role role, Sex sex, double x, double y) {
@@ -77,6 +78,9 @@ final class FamilyTreeLayout {
     private double focusMaxX = -Double.MAX_VALUE;
     private double focusMinY = Double.MAX_VALUE;
     private double focusMaxY = -Double.MAX_VALUE;
+    /** Left and right edge of the person's own parents in the parents' row. */
+    private double parentsLeft;
+    private double parentsRight;
 
     private FamilyTreeLayout() {
     }
@@ -131,7 +135,9 @@ final class FamilyTreeLayout {
         parents(circle, parentTop, circle.hasParents() ? centerTop - ROW_GAP / 2 : centerTop);
         card(person, Role.CENTER, -CARD_WIDTH / 2, centerTop, true);
         List<Anchor> anchors = new ArrayList<>();
-        double[] edges = partners(circle, centerTop, anchors);
+        List<PartnerSpot> partners = new ArrayList<>();
+        double[] edges = partners(circle, centerTop, anchors, partners);
+        parentsInLaw(partners, parentTop);
         if (circle.hasParents()) {
             siblings(circle, edges[0], edges[1], centerTop);
         }
@@ -150,6 +156,8 @@ final class FamilyTreeLayout {
         double distance = Math.max(width + PARENT_GAP, fatherRow / 2 + motherRow / 2 + GROUP_GAP);
         double fatherX = -distance / 2;
         double motherX = distance / 2;
+        parentsLeft = fatherX - width / 2;
+        parentsRight = motherX + width / 2;
         slot(circle.father(), Role.FATHER, Sex.MALE, fatherX - width / 2, top, true);
         slot(circle.mother(), Role.MOTHER, Sex.FEMALE, motherX - width / 2, top, true);
         if (circle.father() != null) {
@@ -177,6 +185,58 @@ final class FamilyTreeLayout {
         line(parentX, lineY, parentX, parentTop, noFather && noMother);
     }
 
+    /** A partner card in the person's row: the partner and the x of the card's centre. */
+    private record PartnerSpot(Person partner, double centerX) {
+    }
+
+    /**
+     * The parents of each partner in the parents' row, as close as possible above the partner but outside the
+     * person's own parents (and outside the pairs placed before). A pair that does not sit straight above its
+     * partner is connected by a line with a bend just below the row.
+     */
+    private void parentsInLaw(List<PartnerSpot> partners, double top) {
+        double pairWidth = rowWidth(2, CARD_WIDTH, CHILD_GAP);
+        double rightEnd = parentsRight;
+        int index = 0;
+        for (PartnerSpot spot : partners.stream().filter(p -> p.centerX() > 0)
+                .sorted(Comparator.comparingDouble(PartnerSpot::centerX)).toList()) {
+            double x = Math.max(spot.centerX() - pairWidth / 2, rightEnd + GROUP_GAP);
+            parentsOfPartner(spot, x, top, index++);
+            rightEnd = x + pairWidth;
+        }
+        double leftEnd = parentsLeft;
+        for (PartnerSpot spot : partners.stream().filter(p -> p.centerX() < 0)
+                .sorted(Comparator.comparingDouble(PartnerSpot::centerX).reversed()).toList()) {
+            double x = Math.min(spot.centerX() + pairWidth / 2, leftEnd - GROUP_GAP) - pairWidth;
+            parentsOfPartner(spot, x, top, index++);
+            leftEnd = x;
+        }
+    }
+
+    /** Father and mother of a partner (or their placeholders) from {@code x} on, with the line down to the partner. */
+    private void parentsOfPartner(PartnerSpot spot, double x, double top, int index) {
+        double width = CARD_WIDTH;
+        FamilyCircle parents = FamilyCircle.of(spot.partner());
+        slot(parents.father(), Role.PARENT_IN_LAW, Sex.MALE, x, top, false);
+        slot(parents.mother(), Role.PARENT_IN_LAW, Sex.FEMALE, x + width + CHILD_GAP, top, false);
+        boolean noFather = parents.father() == null;
+        boolean noMother = parents.mother() == null;
+        boolean dashed = noFather && noMother;
+        double pairCenter = x + width + CHILD_GAP / 2;
+        double lineY = top + CARD_HEIGHT / 2;
+        double partnerTop = top + CARD_HEIGHT + ROW_GAP;
+        line(pairCenter - CHILD_GAP / 2, lineY, pairCenter + CHILD_GAP / 2, lineY, noFather || noMother);
+        if (Math.abs(pairCenter - spot.centerX()) < 0.5) {
+            line(pairCenter, lineY, pairCenter, partnerTop, dashed);
+            return;
+        }
+        // bends above the sibling line; several pairs slightly offset so their lines do not touch
+        double bendY = top + CARD_HEIGHT + 10 + Math.min(index, 3) * 5;
+        line(pairCenter, lineY, pairCenter, bendY, dashed);
+        line(pairCenter, bendY, spot.centerX(), bendY, dashed);
+        line(spot.centerX(), bendY, spot.centerX(), partnerTop, dashed);
+    }
+
     /** The card of a recorded (grand)parent, or a dashed placeholder if {@code person} is {@code null}. */
     private void slot(Person person, Role role, Sex sex, double x, double y, boolean focus) {
         if (person != null) {
@@ -196,9 +256,10 @@ final class FamilyTreeLayout {
      * ones alternating further out. The children hang from the line between person and
      * partner, children without a known partner directly below the person.
      *
+     * @param spots receives each partner card (for the parents-in-law)
      * @return left and right edge of the row (for the siblings)
      */
-    private double[] partners(FamilyCircle circle, double top, List<Anchor> anchors) {
+    private double[] partners(FamilyCircle circle, double top, List<Anchor> anchors, List<PartnerSpot> spots) {
         double left = -CARD_WIDTH / 2;
         double right = CARD_WIDTH / 2;
         double width = CARD_WIDTH;
@@ -221,12 +282,14 @@ final class FamilyTreeLayout {
             if (onRight) {
                 double x = right + PARTNER_GAP;
                 card(partner, role, x, top, false);
+                spots.add(new PartnerSpot(partner, x + width / 2));
                 line(CARD_WIDTH / 2, lineY, x, lineY);
                 anchorX = x - PARTNER_GAP / 2;
                 right = x + width;
             } else {
                 double x = left - PARTNER_GAP - width;
                 card(partner, role, x, top, false);
+                spots.add(new PartnerSpot(partner, x + width / 2));
                 line(x + width, lineY, -CARD_WIDTH / 2, lineY);
                 anchorX = x + width + PARTNER_GAP / 2;
                 left = x;

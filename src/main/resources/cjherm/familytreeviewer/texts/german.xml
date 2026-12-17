@@ -544,6 +544,9 @@
     <text key="role.grandparent.male">Großvater</text>
     <text key="role.grandparent.female">Großmutter</text>
     <text key="role.grandparent.unknown">Großelternteil</text>
+    <text key="role.parentInLaw.male">Schwiegervater</text>
+    <text key="role.parentInLaw.female">Schwiegermutter</text>
+    <text key="role.parentInLaw.unknown">Schwiegerelternteil</text>
     <text key="role.grandchild.male">Enkel</text>
     <text key="role.grandchild.female">Enkelin</text>
     <text key="role.grandchild.unknown">Enkelkind</text>

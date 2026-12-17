@@ -557,6 +557,9 @@
     <text key="role.grandparent.male">Dziadek</text>
     <text key="role.grandparent.female">Babcia</text>
     <text key="role.grandparent.unknown">Dziadek/babcia</text>
+    <text key="role.parentInLaw.male">Teść</text>
+    <text key="role.parentInLaw.female">Teściowa</text>
+    <text key="role.parentInLaw.unknown">Rodzic partnera</text>
     <text key="role.grandchild.male">Wnuk</text>
     <text key="role.grandchild.female">Wnuczka</text>
     <text key="role.grandchild.unknown">Wnuczę</text>

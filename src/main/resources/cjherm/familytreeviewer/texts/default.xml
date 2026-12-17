@@ -546,6 +546,9 @@
     <text key="role.grandparent.male">Grandfather</text>
     <text key="role.grandparent.female">Grandmother</text>
     <text key="role.grandparent.unknown">Grandparent</text>
+    <text key="role.parentInLaw.male">Father-in-law</text>
+    <text key="role.parentInLaw.female">Mother-in-law</text>
+    <text key="role.parentInLaw.unknown">Parent-in-law</text>
     <text key="role.grandchild.male">Grandson</text>
     <text key="role.grandchild.female">Granddaughter</text>
     <text key="role.grandchild.unknown">Grandchild</text>
