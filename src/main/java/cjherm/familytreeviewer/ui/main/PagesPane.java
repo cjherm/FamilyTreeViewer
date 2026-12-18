@@ -25,6 +25,8 @@ final class PagesPane extends Region {
 
     private final Region left;
     private final Region right;
+    private final Region leftShadow = shadow();
+    private final Region rightShadow = shadow();
     private final Node leftBookmarks;
     private final Node rightBookmarks;
 
@@ -38,8 +40,19 @@ final class PagesPane extends Region {
         this.leftBookmarks = leftBookmarks;
         this.rightBookmarks = rightBookmarks;
         // bookmarks behind the pages, so the pages cover the glued edge
-        getChildren().addAll(leftBookmarks, rightBookmarks, left, right);
+        getChildren().addAll(leftBookmarks, rightBookmarks, leftShadow, rightShadow, left, right);
         Styles.style(this, "pages");
+    }
+
+    /**
+     * The shadow of a page, on its own node behind the page: a node with a shadow effect also catches the clicks
+     * on its shadow, which covered the inner half of the bookmarks.
+     */
+    private static Region shadow() {
+        Region shadow = new Region();
+        Styles.style(shadow, "page-shadow");
+        shadow.setMouseTransparent(true);
+        return shadow;
     }
 
     private static Region page(Node content) {
@@ -68,7 +81,10 @@ final class PagesPane extends Region {
                 + BOOKMARKS_WIDTH;
         double y = Math.max(PADDING, (getHeight() - pageHeight) / 2);
         left.resizeRelocate(snapPositionX(x), snapPositionY(y), snapSizeX(pageWidth), snapSizeY(pageHeight));
+        leftShadow.resizeRelocate(snapPositionX(x), snapPositionY(y), snapSizeX(pageWidth), snapSizeY(pageHeight));
         right.resizeRelocate(snapPositionX(x + pageWidth + GAP), snapPositionY(y),
+                snapSizeX(pageWidth), snapSizeY(pageHeight));
+        rightShadow.resizeRelocate(snapPositionX(x + pageWidth + GAP), snapPositionY(y),
                 snapSizeX(pageWidth), snapSizeY(pageHeight));
         // moved 1 px under the page: the bookmarks look glued on
         rightBookmarks.autosize();

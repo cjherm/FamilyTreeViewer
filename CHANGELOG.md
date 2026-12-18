@@ -184,6 +184,8 @@ released version as its release notes, which the program shows when it offers th
   - A new person is entered in the edit dialog, which already shows the new family links; cancelling adds nobody.
   - Adding a child of someone with several partnerships asks who the other parent is.
   - Undo shows the relative again after adding and the person again after deleting.
+- Fixed that only the outer half of a bookmark could be clicked.
+  - The shadow of a page caught the clicks next to the page, which covered the inner half of the bookmarks; it is now drawn by its own element behind the page that ignores the mouse.
 
 ## 0.1.1 – 2026-12-16
 
