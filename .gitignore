@@ -39,3 +39,6 @@ run.bat
 # Local Claude handover and test files (not in the repository)
 .claude/
 samples/
+
+# Screenshots documenting the GUI per version (local only)
+FamilyTreeViewer_GUI/

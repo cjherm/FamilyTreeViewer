@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Ignored the local folder with GUI screenshots.
+  - FamilyTreeViewer_GUI/ holds screenshots of every window per version, as a record of how the GUI develops; it stays local.
 ## 0.2.0 – 2026-12-18
 
 - Added a switch for all online functions.
