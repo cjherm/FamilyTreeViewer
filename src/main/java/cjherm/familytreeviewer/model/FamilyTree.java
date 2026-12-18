@@ -164,7 +164,7 @@ public final class FamilyTree {
         return history.redoDescription();
     }
 
-    /** Reverts the last change. @return the edited person, or {@code null} */
+    /** Reverts the last change. @return the person to show (e.g. the edited one), or {@code null} */
     public Person undo() {
         EditHistory.Change change = history.undo();
         if (change.dataBefore() != null) {
@@ -175,7 +175,7 @@ public final class FamilyTree {
         } else {
             reload(change.affected());
         }
-        return change.person();
+        return change.undoPerson();
     }
 
     /** Repeats the change reverted last. @return the edited person, or {@code null} */
@@ -334,11 +334,13 @@ public final class FamilyTree {
     public final class NewPerson {
         private final Edit step;
         private final Person person;
+        private final Person relative;
         private boolean done;
 
-        private NewPerson(Edit step, Person person) {
+        private NewPerson(Edit step, Person person, Person relative) {
             this.step = step;
             this.person = person;
+            this.relative = relative;
         }
 
         public Person person() {
@@ -362,7 +364,7 @@ public final class FamilyTree {
             person.load(resolveNotes(person.getNode()));
             List.copyOf(person.getSpouseFamilies()).forEach(f -> placeBySex(f, person));
             reload(persons.values().stream().toList());
-            step.record(new EditDescription.AddPerson(person.getFullName()), person, step.touchedPersons());
+            step.record(new EditDescription.AddPerson(person.getFullName()), person, relative, step.touchedPersons());
         }
 
         /** Removes the person and everything added for them. */
@@ -385,7 +387,7 @@ public final class FamilyTree {
         step.touchRecords();
         GedcomNode node = newPersonRecord(Sex.UNKNOWN, "");
         build();
-        return new NewPerson(step, persons.get(node.getXref()));
+        return new NewPerson(step, persons.get(node.getXref()), null);
     }
 
     /**
@@ -461,7 +463,7 @@ public final class FamilyTree {
         }
         build();
         step.touchedPersons().forEach(p -> p.load(resolveNotes(p.getNode())));
-        return new NewPerson(step, persons.get(person.getXref()));
+        return new NewPerson(step, persons.get(person.getXref()), relative);
     }
 
     /**
@@ -469,6 +471,7 @@ public final class FamilyTree {
      * families left with at most one member, and their media tags and portrait.
      */
     public void deletePerson(Person person) {
+        Person next = closestRelative(person);
         Edit step = new Edit();
         step.touchRecords();
         List<Family> families = allFamiliesOf(person);
@@ -505,7 +508,35 @@ public final class FamilyTree {
         build();
         List<Person> affected = step.touchedPersons();
         affected.forEach(p -> p.load(resolveNotes(p.getNode())));
-        step.record(new EditDescription.DeletePerson(name), null, affected);
+        step.record(new EditDescription.DeletePerson(name), next, person, affected);
+    }
+
+    /** Partner, else parent, child or sibling, to show instead of a deleted person; {@code null} if none. */
+    public static Person closestRelative(Person person) {
+        for (Family family : person.getSpouseFamilies()) {
+            if (family.getPartnerOf(person) != null) {
+                return family.getPartnerOf(person);
+            }
+        }
+        if (person.getFather() != null) {
+            return person.getFather();
+        }
+        if (person.getMother() != null) {
+            return person.getMother();
+        }
+        if (!person.getChildren().isEmpty()) {
+            return person.getChildren().get(0);
+        }
+        return person.getSiblings().isEmpty() ? null : person.getSiblings().get(0);
+    }
+
+    /** {@code false} only for a father or mother the person already has (there is room for one each). */
+    public static boolean canAdd(Person relative, Relation relation) {
+        return switch (relation) {
+            case FATHER -> relative.getFather() == null;
+            case MOTHER -> relative.getMother() == null;
+            default -> true;
+        };
     }
 
     private static List<Family> allFamiliesOf(Person person) {
@@ -834,11 +865,16 @@ public final class FamilyTree {
          * @param affected all persons whose data changed (reloaded on undo/redo)
          */
         void record(EditDescription description, Person person, List<Person> affected) {
+            record(description, person, person, affected);
+        }
+
+        /** Like {@link #record(EditDescription, Person, List)}, showing {@code undoPerson} after undo. */
+        void record(EditDescription description, Person person, Person undoPerson, List<Person> affected) {
             List<EditHistory.NodeChange> changes = new ArrayList<>();
             for (int i = 0; i < nodes.size(); i++) {
                 changes.add(new EditHistory.NodeChange(nodes.get(i), before.get(i), nodes.get(i).deepCopy()));
             }
-            history.record(description, changes, person, affected, dataBefore,
+            history.record(description, changes, person, undoPerson, affected, dataBefore,
                     dataBefore != null ? chronicleData.copy() : null,
                     recordsBefore != null ? new EditHistory.RecordList(recordsBefore, List.copyOf(records)) : null);
         }

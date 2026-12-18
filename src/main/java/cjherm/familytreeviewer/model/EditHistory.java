@@ -27,15 +27,17 @@ public final class EditHistory {
      *
      * @param id          unique number of the state after this change
      * @param description what the step changed (the UI makes the text)
-     * @param person      the edited person (shown afterwards), or {@code null} for changes
+     * @param person      the edited person (shown after redo), or {@code null} for changes
      *                    that do not concern a particular person
+     * @param undoPerson  the person shown after undo (e.g. the deleted person again), or {@code null}
      * @param affected    all persons whose data changed (they are reloaded)
      * @param dataBefore  additional data (images) before the change, or {@code null} if unchanged
      * @param dataAfter   additional data after the change, or {@code null} if unchanged
      * @param records     the list of records before and after the change (persons or families added or removed),
      *                    or {@code null} if it is unchanged
      */
-    record Change(long id, EditDescription description, List<NodeChange> nodes, Person person, List<Person> affected,
+    record Change(long id, EditDescription description, List<NodeChange> nodes, Person person, Person undoPerson,
+                  List<Person> affected,
                   ChronicleData dataBefore, ChronicleData dataAfter, RecordList records) {
     }
 
@@ -54,9 +56,10 @@ public final class EditHistory {
      * Stores a completed change as a new undo step (parameters see {@link Change});
      * discards all redo steps.
      */
-    void record(EditDescription description, List<NodeChange> nodes, Person person, List<Person> affected,
-                ChronicleData dataBefore, ChronicleData dataAfter, RecordList records) {
-        Change change = new Change(nextId++, description, nodes, person, affected, dataBefore, dataAfter, records);
+    void record(EditDescription description, List<NodeChange> nodes, Person person, Person undoPerson,
+                List<Person> affected, ChronicleData dataBefore, ChronicleData dataAfter, RecordList records) {
+        Change change = new Change(nextId++, description, nodes, person, undoPerson, affected, dataBefore, dataAfter,
+                records);
         undoStack.push(change);
         redoStack.clear();
         trim();

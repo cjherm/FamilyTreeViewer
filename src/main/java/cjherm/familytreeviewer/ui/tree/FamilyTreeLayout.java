@@ -58,9 +58,10 @@ final class FamilyTreeLayout {
      * A dashed card for a parent or grandparent who is not recorded.
      *
      * @param role {@link Role#FATHER}, {@link Role#MOTHER}, {@link Role#GRANDPARENT} or {@link Role#PARENT_IN_LAW}
-     * @param sex  male for a father's slot, female for a mother's slot
+     * @param sex   male for a father's slot, female for a mother's slot
+     * @param child whose father or mother is missing
      */
-    record Placeholder(Role role, Sex sex, double x, double y) {
+    record Placeholder(Role role, Sex sex, Person child, double x, double y) {
     }
 
     /** Hint "+ N older/younger" below the card at x/y (top left of that card). */
@@ -158,8 +159,8 @@ final class FamilyTreeLayout {
         double motherX = distance / 2;
         parentsLeft = fatherX - width / 2;
         parentsRight = motherX + width / 2;
-        slot(circle.father(), Role.FATHER, Sex.MALE, fatherX - width / 2, top, true);
-        slot(circle.mother(), Role.MOTHER, Sex.FEMALE, motherX - width / 2, top, true);
+        slot(circle.father(), Role.FATHER, Sex.MALE, circle.person(), fatherX - width / 2, top, true);
+        slot(circle.mother(), Role.MOTHER, Sex.FEMALE, circle.person(), motherX - width / 2, top, true);
         if (circle.father() != null) {
             grandparents(circle.father(), fatherX, top);
         }
@@ -176,8 +177,8 @@ final class FamilyTreeLayout {
         double width = CARD_WIDTH;
         double x = parentX - rowWidth(2, width, CHILD_GAP) / 2;
         FamilyCircle parents = FamilyCircle.of(parent);
-        slot(parents.father(), Role.GRANDPARENT, Sex.MALE, x, 0, false);
-        slot(parents.mother(), Role.GRANDPARENT, Sex.FEMALE, x + width + CHILD_GAP, 0, false);
+        slot(parents.father(), Role.GRANDPARENT, Sex.MALE, parent, x, 0, false);
+        slot(parents.mother(), Role.GRANDPARENT, Sex.FEMALE, parent, x + width + CHILD_GAP, 0, false);
         boolean noFather = parents.father() == null;
         boolean noMother = parents.mother() == null;
         double lineY = CARD_HEIGHT / 2;
@@ -217,8 +218,8 @@ final class FamilyTreeLayout {
     private void parentsOfPartner(PartnerSpot spot, double x, double top, int index) {
         double width = CARD_WIDTH;
         FamilyCircle parents = FamilyCircle.of(spot.partner());
-        slot(parents.father(), Role.PARENT_IN_LAW, Sex.MALE, x, top, false);
-        slot(parents.mother(), Role.PARENT_IN_LAW, Sex.FEMALE, x + width + CHILD_GAP, top, false);
+        slot(parents.father(), Role.PARENT_IN_LAW, Sex.MALE, spot.partner(), x, top, false);
+        slot(parents.mother(), Role.PARENT_IN_LAW, Sex.FEMALE, spot.partner(), x + width + CHILD_GAP, top, false);
         boolean noFather = parents.father() == null;
         boolean noMother = parents.mother() == null;
         boolean dashed = noFather && noMother;
@@ -238,12 +239,12 @@ final class FamilyTreeLayout {
     }
 
     /** The card of a recorded (grand)parent, or a dashed placeholder if {@code person} is {@code null}. */
-    private void slot(Person person, Role role, Sex sex, double x, double y, boolean focus) {
+    private void slot(Person person, Role role, Sex sex, Person child, double x, double y, boolean focus) {
         if (person != null) {
             card(person, role, x, y, focus);
             return;
         }
-        placeholders.add(new Placeholder(role, sex, x, y));
+        placeholders.add(new Placeholder(role, sex, child, x, y));
         area(x, y, focus);
     }
 

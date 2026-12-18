@@ -178,6 +178,12 @@ released version as its release notes, which the program shows when it offers th
   - New persons can be added unrelated or as father, mother, partner, child or sibling of a person, with the family links; undo and redo also add and remove whole persons and families.
   - Deleting a person removes every reference to them, families left with at most one member, and their media tags and portrait.
   - Merged two of the three ways to update a person.
+- Added adding and deleting persons.
+  - The person page has a "+" menu to add a father, mother, partner, child or sibling (father and mother only while missing) and, below a separator, another person without relatives; a waste bin deletes the person after asking.
+  - In the family tree the dashed placeholders for missing parents can be clicked to add them, and each card's context menu can add relatives or delete the person.
+  - A new person is entered in the edit dialog, which already shows the new family links; cancelling adds nobody.
+  - Adding a child of someone with several partnerships asks who the other parent is.
+  - Undo shows the relative again after adding and the person again after deleting.
 
 ## 0.1.1 – 2026-12-16
 

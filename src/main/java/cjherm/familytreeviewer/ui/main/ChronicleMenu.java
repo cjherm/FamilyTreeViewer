@@ -14,8 +14,8 @@ import javafx.scene.input.KeyCombination;
 final class ChronicleMenu {
 
     /** What the menu items do. */
-    record Actions(Runnable open, Runnable save, Runnable saveAs, Runnable export, Runnable addMedia,
-                   Runnable settings, Runnable exit) {
+    record Actions(Runnable open, Runnable save, Runnable saveAs, Runnable export,
+                   Runnable addMedia, Runnable settings, Runnable exit) {
     }
 
     private final MenuButton button = new MenuButton(Texts.get("menu.chronik"));

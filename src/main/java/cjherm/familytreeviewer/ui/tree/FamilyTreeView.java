@@ -1,8 +1,10 @@
 package cjherm.familytreeviewer.ui.tree;
 
 import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.Sex;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.RelativeActions;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.media.MediaActions;
@@ -23,7 +25,9 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
@@ -84,6 +88,7 @@ public class FamilyTreeView extends BorderPane {
     private final FamilyTree tree;
     private final MediaActions images;
     private final Consumer<Person> jumpTo;
+    private final RelativeActions relatives;
     /** In the main window: clicks select the person there, the zoom level is stored. */
     private final boolean embedded;
     private Consumer<Person> onCenterChanged = person -> { };
@@ -124,13 +129,16 @@ public class FamilyTreeView extends BorderPane {
     private double maxY;
 
     /**
-     * @param jumpTo   shows a person in the main window
-     * @param embedded {@code true} for the view in the main window
+     * @param jumpTo    shows a person in the main window
+     * @param relatives adding relatives (context menu, missing parents) and deleting persons
+     * @param embedded  {@code true} for the view in the main window
      */
-    public FamilyTreeView(FamilyTree tree, MediaActions images, Consumer<Person> jumpTo, boolean embedded) {
+    public FamilyTreeView(FamilyTree tree, MediaActions images, Consumer<Person> jumpTo, RelativeActions relatives,
+                          boolean embedded) {
         this.tree = tree;
         this.images = images;
         this.jumpTo = jumpTo;
+        this.relatives = relatives;
         this.embedded = embedded;
         this.zoom = 1.0;
 
@@ -636,12 +644,18 @@ public class FamilyTreeView extends BorderPane {
         card.relocate(x, y);
         card.setUserData(person.getId()); // finds the card again after a click (glide)
 
+        ContextMenu menu = new ContextMenu();
         if (!embedded) {
             MenuItem show = new MenuItem(Texts.get("tree.showInMain"));
             show.setOnAction(e -> jumpTo.accept(person));
-            ContextMenu menu = new ContextMenu(show);
-            card.setOnContextMenuRequested(e -> menu.show(card, e.getScreenX(), e.getScreenY()));
+            menu.getItems().addAll(show, new SeparatorMenuItem());
         }
+        Menu add = new Menu(Texts.get("tree.add"));
+        add.getItems().setAll(RelativeActions.addItems(person, relatives));
+        MenuItem delete = new MenuItem(Texts.get("personView.delete"));
+        delete.setOnAction(e -> relatives.delete(person));
+        menu.getItems().addAll(add, delete);
+        card.setOnContextMenuRequested(e -> menu.show(card, e.getScreenX(), e.getScreenY()));
         if (isCenter) {
             Tooltip.install(card, new Tooltip(PersonFormat.nameWithLifespan(person)));
         } else {
@@ -671,6 +685,17 @@ public class FamilyTreeView extends BorderPane {
         card.setPrefSize(CARD_WIDTH, CARD_HEIGHT);
         card.setMaxSize(CARD_WIDTH, CARD_HEIGHT);
         card.relocate(placeholder.x(), placeholder.y());
+        // a click adds exactly this person
+        FamilyTree.Relation relation = placeholder.sex() == Sex.MALE ? FamilyTree.Relation.FATHER
+                : FamilyTree.Relation.MOTHER;
+        Person child = placeholder.child();
+        Tooltip.install(card, new Tooltip(Texts.get("tree.addParent." + relation.name().toLowerCase(Locale.ROOT),
+                PersonFormat.fullName(child))));
+        card.setOnMouseClicked(e -> {
+            if (e.getButton() == MouseButton.PRIMARY && e.isStillSincePress()) {
+                relatives.add(child, relation);
+            }
+        });
         content.getChildren().add(card);
     }
 

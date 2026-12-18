@@ -92,8 +92,9 @@ public class MainWindow {
         this.images = new MediaActions(stage, file, personList::getPersons, this::afterMediaChange,
                 personList::select);
         EditFlow editFlow = new EditFlow(stage, tree, images, this::afterChange);
-        this.personView = new PersonView(personList::select, editFlow::edit, images, AppSettings::isNameDaysEnabled);
-        FamilyTreeView treeView = new FamilyTreeView(tree, images, personList::select, true);
+        this.personView = new PersonView(personList::select, editFlow::edit, editFlow, images,
+                AppSettings::isNameDaysEnabled);
+        FamilyTreeView treeView = new FamilyTreeView(tree, images, personList::select, editFlow, true);
         this.pages = new BookPages(stage, tree, images, personList, personView, treeView, () -> afterChange(null));
         personView.setOnShowPlace(pages::showPlace);
         personList.setOnSelect(person -> {
@@ -106,7 +107,8 @@ public class MainWindow {
             }
         });
         this.menu = new ChronicleMenu(new ChronicleMenu.Actions(this::openFile, saver::save, saver::saveAs,
-                () -> GedcomExportDialog.show(stage, file), images::addMedia, this::openSettings, this::exit));
+                () -> GedcomExportDialog.show(stage, file), images::addMedia,
+                this::openSettings, this::exit));
     }
 
     public void show() {
@@ -226,17 +228,24 @@ public class MainWindow {
 
     /**
      * After a change (also undo/redo): write the working copy, re-sort the list and show the
-     * affected (otherwise the previously selected) person.
+     * affected (otherwise the previously selected) person; if that one no longer exists (deleted, or added and
+     * undone), the first one in the list.
      */
     private void afterChange(Person person) {
         writeWorkingCopy();
         Person shown = person != null ? person : personList.getSelected();
+        if (shown != null && tree.getPerson(shown.getId()) != shown) {
+            shown = null;
+        }
         personList.reload();
+        if (shown == null) {
+            shown = StartPerson.choose(tree, null, count -> 0);
+        }
         if (shown != null) {
             personList.select(shown);
             personView.show(shown);
         } else {
-            personView.refresh();
+            personView.show(null);
         }
         pages.refresh();
         updateTitle();

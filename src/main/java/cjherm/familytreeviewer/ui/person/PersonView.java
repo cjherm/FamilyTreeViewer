@@ -5,6 +5,7 @@ import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.RelativeActions;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.person.MediaSection;
@@ -14,6 +15,7 @@ import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.MenuButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.shape.SVGPath;
@@ -62,7 +64,9 @@ public class PersonView extends BorderPane {
 
     private final VBox content = new VBox(16);
 
-    private final Button editButton = editButton();
+    private final Button editButton = iconButton(PENCIL, "personView.edit");
+    private final MenuButton addButton = new MenuButton();
+    private final Button deleteButton = iconButton(TRASH, "personView.delete");
 
     /** Height of the portrait; width in passport format. */
     private static final double PORTRAIT_HEIGHT = 140;
@@ -78,11 +82,12 @@ public class PersonView extends BorderPane {
     /**
      * @param navigator called when jumping to a relative
      * @param onEdit    called with the shown person when "Edit" is clicked
+     * @param relatives adding relatives ("+") and deleting the person
      * @param images    portrait on top and images for the media section
      * @param nameDays  whether name days are switched on in the settings (asked on every display)
      */
-    public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, MediaSupport images,
-                      BooleanSupplier nameDays) {
+    public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, RelativeActions relatives,
+                      MediaSupport images, BooleanSupplier nameDays) {
         this.nameDays = nameDays;
         this.images = images;
         this.media = new MediaSection(images);
@@ -97,10 +102,16 @@ public class PersonView extends BorderPane {
         setCenter(scroll);
 
         editButton.setOnAction(e -> onEdit.accept(person));
+        deleteButton.setOnAction(e -> relatives.delete(person));
+        addButton.setGraphic(icon(PLUS));
+        addButton.setTooltip(new Tooltip(Texts.get("personView.add")));
+        addButton.setAccessibleText(Texts.get("personView.add"));
+        // father and mother only while missing: built when opened; "Add other person …" below a separator
+        addButton.setOnShowing(e -> addButton.getItems().setAll(RelativeActions.addItemsWithOther(person, relatives)));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        setTop(navBar(spacer, editButton));
+        setTop(navBar(spacer, addButton, editButton, deleteButton));
 
         showEmpty();
     }
@@ -112,7 +123,7 @@ public class PersonView extends BorderPane {
 
     void showEmpty() {
         person = null;
-        editButton.setDisable(true);
+        setButtonsDisabled(true);
         content.getChildren().setAll(new Label(Texts.get("personView.noPerson")));
     }
 
@@ -122,7 +133,7 @@ public class PersonView extends BorderPane {
             return;
         }
         this.person = person;
-        editButton.setDisable(false);
+        setButtonsDisabled(false);
         List<Node> items = new ArrayList<>();
 
         Label name = new Label(PersonFormat.fullName(person));
@@ -180,17 +191,32 @@ public class PersonView extends BorderPane {
     private static final String PENCIL = "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"
             + "M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
 
-    /** "Edit" button as a pencil symbol; the text is in the tooltip. */
-    private static Button editButton() {
-        SVGPath pencil = Styles.style(new SVGPath(), "edit-icon");
-        pencil.setContent(PENCIL);
-        pencil.setScaleX(0.75);
-        pencil.setScaleY(0.75);
+    /** Plus symbol (Material Icons "add", Apache License 2.0), 24 × 24. */
+    private static final String PLUS = "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z";
+    /** Waste bin symbol (Material Icons "delete", Apache License 2.0), 24 × 24. */
+    private static final String TRASH = "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z";
+
+    private void setButtonsDisabled(boolean disabled) {
+        editButton.setDisable(disabled);
+        addButton.setDisable(disabled);
+        deleteButton.setDisable(disabled);
+    }
+
+    /** Button showing a symbol; the text ({@code key}) is in the tooltip. */
+    private static Button iconButton(String path, String key) {
         Button button = new Button();
-        button.setGraphic(new Group(pencil));
-        button.setTooltip(new Tooltip(Texts.get("personView.edit")));
-        button.setAccessibleText(Texts.get("personView.edit"));
+        button.setGraphic(icon(path));
+        button.setTooltip(new Tooltip(Texts.get(key)));
+        button.setAccessibleText(Texts.get(key));
         return button;
+    }
+
+    private static Node icon(String path) {
+        SVGPath shape = Styles.style(new SVGPath(), "edit-icon");
+        shape.setContent(path);
+        shape.setScaleX(0.75);
+        shape.setScaleY(0.75);
+        return new Group(shape);
     }
 
     private static HBox navBar(Node... nodes) {
