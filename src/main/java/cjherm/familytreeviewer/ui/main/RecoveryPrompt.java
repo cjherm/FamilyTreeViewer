@@ -23,10 +23,11 @@ public final class RecoveryPrompt {
     private RecoveryPrompt() {
     }
 
-    public static Choice ask(Window owner, Path file, Autosave.Recovery recovery) {
+    /** @param name the file name, or "Untitled" for a new chronicle that was never saved */
+    public static Choice ask(Window owner, String name, Autosave.Recovery recovery) {
         DateTimeFormatter time = DateTimeFormatter.ofPattern(Texts.get("common.dateTimeFormat"));
         // the same question when only an edit dialog was left open (user's wish)
-        String text = Texts.get("recovery.text", file.getFileName(),
+        String text = Texts.get("recovery.text", name,
                 time.format(recovery.changedAt().atZone(ZoneId.systemDefault())));
 
         ButtonType restore = Dialogs.button(Texts.get("recovery.restore"), ButtonBar.ButtonData.YES);
@@ -51,8 +52,9 @@ public final class RecoveryPrompt {
     /** Discarding cannot be undone, so it is confirmed once more (user's wish). */
     private static boolean confirmDiscard(Window owner) {
         ButtonType discardAnyway = Dialogs.button(Texts.get("recovery.discardAnyway"), ButtonBar.ButtonData.OK_DONE);
-        return Dialogs.ask(owner, Alert.AlertType.WARNING, Texts.get("recovery.title"),
+        ButtonType cancel = Dialogs.cancelButton();
+        return Dialogs.askSafely(owner, Alert.AlertType.WARNING, Texts.get("recovery.title"),
                 Texts.get("recovery.confirmHeader"), Texts.get("recovery.confirmText"),
-                discardAnyway, Dialogs.cancelButton()) == discardAnyway;
+                cancel, discardAnyway, cancel) == discardAnyway;
     }
 }

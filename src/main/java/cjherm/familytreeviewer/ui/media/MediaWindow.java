@@ -249,8 +249,9 @@ abstract class MediaWindow {
      */
     protected final void removeCurrent(String title, String header, String text, Runnable beforeRemove) {
         ButtonType removeButton = Dialogs.button(Texts.get("common.remove"), ButtonBar.ButtonData.YES);
-        ButtonType result = Dialogs.ask(stage, Alert.AlertType.CONFIRMATION, title, header, text,
-                removeButton, Dialogs.cancelButton());
+        ButtonType cancel = Dialogs.cancelButton();
+        ButtonType result = Dialogs.askSafely(stage, Alert.AlertType.CONFIRMATION, title, header, text,
+                cancel, removeButton, cancel);
         if (result != removeButton) {
             return;
         }

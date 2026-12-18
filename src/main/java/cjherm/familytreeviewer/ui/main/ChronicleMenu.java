@@ -14,7 +14,7 @@ import javafx.scene.input.KeyCombination;
 final class ChronicleMenu {
 
     /** What the menu items do. */
-    record Actions(Runnable open, Runnable save, Runnable saveAs, Runnable export,
+    record Actions(Runnable newFile, Runnable open, Runnable save, Runnable saveAs, Runnable export,
                    Runnable addMedia, Runnable settings, Runnable exit) {
     }
 
@@ -22,8 +22,7 @@ final class ChronicleMenu {
     private final MenuItem saveItem;
 
     ChronicleMenu(Actions actions) {
-        MenuItem newItem = item("menu.new", Shortcuts.of(KeyCode.N), () -> { });
-        newItem.setDisable(true); // not implemented yet
+        MenuItem newItem = item("menu.new", Shortcuts.of(KeyCode.N), actions.newFile());
         saveItem = item("save.save", Shortcuts.of(KeyCode.S), actions.save());
 
         button.setFocusTraversable(false);

@@ -10,6 +10,8 @@
 
     <!-- Start -->
     <text key="app.openFailed">Could not open the file</text>
+    <text key="app.newFailedText">The working folder for the new chronicle could not be created.</text>
+    <text key="app.newFailed">Could not create a new chronicle</text>
 
     <!-- Windows file type -->
     <text key="fileAssociation.onlyExe">Only possible in the built FamilyTreeViewer.exe.</text>
@@ -306,6 +308,7 @@
     <text key="save.overwriteHeader">Overwrite {0}?</text>
     <text key="save.overwriteText">Overwrite the file with the changes?\n{0}</text>
     <text key="save.editedSuffix">_edited</text>
+    <text key="save.newFileName">New_Chronicle</text>
 
     <!-- GEDCOM export -->
     <text key="export.title">Export</text>
@@ -430,6 +433,7 @@
     <text key="autosave.failedTitle">Automatic backup</text>
     <text key="main.title">FamilyTreeViewer - {0}</text>
     <text key="main.titleUnsaved">FamilyTreeViewer - {0} - UNSAVED</text>
+    <text key="main.untitled">Untitled</text>
     <text key="main.undo">Undo ({0})</text>
     <text key="main.undoWhat">Undo: {0} ({1})</text>
     <text key="main.redo">Redo ({0})</text>
@@ -459,6 +463,8 @@
     <text key="personView.deceased">deceased</text>
     <text key="personView.siblings">Siblings</text>
     <text key="personView.noPerson">No person selected.</text>
+    <text key="emptyChronicle.add">Add person …</text>
+    <text key="emptyChronicle.text">No persons yet.</text>
     <text key="personView.personalData">Life events</text>
     <text key="personView.education">Education</text>
     <text key="personView.occupation">Occupation</text>

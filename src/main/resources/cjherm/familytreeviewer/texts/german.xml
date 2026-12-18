@@ -9,6 +9,8 @@
 
     <!-- Start -->
     <text key="app.openFailed">Datei konnte nicht geöffnet werden</text>
+    <text key="app.newFailedText">Der Arbeitsordner für die neue Chronik konnte nicht angelegt werden.</text>
+    <text key="app.newFailed">Neue Chronik konnte nicht angelegt werden</text>
 
     <!-- Windows file type -->
     <text key="fileAssociation.onlyExe">Nur in der gebauten FamilyTreeViewer.exe möglich.</text>
@@ -304,6 +306,7 @@
     <text key="save.overwriteHeader">{0} überschreiben?</text>
     <text key="save.overwriteText">Soll die Datei mit den Änderungen überschrieben werden?\n{0}</text>
     <text key="save.editedSuffix">_bearbeitet</text>
+    <text key="save.newFileName">Neue_Chronik</text>
 
     <!-- GEDCOM export -->
     <text key="export.title">Exportieren</text>
@@ -428,6 +431,7 @@
     <text key="autosave.failedTitle">Automatische Sicherung</text>
     <text key="main.title">FamilyTreeViewer - {0}</text>
     <text key="main.titleUnsaved">FamilyTreeViewer - {0} - UNGESPEICHERT</text>
+    <text key="main.untitled">Unbenannt</text>
     <text key="main.undo">Rückgängig ({0})</text>
     <text key="main.undoWhat">Rückgängig: {0} ({1})</text>
     <text key="main.redo">Wiederholen ({0})</text>
@@ -457,6 +461,8 @@
     <text key="personView.deceased">verstorben</text>
     <text key="personView.siblings">Geschwister</text>
     <text key="personView.noPerson">Keine Person ausgewählt.</text>
+    <text key="emptyChronicle.add">Person hinzufügen …</text>
+    <text key="emptyChronicle.text">Noch keine Personen.</text>
     <text key="personView.personalData">Lebensdaten</text>
     <text key="personView.education">Bildung</text>
     <text key="personView.occupation">Beruf</text>

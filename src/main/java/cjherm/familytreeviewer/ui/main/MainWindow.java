@@ -37,10 +37,13 @@ import javafx.stage.Window;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Main window: on top "Chronicle" (menu), the person search, undo and redo, below two pages in A4 portrait format
@@ -63,12 +66,14 @@ public class MainWindow {
     private final ChronicleDocument file;
     private final FamilyTree tree;
     private final BiPredicate<File, Stage> onOpenFile;
+    private final Predicate<Stage> onNewFile;
     private final BiConsumer<Window, Consumer<Updater.Staged>> autoUpdateCheck;
     private final DocumentSaver saver;
     private final MediaActions images;
 
     private final PersonListPane personList;
     private final PersonView personView;
+    private final FamilyTreeView treeView;
     private final BookPages pages;
     private final ChronicleMenu menu;
     private final EditFlow editFlow;
@@ -77,15 +82,18 @@ public class MainWindow {
     /**
      * @param onOpenFile      opens another file (second argument: this window as owner for error
      *                        messages); returns {@code true} on success, then this window closes
+     * @param onNewFile       creates a new chronicle (argument: this window as owner); {@code true} on success,
+     *                        then this window closes
      * @param autoUpdateCheck the automatic update check of the app (runs once per program start), with
      *                        this window as owner and the action that installs an update
      */
     public MainWindow(Stage stage, ChronicleDocument file, BiPredicate<File, Stage> onOpenFile,
-                      BiConsumer<Window, Consumer<Updater.Staged>> autoUpdateCheck) {
+                      Predicate<Stage> onNewFile, BiConsumer<Window, Consumer<Updater.Staged>> autoUpdateCheck) {
         this.stage = stage;
         this.file = file;
         this.tree = file.getTree();
         this.onOpenFile = onOpenFile;
+        this.onNewFile = onNewFile;
         this.autoUpdateCheck = autoUpdateCheck;
         this.saver = new DocumentSaver(stage, file, this::updateTitle);
 
@@ -95,7 +103,7 @@ public class MainWindow {
         this.editFlow = new EditFlow(stage, file, images, this::afterChange);
         this.personView = new PersonView(personList::select, editFlow::edit, editFlow, images,
                 AppSettings::isNameDaysEnabled);
-        FamilyTreeView treeView = new FamilyTreeView(tree, images, personList::select, editFlow, true);
+        this.treeView = new FamilyTreeView(tree, images, personList::select, editFlow, true);
         this.pages = new BookPages(stage, tree, images, personList, personView, treeView, () -> afterChange(null));
         personView.setOnShowPlace(pages::showPlace);
         personList.setOnSelect(person -> {
@@ -103,11 +111,12 @@ public class MainWindow {
             personView.show(person);
             treeView.show(person);
             pages.personShown(person);
-            if (person != null) {
+            if (person != null && file.getFile() != null) {
                 AppSettings.setLastPerson(file.getFile(), person.getId());
             }
         });
-        this.menu = new ChronicleMenu(new ChronicleMenu.Actions(this::openFile, saver::save, saver::saveAs,
+        personView.setHasPersons(() -> !tree.getPersons().isEmpty());
+        this.menu = new ChronicleMenu(new ChronicleMenu.Actions(this::newFile, this::openFile, saver::save, saver::saveAs,
                 () -> GedcomExportDialog.show(stage, file), images::addMedia,
                 this::openSettings, this::exit));
     }
@@ -149,17 +158,30 @@ public class MainWindow {
                 + Math.max(MIN_CONTENT_WIDTH, root.minWidth(-1)));
         stage.setMinHeight(stage.getHeight() - stage.getScene().getHeight()
                 + Math.max(MIN_CONTENT_HEIGHT, root.minHeight(-1)));
-        personList.select(StartPerson.choose(tree, AppSettings.getLastPerson(file.getFile()),
-                ThreadLocalRandom.current()::nextInt));
+        Person start = StartPerson.choose(tree,
+                file.getFile() == null ? null : AppSettings.getLastPerson(file.getFile()),
+                ThreadLocalRandom.current()::nextInt);
+        if (start != null) {
+            personList.select(start);
+        } else {
+            // no persons (new chronicle): both pages offer to add the first one
+            personView.show(null);
+            treeView.show(null);
+        }
         Log.info("ui", "Main window shown, " + (int) stage.getWidth() + "x" + (int) stage.getHeight());
         // after a crash: the edit dialog that was open, with its inputs
-        file.readDraft().ifPresent(draft -> Platform.runLater(() -> editFlow.restoreDraft(draft, personList::select)));
+        Optional<Map<String, String>> draft = file.readDraft();
+        if (draft.isPresent()) {
+            Platform.runLater(() -> editFlow.restoreDraft(draft.get(), personList::select));
+        } else if (file.isNew() && tree.getPersons().isEmpty()) {
+            Platform.runLater(editFlow::addUnrelated); // a new chronicle starts with its first person
+        }
         autoUpdateCheck.accept(stage, this::installUpdate);
     }
 
     /** The two pages of the last time in this chronicle (user's wish 2026-12-18); remembers every change. */
     private void restorePages() {
-        String stored = AppSettings.getLastPages(file.getFile());
+        String stored = file.getFile() == null ? null : AppSettings.getLastPages(file.getFile());
         if (stored != null) {
             String[] parts = stored.split(",");
             Page left = parts.length == 2 ? Page.parse(parts[0]) : null;
@@ -168,10 +190,21 @@ public class MainWindow {
                 pages.showPages(left, right);
             }
         }
-        pages.setOnPagesChanged((left, right) -> AppSettings.setLastPages(file.getFile(), left.name() + "," + right.name()));
+        pages.setOnPagesChanged((left, right) -> {
+            if (file.getFile() != null) { // a new chronicle remembers them once it has a file
+                AppSettings.setLastPages(file.getFile(), left.name() + "," + right.name());
+            }
+        });
     }
 
     // --- Menu actions ------------------------------------------------------------
+
+    /** A new, empty chronicle in its own window (after asking about unsaved changes here). */
+    private void newFile() {
+        if (saver.confirmUnsavedChanges() && onNewFile.test(stage)) {
+            stage.close();
+        }
+    }
 
     private void openFile() {
         File selected = ChronicleFileChooser.showOpenDialog(stage);
@@ -264,6 +297,7 @@ public class MainWindow {
             personView.show(shown);
         } else {
             personView.show(null);
+            treeView.show(null); // e.g. the first person undone: offer to add one again
         }
         pages.refresh();
         updateTitle();
@@ -299,7 +333,7 @@ public class MainWindow {
      * menu and the "Undo" and "Redo" buttons.
      */
     private void updateTitle() {
-        String fileName = file.getFile().getFileName().toString();
+        String fileName = DocumentSaver.displayName(file);
         stage.setTitle(Texts.get(file.isModified() ? "main.titleUnsaved" : "main.title", fileName));
         menu.setSaveEnabled(file.isModified());
         undoButtons.update(tree);

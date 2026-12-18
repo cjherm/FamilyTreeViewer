@@ -200,6 +200,12 @@ released version as its release notes, which the program shows when it offers th
   - While the edit dialog is open, everything entered is saved next to the working copy after every change; after a crash the usual question about unsaved changes offers it, and "Restore" opens the dialog again with all inputs (a new person is added again with the same relative). This also works when the chronicle itself was saved.
   - A portrait cut from a new image is not part of it; one from an existing image is.
   - The two pages shown last (e.g. family tree and person) are remembered per chronicle and open again with it.
+- Added creating a new chronicle.
+  - "New" in the Chronicle menu (Ctrl+N) and in the start window opens an empty chronicle "Untitled" in a new window (after the question about unsaved changes) and the edit dialog for its first person; without persons the family tree and the person page offer "Add person …".
+  - The first save asks for a file ("New_Chronicle.chronik" suggested); a new chronicle without persons is not asked about.
+  - A new chronicle that was never saved is offered for restoring at the next program start after a crash.
+  - The question about unsaved changes also offers "Save as …", preselected so that an accidental Enter neither overwrites nor discards anything.
+  - "Cancel" is preselected when deleting a person, discarding unsaved changes, removing a media file or removing a language.
 
 ## 0.1.1 – 2026-12-16
 

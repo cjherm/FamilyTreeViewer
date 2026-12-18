@@ -64,12 +64,15 @@ public class FamilyTreeViewerApp extends Application {
                 return;
             }
         }
+        if (restoreNewChronicle()) {
+            return;
+        }
         File lastFile = AppSettings.getLastFile();
         if (AppSettings.isOpenLastFileOnStartup() && lastFile != null && openFile(lastFile, null)) {
             return;
         }
         Log.info("ui", "Start window shown");
-        new StartWindow(stage, this::openFile).show();
+        new StartWindow(stage, this::openFile, this::newFile).show();
     }
 
     @Override
@@ -113,7 +116,7 @@ public class FamilyTreeViewerApp extends Application {
             Optional<Autosave.Recovery> recovery = ChronicleDocument.findRecovery(gedFile.toPath());
             Autosave.Recovery restore = null;
             if (recovery.isPresent()) {
-                RecoveryPrompt.Choice choice = RecoveryPrompt.ask(owner, gedFile.toPath(), recovery.get());
+                RecoveryPrompt.Choice choice = RecoveryPrompt.ask(owner, gedFile.getName(), recovery.get());
                 Log.info("file", "Unsaved changes of an earlier session found; user chose " + choice);
                 switch (choice) {
                     case RESTORE -> restore = recovery.get();
@@ -132,7 +135,53 @@ public class FamilyTreeViewerApp extends Application {
         Log.info("file", "Opened " + gedFile.getName() + " (" + file.getFormat() + "): "
                 + file.getTree().getPersons().size() + " persons, " + file.getTree().getFamilies().size()
                 + " families, " + file.getData().getMediaItems().size() + " media, " + Log.millisSince(started) + " ms");
-        new MainWindow(new Stage(), file, this::openFile, this::checkForUpdateOnce).show();
+        new MainWindow(new Stage(), file, this::openFile, this::newFile, this::checkForUpdateOnce).show();
         return true;
+    }
+
+    /** A new, empty chronicle without a file in a new main window; the edit dialog for the first person opens. */
+    private boolean newFile(Stage owner) {
+        ChronicleDocument file;
+        try {
+            file = ChronicleDocument.createNew();
+        } catch (IOException e) {
+            Dialogs.error(owner, e, "app.newFailed", "app.newFailedText");
+            return false;
+        }
+        Log.info("file", "New chronicle created");
+        new MainWindow(new Stage(), file, this::openFile, this::newFile, this::checkForUpdateOnce).show();
+        return true;
+    }
+
+    /**
+     * A new chronicle that was never saved and has unsaved content from an earlier session (crash): asks whether to
+     * restore it (the newest one; others are offered at the next start).
+     *
+     * @return {@code true} if it was restored and its window is open
+     */
+    private boolean restoreNewChronicle() {
+        try {
+            List<Autosave.Recovery> found = ChronicleDocument.findNewRecoveries();
+            if (found.isEmpty()) {
+                return false;
+            }
+            Autosave.Recovery recovery = found.get(0);
+            RecoveryPrompt.Choice choice = RecoveryPrompt.ask(null, Texts.get("main.untitled"), recovery);
+            Log.info("file", "Unsaved new chronicle of an earlier session found; user chose " + choice);
+            switch (choice) {
+                case RESTORE -> {
+                    ChronicleDocument file = ChronicleDocument.restoreNew(recovery);
+                    new MainWindow(new Stage(), file, this::openFile, this::newFile, this::checkForUpdateOnce).show();
+                    return true;
+                }
+                case DISCARD -> Autosave.discard(recovery);
+                case CANCEL -> {
+                    // kept: offered again at the next start
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            Log.warn("file", "Unsaved new chronicle not restored", e);
+        }
+        return false;
     }
 }

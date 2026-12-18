@@ -86,9 +86,13 @@ public class PersonView extends BorderPane {
      * @param images    portrait on top and images for the media section
      * @param nameDays  whether name days are switched on in the settings (asked on every display)
      */
+    private final RelativeActions relatives;
+    private BooleanSupplier hasPersons = () -> true;
+
     public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, RelativeActions relatives,
                       MediaSupport images, BooleanSupplier nameDays) {
         this.nameDays = nameDays;
+        this.relatives = relatives;
         this.images = images;
         this.media = new MediaSection(images);
         this.parts = new PersonViewParts(navigator);
@@ -124,7 +128,13 @@ public class PersonView extends BorderPane {
     void showEmpty() {
         person = null;
         setButtonsDisabled(true);
-        content.getChildren().setAll(new Label(Texts.get("personView.noPerson")));
+        content.getChildren().setAll(hasPersons.getAsBoolean() ? new Label(Texts.get("personView.noPerson"))
+                : RelativeActions.emptyChronicle(relatives));
+    }
+
+    /** Whether the chronicle has persons; without, the empty page offers to add the first one. */
+    public void setHasPersons(BooleanSupplier hasPersons) {
+        this.hasPersons = hasPersons;
     }
 
     public void show(Person person) {

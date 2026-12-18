@@ -166,13 +166,43 @@ public final class Autosave implements AutoCloseable {
     }
 
     /**
+     * Unsaved new chronicles (never saved to a file) from earlier sessions, newest first; leftovers of new
+     * chronicles without content are deleted on the way. Directories in use by an open window are skipped.
+     */
+    public static List<Recovery> findNew(Path root) throws IOException {
+        List<Recovery> found = new ArrayList<>();
+        for (Path dir : directories(root)) {
+            Properties props = readProperties(dir);
+            if (props == null || !props.getProperty(KEY_SOURCE, "-").isEmpty()) {
+                continue; // belongs to a file (or is unreadable): handled when that file is opened
+            }
+            Autosave autosave = tryLock(dir);
+            if (autosave == null) {
+                continue;
+            }
+            boolean unsaved = Boolean.parseBoolean(props.getProperty(KEY_UNSAVED));
+            Instant changedAt = parseInstant(props.getProperty(KEY_CHANGED));
+            boolean hasDraft = Files.isRegularFile(dir.resolve(DRAFT));
+            if ((unsaved || hasDraft) && changedAt != null) {
+                found.add(new Recovery(dir, changedAt, null, unsaved, hasDraft));
+                autosave.release();
+            } else {
+                autosave.close(); // a new chronicle that stayed empty
+            }
+        }
+        found.sort(Comparator.comparing(Recovery::changedAt).reversed());
+        return found;
+    }
+
+    /**
      * Records which file the directory belongs to and whether it contains unsaved changes.
      *
+     * @param source  the file, or {@code null} for a new chronicle not saved yet
      * @param unsaved {@code true} if the content differs from the saved file
      */
     void update(Path source, boolean unsaved) throws IOException {
         Properties props = new Properties();
-        props.setProperty(KEY_SOURCE, source.toAbsolutePath().normalize().toString());
+        props.setProperty(KEY_SOURCE, source == null ? "" : source.toAbsolutePath().normalize().toString());
         props.setProperty(KEY_UNSAVED, String.valueOf(unsaved));
         props.setProperty(KEY_CHANGED, String.valueOf(Instant.now().toEpochMilli()));
         Path temp = dir.resolve(PROPERTIES + ".tmp");

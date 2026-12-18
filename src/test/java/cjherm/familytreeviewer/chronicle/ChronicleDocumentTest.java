@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.chronicle;
 
 import cjherm.familytreeviewer.TestData;
+import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
 import cjherm.familytreeviewer.ui.common.ErrorText;
@@ -13,11 +14,13 @@ import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -159,6 +162,64 @@ class ChronicleDocumentTest {
             doc.writeDraft(Map.of("givenName", "Karl"));
         }
         assertTrue(Autosave.find(autosaveRoot, chronicle).isEmpty());
+    }
+
+    /** A new chronicle with one person "Erika Neu" (not saved). */
+    private ChronicleDocument newWithPerson() throws IOException {
+        ChronicleDocument doc = ChronicleDocument.createNew(autosaveRoot);
+        FamilyTree.NewPerson added = doc.getTree().addPerson();
+        PersonData d = PersonData.of(added.person());
+        added.commit(new PersonData("Erika", "Neu", d.sex(), null, null, false, null, null, null, List.of(), false,
+                false), null);
+        doc.writeWorkingCopy();
+        return doc;
+    }
+
+    @Test
+    void newChronicleIsSavedAsAFileAndOpensAgain() throws Exception {
+        Path target = dir.resolve("neu.chronik");
+        try (ChronicleDocument doc = ChronicleDocument.createNew(autosaveRoot)) {
+            assertTrue(doc.isNew());
+            assertNull(doc.getFile());
+            assertFalse(doc.isModified(), "nothing entered yet: nothing to save");
+        }
+        try (ChronicleDocument doc = newWithPerson()) {
+            assertTrue(doc.isModified());
+            assertThrows(IllegalStateException.class, doc::save);
+            doc.saveAs(target);
+            assertFalse(doc.isNew());
+            assertEquals(target, doc.getFile());
+        }
+        try (ChronicleDocument reopened = open(target, null)) {
+            assertEquals(1, reopened.getTree().getPersons().size());
+            assertEquals("Erika", reopened.getTree().getPersons().iterator().next().getGivenName());
+        }
+    }
+
+    @Test
+    void unsavedNewChronicleIsOfferedAfterCrash() throws Exception {
+        ChronicleDocument.createNew(autosaveRoot).closeLikeCrash(); // empty: nothing to offer
+        newWithPerson().closeLikeCrash();
+
+        List<Autosave.Recovery> found = Autosave.findNew(autosaveRoot);
+        assertEquals(1, found.size());
+        try (var dirs = Files.list(autosaveRoot)) {
+            assertEquals(1, dirs.count(), "the empty new chronicle is deleted");
+        }
+        try (ChronicleDocument restored = ChronicleDocument.restoreNew(found.get(0))) {
+            assertTrue(restored.isNew());
+            assertTrue(restored.isModified());
+            assertEquals("Erika", restored.getTree().getPersons().iterator().next().getGivenName());
+        }
+        assertTrue(Autosave.findNew(autosaveRoot).isEmpty(), "closed normally: nothing to restore");
+    }
+
+    @Test
+    void newChronicleIsNotOfferedWhenOpeningAFile() throws Exception {
+        Path chronicle = sampleChronicle();
+        newWithPerson().closeLikeCrash();
+        assertTrue(Autosave.find(autosaveRoot, chronicle).isEmpty());
+        assertEquals(1, Autosave.findNew(autosaveRoot).size(), "kept for the next start");
     }
 
     @Test

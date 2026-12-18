@@ -534,9 +534,10 @@ public class FamilyTreeView extends BorderPane {
         showInMain.setDisable(person == null);
         onCenterChanged.accept(person);
         if (person == null) {
-            content.getChildren().add(Styles.placeholder(Texts.get("personView.noPerson")));
+            content.getChildren().add(tree.getPersons().isEmpty() ? RelativeActions.emptyChronicle(relatives)
+                    : Styles.placeholder(Texts.get("personView.noPerson")));
             maxX = 300;
-            maxY = 40;
+            maxY = 80;
             finishLayout();
             return;
         }

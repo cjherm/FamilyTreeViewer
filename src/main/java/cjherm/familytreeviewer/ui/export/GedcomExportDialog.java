@@ -57,7 +57,8 @@ public final class GedcomExportDialog {
             return;
         }
 
-        File suggestion = file.getFile().resolveSibling(baseName + ChronicleDocument.GEDCOM_EXTENSION).toFile();
+        File suggestion = file.getFile() == null ? new File(baseName + ChronicleDocument.GEDCOM_EXTENSION)
+                : file.getFile().resolveSibling(baseName + ChronicleDocument.GEDCOM_EXTENSION).toFile();
         File target;
         GedcomExport.Result result = null;
         do {
@@ -95,6 +96,9 @@ public final class GedcomExportDialog {
     }
 
     private static String baseName(ChronicleDocument file) {
+        if (file.getFile() == null) {
+            return Texts.get("main.untitled");
+        }
         String name = file.getFile().getFileName().toString();
         int dot = name.lastIndexOf('.');
         return dot > 0 ? name.substring(0, dot) : name;

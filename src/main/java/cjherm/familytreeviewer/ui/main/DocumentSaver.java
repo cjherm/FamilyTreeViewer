@@ -37,7 +37,7 @@ final class DocumentSaver {
 
     /** Saves to the open chronicle. @return {@code true} if it was saved */
     boolean save() {
-        Step step = firstStep(file.isImported(), overwriteConfirmed);
+        Step step = firstStep(file.isImported() || file.isNew(), overwriteConfirmed);
         if (step == Step.SAVE_AS) {
             return saveAs();
         }
@@ -108,15 +108,27 @@ final class DocumentSaver {
         boolean imported = file.isImported();
         ButtonType saveButton = Dialogs.button(Texts.get(imported ? "save.asChronik" : "save.save"),
                 ButtonBar.ButtonData.YES);
-        ButtonType discardButton = Dialogs.button(Texts.get("save.dontSave"), ButtonBar.ButtonData.NO);
+        // the order Save, Save as, Don't save, Cancel comes from the button kinds (YES, NO, OK_DONE, CANCEL_CLOSE)
+        ButtonType discardButton = Dialogs.button(Texts.get("save.dontSave"), ButtonBar.ButtonData.OK_DONE);
+        // "Save as" preselected, so an accidental Enter neither overwrites nor discards (user's wish); not offered
+        // where "Save" already asks for a new file (imported GEDCOM file, new chronicle)
+        boolean offerSaveAs = !imported && !file.isNew();
+        ButtonType saveAsButton = Dialogs.button(Texts.get("menu.saveAs"), ButtonBar.ButtonData.NO);
         // the question for an imported GEDCOM file keeps its layout (user's decision): the file name as header
         String title = Texts.get(imported ? "recovery.title" : "save.title");
         String header = imported ? fileName() : Texts.get("save.askUnsavedHeader", fileName());
         String text = Texts.get(imported ? "save.askImported" : "save.askUnsaved");
-        ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING, title, header, text,
-                saveButton, discardButton, Dialogs.cancelButton());
+        ButtonType cancel = Dialogs.cancelButton();
+        ButtonType result = offerSaveAs
+                ? Dialogs.askSafely(owner, Alert.AlertType.WARNING, title, header, text,
+                saveAsButton, saveButton, saveAsButton, discardButton, cancel)
+                : Dialogs.askSafely(owner, Alert.AlertType.WARNING, title, header, text,
+                saveButton, saveButton, discardButton, cancel);
         if (result == saveButton) {
             return save();
+        }
+        if (result == saveAsButton) {
+            return saveAs();
         }
         return result == discardButton;
     }
@@ -145,12 +157,16 @@ final class DocumentSaver {
      * chronicle "…_edited.chronik" (suffix from the texts), each in the same directory.
      */
     private File suggestedNewFile() {
+        if (file.isNew()) {
+            // only the name: the file chooser opens in the folder used last
+            return new File(Texts.get("save.newFileName") + ChronicleDocument.CHRONICLE_EXTENSION);
+        }
         return suggestedNewFile(file.getFile(), file.isImported(), Texts.get("save.editedSuffix")).toFile();
     }
 
     /** What "Save" does first. */
     enum Step {
-        /** An imported GEDCOM file is never overwritten: it becomes a new chronicle. */
+        /** An imported GEDCOM file is never overwritten: it becomes a new chronicle (a new one gets its file). */
         SAVE_AS,
         /** The first save in this session asks whether to overwrite the open chronicle. */
         ASK_OVERWRITE,
@@ -177,6 +193,11 @@ final class DocumentSaver {
     }
 
     private String fileName() {
-        return file.getFile().getFileName().toString();
+        return displayName(file);
+    }
+
+    /** The file name, or "Untitled" for a new chronicle without a file. */
+    static String displayName(ChronicleDocument file) {
+        return file.getFile() == null ? Texts.get("main.untitled") : file.getFile().getFileName().toString();
     }
 }

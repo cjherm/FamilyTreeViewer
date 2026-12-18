@@ -20,6 +20,7 @@ import javafx.stage.Stage;
 
 import java.io.File;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 /**
  * Start window ("main menu") with logo and the actions continue, open, new, settings and quit.
@@ -34,16 +35,19 @@ public class StartWindow {
 
     private final Stage stage;
     private final BiPredicate<File, Stage> onOpenFile;
+    private final Predicate<Stage> onNewFile;
 
     /**
      * @param stage      the window in which the start screen is shown
      * @param onOpenFile opens the chosen .ged file (second argument: this window as owner for
      *                   error messages); returns {@code true} on success, then the start
      *                   window closes
+     * @param onNewFile  creates a new chronicle (argument: this window as owner); {@code true} on success
      */
-    public StartWindow(Stage stage, BiPredicate<File, Stage> onOpenFile) {
+    public StartWindow(Stage stage, BiPredicate<File, Stage> onOpenFile, Predicate<Stage> onNewFile) {
         this.stage = stage;
         this.onOpenFile = onOpenFile;
+        this.onNewFile = onNewFile;
     }
 
     public void show() {
@@ -63,7 +67,11 @@ public class StartWindow {
         openButton.setOnAction(e -> openGedFile());
 
         Button newButton = createButton(Texts.get("start.new"));
-        newButton.setDisable(true); // not implemented yet
+        newButton.setOnAction(e -> {
+            if (onNewFile.test(stage)) {
+                stage.close();
+            }
+        });
 
         Button settingsButton = createButton(Texts.get("start.settings"));
 

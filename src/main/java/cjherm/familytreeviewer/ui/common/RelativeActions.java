@@ -3,8 +3,12 @@ package cjherm.familytreeviewer.ui.common;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
+import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +28,15 @@ public interface RelativeActions {
 
     /** Deletes the person after asking. */
     void delete(Person person);
+
+    /** For a chronicle without persons: "No persons yet." and a button that adds the first one. */
+    static Node emptyChronicle(RelativeActions actions) {
+        Button add = new Button(Texts.get("emptyChronicle.add"));
+        add.setOnAction(e -> actions.addUnrelated());
+        VBox box = new VBox(12, Styles.placeholder(Texts.get("emptyChronicle.text")), add);
+        box.setAlignment(Pos.TOP_LEFT);
+        return box;
+    }
 
     /**
      * Menu items "Add father …" to "Add sibling …" for the person; father and mother only while they are missing.

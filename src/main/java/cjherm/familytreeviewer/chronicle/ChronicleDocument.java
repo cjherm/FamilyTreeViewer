@@ -43,7 +43,9 @@ public final class ChronicleDocument implements AutoCloseable {
         /** Imported GEDCOM file; becomes a chronicle on the first save. */
         GEDCOM,
         /** Own format: family tree, media and additional data. */
-        CHRONICLE
+        CHRONICLE,
+        /** New chronicle that has no file yet; becomes a chronicle on the first save ("save as"). */
+        NEW
     }
 
     private Path file;
@@ -67,6 +69,50 @@ public final class ChronicleDocument implements AutoCloseable {
      */
     public static Optional<Autosave.Recovery> findRecovery(Path file) throws IOException {
         return Autosave.find(Autosave.defaultRoot(), file);
+    }
+
+    /** A new, empty chronicle without a file (in its own working directory, protected like any other). */
+    public static ChronicleDocument createNew() throws IOException {
+        return createNew(Autosave.defaultRoot());
+    }
+
+    static ChronicleDocument createNew(Path autosaveRoot) throws IOException {
+        Autosave autosave = Autosave.create(autosaveRoot);
+        try {
+            ChronicleDocument doc = new ChronicleDocument(null, Format.NEW, autosave, FamilyTree.of(new ArrayList<>()),
+                    new ChronicleData());
+            doc.writeWorkingCopy();
+            return doc;
+        } catch (IOException | RuntimeException e) {
+            autosave.close();
+            throw e;
+        }
+    }
+
+    /** New chronicles that were never saved, with unsaved content from earlier sessions (crash). */
+    public static List<Autosave.Recovery> findNewRecoveries() throws IOException {
+        return Autosave.findNew(Autosave.defaultRoot());
+    }
+
+    /** Restores a new chronicle found by {@link #findNewRecoveries()}; it stays without a file. */
+    public static ChronicleDocument restoreNew(Autosave.Recovery recovery) throws IOException {
+        Autosave autosave = Autosave.resume(recovery);
+        try {
+            Path xml = autosave.dir().resolve(ChronicleArchive.XML_ENTRY);
+            ChronicleXml.Content content = Files.exists(xml)
+                    ? ChronicleXml.read(xml) : new ChronicleXml.Content(new ArrayList<>(), new ChronicleData());
+            List<GedcomNode> records = content.records() == null ? new ArrayList<>() : content.records();
+            ChronicleDocument doc = new ChronicleDocument(null, Format.NEW, autosave, FamilyTree.of(records),
+                    content.data());
+            if (recovery.unsaved()) {
+                doc.tree.markUnsaved();
+            }
+            autosave.update(null, doc.tree.isModified());
+            return doc;
+        } catch (IOException | RuntimeException e) {
+            autosave.release(); // do not lose the recovery
+            throw e;
+        }
     }
 
     /** Opens a chronicle or imports a GEDCOM file; the format is detected from the content. */
@@ -133,6 +179,7 @@ public final class ChronicleDocument implements AutoCloseable {
     }
 
     /** The file {@link #save()} writes to (the GEDCOM file for an import). */
+    /** {@code null} for a {@link #isNew() new} chronicle that was not saved yet. */
     public Path getFile() {
         return file;
     }
@@ -144,6 +191,11 @@ public final class ChronicleDocument implements AutoCloseable {
     /** {@code true} for an imported GEDCOM file that was never saved as a chronicle. */
     public boolean isImported() {
         return format == Format.GEDCOM;
+    }
+
+    /** A new chronicle without a file: saving it means "save as". */
+    public boolean isNew() {
+        return format == Format.NEW;
     }
 
     /** Working directory (also the automatic backup). */
@@ -223,8 +275,8 @@ public final class ChronicleDocument implements AutoCloseable {
      * @throws IllegalStateException for an imported GEDCOM file (use {@link #saveAs} then)
      */
     public void save() throws IOException {
-        if (isImported()) {
-            throw new IllegalStateException("An imported GEDCOM file is saved as a chronik with saveAs.");
+        if (isImported() || isNew()) {
+            throw new IllegalStateException("An imported GEDCOM file or a new chronicle is saved with saveAs.");
         }
         writeTo(file);
         tree.markSaved();
