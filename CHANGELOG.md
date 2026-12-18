@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+## 0.2.0 – 2026-12-18
+
 - Added a switch for all online functions.
   - New settings section "Online functions" at the bottom: the main switch "Allow online functions" turns the map, the place search and the automatic update check off or on at once; each of them can also be switched off on its own.
   - Every request goes through Http.send, which checks the setting first; the HTTP client is no longer handed out, so nothing can go online while it is switched off.
