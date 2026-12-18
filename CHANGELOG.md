@@ -188,6 +188,14 @@ released version as its release notes, which the program shows when it offers th
   - The shadow of a page caught the clicks next to the page, which covered the inner half of the bookmarks; it is now drawn by its own element behind the page that ignores the mouse.
 - Asked again before discarding unsaved changes.
   - "Discard" in the question about unsaved changes from last time now asks once more, because the changes cannot be restored afterwards; "Cancel" there goes back to the first question.
+- Added the family, name suggestions, undo and a date check to the person edit dialog.
+  - Surname and birth name suggest the surnames of the chronicle while typing, without filling anything in on their own.
+  - New family section: father, mother, partners, children and siblings can be linked to persons of the chronicle (suggested while typing; father and mother only of the matching sex and older, children only younger) or entered as new persons, marked with a green "NEW"; ✕ removes a link. Impossible links are shown in red and block "Apply".
+  - After "Apply" the app offers to edit the newly created persons now or later.
+  - "Has no children" and "Has no siblings" moved to the top of the children and siblings; ticked, they grey out the section and ask once what happens to the persons entered there: delete them from the chronicle, keep them without the link, or cancel (the default).
+  - Undo and redo inside the dialog (buttons at the top right, Ctrl+Z and Ctrl+Y) for the changes since it was opened.
+  - Dates that are no date are shown with a red hint below the field and block "Apply"; a year, month and year or a whole date are accepted, also with words like "about" or "between".
+  - Everything the dialog changes, including created and deleted persons, is one undo step.
 
 ## 0.1.1 – 2026-12-16
 

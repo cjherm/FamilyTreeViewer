@@ -1,6 +1,7 @@
 /* Light colour scheme: Modena unchanged, only the application's colours. */
 
 .root {
+    -ftv-new-badge: #2e7d32;
     -ftv-conflict: #c62828;
     -ftv-secondary: #666666;
     -ftv-hint: #888888;

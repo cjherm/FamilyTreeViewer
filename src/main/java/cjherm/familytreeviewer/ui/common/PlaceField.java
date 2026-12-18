@@ -42,6 +42,19 @@ public final class PlaceField extends HBox {
         getChildren().addAll(city, country);
     }
 
+    /** The typed texts, for undo in the edit dialog. */
+    public record State(String city, String country) {
+    }
+
+    public State state() {
+        return new State(city.getText(), country.getText());
+    }
+
+    public void restore(State state) {
+        city.setText(state.city());
+        country.setText(state.country());
+    }
+
     /** "City, country", only the city or only the country; the previous value if unchanged; {@code null} if empty. */
     public String getValue() {
         String c = city.getText().trim();

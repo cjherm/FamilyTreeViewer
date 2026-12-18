@@ -41,6 +41,13 @@ final class NewMediaField extends VBox {
         getChildren().addAll(add, label);
     }
 
+    /** Puts back the chosen files (undo). */
+    void restore(List<File> chosen) {
+        files.clear();
+        files.addAll(chosen);
+        update();
+    }
+
     /** The chosen files, in the order they were chosen. */
     List<File> files() {
         return List.copyOf(files);

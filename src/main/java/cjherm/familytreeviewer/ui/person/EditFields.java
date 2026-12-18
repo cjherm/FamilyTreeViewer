@@ -1,5 +1,8 @@
 package cjherm.familytreeviewer.ui.person;
 
+import java.util.function.BooleanSupplier;
+import javafx.scene.layout.VBox;
+import javafx.scene.Node;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
@@ -26,6 +29,56 @@ final class EditFields {
             return originalDate;
         }
         return GedcomDateFormatter.toGedcom(field.getText());
+    }
+
+    /** Key in a date field's properties: its check (see {@link #dateCell}). */
+    private static final String DATE_CHECK = "dateCheck";
+
+    /**
+     * The date field with a red hint below it while the input is no date (see
+     * {@link GedcomDateFormatter#isValidInput}); checked when leaving the field and by {@link #checkDates}. An
+     * unchanged value is always accepted (e.g. an unusual date from an imported file), a disabled field too.
+     */
+    static VBox dateCell(TextField field, String originalDate) {
+        Label hint = Styles.label(Texts.get("personEdit.invalidDate"), Styles.CONFLICT_TEXT);
+        hint.setWrapText(true);
+        showHint(hint, false);
+        Styles.style(field, "date-input");
+        BooleanSupplier check = () -> {
+            boolean valid = field.isDisabled()
+                    || field.getText().equals(GedcomDateFormatter.format(originalDate))
+                    || GedcomDateFormatter.isValidInput(field.getText());
+            showHint(hint, !valid);
+            return valid;
+        };
+        field.getProperties().put(DATE_CHECK, check);
+        field.textProperty().addListener((obs, old, text) -> showHint(hint, false));
+        field.focusedProperty().addListener((obs, old, focused) -> {
+            if (!focused) {
+                check.getAsBoolean();
+            }
+        });
+        return new VBox(2, field, hint);
+    }
+
+    /** Checks every date field below {@code root}; focuses the first wrong one. @return {@code true} if all fit */
+    static boolean checkDates(Node root) {
+        TextField first = null;
+        for (Node node : root.lookupAll(".date-input")) {
+            if (node instanceof TextField field && field.getProperties().get(DATE_CHECK) instanceof BooleanSupplier c
+                    && !c.getAsBoolean() && first == null) {
+                first = field;
+            }
+        }
+        if (first != null) {
+            first.requestFocus();
+        }
+        return first == null;
+    }
+
+    private static void showHint(Label hint, boolean show) {
+        hint.setVisible(show);
+        hint.setManaged(show);
     }
 
     static String nullToEmpty(String value) {

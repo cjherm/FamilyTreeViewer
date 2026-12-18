@@ -67,6 +67,24 @@ public final class Dialogs {
      *
      * @see #ask(Window, Alert.AlertType, String, String, String, ButtonType...)
      */
+    /**
+     * Like {@link #ask(Window, Alert.AlertType, String, String, String, ButtonType...)}, but {@code safe} is the
+     * default button and has the focus, so an accidental Enter takes it (for questions that can lose data).
+     */
+    public static ButtonType askSafely(Window owner, Alert.AlertType type, String title, String header, String text,
+                                       ButtonType safe, ButtonType... buttons) {
+        Alert alert = new Alert(type, text, buttons);
+        for (ButtonType button : buttons) {
+            if (alert.getDialogPane().lookupButton(button) instanceof Button b) {
+                b.setDefaultButton(button == safe);
+                if (button == safe) {
+                    alert.setOnShown(e -> b.requestFocus());
+                }
+            }
+        }
+        return show(alert, owner, title, header, buttons);
+    }
+
     public static ButtonType ask(Window owner, Alert.AlertType type, String title, String header, Node content,
                                  ButtonType... buttons) {
         Alert alert = new Alert(type, "", buttons);

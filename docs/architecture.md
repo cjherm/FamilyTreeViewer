@@ -121,7 +121,10 @@ removed from every line.
 
 - **Themes:** `ui/theme/app.css` holds the rules; `light.css` and `dark.css` only define `-ftv-*` colour
   variables. No colours in Java code: add a CSS class and set it with `Styles.style(node, cls)`.
-- **Dialogs:** every alert goes through `ui.common.Dialogs` (`ask`, `error`, `button`, `cancelButton`).
+- **Dialogs:** every alert goes through `ui.common.Dialogs` (`ask`, `error`, `button`, `cancelButton`);
+  `askSafely` makes the harmless button the default for questions that can lose data.
+- **Forms:** `ui.common.SuggestionField` for text fields with suggestions; `ui.common.FormHistory` gives a form
+  its own undo/redo from `state()`/`restore()` snapshots of its parts (used by the person edit dialog).
 - **Null vs. Optional:** model getters of optional data return `null` (as GEDCOM leaves things out);
   searches, computations and user choices that may give nothing return `Optional`.
 - Static state is kept to what is really program-wide (log, texts, theme, caches); each such field says why.

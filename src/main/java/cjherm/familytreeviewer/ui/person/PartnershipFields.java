@@ -44,9 +44,25 @@ final class PartnershipFields {
         row = marriage.addTo(grid, row, Texts.get("event.marriage"));
         grid.add(label(Texts.get("event.divorce")), 0, row);
         grid.add(divorced, 1, row++);
-        grid.add(divorce.date, 1, row);
+        grid.add(divorce.dateCell(), 1, row);
         grid.add(divorce.place, 2, row++, 2, 1);
         return row;
+    }
+
+    /** The input, for undo. */
+    record State(EventFields.State engagement, EventFields.State marriage, boolean divorced,
+                 EventFields.State divorce) {
+    }
+
+    State state() {
+        return new State(engagement.state(), marriage.state(), divorced.isSelected(), divorce.state());
+    }
+
+    void restore(State state) {
+        engagement.restore(state.engagement());
+        marriage.restore(state.marriage());
+        divorced.setSelected(state.divorced());
+        divorce.restore(state.divorce());
     }
 
     PersonData.Partnership value() {

@@ -22,6 +22,24 @@ final class NotesField extends VBox {
         getChildren().addAll(areasBox, add);
     }
 
+    private record State(List<TextArea> areas, List<String> texts) {
+    }
+
+    /** Snapshot for undo (opaque). */
+    Object state() {
+        return new State(List.copyOf(areas), values());
+    }
+
+    void restore(Object snapshot) {
+        State state = (State) snapshot;
+        areas.clear();
+        areas.addAll(state.areas());
+        areasBox.getChildren().setAll(state.areas());
+        for (int i = 0; i < areas.size(); i++) {
+            areas.get(i).setText(state.texts().get(i));
+        }
+    }
+
     List<String> values() {
         return areas.stream().map(TextArea::getText).toList();
     }

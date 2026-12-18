@@ -197,13 +197,13 @@ public final class Person {
     }
 
     /** Father from the first parent family that records one, or {@code null}. */
-    Person getFather() {
+    public Person getFather() {
         return parentFamilies.stream().map(Family::getHusband)
                 .filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     /** Mother from the first parent family that records one, or {@code null}. */
-    Person getMother() {
+    public Person getMother() {
         return parentFamilies.stream().map(Family::getWife)
                 .filter(Objects::nonNull).findFirst().orElse(null);
     }

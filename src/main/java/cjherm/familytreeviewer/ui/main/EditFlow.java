@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.Conflict;
 import cjherm.familytreeviewer.model.Family;
 import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.FamilyLinks;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
@@ -63,7 +64,7 @@ final class EditFlow implements RelativeActions {
 
     private PersonEditDialog dialog(Person person, int imageCount) {
         return new PersonEditDialog(stage, person, imageCount, images.portraitSupport(person),
-                AppSettings.isNameDaysEnabled() ? AppSettings.getNameDayCalendar() : null);
+                AppSettings.isNameDaysEnabled() ? AppSettings.getNameDayCalendar() : null, tree.getPersons());
     }
 
     @Override
@@ -137,10 +138,13 @@ final class EditFlow implements RelativeActions {
             List<MediaItem> newImages = images.importFor(person, result.get().newImages());
             Consumer<ChronicleData> mediaEdit = PersonEditing.mediaEdit(newImages,
                     result.get().portrait() != null ? MediaActions.portraitEdit(person, result.get().portrait()) : null);
-            added.commit(result.get().data(), mediaEdit);
+            FamilyLinks links = result.get().links();
+            added.commit(result.get().data(), mediaEdit, links);
             committed = true;
-            Log.info("edit", "Person " + person.getId() + " added with " + newImages.size() + " media");
+            Log.info("edit", "Person " + person.getId() + " added with " + newImages.size() + " media, "
+                    + links.created().size() + " new relatives");
             afterChange.accept(person);
+            offerToEdit(links.created());
             List<MediaItem> newPictures = newImages.stream().filter(MediaItem::isImage).toList();
             if (!newPictures.isEmpty()) {
                 images.open(newPictures, 0);
@@ -148,6 +152,34 @@ final class EditFlow implements RelativeActions {
         } finally {
             if (!committed) {
                 added.cancel();
+            }
+        }
+    }
+
+    /**
+     * Persons just created for family links have only a name: offers to enter more now ("Edit now" opens their edit
+     * dialogs one after another) or later.
+     */
+    private void offerToEdit(List<FamilyLinks.Created> created) {
+        if (created.isEmpty()) {
+            return;
+        }
+        StringBuilder names = new StringBuilder();
+        for (FamilyLinks.Created c : created) {
+            names.append("\n• ").append(Texts.get("familyCreated.entry", PersonFormat.fullName(c.person()),
+                    Texts.get("familyCreated.role." + c.relation().name().toLowerCase(Locale.ROOT))));
+        }
+        ButtonType now = Dialogs.button(Texts.get("familyCreated.editNow"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType later = Dialogs.button(Texts.get("common.later"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType answer = Dialogs.ask(stage, Alert.AlertType.CONFIRMATION, Texts.get("familyCreated.title"),
+                Texts.count("familyCreated.header", created.size()),
+                Texts.count("familyCreated.text", created.size()) + "\n" + names, now, later);
+        Log.info("edit", "New relatives: " + (answer == now ? "edit now" : "later"));
+        if (answer == now) {
+            for (FamilyLinks.Created c : created) {
+                if (tree.getPerson(c.person().getId()) == c.person()) {
+                    edit(c.person());
+                }
             }
         }
     }
@@ -169,7 +201,9 @@ final class EditFlow implements RelativeActions {
     private void apply(Person person, PersonEditDialog.Result result) {
         Set<Conflict.Type> removeLinks = EnumSet.noneOf(Conflict.Type.class);
         Optional<PersonData> data = PersonEditing.resolveConflicts(tree, person, result.data(), removeLinks,
-                conflict -> ConflictDialog.ask(stage, conflict));
+                // "no children/siblings" ticked in the dialog already removes the children/siblings there
+                conflict -> result.links().isEmpty() ? ConflictDialog.ask(stage, conflict)
+                        : Optional.of(Conflict.Resolution.KEEP_BOTH));
         if (data.isEmpty()) {
             Log.info("edit", "Edit cancelled at a conflict question");
             return; // cancel: change nothing at all
@@ -179,13 +213,14 @@ final class EditFlow implements RelativeActions {
         Consumer<ChronicleData> imageEdit = PersonEditing.mediaEdit(newImages,
                 PersonEditing.portraitChanged(tree, person, result.portrait())
                         ? MediaActions.portraitEdit(person, result.portrait()) : null);
-        boolean changed = tree.updatePerson(person, data.get(), removeLinks, imageEdit);
+        boolean changed = tree.updatePerson(person, data.get(), removeLinks, imageEdit, result.links());
         Log.info("edit", "Person " + person.getId() + (changed ? " changed" : " unchanged") + ": "
                 + newImages.size() + " new media, portrait changed " + (result.portrait() != null)
-                + ", conflicts resolved " + removeLinks);
+                + ", conflicts resolved " + removeLinks + ", " + result.links().created().size() + " new relatives");
         if (changed) {
             afterChange.accept(person);
         }
+        offerToEdit(result.links().created());
         List<MediaItem> newPictures = newImages.stream().filter(MediaItem::isImage).toList();
         if (!newPictures.isEmpty()) {
             images.open(newPictures, 0); // tag the person's spot on the new images

@@ -4,6 +4,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GedcomDateFormatterTest {
 
@@ -51,5 +53,24 @@ class GedcomDateFormatterTest {
     })
     void formatAndParseRoundTrip(String gedcom) {
         assertEquals(gedcom, GedcomDateFormatter.toGedcom(GedcomDateFormatter.format(gedcom)));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "2022", "März 2022", "märz 2022", "03.2022", "03.03.2022", "3.3.2022", "3. März 2022", "3 März 2022",
+            "29.02.2024", "ca. 1950", "um 1950", "vor 1920", "nach 03.1980", "zwischen 1900 und 1910",
+            "von 1990 bis 1998", "ab 2001", "14 MAR 1920", "''"
+    })
+    void acceptedDateInput(String input) {
+        assertTrue(GedcomDateFormatter.isValidInput(input), input);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "gestern", "März", "13.2022", "31.02.2022", "29.02.2023", "2022-03-03", "3. Mrz 2022", "ca.",
+            "zwischen 1900", "von 1990 und 1998", "1950 ca.", "12345", "Weihnachten 1950"
+    })
+    void rejectedDateInput(String input) {
+        assertFalse(GedcomDateFormatter.isValidInput(input), input);
     }
 }

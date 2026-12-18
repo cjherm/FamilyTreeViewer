@@ -41,6 +41,16 @@
 }
 
 /* Light grey, small: input hints. */
+/* "NEW" before a family entry that becomes a new person */
+.new-badge {
+    -fx-background-color: -ftv-new-badge;
+    -fx-background-radius: 3;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 10px;
+    -fx-padding: 2 5 2 5;
+}
+
 .hint {
     -fx-text-fill: -ftv-hint;
     -fx-font-size: 11px;

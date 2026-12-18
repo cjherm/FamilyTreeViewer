@@ -14,6 +14,7 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
@@ -286,11 +287,27 @@ public final class FamilyTree {
      */
     public boolean updatePerson(Person person, PersonData data, Set<Conflict.Type> removeConflictingLinks,
                                 Consumer<ChronicleData> imageEdit) {
-        if (PersonData.of(person).equals(data) && removeConflictingLinks.isEmpty() && imageEdit == null) {
+        return updatePerson(person, data, removeConflictingLinks, imageEdit, null);
+    }
+
+    /**
+     * Like {@link #updatePerson(Person, PersonData, Set, Consumer)}, changing the family links in the same undo step
+     * (the persons created for them are in {@link FamilyLinks#created()} afterwards).
+     *
+     * @param links changes to the family links, or {@code null}
+     */
+    public boolean updatePerson(Person person, PersonData data, Set<Conflict.Type> removeConflictingLinks,
+                                Consumer<ChronicleData> imageEdit, FamilyLinks links) {
+        boolean withLinks = links != null && !links.isEmpty();
+        if (PersonData.of(person).equals(data) && removeConflictingLinks.isEmpty() && imageEdit == null
+                && !withLinks) {
             return false;
         }
         List<LinkRemoval> removals = linkRemovals(person, removeConflictingLinks);
         Edit step = new Edit();
+        if (withLinks) {
+            step.touchRecords();
+        }
         nodesOf(person).forEach(step::touch);
         // engagement, marriage and divorce live in the family records
         person.getSpouseFamilies().forEach(f -> step.touch(f.getNode()));
@@ -316,6 +333,13 @@ public final class FamilyTree {
         }
 
         reload(affected);
+        if (withLinks) {
+            applyLinks(step, person, links);
+            step.touchedPersons().forEach(p -> p.load(resolveNotes(p.getNode())));
+            relink();
+            step.record(new EditDescription.EditPerson(person.getFullName()), person, step.touchedPersons());
+            return true;
+        }
         step.record(new EditDescription.EditPerson(person.getFullName()), person, List.copyOf(affected));
         return true;
     }
@@ -353,6 +377,15 @@ public final class FamilyTree {
          * @param mediaEdit change to the media in the same step (e.g. new images of the person), or {@code null}
          */
         public void commit(PersonData data, Consumer<ChronicleData> mediaEdit) {
+            commit(data, mediaEdit, null);
+        }
+
+        /**
+         * Like {@link #commit(PersonData, Consumer)}, changing further family links in the same undo step.
+         *
+         * @param links changes to the family links, or {@code null}
+         */
+        public void commit(PersonData data, Consumer<ChronicleData> mediaEdit, FamilyLinks links) {
             finish();
             if (mediaEdit != null) {
                 step.touchData();
@@ -362,6 +395,9 @@ public final class FamilyTree {
                 mediaEdit.accept(chronicleData);
             }
             person.load(resolveNotes(person.getNode()));
+            if (links != null && !links.isEmpty()) {
+                applyLinks(step, person, links);
+            }
             List.copyOf(person.getSpouseFamilies()).forEach(f -> placeBySex(f, person));
             reload(persons.values().stream().toList());
             step.record(new EditDescription.AddPerson(person.getFullName()), person, relative, step.touchedPersons());
@@ -473,6 +509,16 @@ public final class FamilyTree {
     public void deletePerson(Person person) {
         Person next = closestRelative(person);
         Edit step = new Edit();
+        String name = person.getFullName();
+        removePerson(step, person);
+        build();
+        List<Person> affected = step.touchedPersons();
+        affected.forEach(p -> p.load(resolveNotes(p.getNode())));
+        step.record(new EditDescription.DeletePerson(name), next, person, affected);
+    }
+
+    /** Removes the person with every reference, emptied families, media tags and portrait (part of a step). */
+    private void removePerson(Edit step, Person person) {
         step.touchRecords();
         List<Family> families = allFamiliesOf(person);
         removeRecord(step, person.getNode());
@@ -504,11 +550,6 @@ public final class FamilyTree {
                 }
             }
         }
-        String name = person.getFullName();
-        build();
-        List<Person> affected = step.touchedPersons();
-        affected.forEach(p -> p.load(resolveNotes(p.getNode())));
-        step.record(new EditDescription.DeletePerson(name), next, person, affected);
     }
 
     /** Partner, else parent, child or sibling, to show instead of a deleted person; {@code null} if none. */
@@ -695,6 +736,288 @@ public final class FamilyTree {
             }
         }
         return "@" + prefix + (highest + 1) + "@";
+    }
+
+    // --- Family links from the edit dialog --------------------------------------------
+
+    /** Why a person cannot be linked as a relative (see {@link #linkProblem}). */
+    public enum LinkProblem {
+        /** The person themselves. */
+        SELF,
+        /** Already linked as father, mother, partner, child or sibling. */
+        ALREADY_RELATED,
+        /** As child or sibling: already has parents of their own (and, for a sibling, so has the person). */
+        HAS_PARENTS,
+        /** An ancestor of the person (cannot be their child, sibling or partner). */
+        ANCESTOR,
+        /** A descendant of the person (cannot be their parent, sibling or partner). */
+        DESCENDANT
+    }
+
+    /** Why {@code candidate} cannot become the person's {@code relation}, or empty if they can. */
+    public static Optional<LinkProblem> linkProblem(Person person, Relation relation, Person candidate) {
+        if (candidate == person) {
+            return Optional.of(LinkProblem.SELF);
+        }
+        if (directRelatives(person).contains(candidate)) {
+            return Optional.of(LinkProblem.ALREADY_RELATED);
+        }
+        boolean ancestor = isAncestor(candidate, person);
+        boolean descendant = isAncestor(person, candidate);
+        return switch (relation) {
+            case FATHER, MOTHER -> descendant ? Optional.of(LinkProblem.DESCENDANT) : Optional.empty();
+            case CHILD -> !candidate.getParentFamilies().isEmpty() ? Optional.of(LinkProblem.HAS_PARENTS)
+                    : ancestor ? Optional.of(LinkProblem.ANCESTOR) : Optional.empty();
+            case SIBLING -> !candidate.getParentFamilies().isEmpty() && !person.getParentFamilies().isEmpty()
+                    ? Optional.of(LinkProblem.HAS_PARENTS)
+                    : ancestor ? Optional.of(LinkProblem.ANCESTOR)
+                    : descendant ? Optional.of(LinkProblem.DESCENDANT) : Optional.empty();
+            case PARTNER -> ancestor ? Optional.of(LinkProblem.ANCESTOR)
+                    : descendant ? Optional.of(LinkProblem.DESCENDANT) : Optional.empty();
+        };
+    }
+
+    /**
+     * Whether {@code candidate} is worth suggesting as the person's {@code relation} (user's wish): a father must be a
+     * man and a mother a woman, both born before the person; a child must be born after the person. A missing or
+     * imprecise birth date only excludes someone when the order is certain. Other relations: always.
+     */
+    public static boolean fitsAs(Person person, Relation relation, Person candidate) {
+        return switch (relation) {
+            case FATHER -> candidate.getSex() == Sex.MALE && !certainlyNotBornBefore(candidate, person);
+            case MOTHER -> candidate.getSex() == Sex.FEMALE && !certainlyNotBornBefore(candidate, person);
+            case CHILD -> !certainlyNotBornBefore(person, candidate);
+            case PARTNER, SIBLING -> true;
+        };
+    }
+
+    /** {@code true} if both birth dates are known well enough that {@code a} was not born before {@code b}. */
+    private static boolean certainlyNotBornBefore(Person a, Person b) {
+        Age.Span first = birthSpan(a);
+        Age.Span second = birthSpan(b);
+        return first != null && second != null && first.earliest() != null && second.latest() != null
+                && !first.earliest().isBefore(second.latest());
+    }
+
+    private static Age.Span birthSpan(Person person) {
+        return person.getBirth() == null ? null : Age.Span.parse(person.getBirth().date());
+    }
+
+    /** Parents, partners, children and siblings. */
+    private static List<Person> directRelatives(Person person) {
+        List<Person> all = new ArrayList<>();
+        for (Family family : person.getParentFamilies()) {
+            addIfPresent(all, family.getHusband());
+            addIfPresent(all, family.getWife());
+        }
+        for (Family family : person.getSpouseFamilies()) {
+            addIfPresent(all, family.getPartnerOf(person));
+        }
+        all.addAll(person.getChildren());
+        all.addAll(person.getSiblings());
+        return all;
+    }
+
+    private static void addIfPresent(List<Person> list, Person person) {
+        if (person != null) {
+            list.add(person);
+        }
+    }
+
+    /** Whether {@code ancestor} is a parent, grandparent, … of {@code person}. */
+    private static boolean isAncestor(Person ancestor, Person person) {
+        List<Person> queue = new ArrayList<>(List.of(person));
+        Set<Person> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        while (!queue.isEmpty()) {
+            Person current = queue.remove(queue.size() - 1);
+            for (Family family : current.getParentFamilies()) {
+                for (Person parent : new Person[] {family.getHusband(), family.getWife()}) {
+                    if (parent == ancestor) {
+                        return true;
+                    }
+                    if (parent != null && seen.add(parent)) {
+                        queue.add(parent);
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Removes and adds the links (part of the caller's step; the person's data are already written). */
+    private void applyLinks(Edit step, Person person, FamilyLinks links) {
+        step.touchRecords();
+        reload(List.of(person)); // the sex just entered decides the partner's line
+        for (Person other : links.deletes()) {
+            removePerson(step, other);
+            build();
+        }
+        for (Person other : links.unlinks()) {
+            unlink(step, person, other);
+            build();
+        }
+        List<FamilyLinks.Link> todo = new ArrayList<>(links.links());
+        linkCommonParents(step, person, todo);
+        for (FamilyLinks.Link link : todo) {
+            Person other = link.existing();
+            if (other == null) {
+                other = createFor(step, person, link);
+                links.addCreated(other, link.relation());
+            }
+            link(step, person, link.relation(), other, link.family());
+            build();
+        }
+    }
+
+    /**
+     * Father and mother entered together for a person without parents, who already are partners: the person
+     * becomes a child of their family instead of getting a second family of the two.
+     */
+    private void linkCommonParents(Edit step, Person person, List<FamilyLinks.Link> todo) {
+        if (!person.getParentFamilies().isEmpty()) {
+            return;
+        }
+        FamilyLinks.Link father = todo.stream().filter(l -> l.relation() == Relation.FATHER && l.existing() != null)
+                .findFirst().orElse(null);
+        FamilyLinks.Link mother = todo.stream().filter(l -> l.relation() == Relation.MOTHER && l.existing() != null)
+                .findFirst().orElse(null);
+        if (father == null || mother == null) {
+            return;
+        }
+        for (Family family : father.existing().getSpouseFamilies()) {
+            if (family.getHusband() == father.existing() && family.getWife() == mother.existing()) {
+                linkChild(step, family.getNode(), person.getNode());
+                todo.remove(father);
+                todo.remove(mother);
+                build();
+                return;
+            }
+        }
+    }
+
+    /** A new person with the typed name and the suggested sex (a single word gets the suggested surname). */
+    private Person createFor(Edit step, Person person, FamilyLinks.Link link) {
+        String[] name = FamilyLinks.split(link.newName());
+        String surname = name[1].isEmpty() ? suggestedSurname(person, link.relation(), link.family()) : name[1];
+        GedcomNode node = newPersonRecord(suggestedSex(person, link.relation()), surname);
+        if (!name[0].isEmpty()) {
+            GedcomNode nameNode = node.child("NAME").orElseGet(() -> node.insertChild(0, "NAME", ""));
+            nameNode.setValue(surname == null || surname.isBlank() ? name[0] : name[0] + " /" + surname.trim() + "/");
+            nameNode.setChildValue("GIVN", name[0]);
+        }
+        step.touch(node);
+        build();
+        return persons.get(node.getXref());
+    }
+
+    /** Links {@code other} as the person's {@code relation} (see {@link FamilyLinks.Link}). */
+    private void link(Edit step, Person person, Relation relation, Person other, Family family) {
+        switch (relation) {
+            case FATHER, MOTHER -> {
+                String slot = relation == Relation.FATHER ? "HUSB" : "WIFE";
+                Family parents = person.getParentFamilies().isEmpty() ? null : person.getParentFamilies().get(0);
+                if (parents != null && parents.getNode().child(slot).isPresent()) {
+                    throw new IllegalStateException(person.getId() + " already has a " + relation);
+                }
+                GedcomNode fam = parents != null ? parents.getNode() : newFamily(step);
+                linkSpouse(step, fam, slot, other.getNode());
+                if (parents == null) {
+                    linkChild(step, fam, person.getNode());
+                }
+            }
+            case PARTNER -> {
+                String otherSlot = person.getSex() == Sex.UNKNOWN ? slotOf(other.getSex())
+                        : opposite(slotOf(person.getSex()));
+                GedcomNode fam = newFamily(step);
+                linkSpouse(step, fam, opposite(otherSlot), person.getNode());
+                linkSpouse(step, fam, otherSlot, other.getNode());
+            }
+            case CHILD -> {
+                GedcomNode fam;
+                if (family != null && !records.contains(family.getNode())) {
+                    family = null; // the partnership was removed by an unlink in the same edit
+                }
+                if (family != null) {
+                    fam = touched(step, family.getNode());
+                    for (Person parent : new Person[] {family.getHusband(), family.getWife()}) {
+                        if (parent != null && parent.hasNoChildrenFlag()) {
+                            removeFlag(step, parent.getNode(), "NCHI");
+                        }
+                    }
+                } else {
+                    Family alone = person.getSpouseFamilies().stream()
+                            .filter(f -> f.getPartnerOf(person) == null).findFirst().orElse(null);
+                    if (alone != null) {
+                        fam = touched(step, alone.getNode());
+                    } else {
+                        fam = newFamily(step);
+                        linkSpouse(step, fam, slotOf(person.getSex()), person.getNode());
+                    }
+                    if (person.hasNoChildrenFlag()) {
+                        removeFlag(step, person.getNode(), "NCHI");
+                    }
+                }
+                linkChild(step, fam, other.getNode());
+            }
+            case SIBLING -> {
+                Family own = person.getParentFamilies().isEmpty() ? null : person.getParentFamilies().get(0);
+                Family theirs = other.getParentFamilies().isEmpty() ? null : other.getParentFamilies().get(0);
+                Family shared = own != null ? own : theirs;
+                GedcomNode fam;
+                List<Person> children = new ArrayList<>(List.of(person, other));
+                if (shared != null) {
+                    fam = touched(step, shared.getNode());
+                    children.addAll(shared.getChildren());
+                    linkChild(step, fam, (own != null ? other : person).getNode());
+                } else {
+                    fam = newFamily(step);
+                    linkChild(step, fam, person.getNode());
+                    linkChild(step, fam, other.getNode());
+                }
+                for (Person child : children) {
+                    if (child.hasNoSiblingsFlag()) {
+                        removeFlag(step, child.getNode(), Person.NO_SIBLINGS_TAG);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Removes every direct link between the person and {@code other} in the person's families (other as parent,
+     * partner, child or sibling); families left with at most one member are removed.
+     */
+    private void unlink(Edit step, Person person, Person other) {
+        String id = other.getId();
+        for (Family family : allFamiliesOf(person)) {
+            GedcomNode fam = family.getNode();
+            boolean spouse = family.getHusband() == other || family.getWife() == other;
+            boolean child = family.getChildren().contains(other);
+            if (!spouse && !child) {
+                continue;
+            }
+            step.touch(fam);
+            step.touch(other.getNode());
+            if (spouse) {
+                removeLink(fam, "HUSB", id);
+                removeLink(fam, "WIFE", id);
+                removeLink(other.getNode(), "FAMS", family.getId());
+            }
+            if (child) {
+                removeLink(fam, "CHIL", id);
+                removeLink(other.getNode(), "FAMC", family.getId());
+            }
+            long members = fam.getChildren().stream()
+                    .filter(n -> n.getTag().equals("HUSB") || n.getTag().equals("WIFE") || n.getTag().equals("CHIL"))
+                    .count();
+            if (members <= 1) {
+                removeRecord(step, fam);
+            }
+        }
+    }
+
+    private static String opposite(String slot) {
+        return slot.equals("HUSB") ? "WIFE" : "HUSB";
     }
 
     /** Number of persons with a name day. */

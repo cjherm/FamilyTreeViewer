@@ -1,6 +1,8 @@
 package cjherm.familytreeviewer.ui.person;
 
 import cjherm.familytreeviewer.model.Family;
+import cjherm.familytreeviewer.model.FamilyLinks;
+import cjherm.familytreeviewer.model.NameSuggestions;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.model.Person;
@@ -9,13 +11,16 @@ import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.model.Sex;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
+import cjherm.familytreeviewer.ui.common.FormHistory;
 import cjherm.familytreeviewer.ui.common.PlaceField;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.common.SuggestionField;
 import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.person.PortraitView;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -31,13 +36,16 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -58,8 +66,9 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
      * @param data      the changed data
      * @param newImages newly chosen images to be linked to the person
      * @param portrait  changed portrait, or {@code null} if it stays unchanged
+     * @param links     changes to the family links (may be empty)
      */
-    public record Result(PersonData data, List<File> newImages, PortraitChange portrait) {
+    public record Result(PersonData data, List<File> newImages, PortraitChange portrait, FamilyLinks links) {
     }
 
     /**
@@ -96,8 +105,10 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     private final NewMediaField newMedia;
 
     private final TextField givenName = new TextField();
-    private final TextField surname = new TextField();
-    private final TextField birthSurname = new TextField();
+    private final SuggestionField<String> surname;
+    private final SuggestionField<String> birthSurname;
+    private final FamilyFields family;
+    private final FormHistory<State> history;
     private final ChoiceBox<Sex> sex = new ChoiceBox<>();
     private final TextField birthDate = new TextField();
     private final PlaceField birthPlace;
@@ -126,10 +137,18 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
      * @param portraits  preview and choice of the portrait
      * @param nameDays   the name day calendar from the settings, or {@code null} while name days are switched off
      *                   (then the field is not shown and the stored name day stays)
+     * @param allPersons all persons of the chronicle: their surnames are suggested for surname and birth surname,
+     *                   the persons themselves for family members
      */
     public PersonEditDialog(Window owner, Person person, int imageCount, PortraitSupport portraits,
-                            NameDays.Calendar nameDays) {
+                            NameDays.Calendar nameDays, Collection<Person> allPersons) {
         this.portraits = portraits;
+        List<String> surnames = NameSuggestions.surnames(allPersons);
+        surname = SuggestionField.ofText(typed -> NameSuggestions.matching(surnames, typed));
+        birthSurname = SuggestionField.ofText(typed -> NameSuggestions.matching(surnames, typed));
+        noChildren.setSelected(person.hasNoChildrenFlag());
+        noSiblings.setSelected(person.hasNoSiblingsFlag());
+        family = new FamilyFields(person, allPersons, noChildren, noSiblings);
         initOwner(owner);
         setTitle(Texts.get("personEdit.title"));
         setHeaderText(PersonFormat.fullName(person));
@@ -211,16 +230,17 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.add(label(Texts.get("personView.sex")), 0, row);
         grid.add(sex, 1, row++);
         grid.add(label(Texts.get("event.birth")), 0, row);
-        grid.add(birthDate, 1, row);
+        grid.add(EditFields.dateCell(birthDate, original.birthDate()), 1, row);
         grid.add(birthPlace, 2, row++, 2, 1);
         row = baptism.addTo(grid, row, Texts.get("event.baptism"));
         row = firstCommunion.addTo(grid, row, Texts.get("event.firstCommunion"));
         row = confirmation.addTo(grid, row, Texts.get("event.confirmation"));
         grid.add(label(Texts.get("event.death")), 0, row);
         grid.add(deceased, 1, row++);
-        grid.add(deathDate, 1, row);
+        grid.add(EditFields.dateCell(deathDate, original.deathDate()), 1, row);
         grid.add(deathPlace, 2, row++, 2, 1);
         grid.add(Styles.hint(Texts.get("personEdit.dateHint")), 1, row++, 3, 1);
+        row = family.addTo(grid, row);
         if (partnerships.isEmpty()) {
             grid.add(label(Texts.get("personView.partner")), 0, row);
             grid.add(Styles.hint(Texts.get("personEdit.noPartnership")),
@@ -245,10 +265,6 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
             });
             grid.add(nameDayError, 1, row++, 3, 1);
         }
-        grid.add(label(Texts.get("personEdit.family")), 0, row);
-        grid.add(noChildren, 1, row);
-        grid.add(noSiblings, 2, row++, 2, 1);
-        grid.add(Styles.hint(Texts.get("personEdit.familyHint")), 1, row++, 3, 1);
         grid.add(label(Texts.get("page.media")), 0, row);
         grid.add(newMedia, 1, row++, 3, 1);
         Label notesLabel = label(Texts.get("personView.notes"));
@@ -266,6 +282,10 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
 
         setOnShown(e -> givenName.requestFocus());
         getDialogPane().lookupButton(apply).addEventFilter(ActionEvent.ACTION, e -> {
+            if (!family.check() || !EditFields.checkDates(getDialogPane())) {
+                e.consume(); // the red hint below the entry or date says what is wrong
+                return;
+            }
             if (nameDay != null && !nameDay.isValid()) {
                 e.consume(); // the hint below the field says what is wrong
                 nameDayError.setVisible(true);
@@ -274,8 +294,69 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
             }
         });
         setResultConverter(button -> button == apply
-                ? new Result(collect(), newMedia.files(), portraitChange)
+                ? new Result(collect(), newMedia.files(), portraitChange, family.links())
                 : null);
+
+        // undo/redo of this dialog's changes, top right in the header next to the name (user's wish)
+        history = new FormHistory<>(getDialogPane(), this::state, this::restore);
+        Label headerLabel = new Label();
+        headerLabel.textProperty().bind(headerTextProperty());
+        headerLabel.setWrapText(true);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox header = new HBox(6, headerLabel, spacer, history.undoButton(), history.redoButton());
+        header.setAlignment(Pos.CENTER_LEFT);
+        header.getStyleClass().add("header-panel");
+        getDialogPane().setHeader(header);
+    }
+
+    /** Everything entered in the dialog, for undo/redo inside it. */
+    private record State(String givenName, String surname, String birthSurname, Sex sex, String birthDate,
+                         PlaceField.State birthPlace, EventFields.State baptism, EventFields.State firstCommunion,
+                         EventFields.State confirmation, boolean deceased, String deathDate,
+                         PlaceField.State deathPlace, List<PartnershipFields.State> partnerships, Object education,
+                         Object occupations, String nameDay, boolean noChildren, boolean noSiblings, Object family,
+                         List<File> media, Object notes, PortraitChange portrait) {
+    }
+
+    private State state() {
+        return new State(givenName.getText(), surname.getText(), birthSurname.getText(), sex.getValue(),
+                birthDate.getText(), birthPlace.state(), baptism.state(), firstCommunion.state(),
+                confirmation.state(), deceased.isSelected(), deathDate.getText(), deathPlace.state(),
+                partnerships.stream().map(PartnershipFields::state).toList(), education.state(),
+                occupations.state(), nameDay == null ? null : nameDay.textField().getText(),
+                noChildren.isSelected(), noSiblings.isSelected(), family.state(), newMedia.files(),
+                notes.state(), portraitChange);
+    }
+
+    private void restore(State state) {
+        givenName.setText(state.givenName());
+        surname.restore(state.surname(), null);
+        birthSurname.restore(state.birthSurname(), null);
+        sex.setValue(state.sex());
+        birthDate.setText(state.birthDate());
+        birthPlace.restore(state.birthPlace());
+        baptism.restore(state.baptism());
+        firstCommunion.restore(state.firstCommunion());
+        confirmation.restore(state.confirmation());
+        deceased.setSelected(state.deceased());
+        deathDate.setText(state.deathDate());
+        deathPlace.restore(state.deathPlace());
+        for (int i = 0; i < partnerships.size(); i++) {
+            partnerships.get(i).restore(state.partnerships().get(i));
+        }
+        education.restore(state.education());
+        occupations.restore(state.occupations());
+        if (nameDay != null) {
+            nameDay.textField().setText(state.nameDay());
+        }
+        noChildren.setSelected(state.noChildren());
+        noSiblings.setSelected(state.noSiblings());
+        family.restore(state.family());
+        newMedia.restore(state.media());
+        notes.restore(state.notes());
+        portraitChange = state.portrait();
+        updatePortrait();
     }
 
     private void choosePortrait() {

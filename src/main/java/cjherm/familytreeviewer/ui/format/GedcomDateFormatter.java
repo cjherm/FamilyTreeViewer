@@ -3,6 +3,10 @@ package cjherm.familytreeviewer.ui.format;
 
 import cjherm.familytreeviewer.texts.Texts;
 
+import java.time.DateTimeException;
+import java.time.LocalDate;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -189,14 +193,65 @@ public final class GedcomDateFormatter {
         return t.toUpperCase().matches("(\\d{1,2} )?([A-Z]{3} )?\\d{3,4}") ? t.toUpperCase() : t;
     }
 
+    /** Month (0 = January) of a month name of the UI language, also in its form after a day (Polish "marca"). */
     private static int monthNameIndex(String token) {
-        List<String> monthNames = monthNames();
-        for (int i = 0; i < monthNames.size(); i++) {
-            if (monthNames.get(i).equalsIgnoreCase(token)) {
-                return i;
+        for (String key : List.of("date.months", "date.monthsAfterDay")) {
+            List<String> monthNames = List.of(Texts.get(key).split(","));
+            for (int i = 0; i < monthNames.size(); i++) {
+                if (monthNames.get(i).trim().equalsIgnoreCase(token)) {
+                    return i;
+                }
             }
         }
         return -1;
+    }
+
+    private static final Pattern RANGE = Pattern.compile("(BET|FROM) (.+) (AND|TO) (.+)");
+    private static final Pattern QUALIFIED = Pattern.compile("(ABT|CAL|EST|BEF|AFT|FROM|TO|INT) (.+)");
+    private static final Pattern SIMPLE = Pattern.compile("(?:(\\d{1,2}) )?(?:([A-Z]{3}) )?(\\d{3,4})");
+
+    /**
+     * Whether the input can be stored as a date (user's rule 2026-12-18): a year ({@code 2022}), month and year
+     * ({@code March 2022}, {@code 03.2022}) or a whole date ({@code 03.03.2022}, {@code 3 March 2022}), each also
+     * with the date words of the UI language ("about 1950", "between 1900 and 1910"); the day must exist. Empty
+     * input is valid (no date).
+     */
+    public static boolean isValidInput(String input) {
+        if (input == null || input.isBlank()) {
+            return true;
+        }
+        String gedcom = toGedcom(input).toUpperCase(Locale.ROOT);
+        Matcher range = RANGE.matcher(gedcom);
+        if (range.matches()) {
+            boolean pair = range.group(1).equals("BET") == range.group(3).equals("AND");
+            return pair && isValidSimple(range.group(2)) && isValidSimple(range.group(4));
+        }
+        Matcher qualified = QUALIFIED.matcher(gedcom);
+        return qualified.matches() ? isValidSimple(qualified.group(2)) : isValidSimple(gedcom);
+    }
+
+    private static boolean isValidSimple(String date) {
+        Matcher m = SIMPLE.matcher(date.trim());
+        if (!m.matches()) {
+            return false;
+        }
+        int year = Integer.parseInt(m.group(3));
+        if (m.group(2) == null) {
+            return m.group(1) == null; // a day needs a month
+        }
+        int month = MONTHS.indexOf(m.group(2)) + 1;
+        if (month == 0) {
+            return false;
+        }
+        if (m.group(1) == null) {
+            return true;
+        }
+        try {
+            LocalDate.of(year, month, Integer.parseInt(m.group(1)));
+            return true;
+        } catch (DateTimeException e) {
+            return false; // e.g. 31 February
+        }
     }
 
     private static int monthIndex(String token) {

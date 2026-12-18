@@ -66,6 +66,34 @@ final class ActivityList {
         return row + 1;
     }
 
+    /** The entries (the same objects, so removed ones come back with their original values) and their texts. */
+    private record State(List<Entry> entries, List<EntryState> texts) {
+    }
+
+    private record EntryState(String name, String agency, String date, PlaceField.State place) {
+    }
+
+    /** Snapshot for undo (opaque). */
+    Object state() {
+        return new State(List.copyOf(entries), entries.stream().map(e -> new EntryState(e.name.getText(),
+                e.agency.getText(), e.date.getText(), e.place.state())).toList());
+    }
+
+    void restore(Object snapshot) {
+        State state = (State) snapshot;
+        entries.clear();
+        entries.addAll(state.entries());
+        box.getChildren().setAll(state.entries().stream().map(e -> e.box).toList());
+        for (int i = 0; i < state.entries().size(); i++) {
+            Entry entry = state.entries().get(i);
+            EntryState texts = state.texts().get(i);
+            entry.name.setText(texts.name());
+            entry.agency.setText(texts.agency());
+            entry.date.setText(texts.date());
+            entry.place.restore(texts.place());
+        }
+    }
+
     List<Activity> values() {
         return entries.stream().map(Entry::value).toList();
     }
@@ -108,7 +136,8 @@ final class ActivityList {
                 date.setText(GedcomDateFormatter.format(activity.date()));
             }
             HBox first = new HBox(8, nameNode, agency);
-            HBox second = new HBox(8, date, place, remove);
+            VBox dateCell = EditFields.dateCell(date, originalDate);
+            HBox second = new HBox(8, dateCell, place, remove);
             HBox.setHgrow(agency, Priority.ALWAYS);
             HBox.setHgrow(place, Priority.ALWAYS);
             date.setPrefColumnCount(11);
