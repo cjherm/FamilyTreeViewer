@@ -108,7 +108,7 @@
     <!-- Media in the person view -->
     <text key="media.playTooltip">{0}: {1}\nClick to play and to link persons</text>
     <text key="media.imageTooltip">{0}\nClick to view and tag\nRight-click: use as portrait</text>
-    <text key="portrait.use">Use as portrait …</text>
+    <text key="portrait.use">Use as portrait</text>
     <text key="media.othersAdded.other">The other {0} files were added.</text>
     <text key="media.othersAdded.one">The other file was added.</text>
     <text key="media.unsupportedFormats">FamilyTreeViewer cannot take these formats. Possible are, for example, photos as JPG or PNG, music as MP3 and videos as MP4.</text>
@@ -125,7 +125,7 @@
     <!-- Name day input -->
     <text key="nameDay.prompt">DD.MM.</text>
     <text key="nameDay.tooltip">Day and month, e.g. 29.06.\nDouble-click opens a calendar.</text>
-    <text key="nameDay.fromList">From list …</text>
+    <text key="nameDay.fromList">From list</text>
     <text key="nameDay.fromListTooltip">Choose from the name day calendar ({0})</text>
     <text key="nameDay.long">{0} {1}</text>
 
@@ -221,7 +221,7 @@
     <!-- Person selection (calendar) -->
     <text key="personSelection.title">Choose persons</text>
     <text key="personSelection.header">Which persons should appear in the calendar?</text>
-    <text key="personSelection.searchPrompt">Search …</text>
+    <text key="personSelection.searchPrompt">Search…</text>
     <text key="personSelection.all">All</text>
     <text key="personSelection.none">None</text>
 
@@ -240,7 +240,7 @@
     <text key="portraitSource.ownImages">Images of "{0}"</text>
     <text key="portraitSource.otherImages">Other images of the chronicle</text>
     <text key="portraitSource.hint">Click an image; then choose the crop.</text>
-    <text key="portraitSource.fromDisk">New photo from disk …</text>
+    <text key="portraitSource.fromDisk">New photo from disk</text>
     <text key="portraitSource.none">No portrait</text>
 
     <!-- Recovery after a crash -->
@@ -259,9 +259,9 @@
     <text key="start.continue">Continue</text>
     <text key="start.open">Open</text>
     <text key="start.new">New</text>
-    <text key="start.settings">Settings …</text>
+    <text key="start.settings">Settings</text>
     <text key="start.exit">Exit</text>
-    <text key="start.autoOpenTooltip">The main menu is skipped at the next start.\nTo show it again: Chronicle → Settings …</text>
+    <text key="start.autoOpenTooltip">The main menu is skipped at the next start.\nTo show it again: Chronicle → Settings</text>
 
     <!-- File dialogs -->
     <text key="fileChooser.chronikAndGedcom">Chronicle and GEDCOM (*.chronik, *.ged)</text>
@@ -299,11 +299,11 @@
     <text key="save.askImported">Save the current GEDCOM file (.ged) as a chronicle? This way all data can be kept without restrictions.</text>
     <text key="save.askUnsaved">Without saving, all changes since the last save are lost.</text>
     <text key="save.askUnsavedHeader">Save the changes to "{0}"?</text>
-    <text key="save.asChronik">Save as chronicle …</text>
+    <text key="save.asChronik">Save as chronicle…</text>
     <text key="save.save">Save</text>
     <text key="save.dontSave">Don't save</text>
     <text key="save.overwrite">Overwrite</text>
-    <text key="save.asNewFile">Save as new file …</text>
+    <text key="save.asNewFile">Save as new file…</text>
     <text key="save.overwriteTitle">Overwrite file?</text>
     <text key="save.overwriteHeader">Overwrite {0}?</text>
     <text key="save.overwriteText">Overwrite the file with the changes?\n{0}</text>
@@ -313,14 +313,14 @@
     <!-- GEDCOM export -->
     <text key="export.title">Export</text>
     <text key="export.header">Save the family tree for other genealogy programs</text>
-    <text key="export.button">Export …</text>
+    <text key="export.button">Export</text>
     <text key="export.info">This creates a GEDCOM file (.ged) – the format almost all genealogy programs can open. It contains all persons and families.\n\nNot included: tagged spots on images, portrait crops, name days and the "No siblings" flag.</text>
     <text key="export.withMedia">Also export images, audio and videos</text>
     <text key="export.noMedia">This chronicle does not contain any media.</text>
     <text key="export.mediaHint">The {0} are copied into a folder "{1}" next to the GEDCOM file and linked with the persons.</text>
     <text key="export.openFolder">Open folder</text>
     <text key="export.doneHeader">Export finished</text>
-    <text key="export.otherPlace">Choose another place …</text>
+    <text key="export.otherPlace">Choose another place</text>
     <text key="export.failedHeader">"{0}" could not be saved.</text>
     <text key="export.doneMedia">The media files are next to it in the folder "{0}".</text>
     <text key="export.doneText">Saved as "{0}" in the folder {1}.</text>
@@ -334,7 +334,7 @@
     <text key="calendar.previous">Previous month (Page Up)</text>
     <text key="calendar.next">Next month (Page Down)</text>
     <text key="calendar.today">Today</text>
-    <text key="calendar.choosePersons">Choose persons …</text>
+    <text key="calendar.choosePersons">Choose persons</text>
     <text key="calendar.allPersons">All persons</text>
     <text key="calendar.somePersons">{0} of {1} persons</text>
     <text key="calendar.noEntries">no entries</text>
@@ -352,7 +352,7 @@
     <text key="gallery.noneLinked">no person linked</text>
     <text key="gallery.clickToTag">Click to tag persons</text>
     <text key="gallery.clickToLink">Click to link persons</text>
-    <text key="media.add">Add media …</text>
+    <text key="media.add">Add media</text>
 
     <!-- Map -->
     <text key="map.httpError">HTTP {0} for {1}</text>
@@ -368,7 +368,7 @@
     <text key="map.birthplaceOf">Place of birth of {0}: {1}</text>
     <text key="map.personsShown.one">{0} person on the map</text>
     <text key="map.personsShown.other">{0} persons on the map</text>
-    <text key="map.searching">Searching places … {0} of {1}</text>
+    <text key="map.searching">Searching places… {0} of {1}</text>
     <text key="map.offline">Map service not reachable</text>
     <text key="map.notFoundCount.one">{0} place not found</text>
     <text key="map.notFoundCount.other">{0} places not found</text>
@@ -386,7 +386,7 @@
     <text key="settings.languageTitle">Language</text>
     <text key="settings.languageChanged">Language changed to "{0}".</text>
     <text key="settings.languageRestart">The new language appears at the next start of FamilyTreeViewer.</text>
-    <text key="settings.addLanguage">Add …</text>
+    <text key="settings.addLanguage">Add</text>
     <text key="settings.appearance">Appearance</text>
     <text key="settings.theme">Colour scheme:</text>
     <text key="settings.nameDayCalendar">Name day calendar:</text>
@@ -406,9 +406,9 @@
     <text key="settings.unregisterFailed">The link between chronicles and FamilyTreeViewer could not be removed from Windows.</text>
 
     <!-- Portraits -->
-    <text key="portrait.noneTooltip">No portrait yet.\nRight-click an image below: "Use as portrait …"</text>
+    <text key="portrait.noneTooltip">No portrait yet.\nRight-click an image below: "Use as portrait"</text>
     <text key="portrait.tooltip">Click to open the image\nRight-click for more options</text>
-    <text key="portrait.changeCrop">Change crop …</text>
+    <text key="portrait.changeCrop">Change crop</text>
     <text key="portrait.remove">Remove portrait</text>
     <text key="portrait.loadFailed">The image for the portrait could not be loaded.</text>
     <text key="portrait.loadFailedText">The image file may be damaged. Please choose another image.</text>
@@ -424,9 +424,10 @@
     <text key="page.map">Map</text>
     <text key="menu.chronik">Chronicle</text>
     <text key="menu.new">New</text>
-    <text key="menu.open">Open …</text>
-    <text key="menu.saveAs">Save as …</text>
-    <text key="menu.settings">Settings …</text>
+    <text key="menu.open">Open</text>
+    <text key="menu.saveAs">Save as…</text>
+    <text key="menu.exportGedcom">Export as GEDCOM</text>
+    <text key="menu.settings">Settings</text>
     <text key="autosave.saveNow">Save now</text>
     <text key="autosave.failedText">The change is not lost. Please save soon so that it survives a crash too.</text>
     <text key="autosave.failedHeader">The last change could not be backed up automatically.</text>
@@ -463,7 +464,7 @@
     <text key="personView.deceased">deceased</text>
     <text key="personView.siblings">Siblings</text>
     <text key="personView.noPerson">No person selected.</text>
-    <text key="emptyChronicle.add">Add person …</text>
+    <text key="emptyChronicle.add">Add person</text>
     <text key="emptyChronicle.text">No persons yet.</text>
     <text key="personView.personalData">Life events</text>
     <text key="personView.education">Education</text>
@@ -472,17 +473,17 @@
     <text key="personView.partnersAndChildren">Partners and children</text>
     <text key="personView.notes">Notes</text>
     <text key="personView.edit">Edit</text>
-    <text key="personAdd.father">Add father …</text>
-    <text key="personAdd.mother">Add mother …</text>
-    <text key="personAdd.partner">Add partner …</text>
-    <text key="personAdd.child">Add child …</text>
-    <text key="personAdd.sibling">Add sibling …</text>
-    <text key="personAdd.other">Add other person …</text>
+    <text key="personAdd.father">Add father</text>
+    <text key="personAdd.mother">Add mother</text>
+    <text key="personAdd.partner">Add partner</text>
+    <text key="personAdd.child">Add child</text>
+    <text key="personAdd.sibling">Add sibling</text>
+    <text key="personAdd.other">Add other person</text>
     <text key="familyEdit.addPartner">Add partner</text>
     <text key="familyEdit.addChild">Add child</text>
     <text key="familyEdit.addSibling">Add sibling</text>
     <text key="familyEdit.unlink">Remove link (the person stays in the chronicle)</text>
-    <text key="familyEdit.prompt">Type a name …</text>
+    <text key="familyEdit.prompt">Type a name…</text>
     <text key="familyEdit.new">NEW</text>
     <text key="familyEdit.newSameName">a person with this name already exists</text>
     <text key="familyEdit.newTooltip">This person will be added when applying. To link an existing person, pick them from the list of suggestions.</text>
@@ -529,10 +530,10 @@
     <text key="personAdd.childAloneDetail">The other parent is unknown or is added later.</text>
     <text key="personDelete.title">Delete person</text>
     <text key="personDelete.header">Delete "{0}"?</text>
-    <text key="personDelete.text">The person is removed from all families, together with their tags on images and their portrait. The images and other media files themselves stay.\n"Undo" brings everything back.</text>
+    <text key="personDelete.text">The person is removed from all families, together with their tags on images and their portrait. The images and other media files themselves stay.</text>
     <text key="personDelete.button">Delete</text>
     <text key="personView.add">Add relatives</text>
-    <text key="personView.delete">Delete person …</text>
+    <text key="personView.delete">Delete person</text>
     <text key="tree.add">Add</text>
     <text key="tree.addParent.father">Add the father of {0}</text>
     <text key="tree.addParent.mother">Add the mother of {0}</text>
@@ -639,11 +640,11 @@
     <text key="imageWindow.removeText">The image, all its tags and the portraits taken from it are removed from the chronicle. This can be undone with "Undo".</text>
     <text key="imageWindow.whoIsThis">Who is this?</text>
     <text key="imageWindow.titlePrompt">Title of the image</text>
-    <text key="imageWindow.linkWithoutSpot">Link person without a spot …</text>
+    <text key="imageWindow.linkWithoutSpot">Link person without a spot</text>
     <text key="imageWindow.linkPerson">Link person</text>
     <text key="imageWindow.persons">Persons in this image</text>
-    <text key="imageWindow.removeButton">Remove image …</text>
-    <text key="imageWindow.otherPerson">Choose another person …</text>
+    <text key="imageWindow.removeButton">Remove image</text>
+    <text key="imageWindow.otherPerson">Choose another person</text>
     <text key="imageWindow.removeTag">Remove tag</text>
     <text key="imageWindow.noneTagged">No person tagged yet.</text>
     <text key="imageWindow.withoutSpot">without a tagged spot</text>
@@ -657,13 +658,13 @@
     <text key="player.hint">Link all persons who appear in the recording here – without a point in time.</text>
     <text key="player.title">{0} – {1}</text>
     <text key="player.position">{0} {1} of {2}</text>
-    <text key="player.removeButton">Remove {0} …</text>
+    <text key="player.removeButton">Remove {0}</text>
     <text key="player.unplayable">{0}\nWith "Open with default program" it can be played in the matching Windows program.</text>
     <text key="player.remove">Remove {0}</text>
     <text key="player.removeHeader">Remove {0} from the chronicle?</text>
     <text key="player.removeText">The file and all links with persons are removed from the chronicle. This can be undone with "Undo".</text>
     <text key="player.playPause">Play / Pause</text>
-    <text key="player.addPerson">Add person …</text>
+    <text key="player.addPerson">Add person</text>
     <text key="player.whoAppears">Who appears?</text>
     <text key="player.openExternal">Open with default program</text>
     <text key="player.unsupportedFormat">The app cannot play this format itself.</text>
@@ -702,11 +703,11 @@
     <!-- Updates -->
     <text key="settings.version">Version:</text>
     <text key="settings.versionText">{0} from {1}</text>
-    <text key="settings.checkUpdates">Check for updates …</text>
+    <text key="settings.checkUpdates">Check for updates</text>
     <text key="settings.autoUpdateCheck">Check for updates automatically</text>
     <text key="settings.updatesUnavailable">Updates are only possible in the built program (FamilyTreeViewer.exe).</text>
     <text key="update.title">Update</text>
-    <text key="update.checking">Looking for a new version …</text>
+    <text key="update.checking">Looking for a new version…</text>
     <text key="update.checkFailedHeader">Could not check whether there is a new version.</text>
     <text key="update.tryLater">Please check the internet connection and try again later.</text>
     <text key="update.unreachable">The update server cannot be reached right now.</text>
@@ -715,9 +716,9 @@
     <text key="update.availableHeader">New version {0} available</text>
     <text key="update.availableText">Published on {0}. Installed is version {1}.\nTo install it, FamilyTreeViewer closes briefly and then starts again. Chronicles and settings are kept.</text>
     <text key="update.notesHeader">Changes in version {0}</text>
-    <text key="update.showNotes">Show changes …</text>
+    <text key="update.showNotes">Show changes</text>
     <text key="update.install">Download and install</text>
-    <text key="update.downloading">Downloading version {0} …</text>
+    <text key="update.downloading">Downloading version {0}…</text>
     <text key="update.progress">{0} of {1} MB</text>
     <text key="update.downloadFailedHeader">The new version could not be downloaded.</text>
     <text key="update.oldVersionStays">The installed version stays as it is.</text>

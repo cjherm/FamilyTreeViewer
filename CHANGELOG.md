@@ -206,6 +206,10 @@ released version as its release notes, which the program shows when it offers th
   - A new chronicle that was never saved is offered for restoring at the next program start after a crash.
   - The question about unsaved changes also offers "Save as …", preselected so that an accidental Enter neither overwrites nor discards anything.
   - "Cancel" is preselected when deleting a person, discarding unsaved changes, removing a media file or removing a language.
+- Shortened button and menu texts.
+  - Only "Save as…" and its variants keep the three dots on buttons and menu items, and never with a space before them; prompts and progress texts keep theirs without the space.
+  - "Settings" in the start window and the Chronicle menu; "Export as GEDCOM" in the Chronicle menu.
+  - The question before deleting a person no longer mentions "Undo".
 
 ## 0.1.1 – 2026-12-16
 

@@ -107,7 +107,7 @@
     <!-- Media in the person view -->
     <text key="media.playTooltip">{0}: {1}\nKlicken zum Abspielen und Verknüpfen von Personen</text>
     <text key="media.imageTooltip">{0}\nKlicken zum Ansehen und Markieren\nRechtsklick: als Porträt verwenden</text>
-    <text key="portrait.use">Als Porträt verwenden …</text>
+    <text key="portrait.use">Als Porträt verwenden</text>
     <text key="media.othersAdded.other">Die übrigen {0} Dateien wurden hinzugefügt.</text>
     <text key="media.othersAdded.one">Die übrige Datei wurde hinzugefügt.</text>
     <text key="media.unsupportedFormats">Diese Formate kann FamilyTreeViewer nicht aufnehmen. Möglich sind z. B. Fotos als JPG oder PNG, Musik als MP3 und Videos als MP4.</text>
@@ -124,7 +124,7 @@
     <!-- Name day input -->
     <text key="nameDay.prompt">TT.MM.</text>
     <text key="nameDay.tooltip">Tag und Monat, z. B. 29.06.\nDoppelklick öffnet einen Kalender.</text>
-    <text key="nameDay.fromList">Aus Liste …</text>
+    <text key="nameDay.fromList">Aus Liste</text>
     <text key="nameDay.fromListTooltip">Aus dem Namenstagskalender wählen ({0})</text>
     <text key="nameDay.long">{0}. {1}</text>
 
@@ -219,7 +219,7 @@
     <!-- Person selection (calendar) -->
     <text key="personSelection.title">Personen auswählen</text>
     <text key="personSelection.header">Welche Personen sollen im Kalender erscheinen?</text>
-    <text key="personSelection.searchPrompt">Suchen …</text>
+    <text key="personSelection.searchPrompt">Suchen…</text>
     <text key="personSelection.all">Alle</text>
     <text key="personSelection.none">Keine</text>
 
@@ -238,7 +238,7 @@
     <text key="portraitSource.ownImages">Bilder von „{0}“</text>
     <text key="portraitSource.otherImages">Weitere Bilder der Chronik</text>
     <text key="portraitSource.hint">Ein Bild anklicken; danach wird der Ausschnitt festgelegt.</text>
-    <text key="portraitSource.fromDisk">Neues Foto von der Festplatte …</text>
+    <text key="portraitSource.fromDisk">Neues Foto von der Festplatte</text>
     <text key="portraitSource.none">Kein Porträt</text>
 
     <!-- Recovery after a crash -->
@@ -257,9 +257,9 @@
     <text key="start.continue">Fortfahren</text>
     <text key="start.open">Öffnen</text>
     <text key="start.new">Neu</text>
-    <text key="start.settings">Einstellungen …</text>
+    <text key="start.settings">Einstellungen</text>
     <text key="start.exit">Beenden</text>
-    <text key="start.autoOpenTooltip">Beim nächsten Programmstart wird das Hauptmenü übersprungen.\nWieder anzeigen: Chronik → Einstellungen …</text>
+    <text key="start.autoOpenTooltip">Beim nächsten Programmstart wird das Hauptmenü übersprungen.\nWieder anzeigen: Chronik → Einstellungen</text>
 
     <!-- File dialogs -->
     <text key="fileChooser.chronikAndGedcom">Chronik und GEDCOM (*.chronik, *.ged)</text>
@@ -297,11 +297,11 @@
     <text key="save.askImported">Soll die aktuelle GEDCOM-Datei (.ged) als Chronik gespeichert werden? Dadurch können alle Daten ohne Einschränkungen erhalten bleiben.</text>
     <text key="save.askUnsaved">Ohne Speichern gehen alle Änderungen seit dem letzten Speichern verloren.</text>
     <text key="save.askUnsavedHeader">Änderungen an „{0}“ speichern?</text>
-    <text key="save.asChronik">Als Chronik speichern …</text>
+    <text key="save.asChronik">Als Chronik speichern…</text>
     <text key="save.save">Speichern</text>
     <text key="save.dontSave">Nicht speichern</text>
     <text key="save.overwrite">Überschreiben</text>
-    <text key="save.asNewFile">Als neue Datei speichern …</text>
+    <text key="save.asNewFile">Als neue Datei speichern…</text>
     <text key="save.overwriteTitle">Datei überschreiben?</text>
     <text key="save.overwriteHeader">{0} überschreiben?</text>
     <text key="save.overwriteText">Soll die Datei mit den Änderungen überschrieben werden?\n{0}</text>
@@ -311,14 +311,14 @@
     <!-- GEDCOM export -->
     <text key="export.title">Exportieren</text>
     <text key="export.header">Stammbaum für andere Ahnenforschungs-Programme speichern</text>
-    <text key="export.button">Exportieren …</text>
+    <text key="export.button">Exportieren</text>
     <text key="export.info">Es entsteht eine GEDCOM-Datei (.ged) – das Format, das fast alle Ahnenforschungs-Programme öffnen können. Sie enthält alle Personen und Familien.\n\nNicht enthalten: markierte Stellen auf Bildern, Porträt-Ausschnitte, Namenstage und die Angabe „Keine Geschwister“.</text>
     <text key="export.withMedia">Bilder, Audio und Videos mitexportieren</text>
     <text key="export.noMedia">Diese Chronik enthält keine Medien.</text>
     <text key="export.mediaHint">Die {0} werden in einen Ordner „{1}“ neben der GEDCOM-Datei kopiert und mit den Personen verknüpft.</text>
     <text key="export.openFolder">Ordner öffnen</text>
     <text key="export.doneHeader">Export fertiggestellt</text>
-    <text key="export.otherPlace">Anderen Ort wählen …</text>
+    <text key="export.otherPlace">Anderen Ort wählen</text>
     <text key="export.failedHeader">„{0}“ konnte nicht gespeichert werden.</text>
     <text key="export.doneMedia">Die Mediendateien liegen daneben im Ordner „{0}“.</text>
     <text key="export.doneText">Gespeichert als „{0}“ im Ordner {1}.</text>
@@ -332,7 +332,7 @@
     <text key="calendar.previous">Vorheriger Monat (Bild ↑)</text>
     <text key="calendar.next">Nächster Monat (Bild ↓)</text>
     <text key="calendar.today">Heute</text>
-    <text key="calendar.choosePersons">Personen auswählen …</text>
+    <text key="calendar.choosePersons">Personen auswählen</text>
     <text key="calendar.allPersons">Alle Personen</text>
     <text key="calendar.somePersons">{0} von {1} Personen</text>
     <text key="calendar.noEntries">keine Einträge</text>
@@ -350,7 +350,7 @@
     <text key="gallery.noneLinked">keine Person verknüpft</text>
     <text key="gallery.clickToTag">Klicken, um Personen zu markieren</text>
     <text key="gallery.clickToLink">Klicken, um Personen zu verknüpfen</text>
-    <text key="media.add">Medien hinzufügen …</text>
+    <text key="media.add">Medien hinzufügen</text>
 
     <!-- Map -->
     <text key="map.httpError">HTTP {0} für {1}</text>
@@ -366,7 +366,7 @@
     <text key="map.birthplaceOf">Geburtsort von {0}: {1}</text>
     <text key="map.personsShown.one">{0} Person auf der Karte</text>
     <text key="map.personsShown.other">{0} Personen auf der Karte</text>
-    <text key="map.searching">Suche Orte … {0} von {1}</text>
+    <text key="map.searching">Suche Orte… {0} von {1}</text>
     <text key="map.offline">Kartendienst nicht erreichbar</text>
     <text key="map.notFoundCount.one">{0} Ort nicht gefunden</text>
     <text key="map.notFoundCount.other">{0} Orte nicht gefunden</text>
@@ -384,7 +384,7 @@
     <text key="settings.languageTitle">Sprache</text>
     <text key="settings.languageChanged">Sprache auf „{0}“ umgestellt.</text>
     <text key="settings.languageRestart">Die neue Sprache erscheint beim nächsten Start von FamilyTreeViewer.</text>
-    <text key="settings.addLanguage">Hinzufügen …</text>
+    <text key="settings.addLanguage">Hinzufügen</text>
     <text key="settings.appearance">Darstellung</text>
     <text key="settings.theme">Farbschema:</text>
     <text key="settings.nameDayCalendar">Namenstagskalender:</text>
@@ -404,9 +404,9 @@
     <text key="settings.unregisterFailed">Die Verknüpfung von Chroniken mit FamilyTreeViewer konnte nicht aus Windows entfernt werden.</text>
 
     <!-- Portraits -->
-    <text key="portrait.noneTooltip">Noch kein Porträt.\nRechtsklick auf ein Bild unten: „Als Porträt verwenden …“</text>
+    <text key="portrait.noneTooltip">Noch kein Porträt.\nRechtsklick auf ein Bild unten: „Als Porträt verwenden“</text>
     <text key="portrait.tooltip">Klicken, um das Bild zu öffnen\nRechtsklick für weitere Möglichkeiten</text>
-    <text key="portrait.changeCrop">Ausschnitt ändern …</text>
+    <text key="portrait.changeCrop">Ausschnitt ändern</text>
     <text key="portrait.remove">Porträt entfernen</text>
     <text key="portrait.loadFailed">Das Bild für das Porträt konnte nicht geladen werden.</text>
     <text key="portrait.loadFailedText">Die Bilddatei ist vielleicht beschädigt. Bitte ein anderes Bild wählen.</text>
@@ -422,9 +422,10 @@
     <text key="page.map">Karte</text>
     <text key="menu.chronik">Chronik</text>
     <text key="menu.new">Neu</text>
-    <text key="menu.open">Öffnen …</text>
-    <text key="menu.saveAs">Speichern unter …</text>
-    <text key="menu.settings">Einstellungen …</text>
+    <text key="menu.open">Öffnen</text>
+    <text key="menu.saveAs">Speichern unter…</text>
+    <text key="menu.exportGedcom">Als GEDCOM exportieren</text>
+    <text key="menu.settings">Einstellungen</text>
     <text key="autosave.saveNow">Jetzt speichern</text>
     <text key="autosave.failedText">Die Änderung ist nicht verloren. Bitte bald speichern, damit sie auch bei einem Absturz erhalten bleibt.</text>
     <text key="autosave.failedHeader">Die letzte Änderung konnte nicht automatisch gesichert werden.</text>
@@ -461,7 +462,7 @@
     <text key="personView.deceased">verstorben</text>
     <text key="personView.siblings">Geschwister</text>
     <text key="personView.noPerson">Keine Person ausgewählt.</text>
-    <text key="emptyChronicle.add">Person hinzufügen …</text>
+    <text key="emptyChronicle.add">Person hinzufügen</text>
     <text key="emptyChronicle.text">Noch keine Personen.</text>
     <text key="personView.personalData">Lebensdaten</text>
     <text key="personView.education">Bildung</text>
@@ -470,17 +471,17 @@
     <text key="personView.partnersAndChildren">Partner und Kinder</text>
     <text key="personView.notes">Notizen</text>
     <text key="personView.edit">Bearbeiten</text>
-    <text key="personAdd.father">Vater hinzufügen …</text>
-    <text key="personAdd.mother">Mutter hinzufügen …</text>
-    <text key="personAdd.partner">Partner hinzufügen …</text>
-    <text key="personAdd.child">Kind hinzufügen …</text>
-    <text key="personAdd.sibling">Geschwister hinzufügen …</text>
-    <text key="personAdd.other">Andere Person hinzufügen …</text>
+    <text key="personAdd.father">Vater hinzufügen</text>
+    <text key="personAdd.mother">Mutter hinzufügen</text>
+    <text key="personAdd.partner">Partner hinzufügen</text>
+    <text key="personAdd.child">Kind hinzufügen</text>
+    <text key="personAdd.sibling">Geschwister hinzufügen</text>
+    <text key="personAdd.other">Andere Person hinzufügen</text>
     <text key="familyEdit.addPartner">Partner hinzufügen</text>
     <text key="familyEdit.addChild">Kind hinzufügen</text>
     <text key="familyEdit.addSibling">Geschwister hinzufügen</text>
     <text key="familyEdit.unlink">Verbindung lösen (die Person bleibt in der Chronik)</text>
-    <text key="familyEdit.prompt">Name eingeben …</text>
+    <text key="familyEdit.prompt">Name eingeben…</text>
     <text key="familyEdit.new">NEU</text>
     <text key="familyEdit.newSameName">gleichnamige Person schon vorhanden</text>
     <text key="familyEdit.newTooltip">Diese Person wird beim Übernehmen neu angelegt. Um eine vorhandene Person zu verknüpfen, sie aus der Vorschlagsliste wählen.</text>
@@ -527,10 +528,10 @@
     <text key="personAdd.childAloneDetail">Der andere Elternteil ist unbekannt oder wird später eingetragen.</text>
     <text key="personDelete.title">Person löschen</text>
     <text key="personDelete.header">„{0}“ löschen?</text>
-    <text key="personDelete.text">Die Person wird aus allen Familien entfernt, ebenso ihre Markierungen auf Bildern und ihr Porträt. Die Bilder und anderen Mediendateien selbst bleiben erhalten.\nMit „Rückgängig“ lässt sich alles wiederherstellen.</text>
+    <text key="personDelete.text">Die Person wird aus allen Familien entfernt, ebenso ihre Markierungen auf Bildern und ihr Porträt. Die Bilder und anderen Mediendateien selbst bleiben erhalten.</text>
     <text key="personDelete.button">Löschen</text>
     <text key="personView.add">Verwandte hinzufügen</text>
-    <text key="personView.delete">Person löschen …</text>
+    <text key="personView.delete">Person löschen</text>
     <text key="tree.add">Hinzufügen</text>
     <text key="tree.addParent.father">Vater von {0} hinzufügen</text>
     <text key="tree.addParent.mother">Mutter von {0} hinzufügen</text>
@@ -637,11 +638,11 @@
     <text key="imageWindow.removeText">Das Bild, alle seine Markierungen und die Porträts daraus werden aus der Chronik entfernt. Das lässt sich mit „Rückgängig“ wiederherstellen.</text>
     <text key="imageWindow.whoIsThis">Wer ist hier zu sehen?</text>
     <text key="imageWindow.titlePrompt">Titel des Bildes</text>
-    <text key="imageWindow.linkWithoutSpot">Person ohne Stelle verknüpfen …</text>
+    <text key="imageWindow.linkWithoutSpot">Person ohne Stelle verknüpfen</text>
     <text key="imageWindow.linkPerson">Person verknüpfen</text>
     <text key="imageWindow.persons">Personen auf diesem Bild</text>
-    <text key="imageWindow.removeButton">Bild entfernen …</text>
-    <text key="imageWindow.otherPerson">Andere Person wählen …</text>
+    <text key="imageWindow.removeButton">Bild entfernen</text>
+    <text key="imageWindow.otherPerson">Andere Person wählen</text>
     <text key="imageWindow.removeTag">Markierung entfernen</text>
     <text key="imageWindow.noneTagged">Noch keine Person markiert.</text>
     <text key="imageWindow.withoutSpot">ohne markierte Stelle</text>
@@ -655,13 +656,13 @@
     <text key="player.hint">Hier werden alle Personen verknüpft, die in der Aufnahme vorkommen – ohne Zeitpunkt.</text>
     <text key="player.title">{0} – {1}</text>
     <text key="player.position">{0} {1} von {2}</text>
-    <text key="player.removeButton">{0} entfernen …</text>
+    <text key="player.removeButton">{0} entfernen</text>
     <text key="player.unplayable">{0}\nMit „Mit Standardprogramm öffnen“ lässt sie sich im passenden Programm von Windows abspielen.</text>
     <text key="player.remove">{0} entfernen</text>
     <text key="player.removeHeader">{0} aus der Chronik entfernen?</text>
     <text key="player.removeText">Die Datei und alle Verknüpfungen mit Personen werden aus der Chronik entfernt. Das lässt sich mit „Rückgängig“ wiederherstellen.</text>
     <text key="player.playPause">Abspielen / Pause</text>
-    <text key="player.addPerson">Person hinzufügen …</text>
+    <text key="player.addPerson">Person hinzufügen</text>
     <text key="player.whoAppears">Wer kommt vor?</text>
     <text key="player.openExternal">Mit Standardprogramm öffnen</text>
     <text key="player.unsupportedFormat">Dieses Format kann die App nicht selbst abspielen.</text>
@@ -700,11 +701,11 @@
     <!-- Updates -->
     <text key="settings.version">Version:</text>
     <text key="settings.versionText">{0} vom {1}</text>
-    <text key="settings.checkUpdates">Nach Updates suchen …</text>
+    <text key="settings.checkUpdates">Nach Updates suchen</text>
     <text key="settings.autoUpdateCheck">Automatisch nach Updates suchen</text>
     <text key="settings.updatesUnavailable">Updates sind nur im fertig gebauten Programm (FamilyTreeViewer.exe) möglich.</text>
     <text key="update.title">Update</text>
-    <text key="update.checking">Suche nach einer neuen Version …</text>
+    <text key="update.checking">Suche nach einer neuen Version…</text>
     <text key="update.checkFailedHeader">Es konnte nicht geprüft werden, ob es eine neue Version gibt.</text>
     <text key="update.tryLater">Bitte die Internetverbindung prüfen und es später noch einmal versuchen.</text>
     <text key="update.unreachable">Der Update-Server ist gerade nicht erreichbar.</text>
@@ -713,9 +714,9 @@
     <text key="update.availableHeader">Neue Version {0} verfügbar</text>
     <text key="update.availableText">Veröffentlicht am {0}. Installiert ist Version {1}.\nZum Installieren schließt sich FamilyTreeViewer kurz und startet dann neu. Chroniken und Einstellungen bleiben erhalten.</text>
     <text key="update.notesHeader">Änderungen in Version {0}</text>
-    <text key="update.showNotes">Änderungen anzeigen …</text>
+    <text key="update.showNotes">Änderungen anzeigen</text>
     <text key="update.install">Herunterladen und installieren</text>
-    <text key="update.downloading">Version {0} wird heruntergeladen …</text>
+    <text key="update.downloading">Version {0} wird heruntergeladen…</text>
     <text key="update.progress">{0} von {1} MB</text>
     <text key="update.downloadFailedHeader">Die neue Version konnte nicht heruntergeladen werden.</text>
     <text key="update.oldVersionStays">Die installierte Version bleibt unverändert.</text>

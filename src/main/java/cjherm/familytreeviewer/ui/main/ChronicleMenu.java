@@ -31,7 +31,7 @@ final class ChronicleMenu {
                 item("menu.open", Shortcuts.of(KeyCode.O), actions.open()),
                 saveItem,
                 item("menu.saveAs", Shortcuts.withShift(KeyCode.S), actions.saveAs()),
-                item("export.button", Shortcuts.of(KeyCode.E), actions.export()),
+                item("menu.exportGedcom", Shortcuts.of(KeyCode.E), actions.export()),
                 new SeparatorMenuItem(),
                 item("media.add", null, actions.addMedia()),
                 new SeparatorMenuItem(),
