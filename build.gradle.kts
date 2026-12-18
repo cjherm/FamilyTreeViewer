@@ -65,7 +65,14 @@ val generateVersionInfo by tasks.registering {
     }
 }
 sourceSets.main { resources.srcDir(versionInfoDir) }
-tasks.processResources { dependsOn(generateVersionInfo) }
+tasks.processResources {
+    dependsOn(generateVersionInfo)
+    // the program's own licence, shown in the "About" dialog (kept once, in LICENSE)
+    from("LICENSE") {
+        into("cjherm/familytreeviewer/legal")
+        rename { "gpl-3.0.txt" }
+    }
+}
 
 // Only English goes into the jar (see languageSources above).
 tasks.jar {

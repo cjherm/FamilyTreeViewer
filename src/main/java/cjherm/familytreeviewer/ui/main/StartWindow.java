@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui.main;
 
 import cjherm.familytreeviewer.config.AppSettings;
+import cjherm.familytreeviewer.config.AppVersion;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.AppIcon;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
@@ -11,6 +12,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
@@ -51,7 +53,7 @@ public class StartWindow {
     }
 
     public void show() {
-        Label title = new Label("FamilyTreeViewer");
+        Label title = new Label("FamilyTreeViewer " + AppVersion.version());
         title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
 
         Button continueButton = createButton(Texts.get("start.continue"));
@@ -87,6 +89,9 @@ public class StartWindow {
             autoOpen.setSelected(AppSettings.isOpenLastFileOnStartup()); // may have changed there
         });
 
+        Hyperlink about = new Hyperlink(Texts.get("about.menu"));
+        about.setOnAction(e -> AboutDialog.show(stage));
+
         VBox root = new VBox(12);
         Image logo = AppIcon.logo();
         if (logo != null) {
@@ -96,14 +101,15 @@ public class StartWindow {
             logoView.setSmooth(true);
             root.getChildren().add(logoView);
         }
-        root.getChildren().addAll(title, continueButton, openButton, newButton, settingsButton, exitButton, autoOpen);
+        root.getChildren().addAll(title, continueButton, openButton, newButton, settingsButton, exitButton, autoOpen,
+                about);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(24, 30, 20, 30));
         VBox.setMargin(title, new Insets(0, 0, 12, 0));
         VBox.setMargin(autoOpen, new Insets(14, 0, 0, 0));
 
         stage.setTitle("FamilyTreeViewer");
-        stage.setScene(new Scene(root, 360, 480));
+        stage.setScene(new Scene(root, 360, 510));
         stage.setResizable(false);
         stage.show();
     }

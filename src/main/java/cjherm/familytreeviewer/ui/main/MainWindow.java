@@ -118,7 +118,7 @@ public class MainWindow {
         personView.setHasPersons(() -> !tree.getPersons().isEmpty());
         this.menu = new ChronicleMenu(new ChronicleMenu.Actions(this::newFile, this::openFile, saver::save, saver::saveAs,
                 () -> GedcomExportDialog.show(stage, file), images::addMedia,
-                this::openSettings, this::exit));
+                this::openSettings, () -> AboutDialog.show(stage), this::exit));
     }
 
     public void show() {

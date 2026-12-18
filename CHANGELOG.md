@@ -210,6 +210,11 @@ released version as its release notes, which the program shows when it offers th
   - Only "Save as…" and its variants keep the three dots on buttons and menu items, and never with a space before them; prompts and progress texts keep theirs without the space.
   - "Settings" in the start window and the Chronicle menu; "Export as GEDCOM" in the Chronicle menu.
   - The question before deleting a person no longer mentions "Undo".
+- Added an "About FamilyTreeViewer" dialog.
+  - In the Chronicle menu and as a link in the start window: version and build date, copyright, the licence (GPL-3.0, without warranty) with links to the source code and to report a bug, a short privacy note, and the software and data of others (JavaFX, the Java runtime, Material Icons, OpenStreetMap, the Polish name days) with their licences.
+  - The licence texts of the program, JavaFX and the icons are part of the program and open without internet; the GPL-3.0 text is taken from LICENSE when building.
+  - "Copy info" copies the version and system for a bug report; "Open log folder" is there too.
+  - The start window shows the version next to the name.
 
 ## 0.1.1 – 2026-12-16
 
