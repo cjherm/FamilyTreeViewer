@@ -13,10 +13,14 @@ import javafx.scene.layout.VBox;
 
 import static cjherm.familytreeviewer.ui.person.EditFields.label;
 
-/** Engagement, marriage and divorce of a partnership in the person edit dialog (they apply to both partners). */
+/**
+ * Engagement, marriage and divorce of a partnership in the person edit dialog (they apply to both partners): of an
+ * existing family, or of a partner just entered in the dialog (the family is only created when applying).
+ */
 final class PartnershipFields {
 
     private final String familyId;
+    private final Person partner;
     private final String partnerName;
     private final EventFields engagement;
     private final EventFields marriage;
@@ -26,11 +30,32 @@ final class PartnershipFields {
     PartnershipFields(Family family, Person partner) {
         PersonData.Partnership data = PersonData.Partnership.of(family);
         familyId = family.getId();
+        this.partner = partner;
         partnerName = partner == null ? null : PersonFormat.fullName(partner);
         engagement = new EventFields(data.engagement());
         marriage = new EventFields(data.marriage());
         divorce = new EventFields(data.divorce());
         divorced.setSelected(data.divorced());
+        bindDivorce();
+    }
+
+    /** Empty fields for a partner entered in the dialog. */
+    PartnershipFields() {
+        familyId = null;
+        partner = null;
+        partnerName = null;
+        engagement = new EventFields(null);
+        marriage = new EventFields(null);
+        divorce = new EventFields(null);
+        bindDivorce();
+    }
+
+    /** The other partner of an existing family, or {@code null}. */
+    Person partner() {
+        return partner;
+    }
+
+    private void bindDivorce() {
         divorce.date.disableProperty().bind(divorced.selectedProperty().not());
         divorce.place.disableProperty().bind(divorced.selectedProperty().not());
     }
@@ -40,6 +65,11 @@ final class PartnershipFields {
                 : Texts.get("personEdit.partnershipWith", partnerName));
         grid.add(new VBox(2, title, Styles.hint(partnerName == null ? Texts.get("personEdit.appliesToFamily")
                 : Texts.get("personEdit.appliesTo", partnerName))), 1, row++, 3, 1);
+        return addEventsTo(grid, row);
+    }
+
+    /** Only the rows of engagement, marriage and divorce (label, date, place). */
+    int addEventsTo(GridPane grid, int row) {
         row = engagement.addTo(grid, row, Texts.get("event.engagement"));
         row = marriage.addTo(grid, row, Texts.get("event.marriage"));
         grid.add(label(Texts.get("event.divorce")), 0, row);
@@ -77,6 +107,12 @@ final class PartnershipFields {
         marriage.loadDraft(draft, key + ".marriage");
         divorced.setSelected(draft.flag(key + ".divorced"));
         divorce.loadDraft(draft, key + ".divorce");
+    }
+
+    /** Whether anything was entered (a date, a place or "divorced"). */
+    boolean hasInput() {
+        return divorced.isSelected() || engagement.value() != null || marriage.value() != null
+                || divorce.value() != null;
     }
 
     PersonData.Partnership value() {

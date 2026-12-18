@@ -864,7 +864,7 @@ public final class FamilyTree {
                 other = createFor(step, person, link);
                 links.addCreated(other, link.relation());
             }
-            link(step, person, link.relation(), other, link.family());
+            link(step, person, link.relation(), other, link.family(), link.partnership());
             build();
         }
     }
@@ -911,7 +911,8 @@ public final class FamilyTree {
     }
 
     /** Links {@code other} as the person's {@code relation} (see {@link FamilyLinks.Link}). */
-    private void link(Edit step, Person person, Relation relation, Person other, Family family) {
+    private void link(Edit step, Person person, Relation relation, Person other, Family family,
+                      PersonData.Partnership partnership) {
         switch (relation) {
             case FATHER, MOTHER -> {
                 String slot = relation == Relation.FATHER ? "HUSB" : "WIFE";
@@ -931,6 +932,9 @@ public final class FamilyTree {
                 GedcomNode fam = newFamily(step);
                 linkSpouse(step, fam, opposite(otherSlot), person.getNode());
                 linkSpouse(step, fam, otherSlot, other.getNode());
+                if (partnership != null) {
+                    PersonWriter.writePartnership(fam, partnership);
+                }
             }
             case CHILD -> {
                 GedcomNode fam;

@@ -582,7 +582,6 @@
     <text key="personEdit.employer">Employer, e.g. Bosch</text>
     <text key="personEdit.portraitTooltip">Portrait: click to choose an existing image of the chronicle or a new photo from disk</text>
     <text key="personEdit.dateHint">Date e.g.: 14.03.1920 · March 1920 · 1920 · about 1980 · before 1900 · between 1900 and 1910</text>
-    <text key="personEdit.noPartnership">No partnership recorded. Adding partners is not possible yet.</text>
     <text key="personEdit.addEducation">Add education</text>
     <text key="personEdit.educationHint">Type freely or choose from the list; period e.g. "from 1990 to 1998", "since 2015" or "until 1975".</text>
     <text key="personEdit.addOccupation">Add occupation</text>

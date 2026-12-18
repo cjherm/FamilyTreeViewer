@@ -94,6 +94,34 @@ class FamilyLinksTest {
     }
 
     @Test
+    void newPartnershipGetsItsDatesInTheSameStep() {
+        List<String> before = dump();
+        PersonData.Partnership dates = new PersonData.Partnership(null, null, new Event("12 MAY 2001", "Ulm"),
+                true, new Event("2010", null));
+        apply(sabine, new FamilyLinks().linkNewPartner("Max Beispiel", dates));
+
+        Family family = sabine.getSpouseFamilies().get(0);
+        assertEquals("12 MAY 2001", family.getMarriage().date());
+        assertEquals("Ulm", family.getMarriage().place());
+        assertTrue(family.isDivorced());
+        assertEquals("2010", family.getDivorce().date());
+        assertNull(family.getEngagement());
+
+        tree.undo();
+        assertEquals(before, dump());
+    }
+
+    @Test
+    void existingPersonAsPartnerWithoutDates() {
+        apply(lukas, new FamilyLinks().linkPartner(lena, null));
+
+        Family family = lukas.getSpouseFamilies().get(0);
+        assertSame(lena, family.getPartnerOf(lukas));
+        assertNull(family.getMarriage());
+        assertFalse(family.isDivorced());
+    }
+
+    @Test
     void parentsWhoArePartnersTakeTheChildIntoTheirFamily() {
         FamilyTree.NewPerson added = tree.addPerson();
         Person child = added.person();

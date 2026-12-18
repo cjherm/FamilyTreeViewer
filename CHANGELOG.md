@@ -9,6 +9,12 @@ released version as its release notes, which the program shows when it offers th
 
 - Ignored the local folder with GUI screenshots.
   - FamilyTreeViewer_GUI/ holds screenshots of every window per version, as a record of how the GUI develops; it stays local.
+- Added the dates of a new partner to the edit dialog.
+  - A partner entered in the dialog gets engagement, marriage and divorce right below the name; they are saved together with the new partnership as one undo step.
+  - The partnership of a partner removed with ✕ disappears from the dialog at once instead of staying until "Apply".
+  - Removed the outdated note "Adding partners is not possible yet".
+  - A wrong date in a hidden part of the dialog no longer blocks "Apply".
+
 ## 0.2.0 – 2026-12-18
 
 - Added a switch for all online functions.

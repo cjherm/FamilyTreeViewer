@@ -65,7 +65,8 @@ final class EditFields {
     static boolean checkDates(Node root) {
         TextField first = null;
         for (Node node : root.lookupAll(".date-input")) {
-            if (node instanceof TextField field && field.getProperties().get(DATE_CHECK) instanceof BooleanSupplier c
+            if (node instanceof TextField field && shown(field)
+                    && field.getProperties().get(DATE_CHECK) instanceof BooleanSupplier c
                     && !c.getAsBoolean() && first == null) {
                 first = field;
             }
@@ -74,6 +75,16 @@ final class EditFields {
             first.requestFocus();
         }
         return first == null;
+    }
+
+    /** Whether the node and all its parents are visible (a hidden part of the form is not checked). */
+    private static boolean shown(Node node) {
+        for (Node n = node; n != null; n = n.getParent()) {
+            if (!n.isVisible()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void showHint(Label hint, boolean show) {

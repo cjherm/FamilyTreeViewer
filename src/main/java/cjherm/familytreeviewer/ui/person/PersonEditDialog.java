@@ -246,14 +246,24 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.add(deathPlace, 2, row++, 2, 1);
         grid.add(Styles.hint(Texts.get("personEdit.dateHint")), 1, row++, 3, 1);
         row = family.addTo(grid, row);
-        if (partnerships.isEmpty()) {
-            grid.add(label(Texts.get("personView.partner")), 0, row);
-            grid.add(Styles.hint(Texts.get("personEdit.noPartnership")),
-                    1, row++, 3, 1);
-        }
+        // each partnership in a grid of its own with the same columns, so it can be hidden as a whole when its
+        // partner is removed in the dialog
+        Map<PartnershipFields, GridPane> partnershipGrids = new HashMap<>();
         for (PartnershipFields partnership : partnerships) {
-            row = partnership.addTo(grid, row);
+            GridPane sub = new GridPane();
+            sub.setHgap(grid.getHgap());
+            sub.setVgap(grid.getVgap());
+            sub.getColumnConstraints().addAll(new ColumnConstraints(90), grow(), grow(),
+                    new ColumnConstraints(PortraitView.width(PORTRAIT_HEIGHT)));
+            partnership.addTo(sub, 0);
+            partnershipGrids.put(partnership, sub);
+            grid.add(sub, 0, row++, 4, 1);
         }
+        family.setOnLinksChanged(() -> partnershipGrids.forEach((partnership, sub) -> {
+            boolean shown = partnership.partner() == null || family.keeps(partnership.partner());
+            sub.setVisible(shown);
+            sub.setManaged(shown);
+        }));
         row = education.addTo(grid, row, Texts.get("personView.education"), Texts.get("personEdit.addEducation"),
                 Texts.get("personEdit.educationHint"));
         row = occupations.addTo(grid, row, Texts.get("personView.occupation"), Texts.get("personEdit.addOccupation"),

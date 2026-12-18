@@ -595,7 +595,6 @@
     <text key="personEdit.employer">Pracodawca, np. firma Bosch</text>
     <text key="personEdit.portraitTooltip">Portret: kliknij, aby wybrać istniejące zdjęcie z kroniki lub nowe zdjęcie z dysku</text>
     <text key="personEdit.dateHint">Data np.: 14.03.1920 · marzec 1920 · 1920 · ok. 1980 · przed 1900 · między 1900 a 1910</text>
-    <text key="personEdit.noPartnership">Nie zapisano związku. Dodawanie partnerów nie jest jeszcze możliwe.</text>
     <text key="personEdit.addEducation">Dodaj wykształcenie</text>
     <text key="personEdit.educationHint">Rodzaj dowolny lub z listy; okres np. „od 1990 do 1998”, „od 2015” lub „do 1975”.</text>
     <text key="personEdit.addOccupation">Dodaj zawód</text>

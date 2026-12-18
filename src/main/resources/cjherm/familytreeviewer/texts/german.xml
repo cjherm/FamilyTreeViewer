@@ -580,7 +580,6 @@
     <text key="personEdit.employer">Arbeitgeber, z. B. Firma Bosch</text>
     <text key="personEdit.portraitTooltip">Porträt: klicken, um ein vorhandenes Bild der Chronik oder ein neues Foto von der Festplatte zu wählen</text>
     <text key="personEdit.dateHint">Datum z. B.: 14.03.1920 · März 1920 · 1920 · ca. 1980 · vor 1900 · zwischen 1900 und 1910</text>
-    <text key="personEdit.noPartnership">Keine Partnerschaft erfasst. Partner hinzufügen ist noch nicht möglich.</text>
     <text key="personEdit.addEducation">Bildung hinzufügen</text>
     <text key="personEdit.educationHint">Art frei wählbar oder aus der Liste; Zeitraum z. B. „von 1990 bis 1998“, „ab 2015“ oder „bis 1975“.</text>
     <text key="personEdit.addOccupation">Beruf hinzufügen</text>

@@ -4,11 +4,13 @@ import cjherm.familytreeviewer.model.Family;
 import cjherm.familytreeviewer.model.FamilyLinks;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.model.PersonData;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.common.SuggestionField;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.Node;
@@ -20,6 +22,7 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -41,7 +44,8 @@ import static cjherm.familytreeviewer.ui.person.EditFields.label;
  * Father, mother, partners, children and siblings in the person edit dialog (user's wish 2026-12-18). Linked persons
  * are listed with ✕ (removes only the link). New entries are typed: the field suggests persons of the chronicle, and
  * only a person picked from the list is linked; a name that was not picked becomes a new person (marked "new").
- * Impossible links are shown in red below the field and block "Apply".
+ * Impossible links are shown in red below the field and block "Apply". Below a partner entered here, engagement,
+ * marriage and divorce of the new partnership can be entered right away (user's wish 2026-12-18).
  */
 final class FamilyFields {
 
@@ -64,6 +68,7 @@ final class FamilyFields {
     private final VBox partnersBox = new VBox(6);
     private final VBox childrenBox = new VBox(6);
     private final VBox siblingsBox = new VBox(6);
+    private Runnable onLinksChanged = () -> { };
 
     /**
      * @param noChildren "has no children", shown first among the children; ticked, it greys out the children and
@@ -101,6 +106,16 @@ final class FamilyFields {
         }
     }
 
+    /** Called when a linked person is removed in the dialog, or such a removal is undone. */
+    void setOnLinksChanged(Runnable onLinksChanged) {
+        this.onLinksChanged = onLinksChanged;
+    }
+
+    /** Whether {@code other} stays linked, i.e. was neither removed with ✕ nor marked for deletion. */
+    boolean keeps(Person other) {
+        return !unlinks.contains(other) && !deletes.contains(other);
+    }
+
     /**
      * "No children/siblings" ticked by the user while children (siblings) are still shown: asks once for all of
      * them (user's wish 2026-12-18). Delete: they leave the dialog and are deleted from the chronicle when applying.
@@ -133,6 +148,7 @@ final class FamilyFields {
             }
         }
         entries.forEach(Entry::check);
+        onLinksChanged.run();
     }
 
     int addTo(GridPane grid, int row) {
@@ -199,6 +215,7 @@ final class FamilyFields {
                 showParent(motherBox, null, FamilyTree.Relation.MOTHER);
             }
             entries.forEach(Entry::check); // a person unlinked here may be linked differently now
+            onLinksChanged.run();
         });
         return row;
     }
@@ -223,7 +240,8 @@ final class FamilyFields {
                          List<EntryState> values) {
     }
 
-    private record EntryState(String text, Person chosen, Family partnership) {
+    private record EntryState(String text, Person chosen, Family partnership,
+                              PartnershipFields.State newPartnership) {
     }
 
     /** Snapshot for undo (opaque): removed links, the rows shown (same objects) and the typed entries. */
@@ -231,7 +249,8 @@ final class FamilyFields {
         return new State(List.copyOf(unlinks), List.copyOf(deletes), List.copyOf(entries),
                 boxes().stream().map(b -> List.copyOf(b.getChildren())).toList(),
                 entries.stream().map(e -> new EntryState(e.field.getText(), e.field.getChosen(),
-                        e.partnership == null ? null : e.partnership.getValue())).toList());
+                        e.partnership == null ? null : e.partnership.getValue(),
+                        e.newPartnership == null ? null : e.newPartnership.state())).toList());
     }
 
     void restore(Object snapshot) {
@@ -253,8 +272,12 @@ final class FamilyFields {
             if (entry.partnership != null) {
                 entry.partnership.setValue(value.partnership());
             }
+            if (entry.newPartnership != null) {
+                entry.newPartnership.restore(value.newPartnership());
+            }
         }
         entries.forEach(Entry::check);
+        onLinksChanged.run();
     }
 
     void saveDraft(EditDraft draft, String key) {
@@ -270,6 +293,9 @@ final class FamilyFields {
             if (entry.partnership != null) {
                 Family family = entry.partnership.getValue();
                 draft.put(k + ".family", family == null ? "-" : family.getId());
+            }
+            if (entry.newPartnership != null) {
+                entry.newPartnership.saveDraft(draft, k + ".partnership");
             }
         }
     }
@@ -324,8 +350,13 @@ final class FamilyFields {
                         .filter(f -> f == null ? familyId.equals("-") : f.getId().equals(familyId))
                         .findFirst().ifPresent(entry.partnership::setValue);
             }
+            if (entry.newPartnership != null) {
+                entry.newPartnership.loadDraft(draft, k + ".partnership");
+            }
+            entry.check();
         }
         entries.forEach(Entry::check);
+        onLinksChanged.run();
     }
 
     private Entry addEntry(FamilyTree.Relation relation, VBox box) {
@@ -356,7 +387,14 @@ final class FamilyFields {
                 continue;
             }
             Family family = entry.partnership == null ? null : entry.partnership.getValue();
-            if (entry.field.getChosen() != null) {
+            if (entry.newPartnership != null) {
+                PersonData.Partnership dates = entry.newPartnership.hasInput() ? entry.newPartnership.value() : null;
+                if (entry.field.getChosen() != null) {
+                    links.linkPartner(entry.field.getChosen(), dates);
+                } else if (!entry.field.getText().isBlank()) {
+                    links.linkNewPartner(entry.field.getText(), dates);
+                }
+            } else if (entry.field.getChosen() != null) {
                 links.link(entry.relation, entry.field.getChosen(), family);
             } else if (!entry.field.getText().isBlank()) {
                 links.linkNew(entry.relation, entry.field.getText(), family);
@@ -380,6 +418,10 @@ final class FamilyFields {
         private final Label newMark = Styles.style(new Label(Texts.get("familyEdit.new")), "new-badge");
         private final Label sameName = Styles.hint(Texts.get("familyEdit.newSameName"));
         private final ChoiceBox<Family> partnership;
+        /** Partners: engagement, marriage and divorce of the new partnership, shown once a name is entered. */
+        private final PartnershipFields newPartnership;
+        private final Label partnershipTitle = Styles.bold("");
+        private final VBox partnershipBox;
         private final Label problem = Styles.label("", Styles.CONFLICT_TEXT);
         private final HBox line;
         private final VBox row;
@@ -399,6 +441,24 @@ final class FamilyFields {
             HBox.setHgrow(field, Priority.ALWAYS);
             problem.setWrapText(true);
             row = new VBox(2, line, problem);
+            if (relation == FamilyTree.Relation.PARTNER) {
+                newPartnership = new PartnershipFields();
+                GridPane dates = new GridPane();
+                dates.setHgap(12);
+                dates.setVgap(10);
+                ColumnConstraints grow = new ColumnConstraints();
+                grow.setHgrow(Priority.ALWAYS);
+                ColumnConstraints grow2 = new ColumnConstraints();
+                grow2.setHgrow(Priority.ALWAYS);
+                dates.getColumnConstraints().addAll(new ColumnConstraints(90), grow, grow2, new ColumnConstraints());
+                newPartnership.addEventsTo(dates, 0);
+                partnershipBox = new VBox(6, partnershipTitle, dates);
+                partnershipBox.setPadding(new Insets(6, 0, 4, 0));
+                row.getChildren().add(partnershipBox);
+            } else {
+                newPartnership = null;
+                partnershipBox = null;
+            }
             field.textProperty().addListener((obs, old, text) -> check());
             field.chosenProperty().addListener((obs, old, chosen) -> {
                 check();
@@ -461,6 +521,15 @@ final class FamilyFields {
             problem.setText(text == null ? "" : text);
             problem.setVisible(text != null);
             problem.setManaged(text != null);
+            if (partnershipBox != null) {
+                // shown once a partner is named; kept while dates are entered, so nothing typed gets hidden
+                String name = chosen != null ? PersonFormat.fullName(chosen) : field.getText().trim();
+                boolean show = !name.isEmpty() || newPartnership.hasInput();
+                partnershipBox.setVisible(show);
+                partnershipBox.setManaged(show);
+                partnershipTitle.setText(name.isEmpty() ? Texts.get("personEdit.partnershipUnknown")
+                        : Texts.get("personEdit.partnershipWith", name));
+            }
         }
 
         private boolean sameNameExists() {

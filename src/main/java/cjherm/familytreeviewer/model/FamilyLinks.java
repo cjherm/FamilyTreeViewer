@@ -21,8 +21,11 @@ public final class FamilyLinks {
      * @param newName  name of the new person as typed ("Anna Maria Schmidt": the last word is the surname)
      * @param family   for {@code CHILD}: the partnership the child belongs to, or {@code null} for a child without
      *                 a known other parent; ignored otherwise
+     * @param partnership for {@code PARTNER}: engagement, marriage and divorce of the new partnership (its family ID
+     *                 is ignored), or {@code null}; ignored otherwise
      */
-    public record Link(FamilyTree.Relation relation, Person existing, String newName, Family family) {
+    public record Link(FamilyTree.Relation relation, Person existing, String newName, Family family,
+                       PersonData.Partnership partnership) {
     }
 
     /** A person created for a link: they only have a name (and a suggested sex) so far. */
@@ -48,13 +51,25 @@ public final class FamilyLinks {
 
     /** Links an existing person. */
     public FamilyLinks link(FamilyTree.Relation relation, Person existing, Family family) {
-        links.add(new Link(relation, existing, null, family));
+        links.add(new Link(relation, existing, null, family, null));
+        return this;
+    }
+
+    /** Links an existing person as a new partner, with the dates of the partnership ({@code null}: none). */
+    public FamilyLinks linkPartner(Person existing, PersonData.Partnership partnership) {
+        links.add(new Link(FamilyTree.Relation.PARTNER, existing, null, null, partnership));
         return this;
     }
 
     /** Creates a person with this name and links them. */
     public FamilyLinks linkNew(FamilyTree.Relation relation, String name, Family family) {
-        links.add(new Link(relation, null, name.trim(), family));
+        links.add(new Link(relation, null, name.trim(), family, null));
+        return this;
+    }
+
+    /** Creates a person with this name and links them as a new partner, with the dates of the partnership. */
+    public FamilyLinks linkNewPartner(String name, PersonData.Partnership partnership) {
+        links.add(new Link(FamilyTree.Relation.PARTNER, null, name.trim(), null, partnership));
         return this;
     }
 
