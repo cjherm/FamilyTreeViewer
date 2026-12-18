@@ -186,6 +186,8 @@ released version as its release notes, which the program shows when it offers th
   - Undo shows the relative again after adding and the person again after deleting.
 - Fixed that only the outer half of a bookmark could be clicked.
   - The shadow of a page caught the clicks next to the page, which covered the inner half of the bookmarks; it is now drawn by its own element behind the page that ignores the mouse.
+- Asked again before discarding unsaved changes.
+  - "Discard" in the question about unsaved changes from last time now asks once more, because the changes cannot be restored afterwards; "Cancel" there goes back to the first question.
 
 ## 0.1.1 – 2026-12-16
 

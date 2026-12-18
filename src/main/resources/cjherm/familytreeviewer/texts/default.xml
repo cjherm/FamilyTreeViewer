@@ -246,6 +246,9 @@
     <text key="recovery.text">"{0}" was not saved last time.\nLast change: {1}</text>
     <text key="recovery.restore">Restore</text>
     <text key="recovery.discard">Discard</text>
+    <text key="recovery.confirmHeader">Are you sure you want to discard all unsaved changes?</text>
+    <text key="recovery.confirmText">They cannot be restored afterwards!</text>
+    <text key="recovery.discardAnyway">Discard anyway</text>
     <text key="recovery.title">Unsaved changes</text>
     <text key="recovery.header">Restore unsaved changes?</text>
 

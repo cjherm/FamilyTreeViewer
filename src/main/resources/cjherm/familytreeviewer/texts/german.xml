@@ -244,6 +244,9 @@
     <text key="recovery.text">„{0}“ wurde zuletzt nicht gespeichert.\nLetzte Änderung: {1}</text>
     <text key="recovery.restore">Wiederherstellen</text>
     <text key="recovery.discard">Verwerfen</text>
+    <text key="recovery.confirmHeader">Wirklich alle ungespeicherten Änderungen verwerfen?</text>
+    <text key="recovery.confirmText">Sie können danach nicht wiederhergestellt werden!</text>
+    <text key="recovery.discardAnyway">Trotzdem verwerfen</text>
     <text key="recovery.title">Ungespeicherte Änderungen</text>
     <text key="recovery.header">Ungespeicherte Änderungen wiederherstellen?</text>
 

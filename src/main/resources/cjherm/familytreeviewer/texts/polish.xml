@@ -254,6 +254,9 @@
     <text key="recovery.text">„{0}” nie został ostatnio zapisany.\nOstatnia zmiana: {1}</text>
     <text key="recovery.restore">Przywróć</text>
     <text key="recovery.discard">Odrzuć</text>
+    <text key="recovery.confirmHeader">Czy na pewno odrzucić wszystkie niezapisane zmiany?</text>
+    <text key="recovery.confirmText">Później nie będzie można ich przywrócić!</text>
+    <text key="recovery.discardAnyway">Mimo to odrzuć</text>
     <text key="recovery.title">Niezapisane zmiany</text>
     <text key="recovery.header">Przywrócić niezapisane zmiany?</text>
 
