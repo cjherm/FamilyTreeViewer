@@ -196,6 +196,10 @@ released version as its release notes, which the program shows when it offers th
   - Undo and redo inside the dialog (buttons at the top right, Ctrl+Z and Ctrl+Y) for the changes since it was opened.
   - Dates that are no date are shown with a red hint below the field and block "Apply"; a year, month and year or a whole date are accepted, also with words like "about" or "between".
   - Everything the dialog changes, including created and deleted persons, is one undo step.
+- Made the person edit dialog safe against crashes and remembered the open pages.
+  - While the edit dialog is open, everything entered is saved next to the working copy after every change; after a crash the usual question about unsaved changes offers it, and "Restore" opens the dialog again with all inputs (a new person is added again with the same relative). This also works when the chronicle itself was saved.
+  - A portrait cut from a new image is not part of it; one from an existing image is.
+  - The two pages shown last (e.g. family tree and person) are remembered per chronicle and open again with it.
 
 ## 0.1.1 – 2026-12-16
 

@@ -38,6 +38,7 @@ public final class FormHistory<S> {
     private final PauseTransition typing = new PauseTransition(TYPING_PAUSE);
     private final Button undo = HistoryButtons.undo();
     private final Button redo = HistoryButtons.redo();
+    private Runnable onChange = () -> { };
     private S current;
     private boolean restoring;
     /** Typed since the last step (not recorded yet). */
@@ -85,6 +86,11 @@ public final class FormHistory<S> {
         update();
     }
 
+    /** Called whenever the form changed (a new step, undo or redo), e.g. to save a draft. */
+    public void setOnChange(Runnable onChange) {
+        this.onChange = onChange;
+    }
+
     public Button undoButton() {
         return undo;
     }
@@ -105,6 +111,7 @@ public final class FormHistory<S> {
             undoStack.push(current);
             current = now;
             redoStack.clear();
+            onChange.run();
         }
         update();
     }
@@ -136,6 +143,7 @@ public final class FormHistory<S> {
             restoring = false;
         }
         update();
+        onChange.run();
     }
 
     private void update() {

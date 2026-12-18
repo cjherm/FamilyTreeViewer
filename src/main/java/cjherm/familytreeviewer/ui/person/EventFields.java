@@ -51,6 +51,16 @@ final class EventFields {
         place.restore(state.place());
     }
 
+    void saveDraft(EditDraft draft, String key) {
+        draft.put(key + ".date", date.getText());
+        draft.put(key + ".place", place.state());
+    }
+
+    void loadDraft(EditDraft draft, String key) {
+        date.setText(draft.text(key + ".date"));
+        place.restore(draft.place(key + ".place"));
+    }
+
     /** The input, or {@code null} if date and place are empty. */
     Event value() {
         String d = EditFields.date(date, originalDate);

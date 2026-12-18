@@ -25,6 +25,7 @@ public final class RecoveryPrompt {
 
     public static Choice ask(Window owner, Path file, Autosave.Recovery recovery) {
         DateTimeFormatter time = DateTimeFormatter.ofPattern(Texts.get("common.dateTimeFormat"));
+        // the same question when only an edit dialog was left open (user's wish)
         String text = Texts.get("recovery.text", file.getFileName(),
                 time.format(recovery.changedAt().atZone(ZoneId.systemDefault())));
 

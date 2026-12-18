@@ -257,6 +257,91 @@ final class FamilyFields {
         entries.forEach(Entry::check);
     }
 
+    void saveDraft(EditDraft draft, String key) {
+        draft.put(key + ".unlinks", String.join(" ", unlinks.stream().map(Person::getId).toList()));
+        draft.put(key + ".deletes", String.join(" ", deletes.stream().map(Person::getId).toList()));
+        draft.put(key + ".count", entries.size());
+        for (int i = 0; i < entries.size(); i++) {
+            Entry entry = entries.get(i);
+            String k = key + "." + i;
+            draft.put(k + ".relation", entry.relation.name());
+            draft.put(k + ".text", entry.field.getText());
+            draft.put(k + ".person", entry.field.getChosen() == null ? null : entry.field.getChosen().getId());
+            if (entry.partnership != null) {
+                Family family = entry.partnership.getValue();
+                draft.put(k + ".family", family == null ? "-" : family.getId());
+            }
+        }
+    }
+
+    /**
+     * Takes over saved inputs (on a dialog just opened): removed links and persons, then the typed entries.
+     * Persons that no longer exist are left out.
+     */
+    void loadDraft(EditDraft draft, String key) {
+        for (String id : ids(draft.text(key + ".deletes"))) {
+            byId(id).filter(p -> !deletes.contains(p) && linkedRows.containsKey(p)).ifPresent(p -> {
+                boxes().forEach(b -> b.getChildren().remove(linkedRows.get(p)));
+                deletes.add(p);
+            });
+        }
+        for (String id : ids(draft.text(key + ".unlinks"))) {
+            byId(id).filter(p -> !unlinks.contains(p) && linkedRows.containsKey(p)).ifPresent(p -> {
+                for (VBox box : boxes()) {
+                    if (box.getChildren().remove(linkedRows.get(p))) {
+                        if (box == fatherBox) {
+                            showParent(fatherBox, null, FamilyTree.Relation.FATHER);
+                        } else if (box == motherBox) {
+                            showParent(motherBox, null, FamilyTree.Relation.MOTHER);
+                        }
+                    }
+                }
+                unlinks.add(p);
+            });
+        }
+        for (int i = 0; i < draft.count(key + ".count"); i++) {
+            String k = key + "." + i;
+            FamilyTree.Relation relation;
+            try {
+                relation = FamilyTree.Relation.valueOf(draft.text(k + ".relation"));
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+            Person chosen = byId(draft.text(k + ".person")).orElse(null);
+            Entry entry = switch (relation) {
+                case FATHER, MOTHER -> entries.stream().filter(e -> e.relation == relation).findFirst().orElse(null);
+                case PARTNER -> addEntry(relation, partnersBox);
+                case CHILD -> addEntry(relation, childrenBox);
+                case SIBLING -> addEntry(relation, siblingsBox);
+            };
+            if (entry == null) {
+                continue; // the parent is linked (again)
+            }
+            entry.field.restore(draft.text(k + ".text"), chosen);
+            String familyId = draft.get(k + ".family");
+            if (entry.partnership != null && familyId != null) {
+                entry.partnership.getItems().stream()
+                        .filter(f -> f == null ? familyId.equals("-") : f.getId().equals(familyId))
+                        .findFirst().ifPresent(entry.partnership::setValue);
+            }
+        }
+        entries.forEach(Entry::check);
+    }
+
+    private Entry addEntry(FamilyTree.Relation relation, VBox box) {
+        Entry entry = newEntry(relation, box, true);
+        box.getChildren().add(entry.row);
+        return entry;
+    }
+
+    private static List<String> ids(String text) {
+        return text.isBlank() ? List.of() : List.of(text.trim().split(" "));
+    }
+
+    private Optional<Person> byId(String id) {
+        return allPersons.stream().filter(p -> p.getId().equals(id)).findFirst();
+    }
+
     private List<VBox> boxes() {
         return List.of(fatherBox, motherBox, partnersBox, childrenBox, siblingsBox);
     }

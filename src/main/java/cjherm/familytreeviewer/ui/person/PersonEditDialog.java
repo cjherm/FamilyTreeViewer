@@ -46,8 +46,11 @@ import javafx.util.StringConverter;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import static cjherm.familytreeviewer.ui.person.EditFields.date;
 import static cjherm.familytreeviewer.ui.person.EditFields.emptyToNull;
@@ -131,6 +134,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     private final CheckBox noSiblings = new CheckBox(Texts.get("conflict.flag.siblings"));
     private final NotesField notes;
     private final PersonData original;
+    private final String personId;
 
     /**
      * @param imageCount number of images the person is already linked to
@@ -143,6 +147,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     public PersonEditDialog(Window owner, Person person, int imageCount, PortraitSupport portraits,
                             NameDays.Calendar nameDays, Collection<Person> allPersons) {
         this.portraits = portraits;
+        this.personId = person.getId();
         List<String> surnames = NameSuggestions.surnames(allPersons);
         surname = SuggestionField.ofText(typed -> NameSuggestions.matching(surnames, typed));
         birthSurname = SuggestionField.ofText(typed -> NameSuggestions.matching(surnames, typed));
@@ -308,6 +313,105 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("header-panel");
         getDialogPane().setHeader(header);
+    }
+
+    /**
+     * Calls {@code onChange} with all inputs (see {@link #draft()}) whenever they change, so they can be saved
+     * against a crash.
+     */
+    public void setOnDraftChange(Consumer<Map<String, String>> onChange) {
+        history.setOnChange(() -> onChange.accept(draft()));
+    }
+
+    /** All inputs as texts (key → value), to save while the dialog is open and to {@link #applyDraft} later. */
+    public Map<String, String> draft() {
+        EditDraft draft = new EditDraft(new HashMap<>());
+        draft.put("givenName", givenName.getText());
+        draft.put("surname", surname.getText());
+        draft.put("birthSurname", birthSurname.getText());
+        draft.put("sex", sex.getValue() == null ? null : sex.getValue().name());
+        draft.put("birth.date", birthDate.getText());
+        draft.put("birth.place", birthPlace.state());
+        baptism.saveDraft(draft, "baptism");
+        firstCommunion.saveDraft(draft, "firstCommunion");
+        confirmation.saveDraft(draft, "confirmation");
+        draft.put("deceased", deceased.isSelected());
+        draft.put("death.date", deathDate.getText());
+        draft.put("death.place", deathPlace.state());
+        for (int i = 0; i < partnerships.size(); i++) {
+            partnerships.get(i).saveDraft(draft, "partnership." + i);
+        }
+        education.saveDraft(draft, "education");
+        occupations.saveDraft(draft, "occupation");
+        if (nameDay != null) {
+            draft.put("nameDay", nameDay.textField().getText());
+        }
+        draft.put("noChildren", noChildren.isSelected());
+        draft.put("noSiblings", noSiblings.isSelected());
+        family.saveDraft(draft, "family");
+        newMedia.saveDraft(draft, "media");
+        notes.saveDraft(draft, "notes");
+        // a portrait from a new image is left out: the copied image is only kept when applying
+        if (portraitChange != null && portraitChange.newImage() == null) {
+            draft.put("portraitChanged", true);
+            Portrait portrait = portraitChange.portrait();
+            if (portrait != null) {
+                draft.put("portraitFile", portrait.file());
+                draft.put("portraitX", String.valueOf(portrait.x()));
+                draft.put("portraitY", String.valueOf(portrait.y()));
+                draft.put("portraitSize", String.valueOf(portrait.size()));
+            }
+        }
+        return draft.values();
+    }
+
+    /**
+     * Takes over inputs saved by {@link #draft()} (after a crash). It is one step of the dialog's undo, so
+     * "Undo" goes back to the stored data.
+     */
+    public void applyDraft(Map<String, String> values) {
+        EditDraft draft = new EditDraft(values);
+        givenName.setText(draft.text("givenName"));
+        surname.restore(draft.text("surname"), null);
+        birthSurname.restore(draft.text("birthSurname"), null);
+        try {
+            sex.setValue(draft.get("sex") == null ? null : Sex.valueOf(draft.get("sex")));
+        } catch (IllegalArgumentException e) {
+            // unknown value: keep the stored sex
+        }
+        birthDate.setText(draft.text("birth.date"));
+        birthPlace.restore(draft.place("birth.place"));
+        baptism.loadDraft(draft, "baptism");
+        firstCommunion.loadDraft(draft, "firstCommunion");
+        confirmation.loadDraft(draft, "confirmation");
+        deceased.setSelected(draft.flag("deceased"));
+        deathDate.setText(draft.text("death.date"));
+        deathPlace.restore(draft.place("death.place"));
+        for (int i = 0; i < partnerships.size(); i++) {
+            partnerships.get(i).loadDraft(draft, "partnership." + i);
+        }
+        education.loadDraft(draft, "education");
+        occupations.loadDraft(draft, "occupation");
+        if (nameDay != null) {
+            nameDay.textField().setText(draft.text("nameDay"));
+        }
+        noChildren.setSelected(draft.flag("noChildren"));
+        noSiblings.setSelected(draft.flag("noSiblings"));
+        family.loadDraft(draft, "family");
+        newMedia.loadDraft(draft, "media");
+        notes.loadDraft(draft, "notes");
+        if (draft.flag("portraitChanged")) {
+            try {
+                portraitChange = draft.get("portraitFile") == null ? new PortraitChange(null, null)
+                        : new PortraitChange(new Portrait(personId, draft.get("portraitFile"),
+                        Double.parseDouble(draft.text("portraitX")), Double.parseDouble(draft.text("portraitY")),
+                        Double.parseDouble(draft.text("portraitSize"))), null);
+            } catch (IllegalArgumentException e) {
+                portraitChange = null; // damaged values: keep the stored portrait
+            }
+            updatePortrait();
+        }
+        history.record();
     }
 
     /** Everything entered in the dialog, for undo/redo inside it. */

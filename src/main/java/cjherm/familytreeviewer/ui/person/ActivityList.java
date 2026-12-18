@@ -94,6 +94,36 @@ final class ActivityList {
         }
     }
 
+    void saveDraft(EditDraft draft, String key) {
+        draft.put(key + ".count", entries.size());
+        for (int i = 0; i < entries.size(); i++) {
+            Entry entry = entries.get(i);
+            draft.put(key + "." + i + ".name", entry.name.getText());
+            draft.put(key + "." + i + ".agency", entry.agency.getText());
+            draft.put(key + "." + i + ".date", entry.date.getText());
+            draft.put(key + "." + i + ".place", entry.place.state());
+        }
+    }
+
+    /** Takes over the saved entries; the existing ones are reused in order (they keep their original date). */
+    void loadDraft(EditDraft draft, String key) {
+        int count = draft.count(key + ".count");
+        while (entries.size() > count) {
+            Entry last = entries.remove(entries.size() - 1);
+            box.getChildren().remove(last.box);
+        }
+        while (entries.size() < count) {
+            addEntry(null);
+        }
+        for (int i = 0; i < count; i++) {
+            Entry entry = entries.get(i);
+            entry.name.setText(draft.text(key + "." + i + ".name"));
+            entry.agency.setText(draft.text(key + "." + i + ".agency"));
+            entry.date.setText(draft.text(key + "." + i + ".date"));
+            entry.place.restore(draft.place(key + "." + i + ".place"));
+        }
+    }
+
     List<Activity> values() {
         return entries.stream().map(Entry::value).toList();
     }

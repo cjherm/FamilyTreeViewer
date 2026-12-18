@@ -41,6 +41,8 @@ public final class AppSettings {
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
     /** Child node: last selected person per chronicle (key = hash of the file path). */
     private static final String LAST_PERSONS = "lastPersons";
+    /** Child node: the two pages last shown per chronicle, "LEFT,RIGHT" (page names; key = hash of the path). */
+    private static final String LAST_PAGES = "lastPages";
 
     /** Allowed range for the number of undo steps. */
     public static final int MIN_UNDO_STEPS_SETTING = 1;
@@ -308,6 +310,15 @@ public final class AppSettings {
 
     public static void setLastPerson(Path file, String personId) {
         PREFS.node(LAST_PERSONS).put(key(file), personId);
+    }
+
+    /** The pages last shown in this chronicle as "LEFT,RIGHT" (names of the pages), or {@code null}. */
+    public static String getLastPages(Path file) {
+        return PREFS.node(LAST_PAGES).get(key(file), null);
+    }
+
+    public static void setLastPages(Path file, String pages) {
+        PREFS.node(LAST_PAGES).put(key(file), pages);
     }
 
     /** Key for a file: preferences keys must not be longer than 80 characters. */

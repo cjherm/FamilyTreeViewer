@@ -71,6 +71,7 @@ public class MainWindow {
     private final PersonView personView;
     private final BookPages pages;
     private final ChronicleMenu menu;
+    private final EditFlow editFlow;
     private final UndoButtons undoButtons = new UndoButtons(this::undo, this::redo);
 
     /**
@@ -91,7 +92,7 @@ public class MainWindow {
         this.personList = new PersonListPane(tree);
         this.images = new MediaActions(stage, file, personList::getPersons, this::afterMediaChange,
                 personList::select);
-        EditFlow editFlow = new EditFlow(stage, tree, images, this::afterChange);
+        this.editFlow = new EditFlow(stage, file, images, this::afterChange);
         this.personView = new PersonView(personList::select, editFlow::edit, editFlow, images,
                 AppSettings::isNameDaysEnabled);
         FamilyTreeView treeView = new FamilyTreeView(tree, images, personList::select, editFlow, true);
@@ -119,6 +120,7 @@ public class MainWindow {
         toolbar.setPadding(new Insets(8, 0, 0, 0));
         Styles.style(toolbar, "pages"); // same background as the "table" under the pages
         PagesPane pagesPane = pages.create();
+        restorePages();
         VBox.setVgrow(pagesPane, Priority.ALWAYS);
         BorderPane root = new BorderPane(new VBox(toolbar, pagesPane));
         updateTitle();
@@ -150,7 +152,23 @@ public class MainWindow {
         personList.select(StartPerson.choose(tree, AppSettings.getLastPerson(file.getFile()),
                 ThreadLocalRandom.current()::nextInt));
         Log.info("ui", "Main window shown, " + (int) stage.getWidth() + "x" + (int) stage.getHeight());
+        // after a crash: the edit dialog that was open, with its inputs
+        file.readDraft().ifPresent(draft -> Platform.runLater(() -> editFlow.restoreDraft(draft, personList::select)));
         autoUpdateCheck.accept(stage, this::installUpdate);
+    }
+
+    /** The two pages of the last time in this chronicle (user's wish 2026-12-18); remembers every change. */
+    private void restorePages() {
+        String stored = AppSettings.getLastPages(file.getFile());
+        if (stored != null) {
+            String[] parts = stored.split(",");
+            Page left = parts.length == 2 ? Page.parse(parts[0]) : null;
+            Page right = parts.length == 2 ? Page.parse(parts[1]) : null;
+            if (left != null && right != null) {
+                pages.showPages(left, right);
+            }
+        }
+        pages.setOnPagesChanged((left, right) -> AppSettings.setLastPages(file.getFile(), left.name() + "," + right.name()));
     }
 
     // --- Menu actions ------------------------------------------------------------

@@ -65,6 +65,20 @@ final class PartnershipFields {
         divorce.restore(state.divorce());
     }
 
+    void saveDraft(EditDraft draft, String key) {
+        engagement.saveDraft(draft, key + ".engagement");
+        marriage.saveDraft(draft, key + ".marriage");
+        draft.put(key + ".divorced", divorced.isSelected());
+        divorce.saveDraft(draft, key + ".divorce");
+    }
+
+    void loadDraft(EditDraft draft, String key) {
+        engagement.loadDraft(draft, key + ".engagement");
+        marriage.loadDraft(draft, key + ".marriage");
+        divorced.setSelected(draft.flag(key + ".divorced"));
+        divorce.loadDraft(draft, key + ".divorce");
+    }
+
     PersonData.Partnership value() {
         boolean isDivorced = divorced.isSelected();
         return new PersonData.Partnership(familyId, engagement.value(), marriage.value(), isDivorced,

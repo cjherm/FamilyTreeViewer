@@ -7,10 +7,13 @@ import cjherm.familytreeviewer.problem.ProblemException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.Reader;
 import java.io.UncheckedIOException;
+import java.io.Writer;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
 import java.nio.channels.OverlappingFileLockException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -20,7 +23,9 @@ import java.nio.file.StandardOpenOption;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.UUID;
@@ -47,6 +52,8 @@ public final class Autosave implements AutoCloseable {
 
     static final String PROPERTIES = "autosave.properties";
     static final String LOCK = "autosave.lock";
+    /** Inputs of a person edit dialog that was open when the program ended (crash), see {@link #writeDraft}. */
+    static final String DRAFT = "edit-draft.properties";
 
     private static final String KEY_SOURCE = "source";
     private static final String KEY_UNSAVED = "unsaved";
@@ -55,10 +62,12 @@ public final class Autosave implements AutoCloseable {
     /**
      * Unsaved changes from an earlier session.
      *
-     * @param changedAt time of the last change
+     * @param changedAt time of the last change (or of the last input in the edit dialog)
      * @param savedAt   time the file was last saved
+     * @param unsaved   the chronicle itself has unsaved changes
+     * @param draft     a person edit dialog was open (its inputs can be restored)
      */
-    public record Recovery(Path dir, Instant changedAt, Instant savedAt) {
+    public record Recovery(Path dir, Instant changedAt, Instant savedAt, boolean unsaved, boolean draft) {
     }
 
     private final Path dir;
@@ -105,11 +114,15 @@ public final class Autosave implements AutoCloseable {
             boolean unsaved = props != null && Boolean.parseBoolean(props.getProperty(KEY_UNSAVED));
             Instant changedAt = props == null ? null : parseInstant(props.getProperty(KEY_CHANGED));
             Instant savedAt = Files.exists(absolute) ? Files.getLastModifiedTime(absolute).toInstant() : null;
-            if (matches && unsaved && changedAt != null && found == null
-                    && (savedAt == null || changedAt.isAfter(savedAt))) {
-                found = new Recovery(dir, changedAt, savedAt);
+            boolean newer = unsaved && changedAt != null && (savedAt == null || changedAt.isAfter(savedAt));
+            Path draft = dir.resolve(DRAFT);
+            boolean hasDraft = props != null && Files.isRegularFile(draft);
+            if (matches && (newer || hasDraft) && found == null) {
+                Instant draftAt = hasDraft ? Files.getLastModifiedTime(draft).toInstant() : null;
+                Instant last = changedAt == null || draftAt != null && draftAt.isAfter(changedAt) ? draftAt : changedAt;
+                found = new Recovery(dir, last, savedAt, newer, hasDraft);
                 autosave.release();
-            } else if (!unsaved || matches) {
+            } else if (!unsaved && !hasDraft || matches) {
                 // Nothing to restore, or outdated for this file (the file was saved afterwards)
                 autosave.close();
             } else {
@@ -167,6 +180,39 @@ public final class Autosave implements AutoCloseable {
             props.store(out, "FamilyTreeViewer - autosave");
         }
         moveReplacing(temp, dir.resolve(PROPERTIES));
+    }
+
+    /** Saves the inputs of the open person edit dialog (replacing the previous ones). */
+    void writeDraft(Map<String, String> values) throws IOException {
+        Properties props = new Properties();
+        props.putAll(values);
+        Path temp = dir.resolve(DRAFT + ".tmp");
+        try (Writer out = Files.newBufferedWriter(temp, StandardCharsets.UTF_8)) {
+            props.store(out, "FamilyTreeViewer - edit dialog");
+        }
+        moveReplacing(temp, dir.resolve(DRAFT));
+    }
+
+    /** The saved inputs of an edit dialog, or empty if there are none (or they cannot be read). */
+    Optional<Map<String, String>> readDraft() {
+        Path file = dir.resolve(DRAFT);
+        if (!Files.isRegularFile(file)) {
+            return Optional.empty();
+        }
+        Properties props = new Properties();
+        try (Reader in = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+            props.load(in);
+        } catch (IOException | IllegalArgumentException e) {
+            Log.warn("file", "Draft of the edit dialog not readable: " + e.getClass().getSimpleName());
+            return Optional.empty();
+        }
+        Map<String, String> values = new HashMap<>();
+        props.stringPropertyNames().forEach(k -> values.put(k, props.getProperty(k)));
+        return Optional.of(values);
+    }
+
+    void deleteDraft() throws IOException {
+        Files.deleteIfExists(dir.resolve(DRAFT));
     }
 
     /** Releases the lock but keeps the directory (e.g. when opening failed). */

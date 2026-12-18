@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -116,8 +117,8 @@ public final class ChronicleDocument implements AutoCloseable {
             }
             ChronicleDocument doc = new ChronicleDocument(absolute, chronicle ? Format.CHRONICLE : Format.GEDCOM,
                     autosave, FamilyTree.of(records), content.data());
-            if (recovery != null) {
-                doc.tree.markUnsaved();
+            if (recovery != null && recovery.unsaved()) {
+                doc.tree.markUnsaved(); // only an edit dialog draft: the chronicle is as saved
             }
             autosave.update(absolute, doc.tree.isModified());
             return doc;
@@ -272,6 +273,23 @@ public final class ChronicleDocument implements AutoCloseable {
     @Override
     public void close() {
         autosave.close();
+    }
+
+    /**
+     * Saves the inputs of the open person edit dialog next to the working copy, so they can be restored after a
+     * crash; {@link #deleteDraft()} when the dialog closes.
+     */
+    public void writeDraft(Map<String, String> values) throws IOException {
+        autosave.writeDraft(values);
+    }
+
+    /** The inputs of an edit dialog that was open when the program ended (only after a restore). */
+    public Optional<Map<String, String>> readDraft() {
+        return autosave.readDraft();
+    }
+
+    public void deleteDraft() throws IOException {
+        autosave.deleteDraft();
     }
 
     /** For tests only: leaves the working directory in place as after a crash. */

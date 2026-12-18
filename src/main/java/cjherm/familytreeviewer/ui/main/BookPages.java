@@ -28,6 +28,7 @@ import javafx.stage.Stage;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 /**
  * The two book pages of the main window and their bookmarks: which content is on which page (each content can
@@ -66,6 +67,7 @@ final class BookPages {
     /** Person list of the "List" page (own instance besides the one in the person view). */
     private PersonListPane listPage;
     private boolean syncingListPage;
+    private BiConsumer<Page, Page> onPagesChanged = (left, right) -> { };
 
     /**
      * @param personList  the selection of the window: selecting a person there shows it everywhere
@@ -125,6 +127,24 @@ final class BookPages {
         }
         side.bookmarks.get(side.page).setSelected(true);
         return box;
+    }
+
+    /** Called with the left and right page whenever one of them changes. */
+    void setOnPagesChanged(BiConsumer<Page, Page> onPagesChanged) {
+        this.onPagesChanged = onPagesChanged;
+    }
+
+    /** Opens these pages (e.g. the ones of the last time); the map only while it is available. */
+    void showPages(Page left, Page right) {
+        if (left == right) {
+            return;
+        }
+        if (left != Page.MAP || mapAvailable()) {
+            showPage(leftSide, left);
+        }
+        if (right != Page.MAP || mapAvailable()) {
+            showPage(rightSide, right);
+        }
     }
 
     /** Brings the open pages besides person view and family tree to the newly selected person. */
@@ -210,6 +230,7 @@ final class BookPages {
             side.holder.getChildren().setAll(content(newPage));
         }
         side.bookmarks.get(newPage).setSelected(true);
+        onPagesChanged.accept(leftSide.page, rightSide.page);
     }
 
     /** Content of a page, brought up to date (created the first time). */

@@ -16,6 +16,16 @@ enum Page {
         this.title = Texts.get(key);
     }
 
+    /** The page with this stored name ({@link #name()}, never renamed), or {@code null}. */
+    static Page parse(String name) {
+        for (Page page : values()) {
+            if (page.name().equals(name)) {
+                return page;
+            }
+        }
+        return null;
+    }
+
     /**
      * The page that replaces the map when the map is switched off: the person, or the family tree if the other
      * page already shows the person.

@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -129,6 +130,35 @@ class ChronicleDocumentTest {
         try (ChronicleDocument reopened = open(chronicle, null)) {
             assertEquals("Karl-Heinz", reopened.getTree().getPerson("@I3@").getGivenName());
         }
+    }
+
+    @Test
+    void openEditDialogIsOfferedAfterCrashEvenWhenSaved() throws Exception {
+        Path chronicle = sampleChronicle();
+        ChronicleDocument crashed = open(chronicle, null);
+        crashed.writeDraft(Map.of("givenName", "Kärl\nHeinz", "context.person", "@I3@"));
+        crashed.closeLikeCrash();
+
+        Autosave.Recovery recovery = Autosave.find(autosaveRoot, chronicle).orElseThrow();
+        assertTrue(recovery.draft());
+        assertFalse(recovery.unsaved());
+        try (ChronicleDocument restored = open(chronicle, recovery)) {
+            assertFalse(restored.isModified(), "only the dialog was unfinished: the chronicle stays saved");
+            assertEquals(Map.of("givenName", "Kärl\nHeinz", "context.person", "@I3@"),
+                    restored.readDraft().orElseThrow());
+            restored.deleteDraft();
+            assertTrue(restored.readDraft().isEmpty());
+        }
+        assertTrue(Autosave.find(autosaveRoot, chronicle).isEmpty(), "closed normally: nothing to restore");
+    }
+
+    @Test
+    void closingNormallyDropsTheDraft() throws Exception {
+        Path chronicle = sampleChronicle();
+        try (ChronicleDocument doc = open(chronicle, null)) {
+            doc.writeDraft(Map.of("givenName", "Karl"));
+        }
+        assertTrue(Autosave.find(autosaveRoot, chronicle).isEmpty());
     }
 
     @Test

@@ -40,6 +40,23 @@ final class NotesField extends VBox {
         }
     }
 
+    void saveDraft(EditDraft draft, String key) {
+        draft.put(key + ".count", areas.size());
+        for (int i = 0; i < areas.size(); i++) {
+            draft.put(key + "." + i, areas.get(i).getText());
+        }
+    }
+
+    void loadDraft(EditDraft draft, String key) {
+        int count = draft.count(key + ".count");
+        while (areas.size() < count) {
+            addArea("");
+        }
+        for (int i = 0; i < areas.size(); i++) {
+            areas.get(i).setText(i < count ? draft.text(key + "." + i) : "");
+        }
+    }
+
     List<String> values() {
         return areas.stream().map(TextArea::getText).toList();
     }
