@@ -111,56 +111,6 @@
     -fx-font-weight: bold;
 }
 
-/* Calendar (CalendarView). */
-.calendar-month {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-}
-
-.calendar-weekday {
-    -fx-text-fill: -ftv-secondary;
-    -fx-font-weight: bold;
-    -fx-padding: 4 6;
-}
-
-.calendar-day {
-    -fx-border-color: -ftv-separator;
-    -fx-border-width: 0.5;
-    -fx-padding: 4;
-}
-
-.calendar-day.empty {
-    -fx-background-color: -ftv-calendar-empty;
-}
-
-.calendar-day.today {
-    -fx-border-color: -fx-accent;
-    -fx-border-width: 2;
-}
-
-.calendar-day-number {
-    -fx-text-fill: -ftv-secondary;
-}
-
-.calendar-day.today .calendar-day-number {
-    -fx-text-fill: -fx-accent;
-    -fx-font-weight: bold;
-}
-
-.calendar-entry {
-    -fx-cursor: hand;
-    -fx-padding: 2;
-    -fx-background-radius: 3;
-}
-
-.calendar-entry:hover {
-    -fx-background-color: -ftv-calendar-hover;
-}
-
-.calendar-entry.deceased .label {
-    -fx-text-fill: -ftv-secondary;
-}
-
 /* Small calendar for choosing a name day (NameDayField). */
 .name-day-popup {
     -fx-background-color: -fx-background;
@@ -442,7 +392,9 @@
     -fx-padding: 9 16 13 16;
     -fx-text-fill: -ww-tab-text;
     -fx-font-family: "Alegreya Sans";
-    -fx-font-size: 14px;
+    -fx-font-size: 15px;
+}
+.book-window .bookmarks {
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 4, 0, 0, 2);
 }
 .book-window .bookmark:hover {
@@ -470,14 +422,12 @@
     -fx-faint-focus-color: #B08A4522;
     -fx-text-background-color: -ww-text;
     -fx-text-base-color: -ww-text;
-    /* the application's greys in paper tones, for the pages not redesigned yet (list, media, calendar, map) */
+    /* the application's greys in paper tones, for the pages not redesigned yet (media, map) */
     -ftv-secondary: -ww-muted;
     -ftv-separator: -ww-rule-light;
     -ftv-frame: -ww-rule;
     -ftv-placeholder: -ww-dashed;
     -ftv-portrait-background: -ww-paper-sunk;
-    -ftv-calendar-empty: -ww-paper-sunk;
-    -ftv-calendar-hover: #E6D9BB;
     -fx-padding: 28 32 28 32;
 }
 .book-window .page.left {
@@ -807,4 +757,241 @@
 }
 .person-view .thumbnail-frame:hover {
     -fx-border-color: -ww-brass-dark;
+}
+
+/* Calendar (CalendarView): month grid in a frame, the weekdays above it */
+.calendar-month {
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 28px;
+    -fx-text-fill: -ww-ink;
+}
+
+.calendar-view .button {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-padding: 0 14 0 14;
+    -fx-text-fill: -ww-text;
+    -fx-font-family: "Alegreya Sans Medium";
+    -fx-font-size: 14px;
+}
+.calendar-view .button:hover {
+    -fx-background-color: -ww-brass-dark, #FBF6EA;
+}
+/* ‹ and › */
+.calendar-view .button.calendar-step {
+    -fx-min-width: 36px;
+    -fx-pref-width: 36px;
+    -fx-padding: 0;
+    -fx-font-size: 20px;
+}
+
+.calendar-weekday {
+    -fx-text-fill: -ww-muted;
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-padding: 0 8 8 8;
+}
+
+.calendar-scroll,
+.calendar-scroll:focused,
+.calendar-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.calendar-grid {
+    -fx-background-color: -ww-rule, -ww-paper;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 1;
+}
+
+.calendar-day {
+    -fx-border-color: -ww-rule-light;
+    -fx-border-width: 0 1 1 0;
+    -fx-padding: 6;
+}
+.calendar-day.last-column {
+    -fx-border-width: 0 0 1 0;
+}
+.calendar-day.last-row {
+    -fx-border-width: 0 1 0 0;
+}
+.calendar-day.last-row.last-column {
+    -fx-border-width: 0;
+}
+
+/* Days before and after the month */
+.calendar-day.empty {
+    -fx-background-color: -ww-paper-sunk;
+}
+
+.calendar-day-number {
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 18px;
+    -fx-text-fill: -ww-text;
+}
+.calendar-day.weekend .calendar-day-number {
+    -fx-text-fill: #8A6A32;
+}
+
+/* Today: a lighter day with a green frame, its number in a green circle */
+.calendar-day.today {
+    -fx-background-color: -ww-leather, -ww-paper-card;
+    -fx-background-insets: 0, 2;
+}
+.calendar-day.today .calendar-day-number {
+    -fx-background-color: -ww-leather;
+    -fx-background-radius: 12;
+    -fx-min-width: 24px;
+    -fx-min-height: 24px;
+    -fx-alignment: center;
+    -fx-padding: 0 4 0 4;
+    -fx-text-fill: -ww-selected-text;
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.calendar-entry {
+    -fx-cursor: hand;
+    -fx-padding: 3 5 3 3;
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 5, 4;
+}
+.calendar-entry:hover {
+    -fx-background-color: -ww-brass-dark, #FBF6EA;
+}
+.calendar-entry .label {
+    -fx-font-size: 12px;
+    -fx-text-fill: -ww-text;
+}
+.calendar-entry.deceased .label {
+    -fx-text-fill: -ww-muted;
+}
+
+/* Check boxes on the pages: green when ticked */
+.book-window .page .check-box > .box {
+    -fx-background-color: -ww-dashed, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 3, 2;
+}
+.book-window .page .check-box:selected > .box {
+    -fx-background-color: -ww-leather;
+    -fx-background-insets: 0;
+    -fx-background-radius: 3;
+}
+.book-window .page .check-box:selected > .box > .mark {
+    -fx-background-color: -ww-selected-text;
+}
+.book-window .page .check-box:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* --- Person list as the register of a book (PersonListPane) ---------------- */
+.register-search {
+    -fx-pref-width: 280px;
+    -fx-pref-height: 36px;
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 0 12 0 32;
+}
+.register-search:focused {
+    -fx-background-color: -ww-brass-dark, -ww-paper-card;
+}
+.register .search-icon {
+    -fx-fill: -ww-brass-dark;
+}
+
+.register-list,
+.register-list:focused {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+.register-list .list-cell,
+.register-list .list-cell:filled:selected,
+.register-list .list-cell:filled:hover,
+.register-list:focused .list-cell:filled:focused:selected {
+    -fx-background-color: transparent;
+    -fx-padding: 0 4 0 0;
+}
+
+.register-letter-row {
+    -fx-min-height: 30px;
+    -fx-padding: 6 12 0 12;
+}
+.register-letter {
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-weight: bold;
+    -fx-font-size: 20px;
+    -fx-text-fill: #8A6A32;
+}
+.register-letter-line {
+    -fx-background-color: -ww-rule-light;
+    -fx-min-height: 1px;
+    -fx-pref-height: 1px;
+    -fx-max-height: 1px;
+}
+
+.register-row {
+    -fx-min-height: 34px;
+    -fx-padding: 6 12 6 12;
+    -fx-background-radius: 5;
+    -fx-border-color: -ww-rule;
+    -fx-border-style: dotted;
+    -fx-border-width: 0 0 1 0;
+}
+.register-list .list-cell:hover .register-row {
+    -fx-background-color: rgba(255, 255, 255, 0.4);
+}
+.register-list .list-cell:selected .register-row {
+    -fx-background-color: -ww-selected-ring, -ww-selected-bg;
+    -fx-background-insets: 0, 1;
+    -fx-border-color: transparent;
+}
+.register-surname {
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-text-fill: -ww-ink;
+}
+.register-given {
+    -fx-font-size: 15px;
+    -fx-text-fill: -ww-text;
+}
+.register-years {
+    -fx-font-size: 15px;
+    -fx-text-fill: -ww-muted;
+}
+.register-list .list-cell:selected .register-surname,
+.register-list .list-cell:selected .register-given {
+    -fx-text-fill: -ww-selected-text;
+}
+.register-list .list-cell:selected .register-years {
+    -fx-text-fill: -ww-selected-meta;
+}
+/* a person with a conflict: red */
+.register-row.conflict .register-surname,
+.register-row.conflict .register-given {
+    -fx-text-fill: -ftv-conflict;
+}
+
+.register-count {
+    -fx-alignment: center;
+    -fx-padding: 12 0 0 0;
+    -fx-border-color: -ww-rule;
+    -fx-border-width: 1 0 0 0;
+    -fx-font-family: "Cormorant Garamond Medium";
+    -fx-font-style: italic;
+    -fx-font-size: 18px;
+    -fx-text-fill: -ww-subtitle;
 }

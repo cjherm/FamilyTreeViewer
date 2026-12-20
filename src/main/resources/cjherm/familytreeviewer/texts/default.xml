@@ -202,6 +202,7 @@
     <text key="nameDayList.source">Source: {0}.</text>
 
     <!-- Person list -->
+    <text key="personList.title">Register</text>
     <text key="personList.count">{0}, {1}</text>
 
     <!-- Counts -->

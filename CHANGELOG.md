@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Gave the person list and the calendar the book look.
+  - The list is a register: a line with the initial letter before each letter, surname in bold, life dates on the right.
+  - The calendar shows the month in a framed grid with the weekdays above it, today in a green circle and entries with oval portraits.
+  - Bookmarks sit closer together again and their text is sharp.
 - Gave the main window the look of a leather-bound book.
   - Green leather toolbar, wooden desk, leather cover with seam, brass corners, ribbon and coloured bookmarks.
   - Family tree and person page redesigned: page title with ornament, oval portraits, new fonts and colours; the functions are unchanged.

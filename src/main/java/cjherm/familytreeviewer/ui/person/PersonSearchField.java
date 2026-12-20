@@ -82,13 +82,18 @@ public final class PersonSearchField extends TextField {
 
     /** The field with the magnifier on the left inside it (the text starts to its right, see {@code .person-search}). */
     public Node withIcon() {
+        return withSearchIcon(this);
+    }
+
+    /** Any text field with the magnifier on the left inside it (the field needs room for it, see app.css). */
+    static Node withSearchIcon(TextField field) {
         SVGPath magnifier = Styles.style(new SVGPath(), "search-icon");
         magnifier.setContent(SEARCH_ICON);
         magnifier.setScaleX(0.75);
         magnifier.setScaleY(0.75);
         Group icon = new Group(magnifier);
         icon.setMouseTransparent(true); // clicks go into the field
-        StackPane box = new StackPane(this, icon);
+        StackPane box = new StackPane(field, icon);
         StackPane.setAlignment(icon, Pos.CENTER_LEFT);
         StackPane.setMargin(icon, new Insets(0, 0, 0, 5));
         return box;

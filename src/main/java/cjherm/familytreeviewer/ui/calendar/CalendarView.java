@@ -3,12 +3,14 @@ package cjherm.familytreeviewer.ui.calendar;
 import cjherm.familytreeviewer.model.Anniversary;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.media.MediaActions;
 import cjherm.familytreeviewer.ui.person.NameDayField;
 import cjherm.familytreeviewer.ui.person.PersonSelectionDialog;
+import cjherm.familytreeviewer.ui.person.PortraitView;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -40,7 +42,9 @@ import java.util.function.Supplier;
  */
 public class CalendarView extends BorderPane {
 
-    private static final double PORTRAIT_HEIGHT = 30;
+    /** Height of the oval portrait of an entry; width in passport format. */
+    private static final double PORTRAIT_HEIGHT = 26;
+    private static final double DAY_HEIGHT = 110;
 
     private final Supplier<List<Person>> persons;
     private final MediaActions images;
@@ -54,6 +58,7 @@ public class CalendarView extends BorderPane {
     private final CheckBox deathDays = new CheckBox(Texts.get("calendar.deathDays"));
     private final CheckBox deceased = new CheckBox(Texts.get("calendar.deceased"));
     private final CheckBox nameDays = new CheckBox(Texts.get("calendar.nameDays"));
+    private final GridPane weekdayRow = new GridPane();
     private final GridPane grid = new GridPane();
 
     private YearMonth month = YearMonth.now();
@@ -73,14 +78,16 @@ public class CalendarView extends BorderPane {
         this.jumpTo = jumpTo;
 
         Button previous = new Button("‹");
+        Styles.style(previous, "calendar-step");
         previous.setTooltip(new Tooltip(Texts.get("calendar.previous")));
         previous.setOnAction(e -> showMonth(month.minusMonths(1)));
         Button next = new Button("›");
+        Styles.style(next, "calendar-step");
         next.setTooltip(new Tooltip(Texts.get("calendar.next")));
         next.setOnAction(e -> showMonth(month.plusMonths(1)));
         Button today = new Button(Texts.get("calendar.today"));
         today.setOnAction(e -> showMonth(YearMonth.now()));
-        monthLabel.setMinWidth(150);
+        monthLabel.setMinWidth(220);
         monthLabel.setAlignment(Pos.CENTER);
 
         for (CheckBox box : List.of(birthdays, deathDays, nameDays, deceased)) {
@@ -92,22 +99,32 @@ public class CalendarView extends BorderPane {
         choose.setOnAction(e -> choosePersons());
 
         // two rows so it fits on the book page: month, the filters below it
-        HBox monthRow = new HBox(8, previous, monthLabel, next, today, countLabel);
+        HBox monthRow = new HBox(10, previous, monthLabel, next, today, countLabel);
         monthRow.setAlignment(Pos.CENTER_LEFT);
-        FlowPane filters = new FlowPane(12, 6, birthdays, deathDays, nameDays, deceased, choose, selectionLabel);
+        Styles.style(monthRow, "page-header");
+        FlowPane filters = new FlowPane(18, 8, birthdays, deathDays, nameDays, deceased, choose, selectionLabel);
         filters.setAlignment(Pos.CENTER_LEFT);
-        VBox top = new VBox(8, monthRow, filters);
-        top.setPadding(new Insets(10));
-
+        filters.setPadding(new Insets(14, 0, 0, 0));
+        // weekdays above the framed grid of days
+        List<String> weekdays = List.of(Texts.get("calendar.weekdays").split(","));
         for (int i = 0; i < 7; i++) {
-            ColumnConstraints column = new ColumnConstraints();
-            column.setPercentWidth(100.0 / 7);
-            grid.getColumnConstraints().add(column);
+            Label weekday = Styles.label(weekdays.get(i).toUpperCase(Texts.locale()), "calendar-weekday");
+            weekdayRow.add(weekday, i, 0);
+        }
+        VBox top = new VBox(monthRow, filters, BookParts.ornament(), weekdayRow);
+
+        for (GridPane columns : List.of(weekdayRow, grid)) {
+            for (int i = 0; i < 7; i++) {
+                ColumnConstraints column = new ColumnConstraints();
+                column.setPercentWidth(100.0 / 7);
+                columns.getColumnConstraints().add(column);
+            }
         }
         Styles.style(grid, "calendar-grid");
         ScrollPane scroll = new ScrollPane(grid);
         scroll.setFitToWidth(true);
-        scroll.setPadding(new Insets(0, 10, 10, 10));
+        Styles.style(scroll, "calendar-scroll");
+        Styles.style(this, "calendar-view");
 
         setTop(top);
         setCenter(scroll);
@@ -154,19 +171,24 @@ public class CalendarView extends BorderPane {
         countLabel.setText(entries.isEmpty() ? Texts.get("calendar.noEntries") : Texts.count("count.entries", entries.size()));
 
         grid.getChildren().clear();
-        List<String> weekdays = List.of(Texts.get("calendar.weekdays").split(","));
-        for (int i = 0; i < 7; i++) {
-            grid.add(Styles.style(new Label(weekdays.get(i)), "calendar-weekday"), i, 0);
-        }
         LocalDate first = month.atDay(1);
         int offset = first.getDayOfWeek().getValue() - 1;
         int cells = (int) Math.ceil((offset + month.lengthOfMonth()) / 7.0) * 7;
         LocalDate today = LocalDate.now();
         for (int cell = 0; cell < cells; cell++) {
             int day = cell - offset + 1;
-            VBox box = new VBox(3);
+            VBox box = new VBox(4);
             Styles.style(box, "calendar-day");
-            box.setMinHeight(110);
+            box.setMinHeight(DAY_HEIGHT);
+            if (cell % 7 == 6) {
+                Styles.style(box, "last-column"); // the frame of the grid closes the row
+            }
+            if (cell >= cells - 7) {
+                Styles.style(box, "last-row");
+            }
+            if (cell % 7 >= 5) {
+                Styles.style(box, "weekend");
+            }
             if (day < 1 || day > month.lengthOfMonth()) {
                 Styles.style(box, "empty");
             } else {
@@ -177,7 +199,7 @@ public class CalendarView extends BorderPane {
                 box.getChildren().add(Styles.style(new Label(String.valueOf(day)), "calendar-day-number"));
                 entries.stream().filter(a -> a.date().equals(date)).forEach(a -> box.getChildren().add(entry(a)));
             }
-            grid.add(box, cell % 7, cell / 7 + 1);
+            grid.add(box, cell % 7, cell / 7);
         }
     }
 
@@ -187,7 +209,9 @@ public class CalendarView extends BorderPane {
         text.setWrapText(true);
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
-        HBox entry = new HBox(5, images.plainPortrait(person, PORTRAIT_HEIGHT), text);
+        Node portrait = BookParts.medallion(images.plainPortrait(person, PORTRAIT_HEIGHT),
+                PortraitView.width(PORTRAIT_HEIGHT), PORTRAIT_HEIGHT, false);
+        HBox entry = new HBox(5, portrait, text);
         entry.setAlignment(Pos.CENTER_LEFT);
         Styles.style(entry, "calendar-entry");
         if (person.isDeceased()) {

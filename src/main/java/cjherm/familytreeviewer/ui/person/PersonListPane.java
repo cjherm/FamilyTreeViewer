@@ -3,20 +3,25 @@ package cjherm.familytreeviewer.ui.person;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
-import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.text.Collator;
+import java.text.Normalizer;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -25,6 +30,9 @@ import java.util.function.Consumer;
 /**
  * Person list ("List" page and selection in the main window): search field, alphabetically
  * sorted person list (persons with a conflict in red) and the number of persons and families.
+ * <p>
+ * Looks like the register of a book: a line with the initial letter before each letter's first person, the
+ * surname in bold, the life dates on the right.
  */
 public final class PersonListPane extends VBox {
 
@@ -33,7 +41,7 @@ public final class PersonListPane extends VBox {
     private final FilteredList<Person> filtered = new FilteredList<>(persons);
     private final TextField searchField = new TextField();
     private final ListView<Person> list = new ListView<>(filtered);
-    private final Label countLabel = Styles.label("", Styles.SECONDARY);
+    private final Label countLabel = Styles.label("", "register-count");
 
     private Consumer<Person> onSelect = person -> { };
 
@@ -49,17 +57,31 @@ public final class PersonListPane extends VBox {
             @Override
             protected void updateItem(Person person, boolean empty) {
                 super.updateItem(person, empty);
-                setText(empty || person == null ? null : PersonFormat.listEntry(person));
-                getStyleClass().remove(Styles.CONFLICT_TEXT);
-                if (!empty && person != null && person.hasConflict()) {
-                    getStyleClass().add(Styles.CONFLICT_TEXT);
+                setText(null);
+                if (empty || person == null) {
+                    setGraphic(null);
+                    setAccessibleText(null);
+                    return;
                 }
+                Person previous = getIndex() > 0 ? getListView().getItems().get(getIndex() - 1) : null;
+                boolean newLetter = previous == null || !letter(previous).equals(letter(person));
+                setGraphic(entry(person, newLetter));
+                setAccessibleText(PersonFormat.listEntry(person));
             }
         });
+        Styles.style(list, "register-list");
         list.getSelectionModel().selectedItemProperty().addListener((obs, old, person) -> onSelect.accept(person));
 
-        getChildren().addAll(searchField, list, countLabel);
-        setPadding(new Insets(8));
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        Node search = PersonSearchField.withSearchIcon(searchField);
+        Styles.style(searchField, "register-search");
+        HBox header = new HBox(12, BookParts.pageTitle(Texts.get("personList.title")), spacer, search);
+        header.setAlignment(Pos.CENTER_LEFT);
+        Styles.style(header, "page-header");
+        countLabel.setMaxWidth(Double.MAX_VALUE);
+        getChildren().addAll(header, BookParts.ornament(), list, countLabel);
+        Styles.style(this, "register");
         VBox.setVgrow(list, Priority.ALWAYS);
         reload();
     }
@@ -98,6 +120,56 @@ public final class PersonListPane extends VBox {
         }
         list.getSelectionModel().select(person);
         list.scrollTo(person);
+    }
+
+    /**
+     * One row of the register: before the first person of a letter, a line with the letter. Persons without a
+     * surname show their full name in its place.
+     */
+    private static Node entry(Person person, boolean newLetter) {
+        String surname = person.getSurname();
+        String given = person.getGivenName();
+        Label first = Styles.label(surname.isEmpty() ? PersonFormat.fullName(person)
+                : given.isEmpty() ? surname : surname + ",", "register-surname");
+        first.setMinWidth(Region.USE_PREF_SIZE);
+        String rest = surname.isEmpty() ? "" : given;
+        if (person.getBirthSurname() != null) {
+            rest = Texts.get("person.withBirthName", rest, person.getBirthSurname()).strip();
+        }
+        Label second = Styles.label(rest, "register-given");
+        second.setMinWidth(0);
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        Label years = Styles.label(PersonFormat.lifespan(person), "register-years");
+        years.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = new HBox(6, first, second, gap, years);
+        row.setAlignment(Pos.BASELINE_LEFT);
+        Styles.style(row, "register-row");
+        if (person.hasConflict()) {
+            Styles.style(row, Styles.CONFLICT_TEXT);
+        }
+        if (!newLetter) {
+            return row;
+        }
+        Region line = Styles.style(new Region(), "register-letter-line");
+        HBox.setHgrow(line, Priority.ALWAYS);
+        HBox letter = new HBox(10, Styles.label(letter(person), "register-letter"), line);
+        letter.setAlignment(Pos.CENTER_LEFT);
+        Styles.style(letter, "register-letter-row");
+        return new VBox(letter, row);
+    }
+
+    /**
+     * Initial letter for grouping: the first letter of the surname without accents (Ü belongs to U, as in the
+     * sort order), "–" without a surname.
+     */
+    static String letter(Person person) {
+        String surname = person.getSurname().strip();
+        if (surname.isEmpty()) {
+            return "–";
+        }
+        String first = surname.substring(0, surname.offsetByCodePoints(0, 1));
+        return Normalizer.normalize(first, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toUpperCase(Texts.locale());
     }
 
     void selectFirst() {

@@ -50,6 +50,28 @@ final class BookPages {
         }
     }
 
+    /**
+     * A bookmark whose size is whole pixels, with an even difference between width and height: rotated by 90°
+     * around its centre, its text then still lies on whole pixels and stays sharp.
+     */
+    private static final class Bookmark extends ToggleButton {
+        Bookmark(String text) {
+            super(text);
+        }
+
+        @Override
+        protected double computePrefHeight(double width) {
+            return Math.ceil(super.computePrefHeight(width));
+        }
+
+        @Override
+        protected double computePrefWidth(double height) {
+            double width = Math.ceil(super.computePrefWidth(height));
+            double ownHeight = computePrefHeight(-1);
+            return (width - ownHeight) % 2 == 0 ? width : width + 1;
+        }
+    }
+
     private final Stage stage;
     private final FamilyTree tree;
     private final MediaActions images;
@@ -100,9 +122,11 @@ final class BookPages {
      */
     private Node createBookmarks(Side side) {
         ToggleGroup group = new ToggleGroup();
-        VBox box = new VBox(8);
+        VBox box = new VBox(4);
+        // the shadow on the column, not on each bookmark: a Group counts its child's shadow into its size
+        Styles.style(box, "bookmarks");
         for (Page p : Page.values()) {
-            ToggleButton button = new ToggleButton(p.title);
+            ToggleButton button = new Bookmark(p.title);
             button.setToggleGroup(group);
             button.setFocusTraversable(false);
             button.setRotate(side.left ? -90 : 90); // the rounded edge points outwards
