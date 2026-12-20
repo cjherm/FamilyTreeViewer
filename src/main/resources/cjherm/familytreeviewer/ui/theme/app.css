@@ -76,12 +76,6 @@
     -fx-border-color: -ftv-frame;
 }
 
-/* Tile in the media overview (GalleryView). */
-.gallery-tile {
-    -fx-border-color: -ftv-frame;
-    -fx-border-radius: 4;
-}
-
 /* Popup for choosing a person in the image window. */
 .person-picker {
     -fx-background-color: -fx-background;
@@ -161,42 +155,7 @@
     -fx-fill: -fx-text-base-color;
 }
 
-/* Map (OpenStreetMap) */
-.map-view {
-    -fx-background-color: -ftv-map-background;
-}
-.map-zoom-button {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-    -fx-min-width: 34px;
-    -fx-min-height: 34px;
-    -fx-padding: 0;
-}
-.map-attribution {
-    -fx-background-color: -ftv-map-attribution-background;
-    -fx-padding: 2 6 2 6;
-    -fx-font-size: 11px;
-}
-.map-marker {
-    -fx-background-color: -ftv-map-marker;
-    -fx-background-radius: 4;
-    -fx-padding: 3;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 8, 0, 0, 2);
-}
-.map-marker-arrow {
-    -fx-fill: -ftv-map-marker;
-}
-.map-marker.selected {
-    -fx-background-color: -ftv-map-marker-selected;
-}
-.map-marker-arrow.selected {
-    -fx-fill: -ftv-map-marker-selected;
-}
-.map-marker-more {
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-padding: 0 4 0 4;
-}
+
 
 /* Prompt texts in input fields ("Search person…", "Place"): Modena derives their colour from the
    field background, which makes them almost invisible in the dark colour scheme. */
@@ -1001,4 +960,170 @@
     -fx-font-style: italic;
     -fx-font-size: 18px;
     -fx-text-fill: -ww-subtitle;
+}
+
+/* --- Media overview as a photo album (GalleryView) ------------------------- */
+.media-count {
+    -fx-text-fill: -ww-muted;
+}
+.gallery .primary-button {
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-weight: bold;
+    -fx-text-fill: -ww-on-brass;
+    -fx-padding: 0 14 0 10;
+}
+.gallery .combo-box {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-pref-height: 36px;
+    -fx-pref-width: 130px;
+}
+.gallery .combo-box:hover,
+.gallery .combo-box:focused,
+.gallery .combo-box:showing {
+    -fx-background-color: -ww-brass-dark, -ww-paper-card;
+}
+.gallery .combo-box > .arrow-button {
+    -fx-background-color: transparent;
+}
+.gallery .combo-box > .arrow-button > .arrow {
+    -fx-background-color: -ww-muted;
+}
+.media-scroll,
+.media-scroll:focused,
+.media-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+.media-card {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 3;
+    -fx-padding: 14 14 12 14;
+    -fx-effect: dropshadow(gaussian, -ww-card-shadow, 6, 0, 0, 2);
+}
+.media-card:hover {
+    -fx-background-color: -ww-brass-dark, -ww-paper-card;
+}
+.media-photo {
+    -fx-background-color: -ww-paper-sunk;
+}
+.photo-corner {
+    -fx-fill: -ww-photo-corner;
+}
+/* file type ("JPG", "MP4"), top left on the photo */
+.media-type-badge {
+    -fx-background-color: -ww-badge;
+    -fx-background-radius: 3;
+    -fx-text-fill: -ww-on-badge;
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+    -fx-padding: 1 6 1 6;
+}
+.media-card-title {
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 19px;
+    -fx-text-fill: -ww-text;
+}
+.media-card .secondary-small,
+.media-card .warning-small {
+    -fx-font-size: 13px;
+}
+.media-card .media-tile {
+    -fx-background-color: -ww-paper-sunk;
+    -fx-background-radius: 0;
+}
+
+/* --- Map in a frame with a passe-partout (MapPane, MapView) ---------------- */
+.map-frame {
+    -fx-background-color: -ww-rule, -ww-paper-card, -ww-brass-corner-low;
+    -fx-background-insets: 0, 1, 5;
+    -fx-background-radius: 9, 8, 5;
+    -fx-padding: 6;
+}
+.map-view {
+    -fx-background-color: -ww-paper-sunk;
+}
+/* darkened edges: four strips (MapView), each fading towards the middle */
+.map-vignette.left {
+    -fx-background-color: linear-gradient(to right, -ww-map-vignette, transparent);
+}
+.map-vignette.right {
+    -fx-background-color: linear-gradient(to left, -ww-map-vignette, transparent);
+}
+.map-vignette.top {
+    -fx-background-color: linear-gradient(to bottom, -ww-map-vignette, transparent);
+}
+.map-vignette.bottom {
+    -fx-background-color: linear-gradient(to top, -ww-map-vignette, transparent);
+}
+.book-window .page .map-zoom-button {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-min-width: 36px;
+    -fx-min-height: 36px;
+    -fx-pref-width: 36px;
+    -fx-pref-height: 36px;
+    -fx-padding: 0;
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+    -fx-text-fill: -ww-ink;
+    -fx-effect: dropshadow(gaussian, -ww-card-shadow, 4, 0, 0, 1);
+}
+.book-window .page .map-zoom-button:hover {
+    -fx-background-color: -ww-brass-dark, #FBF6EA;
+}
+.book-window .page .map-attribution {
+    -fx-background-color: -ww-map-attribution;
+    -fx-background-radius: 4 0 0 0;
+    -fx-border-width: 0;
+    -fx-padding: 3 8 3 8;
+    -fx-font-size: 12px;
+    -fx-text-fill: -ww-link;
+}
+.map-pin {
+    -fx-effect: dropshadow(gaussian, -ww-map-marker-shadow, 10, 0, 0, 4);
+}
+.map-marker {
+    -fx-background-color: -ww-brass, -ww-leather;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 7, 6;
+    -fx-padding: 5;
+}
+.map-marker.selected {
+    -fx-background-color: -ww-brass, -ww-map-marker-selected;
+}
+.map-marker-arrow {
+    -fx-fill: -ww-leather;
+}
+.map-marker-arrow.selected {
+    -fx-fill: -ww-map-marker-selected;
+}
+.map-marker-portrait {
+    -fx-background-color: -ww-paper-sunk;
+    -fx-border-color: -ww-brass;
+    -fx-border-radius: 4;
+    -fx-padding: 1;
+}
+.map-marker-more {
+    -fx-text-fill: -ww-on-leather;
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-padding: 0 6 0 6;
+}
+.map-pin-icon .edit-icon {
+    -fx-fill: -ww-map-marker-selected;
+}
+.map-page .label {
+    -fx-text-fill: -ww-subtitle;
+}
+.map-page .map-marker-more {
+    -fx-text-fill: -ww-on-leather;
 }

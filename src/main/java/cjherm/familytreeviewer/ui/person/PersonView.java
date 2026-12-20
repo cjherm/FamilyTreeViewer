@@ -11,14 +11,12 @@ import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.person.MediaSection;
 import javafx.geometry.Pos;
-import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
-import javafx.scene.shape.SVGPath;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -108,7 +106,7 @@ public class PersonView extends BorderPane {
 
         editButton.setOnAction(e -> onEdit.accept(person));
         deleteButton.setOnAction(e -> relatives.delete(person));
-        addButton.setGraphic(icon(PLUS));
+        addButton.setGraphic(icon(BookParts.PLUS));
         Styles.style(addButton, "primary-button");
         addButton.setTooltip(new Tooltip(Texts.get("personView.add")));
         addButton.setAccessibleText(Texts.get("personView.add"));
@@ -210,7 +208,6 @@ public class PersonView extends BorderPane {
             + "M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z";
 
     /** Plus symbol (Material Icons "add", Apache License 2.0), 24 × 24. */
-    private static final String PLUS = "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z";
     /** Waste bin symbol (Material Icons "delete", Apache License 2.0), 24 × 24. */
     private static final String TRASH = "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z";
 
@@ -231,11 +228,7 @@ public class PersonView extends BorderPane {
     }
 
     private static Node icon(String path) {
-        SVGPath shape = Styles.style(new SVGPath(), "edit-icon");
-        shape.setContent(path);
-        shape.setScaleX(0.75);
-        shape.setScaleY(0.75);
-        return new Group(shape);
+        return BookParts.icon(path);
     }
 
     private static HBox navBar(Node... nodes) {

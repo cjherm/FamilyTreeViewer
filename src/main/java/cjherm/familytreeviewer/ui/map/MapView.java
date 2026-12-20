@@ -9,6 +9,8 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Tooltip;
+import javafx.scene.effect.ColorAdjust;
+import javafx.scene.effect.SepiaTone;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
@@ -38,6 +40,17 @@ final class MapView extends Region {
     private static final double MAX_LATITUDE = 85.05112878;
     /** Mouse wheel distance for one zoom level (touchpads deliver many small steps). */
     private static final double SCROLL_STEP = 40;
+    /**
+     * Old-paper tint of the map tiles (book look): a little sepia, a little less colour, a little lighter. JavaFX's
+     * sepia is much stronger than CSS {@code sepia()}, hence the small level.
+     */
+    private static final double SEPIA = 0.15;
+    private static final double DESATURATE = -0.2;
+    private static final double LIGHTEN = 0.04;
+    /** Width of the darkened edges (vignette). */
+    private static final double VIGNETTE = 60;
+    /** Rounded corners of the map inside its frame. */
+    private static final double CORNER_ARC = 8;
 
     /** A marker; it points at the place with the middle of its bottom edge. */
     record Marker(Node node, double latitude, double longitude) {
@@ -48,6 +61,11 @@ final class MapView extends Region {
     private static final double FIT_MARKER_HEIGHT = 110;
 
     private final Pane tiles = new Pane();
+    /** Darkened edges over the tiles, below the markers: one strip per edge, fading towards the middle. */
+    private final Region vignetteLeft = edge("left");
+    private final Region vignetteRight = edge("right");
+    private final Region vignetteTop = edge("top");
+    private final Region vignetteBottom = edge("bottom");
     private final Pane markerLayer = new Pane();
     private final VBox zoomButtons;
     private final Hyperlink attribution = new Hyperlink(Texts.get("map.attribution"));
@@ -69,6 +87,9 @@ final class MapView extends Region {
         Styles.style(this, "map-view");
         tiles.setManaged(false);
         tiles.setMouseTransparent(true);
+        ColorAdjust tint = new ColorAdjust(0, DESATURATE, LIGHTEN, 0);
+        tint.setInput(new SepiaTone(SEPIA));
+        tiles.setEffect(tint);
         markerLayer.setManaged(false);
         markerLayer.setPickOnBounds(false);
 
@@ -80,11 +101,14 @@ final class MapView extends Region {
         attribution.setManaged(false);
         attribution.setOnAction(e -> Browser.open("https://www.openstreetmap.org/copyright"));
         attribution.setTooltip(new Tooltip(Texts.get("map.attributionTooltip")));
-        getChildren().addAll(tiles, markerLayer, zoomButtons, attribution);
+        getChildren().addAll(tiles, vignetteLeft, vignetteRight, vignetteTop, vignetteBottom, markerLayer, zoomButtons,
+                attribution);
 
         Rectangle clip = new Rectangle();
         clip.widthProperty().bind(widthProperty());
         clip.heightProperty().bind(heightProperty());
+        clip.setArcWidth(CORNER_ARC);
+        clip.setArcHeight(CORNER_ARC);
         setClip(clip);
 
         centerOn(51.0, 10.0, 5); // Central Europe until there is something to show
@@ -179,14 +203,26 @@ final class MapView extends Region {
 
     @Override
     protected void layoutChildren() {
+        vignetteLeft.resizeRelocate(0, 0, VIGNETTE, getHeight());
+        vignetteRight.resizeRelocate(getWidth() - VIGNETTE, 0, VIGNETTE, getHeight());
+        vignetteTop.resizeRelocate(0, 0, getWidth(), VIGNETTE);
+        vignetteBottom.resizeRelocate(0, getHeight() - VIGNETTE, getWidth(), VIGNETTE);
         zoomButtons.autosize();
-        zoomButtons.relocate(10, 10);
+        zoomButtons.relocate(14, 14);
         attribution.autosize();
         attribution.relocate(getWidth() - attribution.getWidth(), getHeight() - attribution.getHeight());
         if (pendingFit != null && getWidth() > 0 && getHeight() > 0) {
             fit(pendingFit, pendingFitMaxZoom);
         }
         redraw();
+    }
+
+    private static Region edge(String side) {
+        Region edge = new Region();
+        edge.getStyleClass().addAll("map-vignette", side);
+        edge.setManaged(false);
+        edge.setMouseTransparent(true);
+        return edge;
     }
 
     private Button zoomButton(String text, String tooltip, int step) {

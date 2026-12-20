@@ -8,6 +8,7 @@ import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.net.Http;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.media.MediaActions;
@@ -24,6 +25,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Rectangle;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -51,7 +53,12 @@ public class MapPane extends BorderPane {
 
     /** Zoom level for a single place (about city size), also the upper limit when fitting. */
     private static final int PLACE_ZOOM = 11;
-    private static final double PORTRAIT_HEIGHT = 56;
+    private static final double PORTRAIT_HEIGHT = 46;
+    /** Rounded corners of a portrait in a marker. */
+    private static final double PORTRAIT_ARC = 8;
+    /** Map pin in front of the line below the map, 24 × 24 view box. */
+    private static final String PIN = "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 "
+            + "9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z";
     /** At most this many portraits per marker, then "+n". */
     private static final int MAX_PORTRAITS = 3;
     private static final int MAX_TOOLTIP_NAMES = 15;
@@ -61,6 +68,8 @@ public class MapPane extends BorderPane {
     }
 
     private final MapView map = new MapView();
+    /** The map in a frame with a passe-partout, like a picture in the book. */
+    private final StackPane frame = new StackPane(map);
     /** Shown instead of the map when the online map is switched off in the settings. */
     private final VBox disabled = new VBox(Styles.hint(Texts.get("map.disabled")));
     private final Label status = new Label();
@@ -98,12 +107,14 @@ public class MapPane extends BorderPane {
         this.jumpTo = jumpTo;
         this.onCoordinates = onCoordinates;
         status.setWrapText(true);
-        HBox bottom = new HBox(status);
+        HBox bottom = new HBox(6, Styles.style(BookParts.icon(PIN), "map-pin-icon"), status);
         bottom.setAlignment(Pos.CENTER_LEFT);
-        bottom.setPadding(new Insets(8, 10, 8, 10));
+        bottom.setPadding(new Insets(12, 0, 0, 0));
         disabled.setAlignment(Pos.CENTER);
         disabled.setPadding(new Insets(24));
-        setCenter(map);
+        Styles.style(frame, "map-frame");
+        Styles.style(this, "map-page");
+        setCenter(frame);
         setBottom(bottom);
         fitPending = true; // on first showing, fit all birthplaces
     }
@@ -182,8 +193,8 @@ public class MapPane extends BorderPane {
             status.setTooltip(null);
             return;
         }
-        if (getCenter() != map) {
-            setCenter(map);
+        if (getCenter() != frame) {
+            setCenter(frame);
         }
         Map<String, Group> groups = new LinkedHashMap<>();
         Set<String> missing = new LinkedHashSet<>();
@@ -239,10 +250,17 @@ public class MapPane extends BorderPane {
 
     /** Portraits of the persons (at most three, then "+n") with a frame, the arrow below. */
     private MapView.Marker marker(Group group, boolean selected) {
-        HBox portraits = new HBox(3);
+        HBox portraits = new HBox(4);
         List<Person> persons = group.persons();
         for (Person p : persons.subList(0, Math.min(MAX_PORTRAITS, persons.size()))) {
             StackPane portrait = new StackPane(images.plainPortrait(p, PORTRAIT_HEIGHT));
+            Styles.style(portrait, "map-marker-portrait");
+            Rectangle round = new Rectangle();
+            round.widthProperty().bind(portrait.widthProperty());
+            round.heightProperty().bind(portrait.heightProperty());
+            round.setArcWidth(PORTRAIT_ARC);
+            round.setArcHeight(PORTRAIT_ARC);
+            portrait.setClip(round);
             portrait.setCursor(Cursor.HAND);
             Tooltip.install(portrait, new Tooltip(Texts.get("map.portraitTooltip", PersonFormat.nameWithLifespan(p),
                     group.place())));
@@ -261,7 +279,7 @@ public class MapPane extends BorderPane {
         }
         StackPane frame = new StackPane(portraits);
         Styles.style(frame, "map-marker");
-        Polygon arrow = new Polygon(0, 0, 18, 0, 9, 14);
+        Polygon arrow = new Polygon(0, 0, 16, 0, 8, 10);
         Styles.style(arrow, "map-marker-arrow");
         if (selected) {
             frame.getStyleClass().add("selected");
@@ -274,6 +292,7 @@ public class MapPane extends BorderPane {
         }
         Tooltip.install(frame, new Tooltip(group.place() + "\n" + names));
         VBox node = new VBox(frame, arrow);
+        Styles.style(node, "map-pin");
         node.setAlignment(Pos.TOP_CENTER);
         node.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         return new MapView.Marker(node, group.point().latitude(), group.point().longitude());

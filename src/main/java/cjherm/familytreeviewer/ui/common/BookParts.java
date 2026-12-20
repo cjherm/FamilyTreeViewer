@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui.common;
 
 import javafx.geometry.Pos;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -16,6 +17,8 @@ import javafx.scene.shape.SVGPath;
  */
 public final class BookParts {
 
+    /** "+" symbol (24 × 24 view box), e.g. for the add buttons. */
+    public static final String PLUS = "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z";
     /** Small diamond in the middle of the ornamental line, 10 × 10. */
     private static final String DIAMOND = "M0 5 L5 0 L10 5 L5 10 Z";
     /** Space between the long lines and the diamond with its short strokes. */
@@ -32,6 +35,18 @@ public final class BookParts {
     /** Title of a page, e.g. "Family tree". */
     public static Label pageTitle(String text) {
         return Styles.label(text, "page-title");
+    }
+
+    /**
+     * Symbol for a button from an SVG path in a 24 × 24 view box, shown at 3/4 size; coloured by the stylesheet
+     * (class {@code edit-icon}).
+     */
+    public static Node icon(String path) {
+        SVGPath shape = Styles.style(new SVGPath(), "edit-icon");
+        shape.setContent(path);
+        shape.setScaleX(0.75);
+        shape.setScaleY(0.75);
+        return new Group(shape);
     }
 
     /** Line across the page with a small diamond in the middle, below the header of a page. */

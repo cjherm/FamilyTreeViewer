@@ -6,6 +6,7 @@ import javafx.scene.image.Image;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Loads images of the chronicle; thumbnails are cached. Image files never change (unique
@@ -18,6 +19,7 @@ final class ImageCache {
 
     private final Map<String, Image> thumbnails = new HashMap<>();
     private final Map<String, Image> portraitSources = new HashMap<>();
+    private final VideoFrames videoFrames = new VideoFrames();
 
     ImageCache(ChronicleDocument document) {
         this.document = document;
@@ -36,6 +38,14 @@ final class ImageCache {
     Image portraitSource(MediaItem image) {
         return portraitSources.computeIfAbsent(image.file(),
                 key -> new Image(uri(image), PORTRAIT_SOURCE_SIZE, PORTRAIT_SOURCE_SIZE, true, true, true));
+    }
+
+    /**
+     * Preview picture of a video, at most {@code width} wide (cached); {@code done} is called on the FX thread,
+     * never if the video cannot be played.
+     */
+    void videoFrame(MediaItem video, double width, Consumer<Image> done) {
+        videoFrames.frame(video.file(), uri(video), width, done);
     }
 
     /** Image in full size (not cached). */

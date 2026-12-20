@@ -7,6 +7,11 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Gave the media page and the map the book look.
+  - The media page is a photo album: each file is a card with its picture held by photo corners, its title and the number of persons.
+  - Videos show a picture from the film, and every card shows the file type (e.g. JPG, MP4) at the top left.
+  - Cards without persons no longer show a hint.
+  - The map lies in a frame with a passe-partout, has a light old-paper tint and darker edges, and its markers are framed in leather and brass.
 - Made the text of the bookmarks smooth.
   - The bookmarks are no longer rotated: their text is drawn horizontally and turned pixel by pixel, because rotated text looks jagged in JavaFX.
 - Gave the person list and the calendar the book look.

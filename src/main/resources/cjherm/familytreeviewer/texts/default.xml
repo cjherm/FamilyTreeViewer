@@ -345,8 +345,6 @@
     <text key="gallery.show">Show:</text>
     <text key="gallery.empty">No media in this chronicle yet.</text>
     <text key="gallery.emptyType">No media of this kind in the chronicle.</text>
-    <text key="gallery.noneTagged">no person tagged</text>
-    <text key="gallery.noneLinked">no person linked</text>
     <text key="gallery.clickToTag">Click to tag persons</text>
     <text key="gallery.clickToLink">Click to link persons</text>
     <text key="media.add">Add media</text>
