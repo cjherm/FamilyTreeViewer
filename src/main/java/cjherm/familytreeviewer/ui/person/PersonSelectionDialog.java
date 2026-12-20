@@ -45,6 +45,7 @@ public class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selectio
         initOwner(owner);
         setTitle(Texts.get("personSelection.title"));
         setHeaderText(Texts.get("personSelection.header"));
+        Dialogs.bookHeader(this);
         for (Person person : persons) {
             checked.put(person, new SimpleBooleanProperty(selection == null || selection.contains(person.getId())));
         }

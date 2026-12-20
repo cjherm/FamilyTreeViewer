@@ -20,7 +20,6 @@ import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.person.PortraitView;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -36,9 +35,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
@@ -291,7 +288,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         scroll.setFitToWidth(true);
         scroll.setPrefViewportHeight(480);
         getDialogPane().setContent(scroll);
-        getDialogPane().setPrefWidth(640);
+        getDialogPane().setPrefWidth(700);
         ButtonType apply = Dialogs.button(Texts.get("common.apply"), ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(apply, Dialogs.cancelButton());
 
@@ -314,15 +311,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
 
         // undo/redo of this dialog's changes, top right in the header next to the name (user's wish)
         history = new FormHistory<>(getDialogPane(), this::state, this::restore);
-        Label headerLabel = new Label();
-        headerLabel.textProperty().bind(headerTextProperty());
-        headerLabel.setWrapText(true);
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox header = new HBox(6, headerLabel, spacer, history.undoButton(), history.redoButton());
-        header.setAlignment(Pos.CENTER_LEFT);
-        header.getStyleClass().add("header-panel");
-        getDialogPane().setHeader(header);
+        Dialogs.bookHeader(this, history.undoButton(), history.redoButton());
     }
 
     /**

@@ -7,6 +7,12 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Gave the dialogs, the start window and the media window the book look.
+  - Every dialog has a leather head with a stitched seam and its title in brass, a paper body and a button bar below; messages and questions show a round symbol.
+  - The main action of a dialog is brass; actions that lose data (delete a person, remove a medium or a language, discard kept changes, overwrite a file) have a red button.
+  - The start window looks like the closed book: leather, seam, brass corners and the embossed title.
+  - The media window shows the picture with a passe-partout on paper; tooltips and menus are paper too.
+  - The large answer buttons of some questions (e.g. restoring kept changes) are no longer hundreds of pixels high.
 - Gave the media page and the map the book look.
   - The media page is a photo album: each file is a card with its picture held by photo corners, its title and the number of persons.
   - Videos show a picture from the film, and every card shows the file type (e.g. JPG, MP4) at the top left.

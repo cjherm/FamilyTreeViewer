@@ -135,17 +135,32 @@
 }
 
 /* Playback area (MediaPlayerWindow): like the image area deliberately always dark. */
+/* the stage of the media window: sunk paper, the picture lies on it with a passe-partout */
 .media-area {
-    -fx-background-color: #2b2b2b;
+    -fx-background-color: -ww-paper-sunk;
+    -fx-border-color: transparent -ww-rule transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+.media-photo {
+    /* the picture fills the pane: the passe-partout is a border drawn outside it */
+    -fx-border-color: -ww-paper-card;
+    -fx-border-width: 10;
+    -fx-border-insets: -10;
+    -fx-effect: dropshadow(gaussian, -ww-card-shadow, 14, 0, 0, 3);
+}
+.media-bar {
+    -fx-background-color: -ww-paper-sunk;
+    -fx-border-color: -ww-rule transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
 }
 
 .media-area-symbol {
-    -fx-text-fill: #d0d0d0;
+    -fx-text-fill: -ww-muted;
     -fx-font-size: 96px;
 }
 
 .media-area-text {
-    -fx-text-fill: #f0f0f0;
+    -fx-text-fill: -ww-text;
     -fx-font-size: 14px;
     -fx-text-alignment: center;
 }
@@ -444,10 +459,12 @@
 }
 
 /* Scroll bars on paper: only a slim thumb */
-.book-window .page .scroll-bar {
+.book-window .page .scroll-bar,
+.paper-window .scroll-bar {
     -fx-background-color: transparent;
 }
-.book-window .page .scroll-bar > .thumb {
+.book-window .page .scroll-bar > .thumb,
+.paper-window .scroll-bar > .thumb {
     -fx-background-color: -ww-rule;
     -fx-background-insets: 2;
     -fx-background-radius: 4;
@@ -844,20 +861,24 @@
 }
 
 /* Check boxes on the pages: green when ticked */
-.book-window .page .check-box > .box {
+.book-window .page .check-box > .box,
+.paper-window .check-box > .box {
     -fx-background-color: -ww-dashed, -ww-paper-card;
     -fx-background-insets: 0, 1;
     -fx-background-radius: 3, 2;
 }
-.book-window .page .check-box:selected > .box {
+.book-window .page .check-box:selected > .box,
+.paper-window .check-box:selected > .box {
     -fx-background-color: -ww-leather;
     -fx-background-insets: 0;
     -fx-background-radius: 3;
 }
-.book-window .page .check-box:selected > .box > .mark {
+.book-window .page .check-box:selected > .box > .mark,
+.paper-window .check-box:selected > .box > .mark {
     -fx-background-color: -ww-selected-text;
 }
-.book-window .page .check-box:disabled {
+.book-window .page .check-box:disabled,
+.paper-window .check-box:disabled {
     -fx-opacity: 0.5;
 }
 
@@ -1126,4 +1147,396 @@
 }
 .map-page .map-marker-more {
     -fx-text-fill: -ww-on-leather;
+}
+
+/* === Dialogs and popups: sheets of the book's paper with a leather head ====================================
+   Every window except the main one has the class paper-window on its root (Theme). */
+.paper-window {
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-size: 14px;
+    -fx-background: -ww-paper;
+    -fx-control-inner-background: -ww-paper-card;
+    -fx-base: #E6D9BB;
+    -fx-accent: -ww-leather;
+    -fx-focus-color: -ww-brass-dark;
+    -fx-faint-focus-color: #B08A4522;
+    -fx-text-background-color: -ww-text;
+    -fx-text-base-color: -ww-text;
+    -fx-text-inner-color: -ww-text;
+    -fx-prompt-text-fill: #9C8A6C;
+    -ftv-secondary: -ww-muted;
+    -ftv-hint: -ww-muted;
+    -ftv-separator: -ww-rule-light;
+    -ftv-frame: -ww-rule;
+    -ftv-placeholder: -ww-dashed;
+    -ftv-portrait-background: -ww-paper-sunk;
+    -ftv-popup-border: -ww-rule;
+    -ftv-conflict: -ww-danger;
+}
+
+/* buttons: paper with a rule, the default (main) action brass, dangerous actions red */
+.paper-window .button,
+.paper-window .toggle-button,
+.paper-window .menu-button {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 6 14 6 14;
+    -fx-text-fill: -ww-text;
+}
+.paper-window .button:hover,
+.paper-window .toggle-button:hover,
+.paper-window .menu-button:hover {
+    -fx-background-color: -ww-brass-dark, #FBF6EA;
+}
+.paper-window .button:focused,
+.paper-window .toggle-button:focused {
+    -fx-background-color: -ww-brass-dark, -ww-paper-card;
+    -fx-background-insets: 0, 1.5;
+}
+.paper-window .button:default {
+    -fx-background-color: -ww-brass-dark, -ww-brass, linear-gradient(to bottom, rgba(255, 240, 200, 0.6), transparent 6%);
+    -fx-background-insets: 0, 1, 1;
+    -fx-background-radius: 6, 5, 5;
+    -fx-text-fill: -ww-on-brass;
+    -fx-font-weight: bold;
+}
+.paper-window .button:default:hover {
+    -fx-background-color: -ww-brass-dark, #DDBB78, linear-gradient(to bottom, rgba(255, 240, 200, 0.6), transparent 6%);
+}
+.paper-window .button.danger-button {
+    -fx-background-color: -ww-danger-dark, -ww-danger;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-text-fill: -ww-on-danger;
+    -fx-font-weight: bold;
+}
+.paper-window .button.danger-button:hover {
+    -fx-background-color: -ww-danger-dark, -ww-danger-hover;
+}
+.paper-window .button:disabled {
+    -fx-opacity: 0.5;
+}
+.paper-window .button.command-link {
+    -fx-padding: 8 12 8 12;
+}
+
+/* text fields, lists, choices */
+.paper-window .text-field,
+.paper-window .text-area,
+.paper-window .combo-box-base,
+.paper-window .choice-box,
+.paper-window .spinner {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+}
+.paper-window .text-area .content {
+    -fx-background-color: -ww-paper-card;
+    -fx-background-radius: 5;
+}
+.paper-window .text-field:focused,
+.paper-window .text-area:focused,
+.paper-window .combo-box-base:focused,
+.paper-window .choice-box:focused,
+.paper-window .spinner:focused {
+    -fx-background-color: #D4B06A66, -ww-brass-dark, -ww-paper-card;
+    -fx-background-insets: -3, 0, 1.5;
+    -fx-background-radius: 8, 6, 5;
+}
+.paper-window .spinner .text-field,
+.paper-window .spinner .text-field:focused,
+.paper-window .combo-box .text-field,
+.paper-window .combo-box .text-field:focused {
+    -fx-background-color: transparent;
+}
+.paper-window .combo-box-base > .arrow-button,
+.paper-window .spinner .increment-arrow-button,
+.paper-window .spinner .decrement-arrow-button {
+    -fx-background-color: transparent;
+}
+.paper-window .arrow {
+    -fx-background-color: -ww-muted;
+}
+.paper-window .list-view,
+.paper-window .table-view,
+.paper-window .tree-view {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+}
+.paper-window .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ww-text;
+}
+.paper-window .list-cell:filled:hover {
+    -fx-background-color: -ww-paper-sunk;
+}
+.paper-window .list-cell:filled:selected {
+    -fx-background-color: -ww-leather;
+    -fx-text-fill: -ww-on-leather;
+}
+.paper-window .hyperlink,
+.paper-window .hyperlink:visited {
+    -fx-text-fill: -ww-link;
+    -fx-underline: true;
+}
+.paper-window .hyperlink:hover {
+    -fx-text-fill: -ww-link-hover;
+}
+.paper-window .separator .line {
+    -fx-border-color: -ww-rule-light;
+}
+.paper-window .scroll-pane,
+.paper-window .scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* dialog panes (all messages and the dialogs built on Dialog) */
+.dialog-pane {
+    -fx-background-color: -ww-paper;
+    -fx-padding: 0;
+}
+.dialog-pane > .content {
+    -fx-padding: 18 26 8 26;
+}
+.dialog-pane > .button-bar > .container {
+    -fx-padding: 14 26 18 26;
+    -fx-background-color: -ww-rule-light, #EADDC073;
+    -fx-background-insets: 0, 1 0 0 0;
+}
+.dialog-pane > .button-bar .button {
+    -fx-min-height: 34px;
+}
+
+/* the leather head (BookParts.dialogHeader) */
+.dialog-header {
+    -fx-background-color: -ww-leather;
+    -fx-background-image: url("leather.png");
+    -fx-border-color: transparent transparent -ww-leather-dark transparent, -ww-stitch;
+    -fx-border-width: 0 0 3 0, 1.5;
+    -fx-border-style: solid, dashed;
+    -fx-border-insets: 0, 5 5 8 5;
+    -fx-border-radius: 0, 3;
+    -fx-padding: 18 26 18 26;
+    -fx-min-height: 76px;
+}
+.dialog-title {
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 25px;
+    -fx-text-fill: -ww-brass;
+}
+.dialog-subtitle {
+    -fx-font-family: "Cormorant Garamond Medium";
+    -fx-font-style: italic;
+    -fx-font-size: 17px;
+    -fx-text-fill: -ww-on-leather-muted;
+}
+.dialog-header .button {
+    -fx-background-color: -ww-brass-border, -ww-leather-inset;
+    -fx-text-fill: -ww-on-leather;
+}
+.dialog-header .button:hover {
+    -fx-background-color: -ww-brass, -ww-leather-inset;
+}
+.dialog-header .edit-icon {
+    -fx-fill: -ww-on-leather;
+}
+.dialog-symbol {
+    -fx-background-color: rgba(212, 176, 106, 0.6), rgba(0, 0, 0, 0.25);
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 22, 20.5;
+}
+.dialog-symbol-sign {
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-weight: bold;
+    -fx-font-size: 26px;
+}
+.dialog-symbol.info .dialog-symbol-sign {
+    -fx-text-fill: -ww-symbol-info;
+}
+.dialog-symbol.question .dialog-symbol-sign {
+    -fx-text-fill: -ww-symbol-question;
+}
+.dialog-symbol.warning .dialog-symbol-sign {
+    -fx-text-fill: -ww-symbol-warning;
+}
+.dialog-symbol.danger .dialog-symbol-sign {
+    -fx-text-fill: -ww-symbol-danger;
+}
+
+/* popups everywhere (also those of the main window): small paper cards */
+.tooltip {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 5, 4;
+    -fx-padding: 5 10 5 10;
+    -fx-text-fill: -ww-text;
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-size: 13px;
+    -fx-effect: dropshadow(gaussian, rgba(30, 15, 5, 0.35), 8, 0, 0, 3);
+}
+.context-menu {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 5;
+    -fx-effect: dropshadow(gaussian, rgba(30, 15, 5, 0.45), 14, 0, 0, 5);
+}
+.context-menu .menu-item {
+    -fx-background-radius: 4;
+    -fx-padding: 6 12 6 12;
+}
+.context-menu .menu-item .label {
+    -fx-text-fill: -ww-text;
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-size: 14px;
+}
+.context-menu .menu-item:focused {
+    -fx-background-color: -ww-leather;
+}
+.context-menu .menu-item:focused .label {
+    -fx-text-fill: -ww-on-leather;
+}
+.context-menu .menu-item:disabled .label {
+    -fx-text-fill: #A9977A;
+}
+.context-menu .separator .line {
+    -fx-border-color: -ww-rule-light;
+    -fx-padding: 0;
+}
+.context-menu .menu-item .accelerator-text {
+    -fx-text-fill: -ww-muted;
+}
+.context-menu .menu-item:focused .accelerator-text {
+    -fx-text-fill: -ww-on-leather-muted;
+}
+.combo-box-popup .list-view {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-effect: dropshadow(gaussian, rgba(30, 15, 5, 0.45), 14, 0, 0, 5);
+}
+.combo-box-popup .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ww-text;
+    -fx-padding: 5 10 5 10;
+}
+.combo-box-popup .list-cell:filled:hover,
+.combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: -ww-leather;
+    -fx-text-fill: -ww-on-leather;
+}
+
+/* section titles in dialogs (settings) */
+.dialog-section {
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 21px;
+    -fx-text-fill: -ww-ink;
+}
+/* the chosen value in a combo box is not a selected list row */
+.paper-window .combo-box-base > .list-cell,
+.paper-window .combo-box-base > .list-cell:filled:selected,
+.paper-window .combo-box-base > .list-cell:filled:hover {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ww-text;
+}
+/* the on/off switch keeps its own look (it is a toggle button underneath) */
+.paper-window .toggle-switch,
+.paper-window .toggle-switch:hover,
+.paper-window .toggle-switch:focused,
+.paper-window .toggle-switch:selected {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 2 0 2 0;
+}
+.paper-window .toggle-switch .switch-track {
+    -fx-background-color: -ww-rule;
+}
+.paper-window .toggle-switch:selected .switch-track {
+    -fx-background-color: -ww-leather;
+}
+.paper-window .toggle-switch .switch-knob {
+    -fx-background-color: -ww-paper-card;
+}
+.paper-window .toggle-switch:selected .switch-knob {
+    -fx-background-color: -ww-brass;
+}
+
+/* --- Start window: the closed book (leather cover, stitched seam, brass corners) --- */
+.start-window {
+    -fx-background-color: -ww-leather;
+    -fx-background-image: url("leather.png");
+}
+.start-window .cover-stitch {
+    -fx-border-color: -ww-stitch;
+    -fx-border-width: 1.5;
+    -fx-border-style: dashed;
+    -fx-border-insets: 10;
+    -fx-border-radius: 4;
+}
+.start-window .cover-title {
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 34px;
+    -fx-text-fill: -ww-brass;
+    -fx-effect: dropshadow(one-pass-box, rgba(0, 0, 0, 0.55), 1, 0, 0, 1);
+}
+.start-window .cover-version {
+    -fx-font-family: "Cormorant Garamond Medium";
+    -fx-font-style: italic;
+    -fx-font-size: 17px;
+    -fx-text-fill: -ww-on-leather-muted;
+}
+.start-window .ornament-line {
+    -fx-background-color: -ww-brass-border;
+}
+.start-window .ornament-diamond {
+    -fx-fill: -ww-leather;
+    -fx-stroke: -ww-brass;
+}
+.start-window .button {
+    -fx-background-color: -ww-leather-inset;
+    -fx-background-radius: 6;
+    -fx-border-color: -ww-brass-border;
+    -fx-border-radius: 6;
+    -fx-text-fill: -ww-on-leather;
+    -fx-font-size: 15px;
+    -fx-padding: 7 12 7 12;
+    -fx-cursor: hand;
+}
+.start-window .button:hover {
+    -fx-background-color: rgba(212, 176, 106, 0.16);
+}
+.start-window .button:focused {
+    -fx-border-color: -ww-brass;
+}
+.start-window .button.cover-main {
+    -fx-background-color: -ww-brass-dark, -ww-brass;
+    -fx-background-insets: 0, 1;
+    -fx-text-fill: -ww-on-brass;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent;
+}
+.start-window .button.cover-main:hover {
+    -fx-background-color: -ww-brass-dark, #DDBB78;
+}
+.start-window .button:disabled {
+    -fx-opacity: 0.45;
+}
+.start-window .check-box {
+    -fx-text-fill: -ww-on-leather-muted;
+}
+.start-window .check-box > .box {
+    -fx-background-color: -ww-leather-inset;
+    -fx-border-color: -ww-brass-border;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+}
+.start-window .check-box:selected > .box > .mark {
+    -fx-background-color: -ww-brass;
+}
+.start-window .hyperlink {
+    -fx-text-fill: -ww-brass;
+    -fx-underline: true;
+    -fx-border-color: transparent;
 }

@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
 import javafx.application.Platform;
 import javafx.scene.Cursor;
@@ -46,6 +47,8 @@ class ImageTagWindow extends MediaWindow {
     }
 
     private static final double MAX_UPSCALE = 3;
+    /** Space between the picture and the edge of the stage; its passe-partout (CSS) lies in it. */
+    private static final double STAGE_MARGIN = 34;
 
     private final ImageCache cache;
     private final PortraitChooser portraitChooser;
@@ -81,9 +84,10 @@ class ImageTagWindow extends MediaWindow {
                         persons.get(), p -> setTag(new MediaTag(p.getId(), x, y), null));
             }
         });
-        errorLabel.setStyle("-fx-text-fill: white;");
+        Styles.style(errorLabel, "media-area-text");
+        Styles.style(canvas, "media-photo"); // the picture with a passe-partout, like in an album
         imageArea.getChildren().addAll(canvas, errorLabel);
-        imageArea.setStyle("-fx-background-color: #2b2b2b;");
+        Styles.style(imageArea, "media-area");
         imageArea.setMinSize(300, 200);
         imageArea.widthProperty().addListener((obs, o, n) -> relayout());
         imageArea.heightProperty().addListener((obs, o, n) -> relayout());
@@ -134,8 +138,9 @@ class ImageTagWindow extends MediaWindow {
         if (image == null || image.isError() || image.getWidth() <= 0) {
             return;
         }
-        double availableWidth = imageArea.getWidth() - 20;
-        double availableHeight = imageArea.getHeight() - 20;
+        // room around the picture for its passe-partout and some paper of the stage
+        double availableWidth = imageArea.getWidth() - 2 * STAGE_MARGIN;
+        double availableHeight = imageArea.getHeight() - 2 * STAGE_MARGIN;
         if (availableWidth <= 0 || availableHeight <= 0) {
             return;
         }

@@ -31,7 +31,7 @@ public final class RecoveryPrompt {
                 time.format(recovery.changedAt().atZone(ZoneId.systemDefault())));
 
         ButtonType restore = Dialogs.button(Texts.get("recovery.restore"), ButtonBar.ButtonData.YES);
-        ButtonType discard = Dialogs.button(Texts.get("recovery.discard"), ButtonBar.ButtonData.NO);
+        ButtonType discard = Dialogs.dangerButton(Texts.get("recovery.discard"), ButtonBar.ButtonData.NO);
         while (true) {
             ButtonType result = Dialogs.ask(owner, Alert.AlertType.WARNING, Texts.get("recovery.title"),
                     Texts.get("recovery.header"), text,
@@ -51,7 +51,7 @@ public final class RecoveryPrompt {
 
     /** Discarding cannot be undone, so it is confirmed once more (user's wish). */
     private static boolean confirmDiscard(Window owner) {
-        ButtonType discardAnyway = Dialogs.button(Texts.get("recovery.discardAnyway"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType discardAnyway = Dialogs.dangerButton(Texts.get("recovery.discardAnyway"), ButtonBar.ButtonData.OK_DONE);
         ButtonType cancel = Dialogs.cancelButton();
         return Dialogs.askSafely(owner, Alert.AlertType.WARNING, Texts.get("recovery.title"),
                 Texts.get("recovery.confirmHeader"), Texts.get("recovery.confirmText"),

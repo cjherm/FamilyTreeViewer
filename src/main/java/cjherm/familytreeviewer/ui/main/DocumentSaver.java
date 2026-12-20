@@ -140,7 +140,7 @@ final class DocumentSaver {
      * {@code null} = cancel
      */
     private Boolean askOverwrite() {
-        ButtonType overwriteButton = Dialogs.button(Texts.get("save.overwrite"), ButtonBar.ButtonData.YES);
+        ButtonType overwriteButton = Dialogs.dangerButton(Texts.get("save.overwrite"), ButtonBar.ButtonData.YES);
         ButtonType newFileButton = Dialogs.button(Texts.get("save.asNewFile"), ButtonBar.ButtonData.NO);
         ButtonType result = Dialogs.ask(owner, Alert.AlertType.CONFIRMATION, Texts.get("save.overwriteTitle"),
                 Texts.get("save.overwriteHeader", fileName()),

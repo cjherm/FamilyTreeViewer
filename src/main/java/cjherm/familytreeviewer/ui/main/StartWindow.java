@@ -4,11 +4,15 @@ import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.config.AppVersion;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.AppIcon;
+import cjherm.familytreeviewer.ui.common.BookParts;
+import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.settings.SettingsDialog;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
@@ -17,7 +21,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Polygon;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -25,14 +32,17 @@ import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /**
- * Start window ("main menu") with logo and the actions continue, open, new, settings and quit.
+ * Start window ("main menu") with logo and the actions continue, open, new, settings and quit; it looks like the
+ * closed book: leather with a stitched seam, brass corners and the title embossed in brass.
  * At the bottom the user can choose to open the last chronicle directly on the next start and
  * skip the start window (can be undone in the settings).
  */
 public class StartWindow {
 
     private static final double BUTTON_WIDTH = 200;
-    private static final double LOGO_SIZE = 120;
+    private static final double LOGO_SIZE = 110;
+    /** Brass corners of the cover, like those of the open book. */
+    private static final double CORNER = 26;
     /** Same text as in the settings. */
 
     private final Stage stage;
@@ -53,10 +63,11 @@ public class StartWindow {
     }
 
     public void show() {
-        Label title = new Label("FamilyTreeViewer " + AppVersion.version());
-        title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        Label title = Styles.label("FamilyTreeViewer", "cover-title");
+        Label version = Styles.label(Texts.get("about.version", AppVersion.version()), "cover-version");
 
         Button continueButton = createButton(Texts.get("start.continue"));
+        Styles.style(continueButton, "cover-main");
         File lastFile = AppSettings.getLastFile();
         if (lastFile != null) {
             continueButton.setTooltip(new Tooltip(lastFile.getAbsolutePath()));
@@ -101,17 +112,39 @@ public class StartWindow {
             logoView.setSmooth(true);
             root.getChildren().add(logoView);
         }
-        root.getChildren().addAll(title, continueButton, openButton, newButton, settingsButton, exitButton, autoOpen,
-                about);
+        Node ornament = BookParts.ornament();
+        root.getChildren().addAll(title, version, ornament, continueButton, openButton, newButton, settingsButton,
+                exitButton, autoOpen, about);
         root.setAlignment(Pos.CENTER);
-        root.setPadding(new Insets(24, 30, 20, 30));
-        VBox.setMargin(title, new Insets(0, 0, 12, 0));
-        VBox.setMargin(autoOpen, new Insets(14, 0, 0, 0));
+        root.setPadding(new Insets(30, 34, 24, 34));
+        VBox.setMargin(title, new Insets(6, 0, -10, 0));
+        VBox.setMargin(ornament, new Insets(2, 0, 6, 0));
+        VBox.setMargin(autoOpen, new Insets(10, 0, 0, 0));
+
+        // the seam and the four brass corners lie on top, without catching the mouse
+        Region stitch = Styles.style(new Region(), "cover-stitch");
+        stitch.setMouseTransparent(true);
+        StackPane cover = new StackPane(root, stitch,
+                corner(Pos.TOP_LEFT, false, 0, 0, CORNER, 0, 0, CORNER),
+                corner(Pos.TOP_RIGHT, false, 0, 0, CORNER, 0, CORNER, CORNER),
+                corner(Pos.BOTTOM_LEFT, true, 0, 0, CORNER, CORNER, 0, CORNER),
+                corner(Pos.BOTTOM_RIGHT, true, CORNER, 0, CORNER, CORNER, 0, CORNER));
+        cover.getStyleClass().addAll(Theme.BOOK_WINDOW, "start-window");
 
         stage.setTitle("FamilyTreeViewer");
-        stage.setScene(new Scene(root, 360, 510));
+        stage.setScene(new Scene(cover, 380, 600));
         stage.setResizable(false);
         stage.show();
+    }
+
+    private static Node corner(Pos position, boolean low, double... points) {
+        Polygon corner = Styles.style(new Polygon(points), "book-corner");
+        if (low) {
+            corner.getStyleClass().add("low");
+        }
+        corner.setMouseTransparent(true);
+        StackPane.setAlignment(corner, position);
+        return corner;
     }
 
     private static Button createButton(String text) {

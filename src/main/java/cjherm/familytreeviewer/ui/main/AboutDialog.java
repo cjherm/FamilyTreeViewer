@@ -4,12 +4,12 @@ import cjherm.familytreeviewer.config.AppVersion;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.AppIcon;
+import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.common.Toast;
 import javafx.geometry.Insets;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -25,7 +25,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
@@ -65,20 +64,18 @@ final class AboutDialog {
         dialog.initOwner(owner);
         dialog.setTitle(Texts.get("about.title"));
 
-        Label name = new Label("FamilyTreeViewer");
-        name.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
-        VBox heading = new VBox(2, name, new Label(Texts.get("about.version", AppVersion.version())),
-                Styles.hint(Texts.get("about.built", builtText())));
-        HBox top = new HBox(16, heading);
+        // logo, name and version embossed in the leather head
+        ImageView logoView = null;
         Image logo = AppIcon.logo();
         if (logo != null) {
-            ImageView logoView = new ImageView(logo);
+            logoView = new ImageView(logo);
             logoView.setFitWidth(LOGO_SIZE);
             logoView.setFitHeight(LOGO_SIZE);
             logoView.setSmooth(true);
-            top.getChildren().add(0, logoView);
         }
-        top.setAlignment(Pos.CENTER_LEFT);
+        dialog.setGraphic(null);
+        dialog.getDialogPane().setHeader(BookParts.dialogHeader(logoView, "FamilyTreeViewer",
+                Texts.get("about.version", AppVersion.version()) + " · " + Texts.get("about.built", builtText())));
 
         Label licence = wrapped(Texts.get("about.licence"));
         FlowPane ownLinks = links(
@@ -87,7 +84,6 @@ final class AboutDialog {
                 webLink(Texts.get("about.reportBug"), ISSUES));
 
         VBox content = new VBox(10,
-                top,
                 new Label("© " + FIRST_YEAR + " " + AUTHOR),
                 licence,
                 ownLinks,
@@ -206,6 +202,7 @@ final class AboutDialog {
         Dialog<Void> dialog = new Dialog<>();
         dialog.initOwner(owner);
         dialog.setTitle(title);
+        Dialogs.bookHeader(dialog);
         dialog.setResizable(true);
         dialog.getDialogPane().setContent(area);
         dialog.getDialogPane().getButtonTypes().add(Dialogs.closeButton());

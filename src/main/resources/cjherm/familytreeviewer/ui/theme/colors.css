@@ -75,6 +75,16 @@
     /* Media (album) and map */
     -ww-photo-corner: #3A2A1C;
     -ww-badge: #000000;
+
+    /* Dialogs: dangerous actions and the symbols in the leather head */
+    -ww-danger: #8E2A1A;
+    -ww-danger-dark: #6E1F12;
+    -ww-danger-hover: #A3341F;
+    -ww-on-danger: #F8EBDD;
+    -ww-symbol-info: #C9D6CB;
+    -ww-symbol-question: #D4B06A;
+    -ww-symbol-warning: #E8B85A;
+    -ww-symbol-danger: #E58A72;
     -ww-on-badge: #FFFFFF;
     -ww-card-shadow: rgba(90, 60, 20, 0.20);
     -ww-map-vignette: rgba(90, 60, 20, 0.30);

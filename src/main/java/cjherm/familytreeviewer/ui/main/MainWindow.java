@@ -9,6 +9,7 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Shortcuts;
+import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.export.GedcomExportDialog;
 import cjherm.familytreeviewer.ui.media.MediaActions;
@@ -132,7 +133,7 @@ public class MainWindow {
         restorePages();
         VBox.setVgrow(pagesPane, Priority.ALWAYS);
         BorderPane root = new BorderPane(new VBox(toolbar, pagesPane));
-        Styles.style(root, "book-window"); // the look of the main window (dialogs keep the plain one)
+        Styles.style(root, Theme.BOOK_WINDOW); // the open book; every other window is a sheet of its paper
         updateTitle();
         // pages as high as the screen allows (leave room for the title bar and the toolbar)
         Rectangle2D screen = Screen.getPrimary().getVisualBounds();

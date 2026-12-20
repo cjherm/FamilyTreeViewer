@@ -27,6 +27,7 @@ class NameDayListDialog extends Dialog<MonthDay> {
         initOwner(owner);
         setTitle(Texts.get("nameDayList.title"));
         setHeaderText(Texts.get("nameDayList.header", NameDayCalendars.title(source)));
+        Dialogs.bookHeader(this);
 
         NameDays calendar = NameDays.of(source);
         TextField search = new TextField(query);

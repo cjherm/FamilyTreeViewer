@@ -36,6 +36,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         initOwner(owner);
         setTitle(Texts.get("settings.title"));
         setHeaderText(null);
+        Dialogs.bookHeader(this);
 
         Supplier<Window> window = () -> getDialogPane().getScene().getWindow();
         GeneralSettings general = new GeneralSettings(window, owner);

@@ -127,7 +127,7 @@ final class FamilyFields {
                 : List.of();
         if (!shown.isEmpty()) {
             // Delete far left, Keep next to Cancel; Cancel is the default against an accidental Enter (user)
-            ButtonType delete = Dialogs.button(Texts.get("personDelete.button"), ButtonBar.ButtonData.LEFT);
+            ButtonType delete = Dialogs.dangerButton(Texts.get("personDelete.button"), ButtonBar.ButtonData.LEFT);
             ButtonType keep = Dialogs.button(Texts.get("familyEdit.keep"), ButtonBar.ButtonData.NO);
             ButtonType cancel = Dialogs.cancelButton();
             String kind = relation == FamilyTree.Relation.CHILD ? "child" : "sibling";

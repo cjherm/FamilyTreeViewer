@@ -139,7 +139,7 @@ final class GeneralSettings implements SettingsSection {
     private void removeLanguage() {
         Window window = dialog.get();
         Texts.Language selected = language.getValue();
-        ButtonType remove = Dialogs.button(Texts.get("language.removeButton"), ButtonBar.ButtonData.YES);
+        ButtonType remove = Dialogs.dangerButton(Texts.get("language.removeButton"), ButtonBar.ButtonData.YES);
         ButtonType cancel = Dialogs.cancelButton();
         if (Dialogs.askSafely(window, Alert.AlertType.CONFIRMATION, Texts.get("language.removeTitle"),
                 Texts.get("language.removeHeader", selected), Texts.get("language.removeText"),

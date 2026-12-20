@@ -4,11 +4,13 @@ import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.log.LogFiles;
 import cjherm.familytreeviewer.texts.Texts;
 
+import javafx.beans.binding.Bindings;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
@@ -16,7 +18,10 @@ import javafx.stage.Window;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.OptionalInt;
 
 /**
@@ -31,6 +36,12 @@ public final class Dialogs {
     /** One answer of {@link #choose}: a large button with its action and a line explaining what happens. */
     public record Choice(String action, String explanation) {
     }
+
+    /** Buttons of actions that lose data (delete, remove, discard): shown red instead of brass. */
+    private static final Set<ButtonType> DANGEROUS = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** Width at which the explanation of a large answer button wraps. */
+    private static final double COMMAND_LINK_TEXT_WIDTH = 460;
 
     private Dialogs() {
     }
@@ -48,6 +59,30 @@ public final class Dialogs {
     /** A button with its own text; {@code data} decides its place and whether closing the window chooses it. */
     public static ButtonType button(String text, ButtonBar.ButtonData data) {
         return new ButtonType(text, data);
+    }
+
+    /**
+     * Gives a dialog the leather head of the book look: its header text (or, without one, its title) embossed in
+     * brass, kept up to date when the text changes. Call it after setting title and header text.
+     *
+     * @param extras shown at the right end of the head (e.g. undo/redo buttons)
+     */
+    public static void bookHeader(Dialog<?> dialog, Node... extras) {
+        dialog.setGraphic(null);
+        dialog.getDialogPane().setHeader(BookParts.dialogHeader(null, Bindings.createStringBinding(
+                () -> dialog.getHeaderText() != null && !dialog.getHeaderText().isBlank()
+                        ? dialog.getHeaderText() : dialog.getTitle(),
+                dialog.headerTextProperty(), dialog.titleProperty()), null, extras));
+    }
+
+    /**
+     * A button for an action that loses data (delete, remove, discard): like {@link #button}, but shown red, so it
+     * does not look like the normal main action.
+     */
+    public static ButtonType dangerButton(String text, ButtonBar.ButtonData data) {
+        ButtonType button = new ButtonType(text, data);
+        DANGEROUS.add(button);
+        return button;
     }
 
     /**
@@ -131,9 +166,17 @@ public final class Dialogs {
         VBox lines = new VBox(2, Styles.bold(choice.action()));
         if (!choice.explanation().isEmpty()) {
             Label explanation = Styles.hint(choice.explanation());
+            explanation.setPrefWidth(COMMAND_LINK_TEXT_WIDTH);
             lines.getChildren().add(explanation);
         }
-        Button button = Styles.style(new Button(), "command-link");
+        Button button = Styles.style(new Button() {
+            @Override
+            protected double computePrefHeight(double width) {
+                // asked without a width, the wrapping graphic is measured at almost none (one letter per line),
+                // which made these buttons hundreds of pixels high: measure at the button's own width instead
+                return super.computePrefHeight(width < 0 ? prefWidth(-1) : width);
+            }
+        }, "command-link");
         button.setGraphic(lines);
         button.setMaxWidth(Double.MAX_VALUE);
         button.setAccessibleText(choice.action());
@@ -147,7 +190,31 @@ public final class Dialogs {
         }
         alert.setTitle(title);
         alert.setHeaderText(header);
+        // the book look: leather head with a round symbol instead of Modena's header and picture
+        alert.setGraphic(null);
+        alert.getDialogPane().setHeader(BookParts.dialogHeader(BookParts.symbol(symbol(alert.getAlertType(), buttons)),
+                header != null && !header.isBlank() ? header : title, null));
+        for (ButtonType type : buttons) {
+            if (DANGEROUS.contains(type) && alert.getDialogPane().lookupButton(type) instanceof Button button) {
+                button.getStyleClass().add("danger-button");
+            }
+        }
         return alert.showAndWait().orElse(fallback(buttons));
+    }
+
+    /** The symbol for the head: red "!" for errors and for questions with a dangerous answer. */
+    private static BookParts.Symbol symbol(Alert.AlertType type, ButtonType[] buttons) {
+        for (ButtonType button : buttons) {
+            if (DANGEROUS.contains(button)) {
+                return BookParts.Symbol.DANGER;
+            }
+        }
+        return switch (type) {
+            case ERROR -> BookParts.Symbol.DANGER;
+            case WARNING -> BookParts.Symbol.WARNING;
+            case CONFIRMATION -> BookParts.Symbol.QUESTION;
+            default -> BookParts.Symbol.INFO;
+        };
     }
 
     /**

@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui.common;
 
 import cjherm.familytreeviewer.log.Log;
 import javafx.collections.ListChangeListener;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.text.Font;
 import javafx.stage.Window;
@@ -29,6 +30,10 @@ public final class Theme {
 
     private static final String COLORS_CSS = resource("colors.css");
     private static final String APP_CSS = resource("app.css");
+    /** Style class of the main window's root: the open book. */
+    public static final String BOOK_WINDOW = "book-window";
+    /** Style class given to the root of every other window (dialogs, popups): sheets of the book's paper. */
+    public static final String PAPER_WINDOW = "paper-window";
     private static boolean applied;
 
     private Theme() {
@@ -71,6 +76,13 @@ public final class Theme {
         window.sceneProperty().addListener((obs, old, scene) -> style(scene));
     }
 
+    private static void markPaper(Parent root) {
+        if (root != null && !root.getStyleClass().contains(BOOK_WINDOW)
+                && !root.getStyleClass().contains(PAPER_WINDOW)) {
+            root.getStyleClass().add(PAPER_WINDOW);
+        }
+    }
+
     private static void style(Scene scene) {
         if (scene == null) {
             return;
@@ -82,6 +94,8 @@ public final class Theme {
         if (!sheets.contains(APP_CSS)) {
             sheets.add(APP_CSS);
         }
+        markPaper(scene.getRoot());
+        scene.rootProperty().addListener((obs, old, root) -> markPaper(root));
     }
 
     private static String resource(String file) {

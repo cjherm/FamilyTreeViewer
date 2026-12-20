@@ -75,6 +75,7 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         initOwner(owner);
         setTitle(Texts.get("portraitCrop.title"));
         setHeaderText(Texts.get("portraitCrop.header", personName));
+        Dialogs.bookHeader(this);
 
         ImageView view = new ImageView(image);
         view.setFitWidth(w * scale);

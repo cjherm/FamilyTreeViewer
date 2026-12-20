@@ -297,7 +297,7 @@ final class EditFlow implements RelativeActions {
 
     @Override
     public void delete(Person person) {
-        ButtonType delete = Dialogs.button(Texts.get("personDelete.button"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType delete = Dialogs.dangerButton(Texts.get("personDelete.button"), ButtonBar.ButtonData.OK_DONE);
         ButtonType cancel = Dialogs.cancelButton();
         if (Dialogs.askSafely(stage, Alert.AlertType.WARNING, Texts.get("personDelete.title"),
                 Texts.get("personDelete.header", PersonFormat.fullName(person)), Texts.get("personDelete.text"),

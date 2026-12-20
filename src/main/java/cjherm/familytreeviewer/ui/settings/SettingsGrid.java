@@ -30,7 +30,7 @@ final class SettingsGrid {
         if (row > 0) {
             wide(new Separator());
         }
-        wide(Styles.bold(title));
+        wide(Styles.label(title, "dialog-section"));
     }
 
     /** A row over both columns. */

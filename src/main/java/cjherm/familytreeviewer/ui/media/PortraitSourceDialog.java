@@ -59,6 +59,7 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
         initOwner(owner);
         setTitle(Texts.get("portraitSource.title"));
         setHeaderText(Texts.get("portraitSource.header", personName));
+        Dialogs.bookHeader(this);
         setResizable(true);
 
         VBox content = new VBox(10);

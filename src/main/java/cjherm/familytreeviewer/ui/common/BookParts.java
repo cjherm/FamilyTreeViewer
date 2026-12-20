@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.ui.common;
 
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.beans.value.ObservableValue;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
@@ -8,8 +10,11 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.shape.Ellipse;
 import javafx.scene.shape.SVGPath;
+
+import java.util.Locale;
 
 /**
  * Building blocks of the book look of the main window: page titles, the ornamental line below a page's header
@@ -29,6 +34,9 @@ public final class BookParts {
     /** How far the light halo of a large medallion reaches beyond its frame. */
     private static final double HALO = 5.5;
 
+    /** Diameter of the round symbol in the head of a message. */
+    private static final double SYMBOL_SIZE = 44;
+
     private BookParts() {
     }
 
@@ -47,6 +55,64 @@ public final class BookParts {
         shape.setScaleX(0.75);
         shape.setScaleY(0.75);
         return new Group(shape);
+    }
+
+    /**
+     * Head of a dialog: green leather with a stitched seam, the title embossed in brass (look of the toolbar).
+     *
+     * @param graphic  shown left of the title (symbol, portrait), or {@code null}
+     * @param title    the question or what happened
+     * @param subtitle a second line in italics, or {@code null}
+     * @param extras   shown at the right end (e.g. undo/redo buttons)
+     */
+    public static HBox dialogHeader(Node graphic, String title, String subtitle, Node... extras) {
+        return dialogHeader(graphic, new ReadOnlyStringWrapper(title), subtitle, extras);
+    }
+
+    /** Like {@link #dialogHeader(Node, String, String, Node...)}, with a title that may change. */
+    public static HBox dialogHeader(Node graphic, ObservableValue<String> title, String subtitle, Node... extras) {
+        Label titleLabel = Styles.style(new Label(), "dialog-title");
+        titleLabel.textProperty().bind(title);
+        titleLabel.setWrapText(true);
+        VBox texts = new VBox(2, titleLabel);
+        texts.setAlignment(Pos.CENTER_LEFT);
+        if (subtitle != null && !subtitle.isBlank()) {
+            Label sub = Styles.label(subtitle, "dialog-subtitle");
+            sub.setWrapText(true);
+            texts.getChildren().add(sub);
+        }
+        HBox.setHgrow(texts, Priority.ALWAYS);
+        texts.setMaxWidth(Double.MAX_VALUE);
+        HBox header = new HBox(14);
+        if (graphic != null) {
+            header.getChildren().add(graphic);
+        }
+        header.getChildren().add(texts);
+        header.getChildren().addAll(extras);
+        header.setAlignment(Pos.CENTER_LEFT);
+        return Styles.style(header, "dialog-header");
+    }
+
+    /** Kinds of the round symbol in the head of a message. */
+    public enum Symbol {
+        INFO("i"), QUESTION("?"), WARNING("!"), DANGER("!");
+
+        private final String sign;
+
+        Symbol(String sign) {
+            this.sign = sign;
+        }
+    }
+
+    /** Round symbol for the head of a message: "i", "?" or "!" in a coloured circle. */
+    public static Node symbol(Symbol kind) {
+        Label sign = Styles.label(kind.sign, "dialog-symbol-sign");
+        StackPane circle = new StackPane(sign);
+        circle.getStyleClass().addAll("dialog-symbol", kind.name().toLowerCase(Locale.ROOT));
+        circle.setMinSize(SYMBOL_SIZE, SYMBOL_SIZE);
+        circle.setPrefSize(SYMBOL_SIZE, SYMBOL_SIZE);
+        circle.setMaxSize(SYMBOL_SIZE, SYMBOL_SIZE);
+        return circle;
     }
 
     /** Line across the page with a small diamond in the middle, below the header of a page. */

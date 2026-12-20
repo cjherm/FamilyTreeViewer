@@ -143,11 +143,11 @@ abstract class MediaWindow {
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         VBox panel = new VBox(10,
-                Styles.bold(Texts.get("media.titleLabel")), titleField,
+                Styles.label(Texts.get("media.titleLabel"), Styles.SECONDARY), titleField,
                 new Separator(),
-                Styles.bold(personsHeading), scroll, addButton,
+                Styles.label(personsHeading, "dialog-section"), scroll, addButton,
                 new Separator(), Styles.hint(hint));
-        panel.setPadding(new Insets(12));
+        panel.setPadding(new Insets(18, 20, 14, 20));
         panel.setPrefWidth(290);
         return panel;
     }
@@ -220,7 +220,8 @@ abstract class MediaWindow {
         bar.getChildren().addAll(actions);
         bar.getChildren().add(closeButton);
         bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setPadding(new Insets(8, 12, 8, 12));
+        bar.setPadding(new Insets(10, 14, 10, 14));
+        Styles.style(bar, "media-bar");
         return bar;
     }
 
@@ -248,7 +249,7 @@ abstract class MediaWindow {
      * @param beforeRemove called after the user agreed, right before removing (e.g. to release the file)
      */
     protected final void removeCurrent(String title, String header, String text, Runnable beforeRemove) {
-        ButtonType removeButton = Dialogs.button(Texts.get("common.remove"), ButtonBar.ButtonData.YES);
+        ButtonType removeButton = Dialogs.dangerButton(Texts.get("common.remove"), ButtonBar.ButtonData.YES);
         ButtonType cancel = Dialogs.cancelButton();
         ButtonType result = Dialogs.askSafely(stage, Alert.AlertType.CONFIRMATION, title, header, text,
                 cancel, removeButton, cancel);

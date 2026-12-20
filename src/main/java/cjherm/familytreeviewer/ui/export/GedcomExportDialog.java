@@ -50,6 +50,7 @@ public final class GedcomExportDialog {
         dialog.initOwner(owner);
         dialog.setTitle(Texts.get("export.title"));
         dialog.setHeaderText(Texts.get("export.header"));
+        Dialogs.bookHeader(dialog);
         ButtonType export = new ButtonType(Texts.get("export.button"), ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(export, Dialogs.cancelButton());
         dialog.getDialogPane().setContent(content);
