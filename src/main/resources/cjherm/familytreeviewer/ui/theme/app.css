@@ -78,9 +78,11 @@
 
 /* Popup for choosing a person in the image window. */
 .person-picker {
-    -fx-background-color: -fx-background;
-    -fx-border-color: -ftv-popup-border;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 10, 0, 0, 3);
+    -fx-background-color: -ww-paper;
+    -fx-background-radius: 6;
+    -fx-border-color: -ww-rule;
+    -fx-border-radius: 6;
+    -fx-effect: dropshadow(gaussian, -ww-card-shadow, 14, 0, 0, 4);
 }
 
 /* Portrait in the person view and in the crop dialog. */
@@ -107,9 +109,11 @@
 
 /* Small calendar for choosing a name day (NameDayField). */
 .name-day-popup {
-    -fx-background-color: -fx-background;
-    -fx-border-color: -ftv-popup-border;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 10, 0, 0, 3);
+    -fx-background-color: -ww-paper;
+    -fx-background-radius: 6;
+    -fx-border-color: -ww-rule;
+    -fx-border-radius: 6;
+    -fx-effect: dropshadow(gaussian, -ww-card-shadow, 14, 0, 0, 4);
 }
 
 /* Places in the person view: link without padding, so it sits flush after the date. */
@@ -222,9 +226,13 @@
 
 /* Short message in the middle of the window (Toast) */
 .toast {
-    -fx-background-color: -ftv-toast-background;
-    -fx-text-fill: -ftv-toast-text;
+    -fx-background-color: -ww-leather;
+    -fx-background-image: url("leather.png");
+    -fx-text-fill: -ww-on-leather;
+    -fx-border-color: -ww-brass-border;
+    -fx-border-radius: 8;
     -fx-background-radius: 8;
+    -fx-font-family: "Alegreya Sans";
     -fx-padding: 14 22 14 22;
     -fx-font-size: 14px;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 12, 0, 0, 3);
@@ -1170,7 +1178,6 @@
     -ftv-frame: -ww-rule;
     -ftv-placeholder: -ww-dashed;
     -ftv-portrait-background: -ww-paper-sunk;
-    -ftv-popup-border: -ww-rule;
     -ftv-conflict: -ww-danger;
 }
 
@@ -1539,4 +1546,25 @@
     -fx-text-fill: -ww-brass;
     -fx-underline: true;
     -fx-border-color: transparent;
+}
+
+/* button bar of the dialogs that are own windows (ProgressDialog), like that of a DialogPane */
+.dialog-button-bar {
+    -fx-padding: 14 26 18 26;
+    -fx-background-color: -ww-rule-light, #EADDC073;
+    -fx-background-insets: 0, 1 0 0 0;
+}
+.dialog-button-bar .button {
+    -fx-min-height: 34px;
+    -fx-min-width: 90px;
+}
+.paper-window .progress-bar > .track {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 5, 4;
+}
+.paper-window .progress-bar > .bar {
+    -fx-background-color: -ww-brass-dark, -ww-brass;
+    -fx-background-insets: 2, 3;
+    -fx-background-radius: 3, 2;
 }

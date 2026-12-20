@@ -81,10 +81,12 @@ public final class ProgressDialog {
             e.consume();
             doCancel.run();
         });
-        HBox buttons = new HBox(cancel);
+        // built like the other dialogs: leather head with the title, paper body, button bar below
+        HBox buttons = Styles.style(new HBox(cancel), "dialog-button-bar");
         buttons.setAlignment(Pos.CENTER_RIGHT);
-        VBox root = new VBox(10, new Label(text), bar, detail, buttons);
-        root.setPadding(new Insets(16));
+        VBox body = new VBox(10, new Label(text), bar, detail);
+        body.setPadding(new Insets(18, 26, 14, 26));
+        VBox root = new VBox(BookParts.dialogHeader(null, title, null), body, buttons);
         stage.setScene(new Scene(root));
 
         task.setOnSucceeded(e -> stage.close());

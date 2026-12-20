@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Gave the progress window, the popups and the short messages the book look.
+  - The progress window (e.g. downloading an update) has the leather head, a paper body, a brass progress bar and the button bar of the other dialogs.
+  - The person picker and the name day popup are paper with a fine rule and a soft shadow.
+  - Short messages in the middle of the window are leather with a brass rim.
 - Gave the dialogs, the start window and the media window the book look.
   - Every dialog has a leather head with a stitched seam and its title in brass, a paper body and a button bar below; messages and questions show a round symbol.
   - The main action of a dialog is brass; actions that lose data (delete a person, remove a medium or a language, discard kept changes, overwrite a file) have a red button.
