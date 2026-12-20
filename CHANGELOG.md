@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Made the text of the bookmarks smooth.
+  - The bookmarks are no longer rotated: their text is drawn horizontally and turned pixel by pixel, because rotated text looks jagged in JavaFX.
 - Gave the person list and the calendar the book look.
   - The list is a register: a line with the initial letter before each letter, surname in bold, life dates on the right.
   - The calendar shows the month in a framed grid with the weekdays above it, today in a green circle and entries with oval portraits.

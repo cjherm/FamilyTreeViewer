@@ -376,7 +376,8 @@
 }
 
 /* --- Bookmarks: one colour per page, the open one in brass ----------------- */
-/* Rotated by 90°: the top edge of the button points outwards, the bottom one lies under the cover. */
+/* Standing upright with vertical text (BookmarkButton); the rounded edge points outwards, the other one lies
+   under the cover. */
 .bookmark-person { -ww-tab: -ww-tab-person; }
 .bookmark-list { -ww-tab: -ww-tab-list; }
 .bookmark-media { -ww-tab: -ww-tab-media; }
@@ -386,13 +387,19 @@
 
 .book-window .bookmark {
     -fx-background-color: -ww-tab;
-    -fx-background-radius: 8 8 0 0;
     -fx-background-insets: 0;
     -fx-border-width: 0;
-    -fx-padding: 9 16 13 16;
     -fx-text-fill: -ww-tab-text;
     -fx-font-family: "Alegreya Sans";
     -fx-font-size: 15px;
+}
+.book-window .bookmark.left {
+    -fx-background-radius: 8 0 0 8;
+    -fx-padding: 16 13 16 9;
+}
+.book-window .bookmark.right {
+    -fx-background-radius: 0 8 8 0;
+    -fx-padding: 16 9 16 13;
 }
 .book-window .bookmarks {
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 4, 0, 0, 2);

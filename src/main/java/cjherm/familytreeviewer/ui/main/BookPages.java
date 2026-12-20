@@ -16,7 +16,6 @@ import cjherm.familytreeviewer.ui.media.MediaActions;
 import cjherm.familytreeviewer.ui.person.PersonListPane;
 import cjherm.familytreeviewer.ui.person.PersonView;
 import cjherm.familytreeviewer.ui.tree.FamilyTreeView;
-import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -47,28 +46,6 @@ final class BookPages {
         Side(boolean left, Page page) {
             this.left = left;
             this.page = page;
-        }
-    }
-
-    /**
-     * A bookmark whose size is whole pixels, with an even difference between width and height: rotated by 90°
-     * around its centre, its text then still lies on whole pixels and stays sharp.
-     */
-    private static final class Bookmark extends ToggleButton {
-        Bookmark(String text) {
-            super(text);
-        }
-
-        @Override
-        protected double computePrefHeight(double width) {
-            return Math.ceil(super.computePrefHeight(width));
-        }
-
-        @Override
-        protected double computePrefWidth(double height) {
-            double width = Math.ceil(super.computePrefWidth(height));
-            double ownHeight = computePrefHeight(-1);
-            return (width - ownHeight) % 2 == 0 ? width : width + 1;
         }
     }
 
@@ -117,19 +94,17 @@ final class BookPages {
     }
 
     /**
-     * Bookmarks like in a book, rotated by 90° on the outer edge of the page: on the right the
-     * text runs top to bottom, on the left bottom to top.
+     * Bookmarks like in a book, with vertical text on the outer edge of the page: on the right the
+     * text runs top to bottom, on the left bottom to top (see {@link BookmarkButton}).
      */
     private Node createBookmarks(Side side) {
         ToggleGroup group = new ToggleGroup();
         VBox box = new VBox(4);
-        // the shadow on the column, not on each bookmark: a Group counts its child's shadow into its size
         Styles.style(box, "bookmarks");
         for (Page p : Page.values()) {
-            ToggleButton button = new Bookmark(p.title);
+            ToggleButton button = new BookmarkButton(p.title, side.left);
             button.setToggleGroup(group);
             button.setFocusTraversable(false);
-            button.setRotate(side.left ? -90 : 90); // the rounded edge points outwards
             Styles.style(button, "bookmark");
             Styles.style(button, p.styleClass()); // each page has its own colour
             // the selected bookmark stays selected (no "deselecting" by click)
@@ -148,7 +123,8 @@ final class BookPages {
             }
             button.setOnAction(e -> showPage(side, p));
             side.bookmarks.put(p, button);
-            box.getChildren().add(new Group(button)); // Group: the rotation counts for the layout
+            button.setMaxWidth(Double.MAX_VALUE);
+            box.getChildren().add(button);
         }
         side.bookmarks.get(side.page).setSelected(true);
         return box;
