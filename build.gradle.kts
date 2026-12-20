@@ -8,7 +8,7 @@ plugins {
 
 group = "cjherm.familytreeviewer"
 // The program version. A release is made by pushing the tag v<version> (see .github/workflows/release.yml).
-version = "0.2.0"
+version = "0.3.0"
 
 // Language files: only English (default.xml) goes into the jar as the fallback; the others are
 // copied as XML files into the folder "texts" next to the exe (see the jpackage task).

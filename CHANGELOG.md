@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+## 0.3.0 – 2026-12-20
+
 - Described the book look of the dialogs in the architecture notes.
   - The look section names the book-window and paper-window classes and the leather head of dialogs.
   - The dialogs section names dangerButton and bookHeader.
