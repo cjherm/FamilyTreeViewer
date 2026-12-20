@@ -119,13 +119,16 @@ removed from every line.
 
 ## UI conventions
 
-- **Look:** `ui/theme/colors.css` defines the colour variables (`-ftv-*` for dialogs, `-ww-*` for the book look
-  of the main window), `ui/theme/app.css` holds the rules; the main window's rules sit below `.book-window`, so
-  dialogs and popups keep Modena's plain look. `ui.common.Theme` adds both to every scene and loads the bundled
-  fonts (`ui/theme/fonts`, SIL Open Font License); `ui.common.BookParts` makes page titles, the ornamental line
-  and oval portraits. No colours in Java code: add a CSS class and set it with `Styles.style(node, cls)`.
+- **Look:** one look, a leather-bound book. `ui/theme/colors.css` defines the colour variables (`-ww-*`, plus a
+  few `-ftv-*`), `ui/theme/app.css` holds the rules. The main window and the start window have the class
+  `book-window`; `ui.common.Theme` marks every other scene root (dialogs, popups, media windows) `paper-window`,
+  adds the stylesheets to every scene and loads the bundled fonts (`ui/theme/fonts`, SIL Open Font License).
+  `ui.common.BookParts` makes page titles, the ornamental line, oval portraits and the leather head of dialogs.
+  No colours in Java code: add a CSS class and set it with `Styles.style(node, cls)`.
 - **Dialogs:** every alert goes through `ui.common.Dialogs` (`ask`, `error`, `button`, `cancelButton`);
-  `askSafely` makes the harmless button the default for questions that can lose data.
+  `askSafely` makes the harmless button the default for questions that can lose data; `dangerButton` makes the
+  red button of an action that loses data. Own dialogs call `Dialogs.bookHeader(dialog)` after setting their
+  title and header text, so they get the leather head too.
 - **Forms:** `ui.common.SuggestionField` for text fields with suggestions; `ui.common.FormHistory` gives a form
   its own undo/redo from `state()`/`restore()` snapshots of its parts (used by the person edit dialog).
 - **Null vs. Optional:** model getters of optional data return `null` (as GEDCOM leaves things out);

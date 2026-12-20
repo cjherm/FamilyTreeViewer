@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Described the book look of the dialogs in the architecture notes.
+  - The look section names the book-window and paper-window classes and the leather head of dialogs.
+  - The dialogs section names dangerButton and bookHeader.
 - Gave the progress window, the popups and the short messages the book look.
   - The progress window (e.g. downloading an update) has the leather head, a paper body, a brass progress bar and the button bar of the other dialogs.
   - The person picker and the name day popup are paper with a fine rule and a soft shadow.
