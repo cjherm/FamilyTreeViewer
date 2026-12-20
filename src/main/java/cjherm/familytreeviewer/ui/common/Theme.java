@@ -1,67 +1,67 @@
 package cjherm.familytreeviewer.ui.common;
 
-import cjherm.familytreeviewer.texts.Texts;
-
+import cjherm.familytreeviewer.log.Log;
 import javafx.collections.ListChangeListener;
 import javafx.scene.Scene;
+import javafx.scene.text.Font;
 import javafx.stage.Window;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * Colour scheme of the UI. Every scene of the application (also dialogs, popups and context
- * menus) gets {@code app.css} with the rules plus the scheme's file, which only defines the
- * colour variables. Modena stays the base stylesheet.
+ * Look of the UI. Every scene of the application (also dialogs, popups and context menus) gets
+ * {@code colors.css} with the colour variables plus {@code app.css} with the rules; Modena stays the base
+ * stylesheet. Also loads the bundled fonts of the main window (SIL Open Font License, see {@code theme/fonts}).
+ * <p>
+ * JavaFX shows each weight of a loaded font as its own family, so the CSS chooses the weight by the family
+ * name: "Cormorant Garamond Medium" (also italic), "Cormorant Garamond SemiBold", "Cormorant Garamond" (bold),
+ * "Alegreya Sans" (regular, italic, bold) and "Alegreya Sans Medium".
  */
-public enum Theme {
+public final class Theme {
 
-    LIGHT("theme.light", "light.css"),
-    DARK("theme.dark", "dark.css");
+    private static final String[] FONT_FILES = {
+            "CormorantGaramond-Medium.ttf", "CormorantGaramond-MediumItalic.ttf", "CormorantGaramond-SemiBold.ttf",
+            "CormorantGaramond-Bold.ttf", "AlegreyaSans-Regular.ttf", "AlegreyaSans-Italic.ttf",
+            "AlegreyaSans-Medium.ttf", "AlegreyaSans-Bold.ttf"};
 
+    private static final String COLORS_CSS = resource("colors.css");
     private static final String APP_CSS = resource("app.css");
-    /** The theme of all windows of the program; switched live from the settings. */
-    private static Theme current;
+    private static boolean applied;
 
-    private final String label;
-    private final String stylesheet;
-
-    Theme(String label, String file) {
-        this.label = label;
-        this.stylesheet = resource(file);
+    private Theme() {
     }
 
-    /** The scheme with this name (as stored in the settings); light if {@code name} is unknown or {@code null}. */
-    public static Theme named(String name) {
-        for (Theme theme : values()) {
-            if (theme.name().equals(name)) {
-                return theme;
-            }
+    /** Loads the fonts and styles all open and future windows; only the first call does something. */
+    public static void apply() {
+        if (applied) {
+            return;
         }
-        return LIGHT;
-    }
-
-    /**
-     * Applies the scheme to all open and future windows. On the first call the window list is
-     * observed for this; afterwards calling it again is enough to switch.
-     */
-    public static void apply(Theme theme) {
-        boolean firstCall = current == null;
-        current = Objects.requireNonNull(theme);
-        if (firstCall) {
-            Window.getWindows().addListener((ListChangeListener<Window>) change -> {
-                while (change.next()) {
-                    for (Window window : change.getAddedSubList()) {
-                        watch(window);
-                    }
+        applied = true;
+        loadFonts();
+        Window.getWindows().addListener((ListChangeListener<Window>) change -> {
+            while (change.next()) {
+                for (Window window : change.getAddedSubList()) {
+                    watch(window);
                 }
-            });
-        }
+            }
+        });
         for (Window window : List.copyOf(Window.getWindows())) {
-            if (firstCall) {
-                watch(window);
-            } else {
-                style(window.getScene());
+            watch(window);
+        }
+    }
+
+    /** Registers the bundled fonts with JavaFX; a missing font only falls back to a system font. */
+    private static void loadFonts() {
+        for (String file : FONT_FILES) {
+            try (InputStream in = Theme.class.getResourceAsStream("/cjherm/familytreeviewer/ui/theme/fonts/" + file)) {
+                if (in == null || Font.loadFont(in, 12) == null) {
+                    Log.warn("ui", "Font not loaded: " + file);
+                }
+            } catch (IOException e) {
+                Log.warn("ui", "Font not loaded: " + file, e);
             }
         }
     }
@@ -76,22 +76,15 @@ public enum Theme {
             return;
         }
         List<String> sheets = scene.getStylesheets();
-        for (Theme theme : values()) {
-            sheets.remove(theme.stylesheet);
+        if (!sheets.contains(COLORS_CSS)) {
+            sheets.add(COLORS_CSS);
         }
         if (!sheets.contains(APP_CSS)) {
             sheets.add(APP_CSS);
         }
-        sheets.add(current.stylesheet);
     }
 
     private static String resource(String file) {
         return Objects.requireNonNull(Theme.class.getResource("/cjherm/familytreeviewer/ui/theme/" + file), file).toExternalForm();
-    }
-
-    /** Name for choice lists. */
-    @Override
-    public String toString() {
-        return Texts.get(label);
     }
 }

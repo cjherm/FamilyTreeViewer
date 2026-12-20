@@ -119,8 +119,11 @@ removed from every line.
 
 ## UI conventions
 
-- **Themes:** `ui/theme/app.css` holds the rules; `light.css` and `dark.css` only define `-ftv-*` colour
-  variables. No colours in Java code: add a CSS class and set it with `Styles.style(node, cls)`.
+- **Look:** `ui/theme/colors.css` defines the colour variables (`-ftv-*` for dialogs, `-ww-*` for the book look
+  of the main window), `ui/theme/app.css` holds the rules; the main window's rules sit below `.book-window`, so
+  dialogs and popups keep Modena's plain look. `ui.common.Theme` adds both to every scene and loads the bundled
+  fonts (`ui/theme/fonts`, SIL Open Font License); `ui.common.BookParts` makes page titles, the ornamental line
+  and oval portraits. No colours in Java code: add a CSS class and set it with `Styles.style(node, cls)`.
 - **Dialogs:** every alert goes through `ui.common.Dialogs` (`ask`, `error`, `button`, `cancelButton`);
   `askSafely` makes the harmless button the default for questions that can lose data.
 - **Forms:** `ui.common.SuggestionField` for text fields with suggestions; `ui.common.FormHistory` gives a form

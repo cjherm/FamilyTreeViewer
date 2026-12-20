@@ -42,3 +42,6 @@ samples/
 
 # Screenshots documenting the GUI per version (local only)
 FamilyTreeViewer_GUI/
+
+# Design drafts from claude.ai (local only)
+layout_entwurf/

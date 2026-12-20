@@ -149,10 +149,6 @@
     <!-- Tags on images -->
     <text key="tag.tooltip">{0}\nDrag to move, click for more options</text>
 
-    <!-- Colour schemes -->
-    <text key="theme.light">Light</text>
-    <text key="theme.dark">Dark</text>
-
     <!-- Dates (display and input) -->
     <text key="date.months">January,February,March,April,May,June,July,August,September,October,November,December</text>
     <!-- month names after a day number, e.g. "29 June" (in some languages another case than date.months) -->
@@ -387,8 +383,6 @@
     <text key="settings.languageChanged">Language changed to "{0}".</text>
     <text key="settings.languageRestart">The new language appears at the next start of FamilyTreeViewer.</text>
     <text key="settings.addLanguage">Add</text>
-    <text key="settings.appearance">Appearance</text>
-    <text key="settings.theme">Colour scheme:</text>
     <text key="settings.nameDayCalendar">Name day calendar:</text>
     <text key="settings.nameDaysHint">Name days are entered per person in "Edit person" and\nappear in the person view and in the calendar.</text>
     <text key="settings.windows">Windows</text>
@@ -446,6 +440,8 @@
     <text key="about.openRuntimeLegal">Open the folder</text>
     <text key="about.icons">Icons for undo and redo: Material Icons by Google</text>
     <text key="about.licence.apache">Apache License, version 2.0</text>
+    <text key="about.fonts">Fonts of the main window: Cormorant Garamond by Christian Thalmann, Alegreya Sans by Huerta Tipográfica</text>
+    <text key="about.licence.ofl">SIL Open Font License, version 1.1</text>
     <text key="about.maps">Map data, map tiles and place search: © OpenStreetMap contributors</text>
     <text key="about.licence.odbl">Open Database License (ODbL)</text>
     <text key="about.moreInfo">More information</text>

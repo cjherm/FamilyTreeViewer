@@ -5,11 +5,11 @@ import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.RelativeActions;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.person.MediaSection;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.Node;
@@ -62,14 +62,14 @@ public class PersonView extends BorderPane {
         void usePortrait(Person person, MediaItem image);
     }
 
-    private final VBox content = new VBox(16);
+    private final VBox content = new VBox(18);
 
     private final Button editButton = iconButton(PENCIL, "personView.edit");
     private final MenuButton addButton = new MenuButton();
     private final Button deleteButton = iconButton(TRASH, "personView.delete");
 
-    /** Height of the portrait; width in passport format. */
-    private static final double PORTRAIT_HEIGHT = 140;
+    /** Height of the oval portrait; width in passport format. */
+    private static final double PORTRAIT_HEIGHT = 150;
 
     private final MediaSupport images;
     private final MediaSection media;
@@ -99,7 +99,8 @@ public class PersonView extends BorderPane {
         this.life = new LifeSections(parts);
         this.family = new FamilySections(parts);
 
-        content.setPadding(new Insets(24));
+        Styles.style(this, "person-view");
+        Styles.style(content, "person-view-content");
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         Styles.style(scroll, "person-view-scroll"); // without a border, separator lines are enough
@@ -108,6 +109,7 @@ public class PersonView extends BorderPane {
         editButton.setOnAction(e -> onEdit.accept(person));
         deleteButton.setOnAction(e -> relatives.delete(person));
         addButton.setGraphic(icon(PLUS));
+        Styles.style(addButton, "primary-button");
         addButton.setTooltip(new Tooltip(Texts.get("personView.add")));
         addButton.setAccessibleText(Texts.get("personView.add"));
         // father and mother only while missing: built when opened; "Add other person …" below a separator
@@ -146,8 +148,8 @@ public class PersonView extends BorderPane {
         setButtonsDisabled(false);
         List<Node> items = new ArrayList<>();
 
-        Label name = new Label(PersonFormat.fullName(person));
-        name.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        Label name = Styles.label(PersonFormat.fullName(person), "person-name");
+        name.setWrapText(true);
         LocalDate today = LocalDate.now();
         Optional<Age> age = Age.of(person, today);
         // one line, e.g. "née Müller, 1923–2008, died at the age of 84" or "* 1976, 50 years old"
@@ -163,13 +165,19 @@ public class PersonView extends BorderPane {
             String ageText = PersonFormat.age(age.get(), parts.isEmpty());
             parts.add(age.get().deceased() ? ageText : Texts.get("age.living", ageText));
         }
-        VBox title = new VBox(2, name);
+        VBox title = new VBox(6, name);
+        title.setMinWidth(0);
+        HBox.setHgrow(title, Priority.ALWAYS);
         if (!parts.isEmpty()) {
-            title.getChildren().add(Styles.label(String.join(", ", parts), Styles.SECONDARY));
+            Label subtitle = Styles.label(String.join(", ", parts), "person-subtitle");
+            subtitle.setWrapText(true);
+            title.getChildren().add(subtitle);
         }
         Age.daysUntilBirthday(person, today).ifPresent(days ->
                 title.getChildren().add(Styles.label(PersonFormat.birthday(days, person.isDeceased()), Styles.BIRTHDAY)));
-        HBox header = new HBox(16, images.portrait(person, PORTRAIT_HEIGHT), title);
+        Node portrait = BookParts.medallion(images.portrait(person, PORTRAIT_HEIGHT), PortraitView.width(PORTRAIT_HEIGHT),
+                PORTRAIT_HEIGHT, true);
+        HBox header = new HBox(26, portrait, title);
         header.setAlignment(Pos.CENTER_LEFT);
         items.add(header);
 
@@ -216,6 +224,7 @@ public class PersonView extends BorderPane {
     private static Button iconButton(String path, String key) {
         Button button = new Button();
         button.setGraphic(icon(path));
+        Styles.style(button, "icon-button");
         button.setTooltip(new Tooltip(Texts.get(key)));
         button.setAccessibleText(Texts.get(key));
         return button;
@@ -232,9 +241,7 @@ public class PersonView extends BorderPane {
     private static HBox navBar(Node... nodes) {
         HBox bar = new HBox(8, nodes);
         bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setPadding(new Insets(8, 12, 8, 12));
-        bar.setStyle("-fx-background-color: -fx-background;");
-        return bar;
+        return Styles.style(bar, "page-header");
     }
     /** Click on a place: shows it on the in-app map (instead of the browser). */
     public void setOnShowPlace(BiConsumer<String, Event> handler) {

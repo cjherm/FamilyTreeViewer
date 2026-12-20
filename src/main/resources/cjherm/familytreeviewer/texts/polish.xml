@@ -152,10 +152,6 @@
     <!-- Tags on images -->
     <text key="tag.tooltip">{0}\nPrzeciągnij, aby przesunąć; kliknij, aby zobaczyć więcej opcji</text>
 
-    <!-- Colour schemes -->
-    <text key="theme.light">Jasny</text>
-    <text key="theme.dark">Ciemny</text>
-
     <!-- Dates (display and input) -->
     <text key="date.months">styczeń,luty,marzec,kwiecień,maj,czerwiec,lipiec,sierpień,wrzesień,październik,listopad,grudzień</text>
     <!-- genitive after a day number, e.g. "29 czerwca" -->
@@ -397,8 +393,6 @@
     <text key="settings.languageChanged">Zmieniono język na „{0}”.</text>
     <text key="settings.languageRestart">Nowy język pojawi się przy następnym uruchomieniu FamilyTreeViewer.</text>
     <text key="settings.addLanguage">Dodaj</text>
-    <text key="settings.appearance">Wygląd</text>
-    <text key="settings.theme">Motyw kolorów:</text>
     <text key="settings.nameDayCalendar">Kalendarz imienin:</text>
     <text key="settings.nameDaysHint">Imieniny wpisuje się dla każdej osoby w „Edytuj osobę”;\nsą widoczne w widoku osoby i w kalendarzu.</text>
     <text key="settings.windows">Windows</text>
@@ -457,6 +451,8 @@
     <text key="about.openRuntimeLegal">Otwórz folder</text>
     <text key="about.icons">Ikony cofania i ponawiania: Material Icons od Google</text>
     <text key="about.licence.apache">Apache License, wersja 2.0</text>
+    <text key="about.fonts">Czcionki okna głównego: Cormorant Garamond autorstwa Christiana Thalmanna, Alegreya Sans autorstwa Huerta Tipográfica</text>
+    <text key="about.licence.ofl">SIL Open Font License, wersja 1.1</text>
     <text key="about.maps">Dane mapy, kafelki mapy i wyszukiwanie miejsc: © współtwórcy OpenStreetMap</text>
     <text key="about.licence.odbl">Open Database License (ODbL)</text>
     <text key="about.moreInfo">Więcej informacji</text>

@@ -1,0 +1,91 @@
+/*
+ * Colours of the application; the rules are in app.css. Modena stays unchanged for dialogs and popups.
+ * The main window has the look of an open book on a desk ("emerald leather binding", design of 2026-12-20):
+ * the -ww-* colours.
+ */
+
+.root {
+    -ftv-new-badge: #2e7d32;
+    -ftv-conflict: #c62828;
+    -ftv-secondary: #666666;
+    -ftv-hint: #888888;
+    -ftv-placeholder: #999999;
+    -ftv-separator: #dddddd;
+    -ftv-frame: #bbbbbb;
+    -ftv-popup-border: #888888;
+    -ftv-portrait-background: #eeeeee;
+    -ftv-birthday: #a85a00;
+    -ftv-calendar-empty: #f4f4f4;
+    -ftv-calendar-hover: #e3ebf5;
+    -ftv-prompt: #8a8a8a;
+    -ftv-map-background: #e8e4dc;
+    -ftv-map-attribution-background: #ffffffcc;
+    -ftv-map-marker: #546e7a;
+    -ftv-map-marker-selected: #c62828;
+    -ftv-switch-off: #b4b4b4;
+    -ftv-switch-knob: #ffffff;
+    -ftv-toast-background: #323232ee;
+    -ftv-toast-text: #ffffff;
+
+    /* Wood (desk around the book) */
+    -ww-wood: #3E2817;
+    -ww-wood-grain-dark: rgba(0, 0, 0, 0.14);
+    -ww-wood-grain-light: rgba(255, 200, 140, 0.04);
+    -ww-wood-plank-gap: rgba(0, 0, 0, 0.40);
+
+    /* Leather (toolbar, cover); the grain is the picture leather.png */
+    -ww-leather: #1E3B2F;
+    -ww-leather-dark: #10241B;
+    -ww-leather-inset: rgba(0, 0, 0, 0.25);
+
+    /* Brass */
+    -ww-brass: #D4B06A;
+    -ww-brass-dark: #B08A45;
+    -ww-brass-corner: #B89150;
+    -ww-brass-corner-low: #A98244;
+    -ww-stitch: rgba(212, 176, 106, 0.60);
+    -ww-brass-border: rgba(212, 176, 106, 0.45);
+
+    /* Paper (pages) */
+    -ww-paper: #F2E8D2;
+    -ww-paper-clear: #F2E8D200;
+    -ww-paper-card: #F8F1E1;
+    -ww-paper-sunk: #EADDC0;
+    -ww-rule: #CDBA92;
+    -ww-rule-light: #DCC9A4;
+    -ww-dashed: #B39A6E;
+    -ww-halo: #EADCBD;
+    -ww-halo-ring: #C9B286;
+    -ww-spine-shadow: rgba(60, 35, 10, 0.40);
+    -ww-edge-shadow: rgba(120, 95, 45, 0.16);
+
+    /* Text */
+    -ww-ink: #1B2A20;
+    -ww-text: #33261B;
+    -ww-subtitle: #4E4130;
+    -ww-muted: #6E5A40;
+    -ww-link: #1E5A43;
+    -ww-link-hover: #123B2C;
+    -ww-on-leather: #F2E8D2;
+    -ww-on-leather-muted: #C9D6CB;
+    -ww-on-brass: #1B2A20;
+
+    /* Selection */
+    -ww-selected-bg: #1E3B2F;
+    -ww-selected-text: #F2E8D2;
+    -ww-selected-meta: #D9CBA8;
+    -ww-selected-ring: #D4B06A;
+    -ww-selected-glow: rgba(212, 176, 106, 0.55);
+    -ww-ribbon: #2F5D45;
+
+    /* Bookmarks, one colour per page */
+    -ww-tab-active-bg: #D4B06A;
+    -ww-tab-active-text: #1B2A20;
+    -ww-tab-person: #7A3B22;
+    -ww-tab-list: #5E1F24;
+    -ww-tab-media: #6B4E7A;
+    -ww-tab-tree: #4F5A35;
+    -ww-tab-calendar: #2F4A5A;
+    -ww-tab-map: #5A4A2A;
+    -ww-tab-text: #F3E6CC;
+}

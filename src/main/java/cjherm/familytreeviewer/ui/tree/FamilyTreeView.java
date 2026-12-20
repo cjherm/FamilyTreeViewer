@@ -3,7 +3,9 @@ package cjherm.familytreeviewer.ui.tree;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Sex;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.RelativeActions;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
@@ -42,7 +44,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Line;
-import javafx.scene.text.TextAlignment;
 import javafx.scene.transform.Scale;
 import javafx.util.Duration;
 
@@ -72,7 +73,9 @@ import static cjherm.familytreeviewer.ui.tree.FamilyTreeLayout.ROW_GAP;
  */
 public class FamilyTreeView extends BorderPane {
 
-    private static final double PORTRAIT_HEIGHT = 76;
+    /** Height of the oval portrait on a card; width in passport format. */
+    private static final double PORTRAIT_HEIGHT = 54;
+    private static final double PORTRAIT_WIDTH = Math.round(PORTRAIT_HEIGHT * Portrait.ASPECT);
 
     private static final double MARGIN = 30;
     /** Width of the fades at the edges. */
@@ -176,13 +179,16 @@ public class FamilyTreeView extends BorderPane {
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox top = new HBox(8, spacer, zoomOut, zoomLabel, zoomIn, auto, fit);
+        HBox zoomBar = Styles.style(new HBox(4, zoomOut, zoomLabel, zoomIn, auto, fit), "zoom-bar");
+        zoomBar.setAlignment(Pos.CENTER);
+        HBox header = new HBox(8, BookParts.pageTitle(Texts.get("page.tree")), spacer, zoomBar);
         if (!embedded) {
-            top.getChildren().add(showInMain);
+            header.getChildren().add(showInMain);
             HBox.setMargin(showInMain, new Insets(0, 0, 0, 16));
         }
-        top.setAlignment(Pos.CENTER_LEFT);
-        top.setPadding(new Insets(8));
+        header.setAlignment(Pos.CENTER_LEFT);
+        Styles.style(header, "page-header");
+        VBox top = new VBox(header, BookParts.ornament());
 
         canvas.getTransforms().add(scale);
         holder = new StackPane(new Group(canvas)); // centres the tree when the window is larger
@@ -594,7 +600,7 @@ public class FamilyTreeView extends BorderPane {
     /** Hint at further siblings that are not shown, below the sibling's card. */
     private void moreLabel(FamilyTreeLayout.More more) {
         String kind = more.older() ? "older" : "younger";
-        Label label = Styles.label(Texts.get("tree.more." + kind, more.count()), Styles.SECONDARY);
+        Label label = Styles.label(Texts.get("tree.more." + kind, more.count()), "family-tree-more");
         label.setTooltip(new Tooltip(Texts.count("tree.moreTooltip." + kind, more.count())));
         label.setPrefWidth(CARD_WIDTH);
         label.setAlignment(Pos.CENTER);
@@ -610,10 +616,8 @@ public class FamilyTreeView extends BorderPane {
      */
     private Node card(Person person, String role, double x, double y) {
         boolean isCenter = role == null;
-        double padding = 6;
-        HBox card = new HBox(8);
+        HBox card = new HBox(10);
         card.setAlignment(Pos.CENTER_LEFT);
-        card.setPadding(new Insets(padding));
         Styles.style(card, "family-tree-card");
         if (isCenter) {
             Styles.style(card, "center");
@@ -621,12 +625,12 @@ public class FamilyTreeView extends BorderPane {
         if (person.isDeceased()) {
             Styles.style(card, "deceased");
         }
-        Node portrait = images.plainPortrait(person, PORTRAIT_HEIGHT);
+        Node portrait = BookParts.medallion(images.plainPortrait(person, PORTRAIT_HEIGHT), PORTRAIT_WIDTH,
+                PORTRAIT_HEIGHT, false);
 
+        // one line: a long name ends with "…", the tooltip shows it whole
         Label name = Styles.style(new Label(PersonFormat.fullName(person)), "family-tree-name");
-        name.setWrapText(true);
-        name.setTextAlignment(TextAlignment.LEFT);
-        VBox text = new VBox(2, name);
+        VBox text = new VBox(1, name);
         text.setAlignment(Pos.CENTER_LEFT);
         text.setMinWidth(0);
         HBox.setHgrow(text, Priority.ALWAYS);
@@ -635,7 +639,7 @@ public class FamilyTreeView extends BorderPane {
         }
         String span = PersonFormat.lifespan(person);
         if (!span.isEmpty()) {
-            text.getChildren().add(Styles.label(span, Styles.SECONDARY));
+            text.getChildren().add(Styles.label(span, "family-tree-years"));
         }
         card.getChildren().addAll(portrait, text);
 
@@ -679,7 +683,7 @@ public class FamilyTreeView extends BorderPane {
             case PARENT_IN_LAW -> Texts.get("role.parentInLaw." + placeholder.sex().name().toLowerCase(Locale.ROOT));
             default -> Texts.get("role.grandparent." + placeholder.sex().name().toLowerCase(Locale.ROOT));
         };
-        Label label = Styles.label(role, "family-tree-role");
+        Label label = Styles.label("+ " + role, "family-tree-placeholder");
         StackPane card = Styles.style(new StackPane(label), "family-tree-card");
         Styles.style(card, "missing");
         card.setMinSize(CARD_WIDTH, CARD_HEIGHT);

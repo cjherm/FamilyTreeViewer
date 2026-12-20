@@ -7,7 +7,6 @@ import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.ErrorText;
-import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.format.NameDayCalendars;
 import cjherm.familytreeviewer.windows.FileAssociation;
 import javafx.geometry.Pos;
@@ -29,28 +28,6 @@ import java.util.function.Supplier;
 final class SmallSettings {
 
     private SmallSettings() {
-    }
-
-    /** "Appearance": the colour scheme. */
-    static final class Appearance implements SettingsSection {
-        private final ComboBox<Theme> theme = new ComboBox<>();
-
-        @Override
-        public void addTo(SettingsGrid grid) {
-            theme.getItems().setAll(Theme.values());
-            theme.setValue(Theme.named(AppSettings.getTheme()));
-            grid.section(Texts.get("settings.appearance"));
-            grid.row(Texts.get("settings.theme"), theme);
-        }
-
-        @Override
-        public void save() {
-            AppSettings.setTheme(theme.getValue().name());
-        }
-
-        Theme theme() {
-            return theme.getValue();
-        }
     }
 
     /** "Name days": on/off and the calendar; switching off deletes the name days of the open chronicle. */

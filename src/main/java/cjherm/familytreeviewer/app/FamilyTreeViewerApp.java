@@ -48,7 +48,7 @@ public class FamilyTreeViewerApp extends Application {
     public void start(Stage stage) {
         Logging.watchUserInterface(Platform::runLater);
         logScreens();
-        Theme.apply(Theme.named(AppSettings.getTheme()));
+        Theme.apply();
         AppIcon.install();
         Browser.init(getHostServices());
         AppIcon.apply(stage); // before showing, so the taskbar shows it right away

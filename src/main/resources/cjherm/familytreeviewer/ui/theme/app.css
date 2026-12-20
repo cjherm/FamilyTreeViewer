@@ -1,6 +1,5 @@
 /*
- * Rules of the application. Colours only via the -ftv-* variables from light.css / dark.css,
- * so that both colour schemes work.
+ * Rules of the application. Colours only via the -ftv-* and -ww-* variables from colors.css.
  */
 
 .bold {
@@ -207,133 +206,6 @@
     -fx-text-alignment: center;
 }
 
-/* Family tree (FamilyTreeView) */
-.family-tree-card {
-    -fx-background-color: -fx-control-inner-background;
-    -fx-border-color: -ftv-frame;
-    -fx-background-radius: 6;
-    -fx-border-radius: 6;
-    -fx-cursor: hand;
-}
-
-.family-tree-card:hover {
-    -fx-border-color: -fx-accent;
-    -fx-background-color: -ftv-calendar-hover;
-}
-
-.family-tree-card.center {
-    -fx-border-color: -fx-accent;
-    -fx-border-width: 2;
-    -fx-cursor: default;
-}
-
-.family-tree-card.center:hover {
-    -fx-background-color: -fx-control-inner-background;
-}
-
-/* A parent or grandparent who is not recorded: only a dashed frame with the relationship; a click adds them. */
-.family-tree-card.missing {
-    -fx-background-color: transparent;
-    -fx-border-color: -ftv-tree-line;
-    -fx-border-style: dashed;
-}
-
-.family-tree-card.missing:hover {
-    -fx-border-color: -fx-accent;
-}
-
-.family-tree-role {
-    -fx-text-fill: -ftv-secondary;
-    -fx-font-size: 11px;
-}
-
-.family-tree-name {
-    -fx-font-weight: bold;
-}
-
-.family-tree-card.center .family-tree-name {
-    -fx-font-size: 15px;
-}
-
-.family-tree-card.deceased .family-tree-name {
-    -fx-text-fill: -ftv-secondary;
-}
-
-.family-tree-line {
-    -fx-stroke: -ftv-tree-line;
-    -fx-stroke-width: 1.5;
-}
-
-.family-tree-line.more {
-    -fx-stroke-dash-array: 4 4;
-}
-
-.family-tree,
-.family-tree > .viewport {
-    -fx-background-color: -ftv-tree-background;
-}
-
-/* Gradients at the edges: transparent towards the middle */
-.family-tree-fade.left {
-    -fx-background-color: linear-gradient(to right, -ftv-tree-background, -ftv-tree-background-clear);
-}
-
-.family-tree-fade.right {
-    -fx-background-color: linear-gradient(to left, -ftv-tree-background, -ftv-tree-background-clear);
-}
-
-.family-tree-fade.top {
-    -fx-background-color: linear-gradient(to bottom, -ftv-tree-background, -ftv-tree-background-clear);
-}
-
-.family-tree-fade.bottom {
-    -fx-background-color: linear-gradient(to top, -ftv-tree-background, -ftv-tree-background-clear);
-}
-
-/* Main window: two A4 pages (PagesPane) */
-.pages {
-    -fx-background-color: -ftv-desk;
-}
-
-.page {
-    -fx-background-color: -fx-background;
-    -fx-border-color: -ftv-frame;
-}
-/* The page's shadow, on its own node behind the page that ignores the mouse (see PagesPane.shadow) */
-.page-shadow {
-    -fx-background-color: -fx-background;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 2);
-}
-
-/* Bookmarks on the right page (rotated by 90°: the top edge of the button points to the right) */
-.bookmark {
-    -fx-background-color: -ftv-bookmark;
-    -fx-background-radius: 6 6 0 0;
-    -fx-background-insets: 0;
-    -fx-border-color: -ftv-frame;
-    -fx-border-width: 1 1 0 1;
-    -fx-border-radius: 6 6 0 0;
-    -fx-padding: 5 16 5 16;
-    -fx-text-fill: -fx-text-base-color;
-}
-.bookmark:hover {
-    -fx-background-color: -ftv-bookmark-hover;
-}
-.bookmark:selected {
-    -fx-background-color: -fx-background;
-    -fx-font-weight: bold;
-}
-
-/* Person view: scroll area without its own border and background (also when focused) */
-.person-view-scroll,
-.person-view-scroll:focused,
-.person-view-scroll > .viewport {
-    -fx-background-color: transparent;
-    -fx-background-insets: 0;
-    -fx-border-color: transparent;
-    -fx-padding: 0;
-}
-
 /* Pencil icon of the "Edit" button in the person view */
 .edit-icon {
     -fx-fill: -fx-text-base-color;
@@ -424,11 +296,6 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 3, 0, 0, 1);
 }
 
-/* "Map" bookmark while the online map is switched off (still clickable: a toast explains why) */
-.bookmark.unavailable {
-    -fx-opacity: 0.4;
-}
-
 /* Short message in the middle of the window (Toast) */
 .toast {
     -fx-background-color: -ftv-toast-background;
@@ -443,4 +310,501 @@
 .command-link {
     -fx-alignment: center-left;
     -fx-padding: 8 12 8 12;
+}
+
+/* ==========================================================================
+   Main window: an open book on a desk (design "emerald leather binding", 2026-12-20).
+   Everything below .book-window; dialogs and popups keep the plain look.
+   Fonts: "Cormorant Garamond …" for headings, names and years, "Alegreya Sans …" for text and controls
+   (JavaFX shows every weight as its own family, see ui.common.Theme).
+   ========================================================================== */
+
+.book-window {
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-size: 14px;
+}
+
+/* --- Toolbar: green leather strip ---------------------------------------- */
+.book-window .toolbar {
+    -fx-background-color: -ww-leather;
+    -fx-background-image: url("leather.png");
+    -fx-border-color: transparent transparent -ww-leather-dark transparent;
+    -fx-border-width: 0 0 3 0;
+    -fx-min-height: 59px;
+    -fx-pref-height: 59px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 14, 0, 0, 4);
+    -fx-view-order: -1; /* its shadow lies on the desk */
+}
+
+.book-window .toolbar .menu-button,
+.book-window .toolbar .button,
+.book-window .toolbar .text-field {
+    -fx-background-color: -ww-leather-inset;
+    -fx-background-radius: 6;
+    -fx-border-color: -ww-brass-border;
+    -fx-border-radius: 6;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-text-fill: -ww-on-leather;
+    -fx-font-family: "Alegreya Sans Medium";
+    -fx-font-size: 14px;
+}
+.book-window .toolbar .button {
+    -fx-min-width: 36px;
+    -fx-pref-width: 36px;
+    -fx-padding: 0;
+}
+.book-window .toolbar .menu-button {
+    -fx-padding: 0 4 0 6;
+}
+.book-window .toolbar .menu-button > .label {
+    -fx-text-fill: -ww-on-leather;
+}
+.book-window .toolbar .menu-button > .arrow-button > .arrow {
+    -fx-background-color: -ww-brass;
+}
+.book-window .toolbar .menu-button:hover,
+.book-window .toolbar .menu-button:showing,
+.book-window .toolbar .button:hover {
+    -fx-background-color: rgba(0, 0, 0, 0.45);
+    -fx-border-color: -ww-brass;
+}
+.book-window .toolbar .text-field {
+    -fx-pref-width: 300px;
+    -fx-prompt-text-fill: -ww-on-leather-muted;
+    -fx-highlight-fill: -ww-brass;
+    -fx-highlight-text-fill: -ww-on-brass;
+    -fx-padding: 0 12 0 32;
+}
+.book-window .toolbar .text-field:focused {
+    -fx-border-color: -ww-brass;
+    -fx-prompt-text-fill: transparent;
+}
+.book-window .toolbar .search-icon,
+.book-window .toolbar .edit-icon {
+    -fx-fill: -ww-brass;
+}
+
+/* --- Desk, cover, seam, corners, ribbon ------------------------------------ */
+/* Walnut: a fine grain every 17 px and a joint between the planks every 142 px */
+.book-window .pages {
+    -fx-background-color: -ww-wood,
+        linear-gradient(from 0px 0px to 0px 17px, repeat, -ww-wood-grain-dark 0%, -ww-wood-grain-dark 5.9%,
+            transparent 5.9%, transparent 35.3%, -ww-wood-grain-light 35.3%, -ww-wood-grain-light 41.2%,
+            transparent 41.2%),
+        linear-gradient(from 0px 0px to 0px 142px, repeat, transparent 98.6%, -ww-wood-plank-gap 98.6%);
+}
+
+.book-cover {
+    -fx-background-color: -ww-leather;
+    -fx-background-image: url("leather.png");
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(0, 0, 0, 0.4);
+    -fx-border-radius: 10;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 40, 0, 0, 18);
+}
+
+.book-stitch {
+    -fx-fill: transparent;
+    -fx-stroke: -ww-stitch;
+    -fx-stroke-width: 1.5;
+    -fx-stroke-dash-array: 6 4;
+    -fx-arc-width: 8;
+    -fx-arc-height: 8;
+}
+
+.book-corner {
+    -fx-fill: -ww-brass-corner;
+}
+.book-corner.low {
+    -fx-fill: -ww-brass-corner-low;
+}
+
+.book-ribbon {
+    -fx-fill: -ww-ribbon;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0, 1, 2);
+}
+
+/* --- Bookmarks: one colour per page, the open one in brass ----------------- */
+/* Rotated by 90°: the top edge of the button points outwards, the bottom one lies under the cover. */
+.bookmark-person { -ww-tab: -ww-tab-person; }
+.bookmark-list { -ww-tab: -ww-tab-list; }
+.bookmark-media { -ww-tab: -ww-tab-media; }
+.bookmark-tree { -ww-tab: -ww-tab-tree; }
+.bookmark-calendar { -ww-tab: -ww-tab-calendar; }
+.bookmark-map { -ww-tab: -ww-tab-map; }
+
+.book-window .bookmark {
+    -fx-background-color: -ww-tab;
+    -fx-background-radius: 8 8 0 0;
+    -fx-background-insets: 0;
+    -fx-border-width: 0;
+    -fx-padding: 9 16 13 16;
+    -fx-text-fill: -ww-tab-text;
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-size: 14px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 4, 0, 0, 2);
+}
+.book-window .bookmark:hover {
+    -fx-background-color: -ww-tab, rgba(255, 255, 255, 0.12);
+}
+.book-window .bookmark:selected,
+.book-window .bookmark:selected:hover {
+    -fx-background-color: -ww-tab-active-bg;
+    -fx-text-fill: -ww-tab-active-text;
+    -fx-font-weight: bold;
+}
+/* "Map" while the online map is switched off (still clickable: a toast explains why) */
+.book-window .bookmark.unavailable {
+    -fx-opacity: 0.45;
+}
+
+/* --- Pages: paper with a shadow towards the spine -------------------------- */
+.book-window .page {
+    /* Modena's colours on paper, for the controls on all pages */
+    -fx-background: -ww-paper;
+    -fx-control-inner-background: -ww-paper-card;
+    -fx-base: #E6D9BB;
+    -fx-accent: -ww-leather;
+    -fx-focus-color: -ww-brass-dark;
+    -fx-faint-focus-color: #B08A4522;
+    -fx-text-background-color: -ww-text;
+    -fx-text-base-color: -ww-text;
+    /* the application's greys in paper tones, for the pages not redesigned yet (list, media, calendar, map) */
+    -ftv-secondary: -ww-muted;
+    -ftv-separator: -ww-rule-light;
+    -ftv-frame: -ww-rule;
+    -ftv-placeholder: -ww-dashed;
+    -ftv-portrait-background: -ww-paper-sunk;
+    -ftv-calendar-empty: -ww-paper-sunk;
+    -ftv-calendar-hover: #E6D9BB;
+    -fx-padding: 28 32 28 32;
+}
+.book-window .page.left {
+    -fx-background-color: -ww-paper,
+        linear-gradient(to left, -ww-spine-shadow, transparent 3.5%),
+        linear-gradient(to right, -ww-edge-shadow, transparent 3%),
+        linear-gradient(to bottom, -ww-edge-shadow, transparent 2.5%),
+        linear-gradient(to top, -ww-edge-shadow, transparent 2.5%);
+    -fx-background-radius: 4 0 0 4;
+}
+.book-window .page.right {
+    -fx-background-color: -ww-paper,
+        linear-gradient(to right, -ww-spine-shadow, transparent 3.5%),
+        linear-gradient(to left, -ww-edge-shadow, transparent 3%),
+        linear-gradient(to bottom, -ww-edge-shadow, transparent 2.5%),
+        linear-gradient(to top, -ww-edge-shadow, transparent 2.5%);
+    -fx-background-radius: 0 4 4 0;
+}
+
+/* Header row of a page (title, buttons); on the right page it leaves room for the ribbon */
+.book-window .page-header {
+    -fx-min-height: 44px;
+}
+.book-window .page.right .page-header {
+    -fx-padding: 0 60 0 0;
+}
+
+.page-title {
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 28px;
+    -fx-text-fill: -ww-ink;
+}
+
+/* Line with a diamond below the header of a page */
+.ornament {
+    -fx-padding: 14 0 12 0;
+}
+.ornament-line {
+    -fx-background-color: -ww-rule;
+    -fx-min-height: 1px;
+    -fx-pref-height: 1px;
+    -fx-max-height: 1px;
+}
+.ornament-diamond {
+    -fx-fill: -ww-paper;
+    -fx-stroke: -ww-brass-dark;
+    -fx-stroke-width: 1.2;
+}
+
+/* Scroll bars on paper: only a slim thumb */
+.book-window .page .scroll-bar {
+    -fx-background-color: transparent;
+}
+.book-window .page .scroll-bar > .thumb {
+    -fx-background-color: -ww-rule;
+    -fx-background-insets: 2;
+    -fx-background-radius: 4;
+}
+.book-window .page .scroll-bar > .thumb:hover,
+.book-window .page .scroll-bar > .thumb:pressed {
+    -fx-background-color: -ww-dashed;
+}
+.book-window .page .scroll-bar > .increment-button,
+.book-window .page .scroll-bar > .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+.book-window .page .scroll-bar > .increment-button > .increment-arrow,
+.book-window .page .scroll-bar > .decrement-button > .decrement-arrow {
+    -fx-padding: 0;
+    -fx-shape: null;
+}
+.book-window .page .scroll-pane > .corner {
+    -fx-background-color: transparent;
+}
+
+/* Buttons on the pages: a framed symbol, or brass for the main action */
+.book-window .page .icon-button {
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+    -fx-min-width: 36px;
+    -fx-pref-width: 36px;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-padding: 0;
+}
+.book-window .page .icon-button:hover {
+    -fx-background-color: -ww-brass-dark, #FBF6EA;
+}
+.book-window .page .icon-button .edit-icon {
+    -fx-fill: -ww-text;
+}
+.book-window .page .primary-button {
+    -fx-background-color: -ww-brass-dark, -ww-brass, linear-gradient(to bottom, rgba(255, 240, 200, 0.6), transparent 6%);
+    -fx-background-insets: 0, 1, 1;
+    -fx-background-radius: 6, 5, 5;
+    -fx-min-height: 36px;
+    -fx-pref-height: 36px;
+    -fx-padding: 0 10 0 12;
+    -fx-text-fill: -ww-on-brass;
+}
+.book-window .page .primary-button:hover,
+.book-window .page .primary-button:showing {
+    -fx-background-color: -ww-brass-dark, #DDBB78, linear-gradient(to bottom, rgba(255, 240, 200, 0.6), transparent 6%);
+}
+.book-window .page .primary-button .edit-icon {
+    -fx-fill: -ww-on-brass;
+}
+.book-window .page .primary-button > .arrow-button > .arrow {
+    -fx-background-color: -ww-on-brass;
+}
+
+/* Oval portrait (BookParts.medallion) */
+.medallion-ring {
+    -fx-fill: transparent;
+    -fx-stroke: -ww-brass-corner-low;
+    -fx-stroke-width: 1.5;
+}
+.medallion.large .medallion-ring {
+    -fx-stroke-width: 1;
+}
+.medallion-halo {
+    -fx-fill: -ww-halo;
+    -fx-stroke: -ww-halo-ring;
+    -fx-stroke-width: 1;
+}
+.medallion .portrait {
+    -fx-background-color: -ww-paper-sunk;
+    -fx-border-color: transparent;
+}
+.medallion .portrait-silhouette {
+    -fx-fill: -ww-brass-dark;
+}
+
+/* --- Family tree (FamilyTreeView) ------------------------------------------ */
+.zoom-bar {
+    -fx-background-color: -ww-rule, -ww-paper-sunk;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 3;
+}
+.zoom-bar .button {
+    -fx-background-color: -ww-paper-card;
+    -fx-background-radius: 6;
+    -fx-min-height: 32px;
+    -fx-pref-height: 32px;
+    -fx-min-width: 32px;
+    -fx-padding: 0 10 0 10;
+    -fx-text-fill: -ww-text;
+    -fx-font-family: "Alegreya Sans Medium";
+    -fx-font-size: 14px;
+}
+.zoom-bar .button:hover {
+    -fx-background-color: -ww-brass-dark, #FBF6EA;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+}
+.zoom-bar .label {
+    -fx-text-fill: -ww-text;
+    -fx-font-family: "Alegreya Sans Medium";
+    -fx-font-size: 14px;
+}
+
+.family-tree,
+.family-tree > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* Gradients at the edges: transparent towards the middle */
+.family-tree-fade.left {
+    -fx-background-color: linear-gradient(to right, -ww-paper, -ww-paper-clear);
+}
+.family-tree-fade.right {
+    -fx-background-color: linear-gradient(to left, -ww-paper, -ww-paper-clear);
+}
+.family-tree-fade.top {
+    -fx-background-color: linear-gradient(to bottom, -ww-paper, -ww-paper-clear);
+}
+.family-tree-fade.bottom {
+    -fx-background-color: linear-gradient(to top, -ww-paper, -ww-paper-clear);
+}
+
+.family-tree-card {
+    -fx-background-color: -ww-paper-card;
+    -fx-border-color: -ww-rule;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 10 12 10 10;
+    -fx-cursor: hand;
+}
+.family-tree-card:hover {
+    -fx-background-color: #FBF6EA;
+    -fx-border-color: -ww-brass-dark;
+}
+
+/* The person in the middle: dark green with a thin brass ring and a glow */
+.family-tree-card.center,
+.family-tree-card.center:hover {
+    -fx-background-color: -ww-selected-glow, -ww-selected-bg, -ww-selected-ring, -ww-selected-bg;
+    -fx-background-insets: -4, 0, 2, 3;
+    -fx-background-radius: 10, 6, 4, 3;
+    -fx-border-color: transparent;
+    -fx-cursor: default;
+}
+.family-tree-card.center .family-tree-name,
+.family-tree-card.center.deceased .family-tree-name {
+    -fx-text-fill: -ww-selected-text;
+    -fx-font-size: 21px;
+}
+.family-tree-card.center .family-tree-years,
+.family-tree-card.center .family-tree-role {
+    -fx-text-fill: -ww-selected-meta;
+}
+.family-tree-card.center .medallion-ring {
+    -fx-stroke: -ww-brass;
+}
+
+/* A parent or grandparent who is not recorded: only a dashed frame with "+ Mother"; a click adds them. */
+.family-tree-card.missing {
+    -fx-background-color: transparent;
+    -fx-border-color: -ww-dashed;
+    -fx-border-style: dashed;
+    -fx-border-width: 1.5;
+}
+.family-tree-card.missing:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.35);
+    -fx-border-color: -ww-brass-dark;
+}
+.family-tree-placeholder {
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-style: italic;
+    -fx-font-size: 16px;
+    -fx-text-fill: -ww-muted;
+}
+
+.family-tree-name {
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-weight: bold;
+    -fx-font-size: 20px;
+    -fx-text-fill: -ww-ink;
+}
+.family-tree-role,
+.family-tree-years {
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-size: 15px;
+    -fx-text-fill: -ww-muted;
+}
+.family-tree-card.deceased .family-tree-name {
+    -fx-text-fill: -ww-subtitle;
+}
+.family-tree-more {
+    -fx-font-style: italic;
+    -fx-text-fill: -ww-muted;
+}
+
+.family-tree-line {
+    -fx-stroke: -ww-brass-corner-low;
+    -fx-stroke-width: 1.5;
+}
+.family-tree-line.more {
+    -fx-stroke: -ww-dashed;
+    -fx-stroke-dash-array: 4 4;
+}
+
+/* --- Person page (PersonView) ---------------------------------------------- */
+.person-view {
+    -fx-font-size: 15px;
+}
+/* Scroll area without its own border and background (also when focused) */
+.person-view-scroll,
+.person-view-scroll:focused,
+.person-view-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+.person-view-content {
+    -fx-padding: 18 10 0 0;
+}
+.person-name {
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 40px;
+    -fx-text-fill: -ww-ink;
+}
+.person-subtitle {
+    -fx-font-family: "Cormorant Garamond Medium";
+    -fx-font-style: italic;
+    -fx-font-size: 20px;
+    -fx-text-fill: -ww-subtitle;
+}
+.person-section {
+    -fx-border-color: -ww-rule-light transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 18 0 0 0;
+}
+.section-title {
+    -fx-font-family: "Cormorant Garamond SemiBold";
+    -fx-font-size: 24px;
+    -fx-text-fill: -ww-ink;
+}
+.person-view .row-label {
+    -fx-font-size: 14px;
+    -fx-text-fill: -ww-muted;
+}
+.person-view .hyperlink,
+.person-view .hyperlink:visited {
+    -fx-text-fill: -ww-link;
+    -fx-underline: true;
+}
+.person-view .hyperlink:hover {
+    -fx-text-fill: -ww-link-hover;
+}
+.person-view .hyperlink.conflict-bold,
+.person-view .hyperlink.conflict-bold:visited {
+    -fx-text-fill: -ftv-conflict;
+}
+.person-view .thumbnail-frame {
+    -fx-background-color: -ww-paper-card;
+    -fx-border-color: -ww-rule;
+    -fx-background-radius: 3;
+    -fx-border-radius: 3;
+    -fx-padding: 3;
+}
+.person-view .thumbnail-frame:hover {
+    -fx-border-color: -ww-brass-dark;
 }

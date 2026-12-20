@@ -31,8 +31,8 @@ public final class MediaSection {
     private static final double THUMB_HEIGHT = 72;
     private static final double GAP = 8;
     private static final int MAX_ROWS = 3;
-    /** Frame of the thumbnail (1 px border from {@code .thumbnail-frame}, top and bottom). */
-    private static final double FRAME_EXTRA = 2;
+    /** Frame of the thumbnail (1 px border and 3 px padding from {@code .person-view .thumbnail-frame}, top and bottom). */
+    private static final double FRAME_EXTRA = 8;
 
     private final PersonView.MediaSupport images;
 

@@ -27,11 +27,12 @@ public final class AppSettings {
     private static final String MAX_UNDO_STEPS = "maxUndoSteps";
     private static final String MAX_LOG_FILES = "maxLogFiles";
     private static final String DETAILED_LOGGING = "detailedLogging";
-    private static final String THEME = "theme";
     private static final String NAME_DAYS = "nameDays";
     private static final String NAME_DAY_CALENDAR = "nameDayCalendar";
     /** Former setting for the map service of browser links; removed, the value is deleted. */
     private static final String OBSOLETE_MAP_SERVICE = "mapService";
+    /** Former setting for the colour scheme (light/dark); there is only one look since 2026-12-20. */
+    private static final String OBSOLETE_THEME = "theme";
     private static final String LANGUAGE = "language";
     private static final String FILE_ASSOCIATION = "fileAssociation";
     private static final String AUTO_UPDATE_CHECK = "autoUpdateCheck";
@@ -71,6 +72,7 @@ public final class AppSettings {
 
     static {
         PREFS.remove(OBSOLETE_MAP_SERVICE);
+        PREFS.remove(OBSOLETE_THEME);
     }
 
     private AppSettings() {
@@ -192,26 +194,12 @@ public final class AppSettings {
 
     /** The settings in one line for the log (no file names or other personal data). */
     public static String summary() {
-        return "language=" + getLanguage() + ", theme=" + (getTheme() == null ? "default" : getTheme())
-                + ", openLastFile=" + isOpenLastFileOnStartup() + ", maxUndo=" + getMaxUndoSteps()
+        return "language=" + getLanguage() + ", openLastFile=" + isOpenLastFileOnStartup() + ", maxUndo=" + getMaxUndoSteps()
                 + ", nameDays=" + isNameDaysEnabled() + "/" + getNameDayCalendar()
                 + ", fileAssociation=" + isFileAssociationEnabled()
                 + ", online=" + isOnlineAllowed() + " (map=" + isOnlineMap() + ", placeSearch=" + isPlaceSearch()
                 + ", autoUpdateCheck=" + isAutoUpdateCheck() + ")"
                 + ", maxLogFiles=" + getMaxLogFiles() + ", detailedLogging=" + isDetailedLogging();
-    }
-
-    /**
-     * Colour scheme of the UI: the name of a {@code ui.common.Theme} constant, or {@code null} if none was chosen
-     * (the UI then uses its default; unknown values too).
-     */
-    public static String getTheme() {
-        return PREFS.get(THEME, null);
-    }
-
-    /** @param theme the name of a {@code ui.common.Theme} constant (stored as is: never rename the constants) */
-    public static void setTheme(String theme) {
-        PREFS.put(THEME, theme);
     }
 
     /** Use name days (default: yes). */

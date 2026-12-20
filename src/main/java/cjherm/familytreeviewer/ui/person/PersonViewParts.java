@@ -16,7 +16,6 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.Separator;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
@@ -139,16 +138,15 @@ final class PersonViewParts {
     // --- Layout ------------------------------------------------------------
 
     static Node section(String title, Node body) {
-        Label heading = new Label(title);
-        heading.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
-        return new VBox(6, new Separator(), heading, body);
+        VBox section = new VBox(8, Styles.label(title, "section-title"), body);
+        return Styles.style(section, "person-section");
     }
 
     static GridPane grid() {
         GridPane grid = new GridPane();
-        grid.setHgap(16);
+        grid.setHgap(12);
         grid.setVgap(6);
-        ColumnConstraints labels = new ColumnConstraints(90);
+        ColumnConstraints labels = new ColumnConstraints(110);
         grid.getColumnConstraints().addAll(labels, new ColumnConstraints());
         return grid;
     }
@@ -159,7 +157,7 @@ final class PersonViewParts {
     }
 
     static int addRow(GridPane grid, int row, String label, Node value) {
-        Label key = Styles.label(Texts.get("common.label", label), Styles.SECONDARY);
+        Label key = Styles.label(Texts.get("common.label", label), "row-label");
         grid.addRow(row, key, value);
         GridPane.setValignment(key, VPos.TOP);
         return row + 1;

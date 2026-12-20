@@ -35,8 +35,8 @@ build-and-run.bat      # jpackage, then start the exe
   (`default.xml` English, `german.xml`, `polish.xml`) and are read with `Texts.get(key, args…)` or
   `Texts.count(key, n, args…)`. A new key goes into **all three** files; `TextsTest` fails on missing or
   unused keys. Brand names and symbols (`*`, `†`, `–`) may stay in code.
-- **No colours in Java code:** add a CSS class to `ui/theme/app.css` using the `-ftv-*` variables of
-  `light.css`/`dark.css`, and set it with `Styles.style(node, cls)`.
+- **No colours in Java code:** add a CSS class to `ui/theme/app.css` using the `-ftv-*`/`-ww-*` variables of
+  `colors.css`, and set it with `Styles.style(node, cls)`.
 - **No personal data in logs:** only person ids and counts – never names, dates, places or notes.
 - **Layers:** the core packages (`problem`, `gedcom`, `model`, `chronicle`) use no JavaFX, texts or UI;
   only `ui.main` and `ui.settings` read the settings. `LayersTest` checks this.

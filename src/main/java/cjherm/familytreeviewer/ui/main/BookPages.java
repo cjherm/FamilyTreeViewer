@@ -100,13 +100,14 @@ final class BookPages {
      */
     private Node createBookmarks(Side side) {
         ToggleGroup group = new ToggleGroup();
-        VBox box = new VBox(4);
+        VBox box = new VBox(8);
         for (Page p : Page.values()) {
             ToggleButton button = new ToggleButton(p.title);
             button.setToggleGroup(group);
             button.setFocusTraversable(false);
             button.setRotate(side.left ? -90 : 90); // the rounded edge points outwards
             Styles.style(button, "bookmark");
+            Styles.style(button, p.styleClass()); // each page has its own colour
             // the selected bookmark stays selected (no "deselecting" by click)
             button.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
                 if (button.isSelected()) {

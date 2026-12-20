@@ -19,7 +19,6 @@ import cjherm.familytreeviewer.ui.settings.SettingsDialog;
 import cjherm.familytreeviewer.ui.tree.FamilyTreeView;
 import cjherm.familytreeviewer.update.Updater;
 import javafx.application.Platform;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
@@ -61,6 +60,8 @@ public class MainWindow {
     /** Minimum size of the window content (without border and title bar), as the user wished. */
     private static final double MIN_CONTENT_WIDTH = 1280;
     private static final double MIN_CONTENT_HEIGHT = 960;
+    /** Height of the toolbar including its lower edge (see {@code .toolbar} in app.css). */
+    private static final double TOOLBAR_HEIGHT = 59;
 
     private final Stage stage;
     private final ChronicleDocument file;
@@ -124,20 +125,20 @@ public class MainWindow {
     public void show() {
         tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
         PersonSearchField search = new PersonSearchField(personList::getPersons, personList::select);
-        HBox toolbar = new HBox(6, menu.button(), search.withIcon(), undoButtons.undo, undoButtons.redo);
+        HBox toolbar = new HBox(10, menu.button(), search.withIcon(), undoButtons.undo, undoButtons.redo);
         toolbar.setAlignment(Pos.CENTER);
-        toolbar.setPadding(new Insets(8, 0, 0, 0));
-        Styles.style(toolbar, "pages"); // same background as the "table" under the pages
+        Styles.style(toolbar, "toolbar"); // leather strip above the desk
         PagesPane pagesPane = pages.create();
         restorePages();
         VBox.setVgrow(pagesPane, Priority.ALWAYS);
         BorderPane root = new BorderPane(new VBox(toolbar, pagesPane));
+        Styles.style(root, "book-window"); // the look of the main window (dialogs keep the plain one)
         updateTitle();
         // pages as high as the screen allows (leave room for the title bar and the toolbar)
         Rectangle2D screen = Screen.getPrimary().getVisualBounds();
         double[] size = PagesPane.sizeForPageHeight(screen.getHeight() * 0.9 - 100);
         double width = Math.max(MIN_CONTENT_WIDTH, Math.min(size[0], screen.getWidth() * 0.95));
-        double height = Math.max(MIN_CONTENT_HEIGHT, size[1] + 45); // + toolbar
+        double height = Math.max(MIN_CONTENT_HEIGHT, size[1] + TOOLBAR_HEIGHT);
         Scene scene = new Scene(root, width, height);
         menu.registerShortcuts(scene);
         scene.getAccelerators().put(Shortcuts.of(KeyCode.Z), this::undo);

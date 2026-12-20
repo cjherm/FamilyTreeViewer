@@ -4,104 +4,148 @@ import cjherm.familytreeviewer.ui.common.Styles;
 import javafx.scene.Node;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Polygon;
+import javafx.scene.shape.Rectangle;
 
 /**
- * Two pages in A4 portrait format (width : height = 1 : √2) side by side, centred in the
- * available space. The pages grow with the window but never get smaller than
- * {@link #MIN_PAGE_WIDTH}, so nothing gets squeezed. Bookmarks (as in a book) sit on the
- * outer edges of both pages and decide what each page shows.
+ * An open book on a wooden desk: two pages in A4 portrait format (width : height = 1 : √2) side by side in a
+ * leather cover with a stitched seam, brass corners and a ribbon, centred in the available space. The pages grow
+ * with the window but never get smaller than {@link #MIN_PAGE_WIDTH}, so nothing gets squeezed. Bookmarks sit
+ * outside the cover on both sides and decide what each page shows.
+ * <p>
+ * Cover, seam, corners and ribbon are only decoration: they ignore the mouse.
  */
 final class PagesPane extends Region {
 
     /** Height : width of an A4 page. */
     private static final double A4 = Math.sqrt(2);
     static final double MIN_PAGE_WIDTH = 420;
-    private static final double GAP = 16;
-    private static final double PADDING = 16;
-    /** Space for the bookmarks next to a page (left and right). */
-    static final double BOOKMARKS_WIDTH = 34;
-    /** Distance of the bookmarks from the top edge of the page. */
-    private static final double BOOKMARKS_TOP = 40;
+    /** Space between the window edge and the bookmarks (left/right) or the cover (top/bottom). */
+    private static final double DESK_X = 20;
+    private static final double DESK_Y = 24;
+    /** Space for the bookmarks next to the cover (left and right). */
+    private static final double BOOKMARKS_WIDTH = 38;
+    /** How far the bookmarks reach under the cover, so they look glued in. */
+    private static final double BOOKMARKS_TUCK = 4;
+    /** Distance of the bookmarks from the top edge of the cover. */
+    private static final double BOOKMARKS_TOP = 50;
+    /** Leather around the pages. */
+    private static final double COVER = 16;
+    /** The seam runs this far outside the pages. */
+    private static final double STITCH_OFFSET = 7;
+    private static final double CORNER = 30;
+    private static final double RIBBON_WIDTH = 22;
+    private static final double RIBBON_HEIGHT = 112;
+    /** Distance of the ribbon from the right edge of the right page. */
+    private static final double RIBBON_RIGHT = 44;
+    /** Depth of the notch at the lower end of the ribbon. */
+    private static final double RIBBON_NOTCH = 16;
 
     private final Region left;
     private final Region right;
-    private final Region leftShadow = shadow();
-    private final Region rightShadow = shadow();
     private final Node leftBookmarks;
     private final Node rightBookmarks;
+    private final Region cover = decoration(new Region(), "book-cover");
+    private final Rectangle stitch = decoration(new Rectangle(), "book-stitch");
+    private final Polygon[] corners = {
+            corner(0, 0, CORNER, 0, 0, CORNER, false), corner(0, 0, CORNER, 0, CORNER, CORNER, false),
+            corner(0, 0, CORNER, CORNER, 0, CORNER, true), corner(CORNER, 0, CORNER, CORNER, 0, CORNER, true)};
+    private final Polygon ribbon = decoration(new Polygon(0, 0, RIBBON_WIDTH, 0, RIBBON_WIDTH, RIBBON_HEIGHT,
+            RIBBON_WIDTH / 2, RIBBON_HEIGHT - RIBBON_NOTCH, 0, RIBBON_HEIGHT), "book-ribbon");
 
     /**
-     * @param leftBookmarks  bookmarks on the left edge of the left page
-     * @param rightBookmarks bookmarks on the right edge of the right page
+     * @param leftBookmarks  bookmarks left of the book
+     * @param rightBookmarks bookmarks right of the book
      */
     PagesPane(Node leftContent, Node rightContent, Node leftBookmarks, Node rightBookmarks) {
-        left = page(leftContent);
-        right = page(rightContent);
+        left = page(leftContent, "left");
+        right = page(rightContent, "right");
         this.leftBookmarks = leftBookmarks;
         this.rightBookmarks = rightBookmarks;
-        // bookmarks behind the pages, so the pages cover the glued edge
-        getChildren().addAll(leftBookmarks, rightBookmarks, leftShadow, rightShadow, left, right);
+        // bookmarks behind the cover, so it covers their glued edge
+        getChildren().addAll(leftBookmarks, rightBookmarks, cover, stitch, left, right);
+        getChildren().addAll(corners);
+        getChildren().add(ribbon);
         Styles.style(this, "pages");
     }
 
-    /**
-     * The shadow of a page, on its own node behind the page: a node with a shadow effect also catches the clicks
-     * on its shadow, which covered the inner half of the bookmarks.
-     */
-    private static Region shadow() {
-        Region shadow = new Region();
-        Styles.style(shadow, "page-shadow");
-        shadow.setMouseTransparent(true);
-        return shadow;
+    private static <T extends Node> T decoration(T node, String styleClass) {
+        Styles.style(node, styleClass);
+        node.setMouseTransparent(true);
+        node.setManaged(false);
+        return node;
     }
 
-    private static Region page(Node content) {
+    /** Brass triangle on a corner of the cover; the lower ones are a little darker (less light). */
+    private static Polygon corner(double x1, double y1, double x2, double y2, double x3, double y3, boolean low) {
+        Polygon corner = decoration(new Polygon(x1, y1, x2, y2, x3, y3), "book-corner");
+        if (low) {
+            Styles.style(corner, "low");
+        }
+        return corner;
+    }
+
+    private static Region page(Node content, String side) {
         StackPane page = new StackPane(content);
         Styles.style(page, "page");
+        Styles.style(page, side);
         return page;
     }
 
     /** Size of a page for the given area (never smaller than the minimum size). */
     static double pageWidth(double width, double height) {
-        double fit = Math.min((width - 2 * PADDING - GAP - 2 * BOOKMARKS_WIDTH) / 2, (height - 2 * PADDING) / A4);
+        double fit = Math.min((width - 2 * DESK_X - 2 * BOOKMARKS_WIDTH - 2 * COVER) / 2,
+                (height - 2 * DESK_Y - 2 * COVER) / A4);
         return Math.max(MIN_PAGE_WIDTH, fit);
     }
 
     /** Area two pages of the given height need: {width, height}. */
     static double[] sizeForPageHeight(double pageHeight) {
         double pageWidth = Math.max(MIN_PAGE_WIDTH, pageHeight / A4);
-        return new double[] {2 * pageWidth + GAP + 2 * BOOKMARKS_WIDTH + 2 * PADDING, pageWidth * A4 + 2 * PADDING};
+        return new double[] {2 * pageWidth + 2 * COVER + 2 * BOOKMARKS_WIDTH + 2 * DESK_X,
+                pageWidth * A4 + 2 * COVER + 2 * DESK_Y};
     }
 
     @Override
     protected void layoutChildren() {
-        double pageWidth = pageWidth(getWidth(), getHeight());
-        double pageHeight = pageWidth * A4;
-        double x = Math.max(PADDING, (getWidth() - 2 * pageWidth - GAP - 2 * BOOKMARKS_WIDTH) / 2)
-                + BOOKMARKS_WIDTH;
-        double y = Math.max(PADDING, (getHeight() - pageHeight) / 2);
-        left.resizeRelocate(snapPositionX(x), snapPositionY(y), snapSizeX(pageWidth), snapSizeY(pageHeight));
-        leftShadow.resizeRelocate(snapPositionX(x), snapPositionY(y), snapSizeX(pageWidth), snapSizeY(pageHeight));
-        right.resizeRelocate(snapPositionX(x + pageWidth + GAP), snapPositionY(y),
-                snapSizeX(pageWidth), snapSizeY(pageHeight));
-        rightShadow.resizeRelocate(snapPositionX(x + pageWidth + GAP), snapPositionY(y),
-                snapSizeX(pageWidth), snapSizeY(pageHeight));
-        // moved 1 px under the page: the bookmarks look glued on
-        rightBookmarks.autosize();
-        rightBookmarks.relocate(snapPositionX(x + 2 * pageWidth + GAP - 1), snapPositionY(y + BOOKMARKS_TOP));
+        double pageWidth = snapSizeX(pageWidth(getWidth(), getHeight()));
+        double pageHeight = snapSizeY(pageWidth * A4);
+        double coverWidth = 2 * pageWidth + 2 * COVER;
+        double coverHeight = pageHeight + 2 * COVER;
+        double coverX = snapPositionX(Math.max(DESK_X + BOOKMARKS_WIDTH, (getWidth() - coverWidth) / 2));
+        double coverY = snapPositionY(Math.max(DESK_Y, (getHeight() - coverHeight) / 2));
+        double pageX = coverX + COVER;
+        double pageY = coverY + COVER;
+
+        cover.resizeRelocate(coverX, coverY, coverWidth, coverHeight);
+        stitch.setX(pageX - STITCH_OFFSET);
+        stitch.setY(pageY - STITCH_OFFSET);
+        stitch.setWidth(2 * pageWidth + 2 * STITCH_OFFSET);
+        stitch.setHeight(pageHeight + 2 * STITCH_OFFSET);
+        left.resizeRelocate(pageX, pageY, pageWidth, pageHeight);
+        right.resizeRelocate(pageX + pageWidth, pageY, pageWidth, pageHeight);
+
+        corners[0].relocate(coverX, coverY);
+        corners[1].relocate(coverX + coverWidth - CORNER, coverY);
+        corners[2].relocate(coverX, coverY + coverHeight - CORNER);
+        corners[3].relocate(coverX + coverWidth - CORNER, coverY + coverHeight - CORNER);
+        ribbon.relocate(pageX + 2 * pageWidth - RIBBON_RIGHT - RIBBON_WIDTH, coverY);
+
         leftBookmarks.autosize();
-        leftBookmarks.relocate(snapPositionX(x - leftBookmarks.getLayoutBounds().getWidth() + 1),
-                snapPositionY(y + BOOKMARKS_TOP));
+        leftBookmarks.relocate(snapPositionX(coverX - leftBookmarks.getLayoutBounds().getWidth() + BOOKMARKS_TUCK),
+                coverY + BOOKMARKS_TOP);
+        rightBookmarks.autosize();
+        rightBookmarks.relocate(coverX + coverWidth - BOOKMARKS_TUCK, coverY + BOOKMARKS_TOP);
     }
 
     @Override
     protected double computeMinWidth(double height) {
-        return 2 * MIN_PAGE_WIDTH + GAP + 2 * BOOKMARKS_WIDTH + 2 * PADDING;
+        return 2 * MIN_PAGE_WIDTH + 2 * COVER + 2 * BOOKMARKS_WIDTH + 2 * DESK_X;
     }
 
     @Override
     protected double computeMinHeight(double width) {
-        return MIN_PAGE_WIDTH * A4 + 2 * PADDING;
+        return MIN_PAGE_WIDTH * A4 + 2 * COVER + 2 * DESK_Y;
     }
 
     @Override

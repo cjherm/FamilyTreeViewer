@@ -36,7 +36,7 @@ from another genealogy program, or keep everything together in FamilyTreeViewer'
 | **Map** | Birthplaces of the whole family on OpenStreetMap. |
 | **Safe editing** | Undo and redo, and recovery of unsaved changes after a crash. |
 | **GEDCOM** | Import `.ged` files and export to GEDCOM 5.5.1, with media if you like. |
-| **Light and dark** | Two colour schemes, switchable at any time. |
+| **Book look** | The chronicle as an open book: leather cover, paper pages and coloured bookmarks. |
 | **Three languages** | English, German and Polish; more can be added as a language file. |
 
 ## Download and install

@@ -4,7 +4,6 @@ import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
-import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;
 import cjherm.familytreeviewer.update.Updater;
 import javafx.application.Platform;
@@ -25,7 +24,6 @@ import java.util.function.Supplier;
  */
 public class SettingsDialog extends Dialog<Boolean> {
 
-    private final SmallSettings.Appearance appearance = new SmallSettings.Appearance();
     private final SmallSettings.NameDaySettings nameDays = new SmallSettings.NameDaySettings();
     /** A downloaded update the user wants to install; the dialog then closes without saving. */
     private Updater.Staged stagedUpdate;
@@ -41,7 +39,7 @@ public class SettingsDialog extends Dialog<Boolean> {
 
         Supplier<Window> window = () -> getDialogPane().getScene().getWindow();
         GeneralSettings general = new GeneralSettings(window, owner);
-        List<SettingsSection> sections = List.of(general, appearance, nameDays,
+        List<SettingsSection> sections = List.of(general, nameDays,
                 new SmallSettings.WindowsSettings(owner), new SmallSettings.Editing(), new SmallSettings.Logs(window),
                 new OnlineSettings(this::checkForUpdates));
         SettingsGrid grid = new SettingsGrid();
@@ -63,7 +61,6 @@ public class SettingsDialog extends Dialog<Boolean> {
             }
             sections.forEach(SettingsSection::save);
             Log.info("settings", "Saved: " + AppSettings.summary());
-            Theme.apply(appearance.theme());
             return true;
         });
     }

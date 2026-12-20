@@ -148,10 +148,6 @@
     <!-- Tags on images -->
     <text key="tag.tooltip">{0}\nZiehen zum Verschieben, Klicken für weitere Möglichkeiten</text>
 
-    <!-- Colour schemes -->
-    <text key="theme.light">Hell</text>
-    <text key="theme.dark">Dunkel</text>
-
     <!-- Dates (display and input) -->
     <text key="date.months">Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember</text>
     <text key="date.monthsAfterDay">Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember</text>
@@ -385,8 +381,6 @@
     <text key="settings.languageChanged">Sprache auf „{0}“ umgestellt.</text>
     <text key="settings.languageRestart">Die neue Sprache erscheint beim nächsten Start von FamilyTreeViewer.</text>
     <text key="settings.addLanguage">Hinzufügen</text>
-    <text key="settings.appearance">Darstellung</text>
-    <text key="settings.theme">Farbschema:</text>
     <text key="settings.nameDayCalendar">Namenstagskalender:</text>
     <text key="settings.nameDaysHint">Namenstage werden pro Person in „Person bearbeiten“ eingetragen und\nerscheinen in der Personenansicht und im Kalender.</text>
     <text key="settings.windows">Windows</text>
@@ -444,6 +438,8 @@
     <text key="about.openRuntimeLegal">Ordner öffnen</text>
     <text key="about.icons">Symbole für Rückgängig und Wiederholen: Material Icons von Google</text>
     <text key="about.licence.apache">Apache License, Version 2.0</text>
+    <text key="about.fonts">Schriften des Hauptfensters: Cormorant Garamond von Christian Thalmann, Alegreya Sans von Huerta Tipográfica</text>
+    <text key="about.licence.ofl">SIL Open Font License, Version 1.1</text>
     <text key="about.maps">Kartendaten, Kartenkacheln und Ortssuche: © OpenStreetMap-Mitwirkende</text>
     <text key="about.licence.odbl">Open Database License (ODbL)</text>
     <text key="about.moreInfo">Weitere Informationen</text>

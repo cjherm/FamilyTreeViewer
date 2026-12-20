@@ -2,6 +2,8 @@ package cjherm.familytreeviewer.ui.main;
 
 import cjherm.familytreeviewer.texts.Texts;
 
+import java.util.Locale;
+
 /**
  * What a book page shows; chosen via the bookmarks on its outer edge, in this order from top to bottom
  * (user's wish).
@@ -14,6 +16,11 @@ enum Page {
 
     Page(String key) {
         this.title = Texts.get(key);
+    }
+
+    /** CSS class of its bookmark, e.g. {@code bookmark-tree}. */
+    String styleClass() {
+        return "bookmark-" + name().toLowerCase(Locale.ROOT);
     }
 
     /** The page with this stored name ({@link #name()}, never renamed), or {@code null}. */

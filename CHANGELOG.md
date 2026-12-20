@@ -7,6 +7,11 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Gave the main window the look of a leather-bound book.
+  - Green leather toolbar, wooden desk, leather cover with seam, brass corners, ribbon and coloured bookmarks.
+  - Family tree and person page redesigned: page title with ornament, oval portraits, new fonts and colours; the functions are unchanged.
+  - Removed the light and dark colour schemes: there is one look now; dialogs keep their plain look.
+  - Bundled the fonts Cormorant Garamond and Alegreya Sans (SIL Open Font License), listed in the About dialog.
 - Ignored the local folder with GUI screenshots.
   - FamilyTreeViewer_GUI/ holds screenshots of every window per version, as a record of how the GUI develops; it stays local.
 - Added the dates of a new partner to the edit dialog.
