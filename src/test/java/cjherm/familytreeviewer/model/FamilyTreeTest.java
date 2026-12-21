@@ -177,4 +177,38 @@ class FamilyTreeTest {
         assertNull(ohne.getYoungerSibling());
         assertNull(alt.getOlderSibling());
     }
+
+    @Test
+    void childrenInBirthOrderWithoutDateLastInFileOrder() throws Exception {
+        FamilyTree t = FamilyTree.of(new cjherm.familytreeviewer.gedcom.GedcomParser().parse("""
+                0 HEAD
+                0 @I1@ INDI
+                1 NAME Ohne /Datum/
+                0 @I2@ INDI
+                1 NAME Jung /Kind/
+                1 BIRT
+                2 DATE 3 MAR 1990
+                0 @I3@ INDI
+                1 NAME Alt /Kind/
+                1 BIRT
+                2 DATE 1985
+                0 @I4@ INDI
+                1 NAME Auch ohne /Datum/
+                0 @I5@ INDI
+                1 NAME Mittel /Kind/
+                1 BIRT
+                2 DATE ABT 1988
+                0 @F1@ FAM
+                1 CHIL @I1@
+                1 CHIL @I2@
+                1 CHIL @I3@
+                1 CHIL @I4@
+                1 CHIL @I5@
+                0 TRLR
+                """));
+        Family family = t.getFamilies().iterator().next();
+        assertEquals(List.of("@I3@", "@I5@", "@I2@", "@I1@", "@I4@"),
+                family.getChildrenInBirthOrder().stream().map(Person::getId).toList());
+        assertEquals("@I1@", family.getChildren().get(0).getId(), "the file order stays");
+    }
 }

@@ -106,7 +106,7 @@ final class FamilySections {
     private Node children(Family family, List<Person> childConflicts) {
         VBox children = new VBox(2);
         List<Person> siblingConflicts = family.getNoSiblingsConflicts();
-        for (Person child : family.getChildren()) {
+        for (Person child : family.getChildrenInBirthOrder()) {
             boolean conflict = childConflicts.contains(child) || siblingConflicts.contains(child);
             children.getChildren().add(conflict ? parts.conflictPersonLink(child) : parts.personLink(child));
             if (childConflicts.contains(child)) {

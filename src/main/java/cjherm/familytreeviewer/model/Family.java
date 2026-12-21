@@ -66,8 +66,14 @@ public final class Family {
         return wife;
     }
 
+    /** The children in the order of the file (GEDCOM {@code CHIL} lines). */
     public List<Person> getChildren() {
         return Collections.unmodifiableList(children);
+    }
+
+    /** The children by birth date, the oldest first; children without a birth date last, in the file's order. */
+    public List<Person> getChildrenInBirthOrder() {
+        return Person.sortByBirth(children);
     }
 
     /** The other partner from the point of view of {@code person}, or {@code null}. */

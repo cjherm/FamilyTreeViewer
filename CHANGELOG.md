@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Sorted the children in the person view by birth.
+  - The children of each partnership are shown oldest first; children without a birth date come last, in the order of the file.
+  - Only the display changes: the order in the file stays as it is.
 - Added backups of the last three sessions per chronicle.
   - Before a chronicle file is overwritten for the first time after opening, the previous file is copied into the folder Backups next to it (Name_yyyy-MM-dd_HH-mm-ss.chronik.bak); the newest three are kept.
   - A file created in the same session gets no backup; renaming or moving a chronicle takes its backups along.
