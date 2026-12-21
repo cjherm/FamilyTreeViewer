@@ -169,7 +169,7 @@ public class StartWindow {
     }
 
     private void openGedFile() {
-        File file = ChronicleFileChooser.showOpenDialog(stage);
+        File file = ChronicleFileChooser.showOpenDialog(stage, ChronicleNameDialog.baseFolder());
         if (file != null) {
             open(file);
         }

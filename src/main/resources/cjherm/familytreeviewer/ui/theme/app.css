@@ -61,6 +61,12 @@
     -fx-font-style: italic;
 }
 
+/* "No persons yet", centred on the pages and in the register of an empty chronicle. */
+.empty-chronicle {
+    -fx-text-fill: -ftv-placeholder;
+    -fx-font-size: 20px;
+}
+
 /* Thumbnails of the media in the person view. */
 /* Media in the person view: scroll area without its own border and background */
 .media-scroll,

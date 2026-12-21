@@ -8,6 +8,8 @@ import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -30,12 +32,19 @@ public final class ChronicleFileChooser {
     private ChronicleFileChooser() {
     }
 
-    /** @return the chosen file, or {@code null} if the dialog was cancelled */
-    public static File showOpenDialog(Window owner) {
+    /**
+     * Starts in the folder used last, else in the folder of all chronicles if it exists.
+     *
+     * @param chronicles the folder of all chronicles ({@code Documents\FamilyTreeViewer})
+     * @return the chosen file, or {@code null} if the dialog was cancelled
+     */
+    public static File showOpenDialog(Window owner, Path chronicles) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(Texts.get("fileChooser.openTitle"));
         chooser.getExtensionFilters().addAll(ALL_SUPPORTED, CHRONICLE, GEDCOM, ALL_FILES);
-        chooser.setInitialDirectory(AppSettings.getLastDirectory());
+        File last = AppSettings.getLastDirectory();
+        chooser.setInitialDirectory(last != null ? last
+                : Files.isDirectory(chronicles) ? chronicles.toFile() : null);
 
         File file = chooser.showOpenDialog(owner);
         if (file != null) {
@@ -98,17 +107,12 @@ public final class ChronicleFileChooser {
     }
 
     /**
-     * Save dialog for chronicles. Starts in the directory of {@code suggestion} with its name;
-     * if the extension is missing, {@code .chronik} is added. Windows itself asks whether an
-     * existing file should be replaced.
+     * Save dialog for the export as a GEDCOM file ({@code .ged}). Starts in the directory of {@code suggestion}
+     * with its name; if the extension is missing, it is added. Windows itself asks whether an existing file should
+     * be replaced.
      *
      * @return the target file, or {@code null} on cancel
      */
-    public static File showSaveDialog(Window owner, File suggestion) {
-        return showTargetDialog(owner, Texts.get("fileChooser.saveAsTitle"), suggestion, CHRONICLE, ChronicleDocument.CHRONICLE_EXTENSION);
-    }
-
-    /** Like {@link #showSaveDialog}, but for the export as a GEDCOM file ({@code .ged}). */
     public static File showExportDialog(Window owner, File suggestion) {
         return showTargetDialog(owner, Texts.get("export.title"), suggestion, GEDCOM, ChronicleDocument.GEDCOM_EXTENSION);
     }

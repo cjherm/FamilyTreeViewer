@@ -268,7 +268,6 @@
     <text key="fileChooser.addMediaTitle">Medien hinzufügen</text>
     <text key="fileChooser.allMedia">Alle Medien</text>
     <text key="fileChooser.images">Bilder</text>
-    <text key="fileChooser.saveAsTitle">Speichern unter</text>
 
     <!-- Conflicts -->
     <text key="conflict.flag.children">Hat keine Kinder</text>
@@ -289,6 +288,28 @@
     <text key="conflict.header.children">{0}: „{1}“ – aber es sind Kinder eingetragen</text>
 
     <!-- Saving -->
+    <text key="chronicleName.newTitle">Neue Chronik</text>
+    <text key="chronicleName.saveTitle">Chronik speichern</text>
+    <text key="chronicleName.header">Wie soll die Chronik heißen?</text>
+    <text key="chronicleName.label">Name der Chronik</text>
+    <text key="chronicleName.prompt">z. B. MeineChronik1</text>
+    <text key="chronicleName.create">Anlegen</text>
+    <text key="chronicleName.save">Speichern</text>
+    <text key="chronicleName.invalidCharacters">Nicht erlaubt sind Leerzeichen und die Zeichen \ / : * ? &quot; &lt; &gt; |</text>
+    <text key="chronicleName.trailingDot">Der Name darf nicht mit einem Punkt enden.</text>
+    <text key="chronicleName.reserved">Diesen Namen verwendet Windows selbst. Bitte einen anderen wählen.</text>
+    <text key="chronicleName.tooLong">Der Name darf höchstens {0} Zeichen lang sein.</text>
+    <text key="chronicleName.exists">Eine Chronik mit diesem Namen gibt es schon.</text>
+    <text key="chronicleName.createdTitle">Chronik angelegt</text>
+    <text key="chronicleName.created">Chronik „{0}“ in {1} erfolgreich angelegt.</text>
+    <text key="chronicleName.moveHeader">Soll die Chronik nach „{0}“ verschoben werden?</text>
+    <text key="chronicleName.moveText">Beim Verschieben wird die bisherige Datei {0} danach gelöscht. Bei einer Kopie bleibt sie unverändert.</text>
+    <text key="chronicleName.move">Ja, verschieben</text>
+    <text key="chronicleName.copy">Nein, Kopie erstellen</text>
+    <text key="chronicleName.movedTitle">Chronik verschoben</text>
+    <text key="chronicleName.moved">Chronik „{0}“ erfolgreich nach {1} verschoben.</text>
+    <text key="chronicleName.notDeletedHeader">Die Chronik wurde gespeichert, aber die bisherige Datei ließ sich nicht löschen.</text>
+    <text key="chronicleName.notDeletedText">Die bisherige Datei {0} ist vermutlich noch in einem anderen Programm geöffnet. Es ist nichts verloren; sie kann später von Hand gelöscht werden.</text>
     <text key="save.failed">Speichern fehlgeschlagen</text>
     <text key="save.title">Speichern</text>
     <text key="save.failedText">Die Datei {0} konnte nicht gespeichert werden.</text>
@@ -303,8 +324,6 @@
     <text key="save.overwriteTitle">Datei überschreiben?</text>
     <text key="save.overwriteHeader">{0} überschreiben?</text>
     <text key="save.overwriteText">Soll die Datei mit den Änderungen überschrieben werden?\n{0}</text>
-    <text key="save.editedSuffix">_bearbeitet</text>
-    <text key="save.newFileName">Neue_Chronik</text>
 
     <!-- GEDCOM export -->
     <text key="export.title">Exportieren</text>
@@ -490,8 +509,12 @@
     <text key="personView.deceased">verstorben</text>
     <text key="personView.siblings">Geschwister</text>
     <text key="personView.noPerson">Keine Person ausgewählt.</text>
-    <text key="emptyChronicle.add">Person hinzufügen</text>
-    <text key="emptyChronicle.text">Noch keine Personen.</text>
+    <text key="emptyChronicle.text">Noch keine Personen</text>
+    <text key="emptyChronicle.keepTitle">Leere Chronik</text>
+    <text key="emptyChronicle.keepHeader">Chronik „{0}“ ist leer. Behalten?</text>
+    <text key="emptyChronicle.keepText">Beim Löschen werden die Datei und ihr Ordner {0} entfernt.</text>
+    <text key="emptyChronicle.keep">Behalten</text>
+    <text key="emptyChronicle.delete">Löschen</text>
     <text key="personView.personalData">Lebensdaten</text>
     <text key="personView.education">Bildung</text>
     <text key="personView.occupation">Beruf</text>

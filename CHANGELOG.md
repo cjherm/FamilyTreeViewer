@@ -7,6 +7,12 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Gave every chronicle a name and its own folder in the documents.
+  - A new chronicle asks for its name first and is created at once as Documents\FamilyTreeViewer\<Name>\<Name>.chronik; a message says where.
+  - Saving an imported GEDCOM file asks for a name too (suggested from the file name); "Save as…" asks for a new name and whether to move the chronicle there or make a copy.
+  - Names must be valid Windows file names without spaces; the Documents folder is asked from Windows, so OneDrive and redirected folders work.
+  - An empty chronicle shows "No persons yet" in the middle of the pages and the register instead of the "Add person" button.
+  - Closing a new chronicle that is still empty asks whether to keep it; deleting removes its file and empty folder.
 - Offered a restart after changing the language.
   - After a language change the settings ask "Restart now" or "Later"; restarting asks about unsaved changes first and opens the same chronicle again.
   - The program starts itself again only after its log is closed, so the new start does not report the old one as crashed.

@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.app;
 
 import cjherm.familytreeviewer.chronicle.Autosave;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.chronicle.ChronicleName;
 import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.log.Log;
@@ -11,6 +12,7 @@ import cjherm.familytreeviewer.ui.common.AppIcon;
 import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Theme;
+import cjherm.familytreeviewer.ui.main.ChronicleNameDialog;
 import cjherm.familytreeviewer.ui.main.MainWindow;
 import cjherm.familytreeviewer.ui.main.RecoveryPrompt;
 import cjherm.familytreeviewer.ui.main.StartWindow;
@@ -25,6 +27,7 @@ import javafx.stage.Window;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
@@ -142,8 +145,18 @@ public class FamilyTreeViewerApp extends Application {
         return true;
     }
 
-    /** A new, empty chronicle without a file in a new main window; the edit dialog for the first person opens. */
+    /**
+     * A new, empty chronicle: asks for its name, saves it at once in its own folder below
+     * {@code Documents\FamilyTreeViewer} and opens it in a new main window; the edit dialog for the first person
+     * opens.
+     */
     private boolean newFile(Stage owner) {
+        Path base = ChronicleNameDialog.baseFolder();
+        Optional<String> name = ChronicleNameDialog.ask(owner, true, "", base);
+        if (name.isEmpty()) {
+            return false;
+        }
+        Path target = ChronicleName.file(base, name.get());
         ChronicleDocument file;
         try {
             file = ChronicleDocument.createNew();
@@ -151,7 +164,16 @@ public class FamilyTreeViewerApp extends Application {
             Dialogs.error(owner, e, "app.newFailed", "app.newFailedText");
             return false;
         }
-        Log.info("file", "New chronicle created");
+        try {
+            file.saveAs(target);
+        } catch (IOException e) {
+            file.close();
+            Dialogs.error(owner, e, "save.failed", "save.failedText", target);
+            return false;
+        }
+        AppSettings.setLastFile(target.toFile());
+        Log.info("file", "New chronicle created: " + Log.path(target));
+        ChronicleNameDialog.showCreated(owner, name.get(), target.getParent());
         new MainWindow(new Stage(), file, this::openFile, this::newFile, this::checkForUpdateOnce).show();
         return true;
     }

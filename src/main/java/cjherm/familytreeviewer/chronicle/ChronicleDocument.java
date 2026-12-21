@@ -51,6 +51,8 @@ public final class ChronicleDocument implements AutoCloseable {
     private Path file;
     private Format format;
     private final Autosave autosave;
+    /** See {@link #isWrittenInThisSession}. */
+    private boolean writtenInThisSession;
     private final FamilyTree tree;
 
     private ChronicleDocument(Path file, Format format, Autosave autosave, FamilyTree tree, ChronicleData data) {
@@ -283,14 +285,85 @@ public final class ChronicleDocument implements AutoCloseable {
         autosave.update(file, false);
     }
 
-    /** Saves as a chronicle to another file; afterwards that file is the current one. */
+    /**
+     * Saves as a chronicle to another file; afterwards that file is the current one. A missing folder is created
+     * (and removed again if saving fails).
+     */
     public void saveAs(Path target) throws IOException {
         Path absolute = target.toAbsolutePath().normalize();
-        writeTo(absolute);
+        Path folder = absolute.getParent();
+        boolean newFolder = folder != null && !Files.isDirectory(folder);
+        if (newFolder) {
+            Files.createDirectories(folder);
+        }
+        try {
+            writeTo(absolute);
+        } catch (IOException | RuntimeException e) {
+            if (newFolder) {
+                deleteIfEmpty(folder);
+            }
+            throw e;
+        }
         file = absolute;
         format = Format.CHRONICLE;
         tree.markSaved();
         autosave.update(file, false);
+        writtenInThisSession = true;
+    }
+
+    /**
+     * Saves to another file like {@link #saveAs} and then deletes the previous chronicle file, and its folder if
+     * that is now empty and named like the chronicle ({@code MeineChronik1\MeineChronik1.chronik}). The new file
+     * is complete before anything is deleted.
+     *
+     * @return {@code false} if the previous file could not be deleted (e.g. open in another program); the
+     * chronicle is saved under the new name anyway
+     */
+    public boolean moveTo(Path target) throws IOException {
+        Path previous = format == Format.CHRONICLE ? file : null;
+        saveAs(target);
+        if (previous == null || previous.equals(file)) {
+            return true;
+        }
+        try {
+            deleteChronicleFile(previous);
+        } catch (IOException e) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Deletes a chronicle file, and its folder if that is then empty and named like the chronicle
+     * ({@code MeineChronik1\MeineChronik1.chronik}); a folder with other files stays. Call it only for a closed
+     * chronicle.
+     */
+    public static void deleteChronicleFile(Path chronicle) throws IOException {
+        Files.deleteIfExists(chronicle);
+        Path folder = chronicle.getParent();
+        String name = chronicle.getFileName().toString();
+        if (folder != null && folder.getFileName() != null
+                && name.equals(folder.getFileName() + CHRONICLE_EXTENSION)) {
+            deleteIfEmpty(folder);
+        }
+    }
+
+    private static void deleteIfEmpty(Path folder) {
+        try (var entries = Files.list(folder)) {
+            if (entries.findAny().isEmpty()) {
+                Files.delete(folder);
+            }
+        } catch (IOException e) {
+            // stays; it does no harm
+        }
+    }
+
+    /**
+     * Whether this chronicle got its file in this program start (created or saved under a new name): saving it
+     * again then does not ask whether to overwrite it.
+     */
+    public boolean isWrittenInThisSession() {
+        return writtenInThisSession;
     }
 
     /**

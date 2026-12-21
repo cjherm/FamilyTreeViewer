@@ -100,6 +100,8 @@ public final class PersonListPane extends VBox {
                         .thenComparing(p -> p.getBirthYear() == null ? "" : p.getBirthYear()))
                 .toList());
         list.refresh();
+        // an empty chronicle says so in the middle of the list; a search without results stays empty
+        list.setPlaceholder(tree.getPersons().isEmpty() ? Styles.emptyChronicle(Texts.get("emptyChronicle.text")) : null);
         countLabel.setText(Texts.get("personList.count", Texts.count("count.persons", tree.getPersons().size()),
                 Texts.count("count.families", tree.getFamilies().size())));
     }

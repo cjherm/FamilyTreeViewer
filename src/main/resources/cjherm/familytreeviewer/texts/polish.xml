@@ -278,7 +278,6 @@
     <text key="fileChooser.addMediaTitle">Dodaj multimedia</text>
     <text key="fileChooser.allMedia">Wszystkie multimedia</text>
     <text key="fileChooser.images">Zdjęcia</text>
-    <text key="fileChooser.saveAsTitle">Zapisz jako</text>
 
     <!-- Conflicts -->
     <text key="conflict.flag.children">Nie ma dzieci</text>
@@ -299,6 +298,28 @@
     <text key="conflict.header.children">{0}: „{1}” – ale w kronice są wpisane dzieci</text>
 
     <!-- Saving -->
+    <text key="chronicleName.newTitle">Nowa kronika</text>
+    <text key="chronicleName.saveTitle">Zapisz kronikę</text>
+    <text key="chronicleName.header">Jak ma się nazywać kronika?</text>
+    <text key="chronicleName.label">Nazwa kroniki</text>
+    <text key="chronicleName.prompt">np. MojaKronika1</text>
+    <text key="chronicleName.create">Utwórz</text>
+    <text key="chronicleName.save">Zapisz</text>
+    <text key="chronicleName.invalidCharacters">Niedozwolone są spacje oraz znaki \ / : * ? &quot; &lt; &gt; |</text>
+    <text key="chronicleName.trailingDot">Nazwa nie może kończyć się kropką.</text>
+    <text key="chronicleName.reserved">Tej nazwy używa sam Windows. Proszę wybrać inną.</text>
+    <text key="chronicleName.tooLong">Nazwa może mieć najwyżej {0} znaków.</text>
+    <text key="chronicleName.exists">Kronika o tej nazwie już istnieje.</text>
+    <text key="chronicleName.createdTitle">Kronika utworzona</text>
+    <text key="chronicleName.created">Kronika „{0}” została pomyślnie utworzona w {1}</text>
+    <text key="chronicleName.moveHeader">Czy przenieść kronikę do „{0}”?</text>
+    <text key="chronicleName.moveText">Przeniesienie usuwa potem dotychczasowy plik {0}. Kopia pozostawia go bez zmian.</text>
+    <text key="chronicleName.move">Tak, przenieś</text>
+    <text key="chronicleName.copy">Nie, utwórz kopię</text>
+    <text key="chronicleName.movedTitle">Kronika przeniesiona</text>
+    <text key="chronicleName.moved">Kronika „{0}” została pomyślnie przeniesiona do {1}</text>
+    <text key="chronicleName.notDeletedHeader">Kronika została zapisana, ale dotychczasowego pliku nie udało się usunąć.</text>
+    <text key="chronicleName.notDeletedText">Dotychczasowy plik {0} jest prawdopodobnie nadal otwarty w innym programie. Nic nie zostało utracone; można go później usunąć ręcznie.</text>
     <text key="save.failed">Zapisywanie nie powiodło się</text>
     <text key="save.title">Zapisywanie</text>
     <text key="save.failedText">Nie udało się zapisać pliku {0}.</text>
@@ -313,8 +334,6 @@
     <text key="save.overwriteTitle">Nadpisać plik?</text>
     <text key="save.overwriteHeader">Nadpisać {0}?</text>
     <text key="save.overwriteText">Nadpisać plik wprowadzonymi zmianami?\n{0}</text>
-    <text key="save.editedSuffix">_edytowany</text>
-    <text key="save.newFileName">Nowa_kronika</text>
 
     <!-- GEDCOM export -->
     <text key="export.title">Eksport</text>
@@ -503,8 +522,12 @@
     <text key="personView.deceased">nie żyje</text>
     <text key="personView.siblings">Rodzeństwo</text>
     <text key="personView.noPerson">Nie wybrano osoby.</text>
-    <text key="emptyChronicle.add">Dodaj osobę</text>
-    <text key="emptyChronicle.text">Brak osób.</text>
+    <text key="emptyChronicle.text">Brak osób</text>
+    <text key="emptyChronicle.keepTitle">Pusta kronika</text>
+    <text key="emptyChronicle.keepHeader">Kronika „{0}” jest pusta. Zachować?</text>
+    <text key="emptyChronicle.keepText">Usunięcie usuwa plik i jego folder {0}.</text>
+    <text key="emptyChronicle.keep">Zachowaj</text>
+    <text key="emptyChronicle.delete">Usuń</text>
     <text key="personView.personalData">Dane życiowe</text>
     <text key="personView.education">Wykształcenie</text>
     <text key="personView.occupation">Zawód</text>

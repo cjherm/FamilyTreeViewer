@@ -279,4 +279,42 @@ class ChronicleDocumentTest {
             assertEquals("Karl-Heinz", restored.getTree().getPerson("@I3@").getGivenName());
         }
     }
+
+    @Test
+    void saveAsCreatesTheFolderOfTheChronicle() throws Exception {
+        Path target = ChronicleName.file(dir.resolve("FamilyTreeViewer"), "MeineChronik1");
+        try (ChronicleDocument doc = ChronicleDocument.createNew(autosaveRoot)) {
+            assertFalse(doc.isWrittenInThisSession());
+            doc.saveAs(target);
+            assertTrue(doc.isWrittenInThisSession());
+        }
+        assertTrue(Files.isRegularFile(target));
+    }
+
+    @Test
+    void moveDeletesThePreviousFileAndItsEmptyFolder() throws Exception {
+        Path base = dir.resolve("FamilyTreeViewer");
+        Path first = ChronicleName.file(base, "Alt");
+        Path second = ChronicleName.file(base, "Neu");
+        try (ChronicleDocument doc = ChronicleDocument.createNew(autosaveRoot)) {
+            doc.saveAs(first);
+            assertTrue(doc.moveTo(second));
+            assertEquals(second, doc.getFile());
+        }
+        assertTrue(Files.isRegularFile(second));
+        assertFalse(Files.exists(first.getParent()), "the empty folder of the old name is gone");
+    }
+
+    @Test
+    void moveKeepsAFolderThatHoldsOtherFiles() throws Exception {
+        Path loose = dir.resolve("familie.chronik"); // a chronicle saved before chronicles had their own folders
+        Files.writeString(dir.resolve("notizen.txt"), "bleibt");
+        Path target = ChronicleName.file(dir.resolve("FamilyTreeViewer"), "Familie");
+        try (ChronicleDocument doc = ChronicleDocument.createNew(autosaveRoot)) {
+            doc.saveAs(loose);
+            assertTrue(doc.moveTo(target));
+        }
+        assertFalse(Files.exists(loose));
+        assertTrue(Files.exists(dir.resolve("notizen.txt")));
+    }
 }

@@ -50,6 +50,16 @@ public final class Styles {
         return label(text, PLACEHOLDER);
     }
 
+    /**
+     * "No persons yet" in larger letters, shown centred on the pages and in the register while a chronicle has no
+     * persons (user's wish 2026-12-21); lets clicks through.
+     */
+    public static Label emptyChronicle(String text) {
+        Label label = label(text, "empty-chronicle");
+        label.setMouseTransparent(true);
+        return label;
+    }
+
     /** Small, wrapping hint text. */
     public static Label hint(String text) {
         Label label = label(text, HINT);

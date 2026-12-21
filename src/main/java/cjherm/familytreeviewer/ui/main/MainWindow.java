@@ -72,6 +72,11 @@ public class MainWindow {
     private final Predicate<Stage> onNewFile;
     private final BiConsumer<Window, Consumer<Updater.Staged>> autoUpdateCheck;
     private final DocumentSaver saver;
+    /**
+     * The user chose to delete this empty new chronicle (see {@link #confirmClose}); done only when the window
+     * really closes, so a later "Cancel" keeps it.
+     */
+    private boolean deleteWhenClosed;
     private final MediaActions images;
 
     private final PersonListPane personList;
@@ -147,11 +152,11 @@ public class MainWindow {
         scene.getAccelerators().put(Shortcuts.of(KeyCode.Y), this::redo);
         stage.setScene(scene);
         stage.setOnCloseRequest(e -> {
-            if (!saver.confirmUnsavedChanges()) {
+            if (!confirmClose()) {
                 e.consume();
             }
         });
-        stage.setOnHidden(e -> file.close());
+        stage.setOnHidden(e -> closeFile());
         stage.show();
         // do not preselect the search field (JavaFX otherwise focuses the first input field), so its
         // prompt text "Search person…" is visible
@@ -176,7 +181,7 @@ public class MainWindow {
         Optional<Map<String, String>> draft = file.readDraft();
         if (draft.isPresent()) {
             Platform.runLater(() -> editFlow.restoreDraft(draft.get(), personList::select));
-        } else if (file.isNew() && tree.getPersons().isEmpty()) {
+        } else if ((file.isNew() || file.isWrittenInThisSession()) && tree.getPersons().isEmpty()) {
             Platform.runLater(editFlow::addUnrelated); // a new chronicle starts with its first person
         }
         autoUpdateCheck.accept(stage, this::installUpdate);
@@ -204,40 +209,94 @@ public class MainWindow {
 
     /** A new, empty chronicle in its own window (after asking about unsaved changes here). */
     private void newFile() {
-        if (saver.confirmUnsavedChanges() && onNewFile.test(stage)) {
+        if (confirmClose() && onNewFile.test(stage)) {
             stage.close();
+        } else {
+            deleteWhenClosed = false; // stays open
+        }
+    }
+
+    /**
+     * Before this chronicle is closed: asks about unsaved changes and, for a chronicle created in this program start
+     * that is still empty, whether to keep it (user's wish 2026-12-21).
+     *
+     * @return {@code false} if it stays open ("Cancel")
+     */
+    private boolean confirmClose() {
+        if (!saver.confirmUnsavedChanges()) {
+            return false;
+        }
+        deleteWhenClosed = isEmptyNewChronicle() && !askKeepEmpty();
+        return true;
+    }
+
+    private boolean isEmptyNewChronicle() {
+        return file.isWrittenInThisSession() && file.getFile() != null && tree.getPersons().isEmpty();
+    }
+
+    /** "Chronicle "X" is empty. Keep it?"; closing the question keeps it. @return {@code true} = keep */
+    private boolean askKeepEmpty() {
+        String name = file.getFile().getFileName().toString().replaceFirst("\\.[^.]*$", "");
+        ButtonType keep = Dialogs.button(Texts.get("emptyChronicle.keep"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        ButtonType delete = Dialogs.dangerButton(Texts.get("emptyChronicle.delete"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType answer = Dialogs.askSafely(stage, Alert.AlertType.CONFIRMATION, Texts.get("emptyChronicle.keepTitle"),
+                Texts.get("emptyChronicle.keepHeader", name), Texts.get("emptyChronicle.keepText",
+                        file.getFile().getParent()), keep, delete, keep);
+        Log.info("file", "Empty new chronicle: user chose " + (answer == delete ? "delete" : "keep"));
+        return answer != delete;
+    }
+
+    /** Closes the chronicle (removes the working copy) and deletes it if the user chose so. */
+    private void closeFile() {
+        file.close();
+        if (deleteWhenClosed) {
+            deleteWhenClosed = false;
+            try {
+                ChronicleDocument.deleteChronicleFile(file.getFile());
+                Log.info("file", "Empty chronicle deleted: " + Log.path(file.getFile()));
+            } catch (IOException e) {
+                Log.warn("file", "Empty chronicle not deleted: " + Log.path(file.getFile()), e);
+            }
         }
     }
 
     private void openFile() {
-        File selected = ChronicleFileChooser.showOpenDialog(stage);
-        if (selected == null || !saver.confirmUnsavedChanges()) {
+        File selected = ChronicleFileChooser.showOpenDialog(stage, ChronicleNameDialog.baseFolder());
+        if (selected == null) {
             return;
         }
-        if (selected.toPath().toAbsolutePath().normalize().equals(file.getFile())) {
+        boolean same = selected.toPath().toAbsolutePath().normalize().equals(file.getFile());
+        // reloading the same file never asks whether to keep it: it is opened again
+        if (same ? !saver.confirmUnsavedChanges() : !confirmClose()) {
+            return;
+        }
+        if (same) {
             // reloading the same file: close it first, otherwise it still counts as open
             stage.hide();
             onOpenFile.test(selected, null);
         } else if (onOpenFile.test(selected, stage)) {
             stage.close();
+        } else {
+            deleteWhenClosed = false; // stays open
         }
     }
 
     /** Starts the update (after asking about unsaved changes) and exits; it restarts the program. */
     private void installUpdate(Updater.Staged staged) {
-        if (!saver.confirmUnsavedChanges()) {
+        if (!confirmClose()) {
             return; // downloaded again next time
         }
         if (!UpdateInstall.start(stage, staged)) {
+            deleteWhenClosed = false; // stays open
             return;
         }
-        file.close();
+        closeFile();
         Platform.exit();
     }
 
     private void exit() {
-        if (saver.confirmUnsavedChanges()) {
-            file.close();
+        if (confirmClose()) {
+            closeFile();
             Platform.exit();
         }
     }
@@ -270,13 +329,14 @@ public class MainWindow {
      * stays open and the new setting applies at the next start.
      */
     private void restart() {
-        if (!saver.confirmUnsavedChanges()) {
+        if (!confirmClose()) {
             Log.info("app", "Restart cancelled");
             return;
         }
         Log.info("app", "Restarting");
-        Restart.request(file.getFile()); // read after saving: "Save as" may have given it a new file
-        file.close();
+        // read after saving: "Save as" may have given it a new file; a deleted empty one is not opened again
+        Restart.request(deleteWhenClosed ? null : file.getFile());
+        closeFile();
         Platform.exit();
     }
 

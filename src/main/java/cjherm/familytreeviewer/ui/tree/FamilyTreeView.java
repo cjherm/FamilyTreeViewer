@@ -101,6 +101,8 @@ public class FamilyTreeView extends BorderPane {
     private final Pane canvas = new Pane(content);
     private final Scale scale = new Scale(1, 1, 0, 0);
     private final StackPane holder;
+    /** "No persons yet", centred while the chronicle is empty. */
+    private final Label emptyNotice = Styles.emptyChronicle(Texts.get("emptyChronicle.text"));
     private final ScrollPane scroll;
     /** Fades at the edges behind which parts of the tree still lie (left, right, top, bottom). */
     private final Region[] fades = new Region[4];
@@ -191,7 +193,8 @@ public class FamilyTreeView extends BorderPane {
         VBox top = new VBox(header, BookParts.ornament());
 
         canvas.getTransforms().add(scale);
-        holder = new StackPane(new Group(canvas)); // centres the tree when the window is larger
+        emptyNotice.setVisible(false);
+        holder = new StackPane(new Group(canvas), emptyNotice); // centres the tree when the window is larger
         scroll = new ScrollPane(holder);
         scroll.setFitToWidth(true);
         scroll.setFitToHeight(true);
@@ -539,9 +542,12 @@ public class FamilyTreeView extends BorderPane {
         Person person = center();
         showInMain.setDisable(person == null);
         onCenterChanged.accept(person);
+        boolean empty = tree.getPersons().isEmpty();
+        emptyNotice.setVisible(empty);
         if (person == null) {
-            content.getChildren().add(tree.getPersons().isEmpty() ? RelativeActions.emptyChronicle(relatives)
-                    : Styles.placeholder(Texts.get("personView.noPerson")));
+            if (!empty) {
+                content.getChildren().add(Styles.placeholder(Texts.get("personView.noPerson")));
+            }
             maxX = 300;
             maxY = 80;
             finishLayout();

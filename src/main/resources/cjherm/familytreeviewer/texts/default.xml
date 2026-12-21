@@ -270,7 +270,6 @@
     <text key="fileChooser.addMediaTitle">Add media</text>
     <text key="fileChooser.allMedia">All media</text>
     <text key="fileChooser.images">Images</text>
-    <text key="fileChooser.saveAsTitle">Save as</text>
 
     <!-- Conflicts -->
     <text key="conflict.flag.children">Has no children</text>
@@ -291,6 +290,28 @@
     <text key="conflict.header.children">{0}: "{1}" – but children are recorded</text>
 
     <!-- Saving -->
+    <text key="chronicleName.newTitle">New chronicle</text>
+    <text key="chronicleName.saveTitle">Save chronicle</text>
+    <text key="chronicleName.header">What should the chronicle be called?</text>
+    <text key="chronicleName.label">Name of the chronicle</text>
+    <text key="chronicleName.prompt">e.g. MyChronicle1</text>
+    <text key="chronicleName.create">Create</text>
+    <text key="chronicleName.save">Save</text>
+    <text key="chronicleName.invalidCharacters">Spaces and the characters \ / : * ? &quot; &lt; &gt; | are not allowed.</text>
+    <text key="chronicleName.trailingDot">The name must not end with a dot.</text>
+    <text key="chronicleName.reserved">Windows uses this name itself. Please choose another one.</text>
+    <text key="chronicleName.tooLong">The name can have at most {0} characters.</text>
+    <text key="chronicleName.exists">A chronicle with this name already exists.</text>
+    <text key="chronicleName.createdTitle">Chronicle created</text>
+    <text key="chronicleName.created">Chronicle "{0}" was successfully created in {1}</text>
+    <text key="chronicleName.moveHeader">Move the chronicle to "{0}"?</text>
+    <text key="chronicleName.moveText">Moving deletes the previous file {0} afterwards. A copy leaves it unchanged.</text>
+    <text key="chronicleName.move">Yes, move</text>
+    <text key="chronicleName.copy">No, make a copy</text>
+    <text key="chronicleName.movedTitle">Chronicle moved</text>
+    <text key="chronicleName.moved">Chronicle "{0}" was successfully moved to {1}</text>
+    <text key="chronicleName.notDeletedHeader">The chronicle was saved, but the previous file could not be deleted.</text>
+    <text key="chronicleName.notDeletedText">The previous file {0} is probably still open in another program. Nothing is lost; it can be deleted by hand later.</text>
     <text key="save.failed">Saving failed</text>
     <text key="save.title">Save</text>
     <text key="save.failedText">Could not save the file {0}.</text>
@@ -305,8 +326,6 @@
     <text key="save.overwriteTitle">Overwrite file?</text>
     <text key="save.overwriteHeader">Overwrite {0}?</text>
     <text key="save.overwriteText">Overwrite the file with the changes?\n{0}</text>
-    <text key="save.editedSuffix">_edited</text>
-    <text key="save.newFileName">New_Chronicle</text>
 
     <!-- GEDCOM export -->
     <text key="export.title">Export</text>
@@ -492,8 +511,12 @@
     <text key="personView.deceased">deceased</text>
     <text key="personView.siblings">Siblings</text>
     <text key="personView.noPerson">No person selected.</text>
-    <text key="emptyChronicle.add">Add person</text>
-    <text key="emptyChronicle.text">No persons yet.</text>
+    <text key="emptyChronicle.text">No persons yet</text>
+    <text key="emptyChronicle.keepTitle">Empty chronicle</text>
+    <text key="emptyChronicle.keepHeader">Chronicle "{0}" is empty. Keep it?</text>
+    <text key="emptyChronicle.keepText">Deleting removes the file and its folder {0}.</text>
+    <text key="emptyChronicle.keep">Keep</text>
+    <text key="emptyChronicle.delete">Delete</text>
     <text key="personView.personalData">Life events</text>
     <text key="personView.education">Education</text>
     <text key="personView.occupation">Occupation</text>

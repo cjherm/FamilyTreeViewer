@@ -1,24 +1,25 @@
 package cjherm.familytreeviewer.ui.main;
 
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.chronicle.ChronicleName;
 import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
-import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Window;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Optional;
 
 /**
  * Saving an open file with all prompts: overwriting on the first save and unsaved changes.
  * It always saves as a chronicle; an imported GEDCOM file becomes a chronicle on the first save
- * (GEDCOM is only created by export).
+ * (GEDCOM is only created by export). A chronicle gets a new file only under a name the user enters, in its own
+ * folder below {@code Documents\FamilyTreeViewer} (see {@link ChronicleName}).
  */
 final class DocumentSaver {
 
@@ -33,6 +34,8 @@ final class DocumentSaver {
         this.owner = owner;
         this.file = file;
         this.onSaved = onSaved;
+        // created or saved under a new name just now: it is the user's own new file, no need to ask
+        this.overwriteConfirmed = file.isWrittenInThisSession();
     }
 
     /** Saves to the open chronicle. @return {@code true} if it was saved */
@@ -73,25 +76,74 @@ final class DocumentSaver {
         }
     }
 
-    /** Saves as a new chronicle, which is the open file from then on. */
+    /**
+     * Saves under a new name, which is the open chronicle from then on: asks for the name, and for a chronicle
+     * that already has a file whether to move it there or to make a copy (user's decision 2026-12-21).
+     */
     boolean saveAs() {
-        File target = ChronicleFileChooser.showSaveDialog(owner, suggestedNewFile());
-        if (target == null) {
+        Path base = ChronicleNameDialog.baseFolder();
+        boolean hasFile = !file.isImported() && !file.isNew();
+        // an imported GEDCOM file suggests its own name; otherwise the user chooses a new one
+        String suggestion = file.isImported() ? ChronicleName.suggest(file.getFile().getFileName().toString()) : "";
+        Optional<String> name = ChronicleNameDialog.ask(owner, false, suggestion, base);
+        if (name.isEmpty()) {
             return false;
         }
+        Path target = ChronicleName.file(base, name.get());
+        boolean move = false;
+        if (hasFile) {
+            Boolean answer = askMove(name.get());
+            if (answer == null) {
+                return false;
+            }
+            move = answer;
+        }
+        Path previous = file.getFile();
         long started = System.nanoTime();
+        boolean previousDeleted = true;
         try {
-            file.saveAs(target.toPath());
-            logSaved("Saved as", target.toPath(), started);
+            if (move) {
+                previousDeleted = file.moveTo(target);
+            } else {
+                file.saveAs(target);
+            }
+            logSaved(move ? "Moved to" : "Saved as", target, started);
         } catch (IOException e) {
             Dialogs.error(owner, e, "save.failed", "save.failedText", target);
             return false;
         }
         // The user chose the new file; further saves without asking.
         overwriteConfirmed = true;
-        AppSettings.setLastFile(target);
+        AppSettings.setLastFile(target.toFile());
         onSaved.run();
+        if (!previousDeleted) {
+            Log.warn("file", "Moved, but the previous file could not be deleted: " + Log.path(previous));
+            Dialogs.ask(owner, Alert.AlertType.WARNING, Texts.get("chronicleName.movedTitle"),
+                    Texts.get("chronicleName.notDeletedHeader"), Texts.get("chronicleName.notDeletedText", previous),
+                    ButtonType.OK);
+        } else if (move) {
+            ChronicleNameDialog.showMoved(owner, name.get(), target.getParent());
+        } else {
+            ChronicleNameDialog.showCreated(owner, name.get(), target.getParent());
+        }
         return true;
+    }
+
+    /**
+     * Asks whether the open chronicle should be moved to its new name or copied there.
+     *
+     * @return {@code true} = move, {@code false} = copy, {@code null} = cancel
+     */
+    private Boolean askMove(String name) {
+        ButtonType moveButton = Dialogs.button(Texts.get("chronicleName.move"), ButtonBar.ButtonData.YES);
+        ButtonType copyButton = Dialogs.button(Texts.get("chronicleName.copy"), ButtonBar.ButtonData.NO);
+        ButtonType result = Dialogs.ask(owner, Alert.AlertType.CONFIRMATION, Texts.get("chronicleName.saveTitle"),
+                Texts.get("chronicleName.moveHeader", name), Texts.get("chronicleName.moveText", file.getFile()),
+                moveButton, copyButton, Dialogs.cancelButton());
+        if (result == moveButton) {
+            return true;
+        }
+        return result == copyButton ? Boolean.FALSE : null;
     }
 
     /**
@@ -152,18 +204,6 @@ final class DocumentSaver {
         return result == newFileButton ? Boolean.FALSE : null;
     }
 
-    /**
-     * Suggestion for "save as": for an imported GEDCOM file the same name as a chronicle, for a
-     * chronicle "…_edited.chronik" (suffix from the texts), each in the same directory.
-     */
-    private File suggestedNewFile() {
-        if (file.isNew()) {
-            // only the name: the file chooser opens in the folder used last
-            return new File(Texts.get("save.newFileName") + ChronicleDocument.CHRONICLE_EXTENSION);
-        }
-        return suggestedNewFile(file.getFile(), file.isImported(), Texts.get("save.editedSuffix")).toFile();
-    }
-
     /** What "Save" does first. */
     enum Step {
         /** An imported GEDCOM file is never overwritten: it becomes a new chronicle (a new one gets its file). */
@@ -179,17 +219,6 @@ final class DocumentSaver {
             return Step.SAVE_AS;
         }
         return overwriteConfirmed ? Step.SAVE : Step.ASK_OVERWRITE;
-    }
-
-    /**
-     * Suggestion for "save as" in the same directory: an imported file keeps its name, a chronicle gets the
-     * suffix; always with the chronicle extension.
-     */
-    static Path suggestedNewFile(Path file, boolean imported, String editedSuffix) {
-        String name = file.getFileName().toString();
-        int dot = name.lastIndexOf('.');
-        String baseName = dot > 0 ? name.substring(0, dot) : name;
-        return file.resolveSibling(baseName + (imported ? "" : editedSuffix) + ChronicleDocument.CHRONICLE_EXTENSION);
     }
 
     private String fileName() {

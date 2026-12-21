@@ -22,6 +22,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.time.LocalDate;
@@ -61,6 +62,8 @@ public class PersonView extends BorderPane {
     }
 
     private final VBox content = new VBox(18);
+    /** "No persons yet", centred over the page while the chronicle is empty. */
+    private final Label emptyNotice = Styles.emptyChronicle(Texts.get("emptyChronicle.text"));
 
     private final Button editButton = iconButton(PENCIL, "personView.edit");
     private final MenuButton addButton = new MenuButton();
@@ -102,7 +105,8 @@ public class PersonView extends BorderPane {
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         Styles.style(scroll, "person-view-scroll"); // without a border, separator lines are enough
-        setCenter(scroll);
+        emptyNotice.setVisible(false);
+        setCenter(new StackPane(scroll, emptyNotice));
 
         editButton.setOnAction(e -> onEdit.accept(person));
         deleteButton.setOnAction(e -> relatives.delete(person));
@@ -128,11 +132,17 @@ public class PersonView extends BorderPane {
     void showEmpty() {
         person = null;
         setButtonsDisabled(true);
-        content.getChildren().setAll(hasPersons.getAsBoolean() ? new Label(Texts.get("personView.noPerson"))
-                : RelativeActions.emptyChronicle(relatives));
+        boolean empty = !hasPersons.getAsBoolean();
+        emptyNotice.setVisible(empty);
+        addButton.setDisable(false); // without a person it offers only "Add other person"
+        if (empty) {
+            content.getChildren().clear();
+        } else {
+            content.getChildren().setAll(new Label(Texts.get("personView.noPerson")));
+        }
     }
 
-    /** Whether the chronicle has persons; without, the empty page offers to add the first one. */
+    /** Whether the chronicle has persons; without, the page says so in the middle. */
     public void setHasPersons(BooleanSupplier hasPersons) {
         this.hasPersons = hasPersons;
     }
@@ -143,6 +153,7 @@ public class PersonView extends BorderPane {
             return;
         }
         this.person = person;
+        emptyNotice.setVisible(false);
         setButtonsDisabled(false);
         List<Node> items = new ArrayList<>();
 

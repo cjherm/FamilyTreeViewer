@@ -14,7 +14,7 @@ All code lives under `cjherm.familytreeviewer`. From the bottom up:
 | Layer | Packages | May use |
 |---|---|---|
 | Core | `problem`, `gedcom`, `model`, `chronicle` | each other, the JDK – **no JavaFX, no texts, no UI, no app** |
-| Services | `log`, `background`, `texts`, `config` (settings, version), `net`, `map`, `update`, `windows` (file association, title bar colour, restart) | the core and the services listed before them; `net`, `map`, `update` **no texts, no UI** |
+| Services | `log`, `background`, `texts`, `config` (settings, version), `net`, `map`, `update`, `windows` (file association, title bar colour, restart, documents folder) | the core and the services listed before them; `net`, `map`, `update` **no texts, no UI** |
 | UI | `ui.common`, `ui.format`, `ui.person`, `ui.media`, `ui.tree`, `ui.calendar`, `ui.map`, `ui.export`, `ui.update`, `ui.settings`, `ui.main` | everything below |
 | App | `app` (entry point) | everything; nothing uses it |
 
