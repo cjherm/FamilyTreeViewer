@@ -17,12 +17,15 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -427,6 +430,111 @@ public final class ChronicleDocument implements AutoCloseable {
             converted++;
         }
         return converted;
+    }
+
+    // --- Importing another chronicle ------------------------------------------
+
+    /**
+     * Another chronicle or GEDCOM file read for {@link FamilyTree#importChronicle}.
+     *
+     * @param name    the file name without extension
+     * @param targets for each medium (by its file in the other chronicle), the medium as it is to be stored here
+     */
+    public record Import(String name, List<GedcomNode> records, ChronicleData data, Map<String, MediaItem> targets) {
+    }
+
+    /**
+     * Reads a chronicle (any format version) or GEDCOM file to import it into this one, and puts its media in place
+     * following this chronicle's {@link FamilyTree#getMediaStorage() media setting}: copied ones wait in the working
+     * directory like added media; linked ones keep their file where it is (media that were embedded in an old
+     * chronicle file have no such place and are copied). A medium whose file this chronicle already has (same size and
+     * fingerprint) becomes that medium; one whose file is missing is linked to where it should be, so it can be looked
+     * for later. The other file is only read.
+     *
+     * @return the file's content, or {@code null} if {@code cancelled} said so
+     * @throws ProblemException {@link Problem#IMPORT_NO_PERSONS} if the file contains no persons
+     */
+    public Import readImport(Path source, BooleanSupplier cancelled) throws IOException, GedcomParseException {
+        Path absolute = source.toAbsolutePath().normalize();
+        String name = absolute.getFileName().toString().replaceFirst("\\.[^.]*$", "");
+        boolean chronicle = ChronicleArchive.isArchive(absolute);
+        Path tmp = Files.createTempDirectory(autosave.dir(), "import-");
+        try {
+            List<GedcomNode> records;
+            ChronicleData data;
+            int version = ChronicleData.FORMAT_VERSION;
+            if (chronicle) {
+                ChronicleArchive.extract(absolute, tmp);
+                Path xml = tmp.resolve(ChronicleArchive.XML_ENTRY);
+                ChronicleXml.Content content = Files.exists(xml)
+                        ? ChronicleXml.read(xml) : new ChronicleXml.Content(null, new ChronicleData());
+                records = content.records();
+                if (records == null) {
+                    Path ged = tmp.resolve(ChronicleArchive.GEDCOM_ENTRY);
+                    if (!Files.isRegularFile(ged)) {
+                        throw new ProblemException(Problem.CHRONICLE_NO_TREE);
+                    }
+                    records = new GedcomParser().parse(ged);
+                }
+                data = content.data();
+                version = content.version();
+            } else {
+                records = new GedcomParser().parse(absolute);
+                data = new ChronicleData();
+            }
+            if (records.stream().noneMatch(r -> r.getTag().equals("INDI"))) {
+                throw new ProblemException(Problem.IMPORT_NO_PERSONS);
+            }
+            MediaStorage storage = tree.getMediaStorage();
+            List<MediaItem> known = new ArrayList<>(getData().getMediaItems());
+            Map<String, MediaItem> targets = new HashMap<>();
+            for (MediaItem item : data.getMediaItems()) {
+                if (cancelled.getAsBoolean()) {
+                    return null;
+                }
+                boolean embedded = version < 5 && !MediaFiles.isAbsolute(item.file());
+                Path file;
+                try {
+                    file = MediaFiles.isAbsolute(item.file()) ? Path.of(item.file())
+                            : inside(embedded ? tmp : absolute.getParent(), item.file());
+                } catch (IllegalArgumentException e) { // also InvalidPathException: a key that is no path
+                    continue;
+                }
+                MediaItem target = importedMedium(item, file, embedded, storage, known);
+                if (target != null) {
+                    targets.put(item.file(), target);
+                    known.add(target);
+                }
+            }
+            return new Import(name, records, data, targets);
+        } finally {
+            Autosave.deleteRecursively(tmp);
+        }
+    }
+
+    /** Where an imported medium is kept here (see {@link #readImport}), or {@code null} if it is left out. */
+    private MediaItem importedMedium(MediaItem item, Path file, boolean embedded, MediaStorage storage,
+                                     List<MediaItem> known) throws IOException {
+        if (!Files.isRegularFile(file)) {
+            return embedded ? null : item.withFile(file.toAbsolutePath().normalize().toString(), item.size(),
+                    item.fingerprint());
+        }
+        MediaFiles.Info info = MediaFiles.info(file);
+        for (MediaItem existing : known) {
+            if (Objects.equals(existing.size(), info.size()) && info.fingerprint().equals(existing.fingerprint())) {
+                return existing;
+            }
+        }
+        if (storage == MediaStorage.LINK && !embedded) {
+            return item.withFile(file.toAbsolutePath().normalize().toString(), info.size(), info.fingerprint());
+        }
+        String title = item.title() != null ? item.title()
+                : file.getFileName().toString().replaceFirst("\\.[^.]*$", "");
+        String relative = MediaFiles.freePath(item.type(), title, MediaType.extension(item.file()), this::isTaken);
+        Path target = inside(autosave.dir(), relative);
+        Files.createDirectories(target.getParent());
+        Files.copy(file, target);
+        return item.withFile(relative, info.size(), info.fingerprint());
     }
 
     // --- Saving ------------------------------------------------------------

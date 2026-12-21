@@ -128,6 +128,7 @@ public class MainWindow {
         });
         personView.setHasPersons(() -> !tree.getPersons().isEmpty());
         this.menu = new ChronicleMenu(new ChronicleMenu.Actions(this::newFile, this::openFile, saver::save, saver::saveAs,
+                this::importChronicle,
                 () -> GedcomExportDialog.show(stage, file), images::addMedia,
                 this::openChroniclePreferences, this::openSettings, () -> AboutDialog.show(stage), this::exit));
     }
@@ -317,6 +318,14 @@ public class MainWindow {
             closeFile();
             Platform.exit();
         }
+    }
+
+    /** Adds another chronicle or GEDCOM file to this one (one undo step) and shows its first person. */
+    private void importChronicle() {
+        ImportFlow.run(stage, file).ifPresent(imported -> {
+            afterChange(imported.first());
+            pages.refresh();
+        });
     }
 
     /** The Chronicle Preferences of this chronicle; a change is one undo step. */

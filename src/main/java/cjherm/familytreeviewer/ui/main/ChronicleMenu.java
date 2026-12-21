@@ -14,7 +14,8 @@ import javafx.scene.input.KeyCombination;
 final class ChronicleMenu {
 
     /** What the menu items do. */
-    record Actions(Runnable newFile, Runnable open, Runnable save, Runnable saveAs, Runnable export,
+    record Actions(Runnable newFile, Runnable open, Runnable save, Runnable saveAs, Runnable importChronicle,
+                   Runnable export,
                    Runnable addMedia, Runnable chroniclePreferences, Runnable settings, Runnable about,
                    Runnable exit) {
     }
@@ -32,6 +33,7 @@ final class ChronicleMenu {
                 item("menu.open", Shortcuts.of(KeyCode.O), actions.open()),
                 saveItem,
                 item("menu.saveAs", Shortcuts.withShift(KeyCode.S), actions.saveAs()),
+                item("menu.importChronicle", null, actions.importChronicle()),
                 item("menu.exportGedcom", Shortcuts.of(KeyCode.E), actions.export()),
                 new SeparatorMenuItem(),
                 item("media.add", null, actions.addMedia()),

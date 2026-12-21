@@ -75,6 +75,7 @@ public final class ErrorText {
             case UNSUPPORTED_MEDIA -> Texts.get("document.unsupportedMedia", args);
             case MEDIA_ALREADY_ADDED -> Texts.get("document.mediaAlreadyAdded", args);
             case MEDIA_NAME_TAKEN -> Texts.get("document.mediaNameTaken", args);
+            case IMPORT_NO_PERSONS -> Texts.get("importChronicle.noPersons");
             case INTERRUPTED -> Texts.get("common.interrupted");
             case ONLINE_NOT_ALLOWED -> Texts.get("online.notAllowed");
             case MAP_HTTP_ERROR -> Texts.get("map.httpError", args);

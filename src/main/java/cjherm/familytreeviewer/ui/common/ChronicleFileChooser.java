@@ -40,8 +40,17 @@ public final class ChronicleFileChooser {
      * @return the chosen file, or {@code null} if the dialog was cancelled
      */
     public static File showOpenDialog(Window owner, Path chronicles) {
+        return showChronicleDialog(owner, Texts.get("fileChooser.openTitle"), chronicles);
+    }
+
+    /** Like {@link #showOpenDialog}, choosing a chronicle or GEDCOM file to import into the open one. */
+    public static File showImportDialog(Window owner, Path chronicles) {
+        return showChronicleDialog(owner, Texts.get("importChronicle.chooseTitle"), chronicles);
+    }
+
+    private static File showChronicleDialog(Window owner, String title, Path chronicles) {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle(Texts.get("fileChooser.openTitle"));
+        chooser.setTitle(title);
         chooser.getExtensionFilters().addAll(ALL_SUPPORTED, CHRONICLE, GEDCOM, ALL_FILES);
         File last = AppSettings.getLastDirectory();
         chooser.setInitialDirectory(last != null ? last

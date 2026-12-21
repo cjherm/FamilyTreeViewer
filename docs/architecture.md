@@ -99,6 +99,14 @@ subfolders for the others (`chronicle.MediaSearch`: size first, then fingerprint
 size). `ChronicleDocument.restoreMedia` puts a copied medium's file back in its place in the media folder (no undo
 step needed) or gives a linked medium its new path (one undo step, `EditDescription.Media.relinked`).
 
+**Importing a chronicle.** "Import chronicle" adds the content of another chronicle (any version) or GEDCOM file
+to the open one. `ChronicleDocument.readImport` reads it and puts its media in place following the open
+chronicle's media setting (embedded media of old files are always copied; a file the chronicle already has, by
+fingerprint, is reused; a missing one is linked to where it should be). `FamilyTree.importChronicle` then adds the
+records as one undo step: every record gets a new identifier, the header (with the other file's ID and Chronicle
+Preferences) is left out, and media tags and portraits follow the persons. Persons are not merged with existing
+ones.
+
 ## Texts and languages
 
 No user-visible text is a literal in code. Texts live in

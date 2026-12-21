@@ -24,6 +24,9 @@ public final class EditText {
         if (description instanceof EditDescription.DeletePerson p) {
             return Texts.get("undo.deletePerson", nameOrPlaceholder(p.name()));
         }
+        if (description instanceof EditDescription.ImportChronicle i) {
+            return Texts.get("undo.importChronicle", i.name());
+        }
         if (description instanceof EditDescription.RemoveNameDays) {
             return Texts.get("undo.removeNameDays");
         }

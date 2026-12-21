@@ -81,6 +81,15 @@ public sealed interface EditDescription {
     record DeletePerson(String name) implements EditDescription {
     }
 
+    /**
+     * Another chronicle or GEDCOM file was imported into this one.
+     *
+     * @param name    the imported file's name without extension
+     * @param persons number of persons added
+     */
+    record ImportChronicle(String name, int persons) implements EditDescription {
+    }
+
     /** All name days were removed. */
     /** The Chronicle Preferences were changed (switching name days off may also remove them). */
     record ChroniclePreferencesChanged() implements EditDescription {

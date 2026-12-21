@@ -40,6 +40,7 @@ with its photos, recordings and films in a folder next to it.
 | **Map** | Birthplaces of the whole family on OpenStreetMap. |
 | **Safe editing** | Undo and redo, and recovery of unsaved changes after a crash. |
 | **GEDCOM** | Open `.ged` files (also by double-click) and export to GEDCOM 5.5.1, with media if you like. |
+| **Import** | Add another chronicle or GEDCOM file to the open chronicle, with its media; undo takes it back. |
 | **Book look** | The chronicle as an open book: leather cover, paper pages and coloured bookmarks. |
 | **Three languages** | English, German and Polish; more can be added as a language file. |
 

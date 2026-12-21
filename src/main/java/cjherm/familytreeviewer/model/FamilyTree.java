@@ -738,6 +738,127 @@ public final class FamilyTree {
         return "@" + prefix + (highest + 1) + "@";
     }
 
+    // --- Importing another chronicle -------------------------------------------------
+
+    /** Records of a GEDCOM file that belong to the file, not to the family tree: never imported. */
+    private static final Set<String> FILE_RECORDS = Set.of("HEAD", "TRLR", "SUBM", "SUBN");
+    /** Identifier prefix by record type, for identifiers that do not look like {@code @I12@}. */
+    private static final Map<String, String> PREFIXES = Map.of(
+            "INDI", "I", "FAM", "F", "NOTE", "N", "SOUR", "S", "REPO", "R", "OBJE", "O");
+
+    /**
+     * What an import added.
+     *
+     * @param first the first imported person, or {@code null}
+     */
+    public record Imported(int persons, int families, int media, Person first) {
+    }
+
+    /**
+     * Adds the records of another chronicle (or GEDCOM file) as one undo step. Every record gets a new identifier,
+     * so nothing here is changed or linked to the imported persons; the header (and with it the other file's Chronicle
+     * Preferences and ID) is left out, so this chronicle's preferences apply. Media tags and portraits follow the
+     * persons; a medium whose file this chronicle already has gets the tags added.
+     *
+     * @param name    the imported file's name without extension (for the undo tooltip)
+     * @param source  the other file's records (left unchanged)
+     * @param data    the other file's media and portraits
+     * @param targets for each medium of {@code data} (by its file), the medium as it is to be stored here (file,
+     *                title, size, fingerprint; tags are ignored); media without a target are left out
+     */
+    public Imported importChronicle(String name, List<GedcomNode> source, ChronicleData data,
+                                    Map<String, MediaItem> targets) {
+        List<GedcomNode> imported = new ArrayList<>();
+        for (GedcomNode record : source) {
+            if (!FILE_RECORDS.contains(record.getTag())) {
+                imported.add(record);
+            }
+        }
+        Map<String, Long> highest = new HashMap<>();
+        for (GedcomNode record : records) {
+            Matcher m = record.getXref() == null ? null : XREF_NUMBER.matcher(record.getXref());
+            if (m != null && m.matches()) {
+                highest.merge(m.group(1), Long.parseLong(m.group(2)), Math::max);
+            }
+        }
+        Map<String, String> ids = new HashMap<>();
+        for (GedcomNode record : imported) {
+            if (record.getXref() != null && !ids.containsKey(record.getXref())) {
+                Matcher m = XREF_NUMBER.matcher(record.getXref());
+                String prefix = m.matches() ? m.group(1) : PREFIXES.getOrDefault(record.getTag(), "X");
+                ids.put(record.getXref(), "@" + prefix + highest.merge(prefix, 1L, Long::sum) + "@");
+            }
+        }
+        Edit step = new Edit();
+        step.touchRecords();
+        step.touchData();
+        List<GedcomNode> renumbered = new ArrayList<>();
+        for (GedcomNode record : imported) {
+            GedcomNode node = renumber(record, ids);
+            insertRecord(node);
+            renumbered.add(node);
+        }
+        build();
+
+        int media = 0;
+        Map<String, MediaItem> added = new LinkedHashMap<>();
+        for (MediaItem item : data.getMediaItems()) {
+            MediaItem target = targets.get(item.file());
+            if (target == null) {
+                continue;
+            }
+            MediaItem stored = added.containsKey(target.file()) ? added.get(target.file())
+                    : chronicleData.getMediaItem(target.file());
+            if (stored == null) {
+                stored = new MediaItem(target.file(), item.title(), List.of(), target.size(), target.fingerprint());
+            }
+            for (MediaTag tag : item.tags()) {
+                String person = ids.get(tag.personId());
+                if (person != null && persons.containsKey(person)) {
+                    stored = stored.withTag(new MediaTag(person, tag.x(), tag.y()));
+                }
+            }
+            added.put(target.file(), stored);
+            media++;
+        }
+        for (MediaItem item : added.values()) {
+            if (chronicleData.getMediaItem(item.file()) != null) {
+                chronicleData.replaceMediaItem(item);
+            } else {
+                chronicleData.addMediaItem(item);
+            }
+        }
+        for (Portrait portrait : data.getPortraits()) {
+            String person = ids.get(portrait.personId());
+            MediaItem target = targets.get(portrait.file());
+            if (person != null && persons.containsKey(person) && target != null) {
+                chronicleData.setPortrait(new Portrait(person, target.file(), portrait.x(), portrait.y(),
+                        portrait.size()));
+            }
+        }
+
+        List<Person> importedPersons = renumbered.stream()
+                .filter(r -> r.getTag().equals("INDI") && r.getXref() != null)
+                .map(r -> persons.get(r.getXref()))
+                .toList();
+        long families = renumbered.stream().filter(r -> r.getTag().equals("FAM")).count();
+        Person first = importedPersons.isEmpty() ? null : importedPersons.get(0);
+        step.record(new EditDescription.ImportChronicle(name, importedPersons.size()), first, importedPersons);
+        return new Imported(importedPersons.size(), (int) families, media, first);
+    }
+
+    /** {@code node} with its identifier and every pointer to an imported record replaced by the new identifier. */
+    private static GedcomNode renumber(GedcomNode node, Map<String, String> ids) {
+        String xref = node.getXref() == null ? null : ids.getOrDefault(node.getXref(), node.getXref());
+        String value = node.getValue();
+        GedcomNode copy = new GedcomNode(node.getLevel(), xref, node.getTag(),
+                value != null ? ids.getOrDefault(value.trim(), value) : null);
+        for (GedcomNode child : node.getChildren()) {
+            copy.addChild(renumber(child, ids));
+        }
+        return copy;
+    }
+
     // --- Family links from the edit dialog --------------------------------------------
 
     /** Why a person cannot be linked as a relative (see {@link #linkProblem}). */

@@ -7,6 +7,12 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added importing another chronicle into the open one.
+  - New item "Import chronicle" in the Chronicle menu, directly above "Export as GEDCOM": adds the persons, families, notes, sources and media of another chronicle (any format version) or GEDCOM file as one undo step.
+  - The open chronicle's preferences apply: media are copied into its media folder or stay where they are, as set there; media embedded in older chronicle files are always copied.
+  - Imported records get new identifiers, so nothing in the open chronicle changes; the other file's header, ID and preferences are left out.
+  - Tags on media and portraits follow the imported persons; a media file the chronicle already has is not added twice, and a missing one can be looked for later.
+  - A message tells what was added and that the imported persons are not yet linked with the others.
 - Moved the media out of the chronicle file and found missing media files again.
   - Media are no longer stored inside the .chronik: copied ones go into Media\Photos, Media\Videos and Media\Audio next to the chronicle file when saving; chronicle format version 5.
   - New Chronicle Preference "Media files": copy into the chronicle's folder (default) or leave them where they are and only store their location.
