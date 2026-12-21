@@ -7,6 +7,12 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added Chronicle Preferences: settings stored in each chronicle.
+  - New item "Chronicle Preferences" in the chronicle menu: name days on/off and the name day calendar now belong to the chronicle and are saved in it; a change is one undo step.
+  - Name days left the program settings; a chronicle without its own preferences uses the values chosen last (at first the former program settings).
+  - Every chronicle got a fixed ID; the last person, the pages and the persons chosen for the calendar are remembered per chronicle and survive moving the file.
+  - The calendar remembers the chosen persons after a restart.
+  - The new header fields are left out of the GEDCOM export.
 - Gave every chronicle a name and its own folder in the documents.
   - A new chronicle asks for its name first and is created at once as Documents\FamilyTreeViewer\<Name>\<Name>.chronik; a message says where.
   - Saving an imported GEDCOM file asks for a name too (suggested from the file name); "Save as…" asks for a new name and whether to move the chronicle there or make a copy.

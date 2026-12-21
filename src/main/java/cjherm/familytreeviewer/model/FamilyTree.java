@@ -1024,6 +1024,97 @@ public final class FamilyTree {
         return slot.equals("HUSB") ? "WIFE" : "HUSB";
     }
 
+    /** Own header field: the chronicle's fixed ID (see {@link #ensureChronicleId}). */
+    public static final String ID_TAG = "_FTV_ID";
+    /** Own header field: name days used, {@code Y} or {@code N} (see {@link ChroniclePreferences}). */
+    public static final String NAME_DAYS_TAG = "_FTV_NAMEDAYS";
+    /** Own header field: the name day calendar, the name of a {@link NameDays.Calendar}. */
+    public static final String NAME_DAY_CALENDAR_TAG = "_FTV_NAMEDAY_CALENDAR";
+
+    private Optional<GedcomNode> header() {
+        return records.stream().filter(r -> r.getTag().equals("HEAD")).findFirst();
+    }
+
+    /** The header, created as the first record if the tree has none (e.g. a new chronicle). */
+    private GedcomNode headerOrNew() {
+        return header().orElseGet(() -> {
+            GedcomNode head = new GedcomNode(0, null, "HEAD", "");
+            records.add(0, head);
+            return head;
+        });
+    }
+
+    /** The chronicle's fixed ID from the header, or {@code null}. */
+    public String getChronicleId() {
+        String id = header().map(h -> h.childValue(ID_TAG)).orElse(null);
+        return id == null || id.isBlank() ? null : id;
+    }
+
+    /**
+     * Gives the chronicle an ID if it has none. Not a change of the user's data and no undo step: call it right
+     * after loading, before any edit, so every undo step already contains it.
+     *
+     * @return the chronicle's ID (the existing one, or {@code id})
+     */
+    public String ensureChronicleId(String id) {
+        String existing = getChronicleId();
+        if (existing != null) {
+            return existing;
+        }
+        headerOrNew().setChildValue(ID_TAG, id);
+        return id;
+    }
+
+    /** The Chronicle Preferences; a value the chronicle does not store yet comes from {@code defaults}. */
+    public ChroniclePreferences getPreferences(ChroniclePreferences defaults) {
+        GedcomNode head = header().orElse(null);
+        if (head == null) {
+            return defaults;
+        }
+        String nameDays = head.childValue(NAME_DAYS_TAG);
+        NameDays.Calendar calendar = defaults.calendar();
+        String stored = head.childValue(NAME_DAY_CALENDAR_TAG);
+        for (NameDays.Calendar c : NameDays.Calendar.values()) {
+            if (c.name().equals(stored)) {
+                calendar = c;
+            }
+        }
+        return new ChroniclePreferences(nameDays == null || nameDays.isBlank() ? defaults.nameDays()
+                : nameDays.trim().equalsIgnoreCase("Y"), calendar);
+    }
+
+    /**
+     * Stores the Chronicle Preferences in the header as one undo step; with {@code removeNameDays} the persons'
+     * name days are removed in the same step (when name days are switched off).
+     *
+     * @return {@code false} if nothing changed
+     */
+    public boolean setPreferences(ChroniclePreferences preferences, boolean removeNameDays) {
+        GedcomNode head = header().orElse(null);
+        String nameDays = preferences.nameDays() ? "Y" : "N";
+        String calendar = preferences.calendar().name();
+        List<Person> affected = removeNameDays
+                ? persons.values().stream().filter(p -> p.getNameDay() != null).toList() : List.of();
+        if (head != null && nameDays.equals(head.childValue(NAME_DAYS_TAG))
+                && calendar.equals(head.childValue(NAME_DAY_CALENDAR_TAG)) && affected.isEmpty()) {
+            return false;
+        }
+        Edit step = new Edit();
+        if (head == null) {
+            step.touchRecords();
+        } else {
+            step.touch(head);
+        }
+        head = headerOrNew();
+        head.setChildValue(NAME_DAYS_TAG, nameDays);
+        head.setChildValue(NAME_DAY_CALENDAR_TAG, calendar);
+        affected.forEach(p -> step.touch(p.getNode()));
+        affected.forEach(p -> p.getNode().child(Person.NAME_DAY_TAG).ifPresent(p.getNode()::removeChild));
+        reload(affected);
+        step.record(new EditDescription.ChroniclePreferencesChanged(), null, affected);
+        return true;
+    }
+
     /** Number of persons with a name day. */
     public long countNameDays() {
         return persons.values().stream().filter(p -> p.getNameDay() != null).count();

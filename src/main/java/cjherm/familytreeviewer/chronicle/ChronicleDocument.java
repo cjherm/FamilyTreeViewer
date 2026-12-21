@@ -61,6 +61,16 @@ public final class ChronicleDocument implements AutoCloseable {
         this.autosave = autosave;
         this.tree = tree;
         tree.getChronicleData().restoreFrom(data);
+        // before any edit, so every undo step contains it; saved with the next save
+        tree.ensureChronicleId(file != null ? ChronicleId.ofPath(file) : ChronicleId.random());
+    }
+
+    /**
+     * The chronicle's fixed ID (see {@link ChronicleId}): the key for what this PC remembers about it (last person,
+     * pages, calendar selection), so that survives moving and renaming the file.
+     */
+    public String getChronicleId() {
+        return tree.getChronicleId();
     }
 
     /**

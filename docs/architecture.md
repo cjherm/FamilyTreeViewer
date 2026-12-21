@@ -39,7 +39,10 @@ tags of other programs, unusual structures – is never lost.
 Things the program computes are never stored: ages (`Age`, with ranges for imprecise dates), conflicts
 (`Conflict`: "no children" flag vs. existing children), anniversaries for the calendar.
 
-Program-specific GEDCOM tags: `_NAMEDAY` (name day, e.g. `1 _NAMEDAY 29 JUN`) and `_NOSIBLINGS Y`.
+Program-specific GEDCOM tags: `_NAMEDAY` (name day, e.g. `1 _NAMEDAY 29 JUN`) and `_NOSIBLINGS Y`. In the header:
+`_FTV_ID` (the chronicle's fixed ID, `ChronicleId`; the key for the view state this PC remembers) and the Chronicle
+Preferences `_FTV_NAMEDAYS Y|N` and `_FTV_NAMEDAY_CALENDAR` (`ChroniclePreferences`). The GEDCOM export removes all
+of them.
 Media, person tags on media and portraits are not GEDCOM: they live in `ChronicleData`
 (`MediaItem`, `MediaTag`, `Portrait`).
 

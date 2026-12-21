@@ -50,6 +50,9 @@ class GedcomExportTest {
                 2 VERS 5.5
                 1 CHAR ANSEL
                 1 LANG German
+                1 _FTV_ID 0123abcd
+                1 _FTV_NAMEDAYS N
+                1 _FTV_NAMEDAY_CALENDAR POLISH
                 0 @I1@ INDI
                 1 NAME Anna /Muster/
                 1 _NAMEDAY 26 JUL
@@ -66,6 +69,9 @@ class GedcomExportTest {
         assertEquals("x.ged", head.childValue("FILE"));
         assertEquals("UTF-8", head.childValue("CHAR"));
         assertEquals("German", head.childValue("LANG"));
+        assertNull(head.childValue("_FTV_ID"), "the Chronicle Preferences are FamilyTreeViewer's own");
+        assertNull(head.childValue("_FTV_NAMEDAYS"));
+        assertNull(head.childValue("_FTV_NAMEDAY_CALENDAR"));
         GedcomNode gedc = head.child("GEDC").orElseThrow();
         assertEquals("5.5.1", gedc.childValue("VERS"));
         assertEquals("LINEAGE-LINKED", gedc.childValue("FORM"));

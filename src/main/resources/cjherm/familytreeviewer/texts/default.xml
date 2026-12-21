@@ -49,6 +49,7 @@
     <text key="undo.addPerson">Add "{0}"</text>
     <text key="undo.deletePerson">Delete "{0}"</text>
     <text key="undo.removeNameDays">Remove name days</text>
+    <text key="undo.chroniclePreferences">Change Chronicle Preferences</text>
     <text key="undo.coordinatesOne">Coordinates for "{0}"</text>
     <text key="undo.coordinatesMany">Coordinates for {0} places</text>
     <text key="undo.setPortrait">Set portrait of "{0}"</text>
@@ -444,6 +445,9 @@
     <text key="menu.saveAs">Save as…</text>
     <text key="menu.exportGedcom">Export as GEDCOM</text>
     <text key="menu.settings">Settings</text>
+    <text key="chroniclePreferences.hint">These settings apply only to this chronicle and are saved in it.</text>
+    <text key="chroniclePreferences.title">Chronicle Preferences</text>
+    <text key="menu.chroniclePreferences">Chronicle Preferences</text>
     <text key="about.menu">About FamilyTreeViewer</text>
     <text key="about.title">About FamilyTreeViewer</text>
     <text key="about.version">Version {0}</text>

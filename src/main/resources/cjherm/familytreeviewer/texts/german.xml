@@ -48,6 +48,7 @@
     <text key="undo.addPerson">„{0}“ hinzufügen</text>
     <text key="undo.deletePerson">„{0}“ löschen</text>
     <text key="undo.removeNameDays">Namenstage entfernen</text>
+    <text key="undo.chroniclePreferences">Chronik-Präferenzen ändern</text>
     <text key="undo.coordinatesOne">Koordinaten für „{0}“</text>
     <text key="undo.coordinatesMany">Koordinaten für {0} Orte</text>
     <text key="undo.setPortrait">Porträt von „{0}“ festlegen</text>
@@ -442,6 +443,9 @@
     <text key="menu.saveAs">Speichern unter…</text>
     <text key="menu.exportGedcom">Als GEDCOM exportieren</text>
     <text key="menu.settings">Einstellungen</text>
+    <text key="chroniclePreferences.hint">Diese Einstellungen gelten nur für diese Chronik und werden in ihr gespeichert.</text>
+    <text key="chroniclePreferences.title">Chronik-Präferenzen</text>
+    <text key="menu.chroniclePreferences">Chronik-Präferenzen</text>
     <text key="about.menu">Über FamilyTreeViewer</text>
     <text key="about.title">Über FamilyTreeViewer</text>
     <text key="about.version">Version {0}</text>

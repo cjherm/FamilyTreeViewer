@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.chronicle;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomWriter;
 import cjherm.familytreeviewer.model.ChronicleData;
+import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.GedcomDate;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaType;
@@ -43,7 +44,8 @@ import java.util.function.UnaryOperator;
 public final class GedcomExport {
 
     /** The program's own fields, unknown to other programs. */
-    static final Set<String> APP_TAGS = Set.of(Person.NAME_DAY_TAG, Person.NO_SIBLINGS_TAG);
+    static final Set<String> APP_TAGS = Set.of(Person.NAME_DAY_TAG, Person.NO_SIBLINGS_TAG, FamilyTree.ID_TAG,
+            FamilyTree.NAME_DAYS_TAG, FamilyTree.NAME_DAY_CALENDAR_TAG);
 
     /** Header lines that are rewritten on export; all others stay. */
     private static final Set<String> REPLACED_HEAD_TAGS = Set.of("SOUR", "DATE", "SUBM", "FILE", "GEDC", "CHAR");

@@ -7,7 +7,6 @@ import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;
 import cjherm.familytreeviewer.update.Updater;
 import javafx.application.Platform;
-import javafx.event.ActionEvent;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -24,16 +23,12 @@ import java.util.function.Supplier;
  */
 public class SettingsDialog extends Dialog<Boolean> {
 
-    private final SmallSettings.NameDaySettings nameDays = new SmallSettings.NameDaySettings();
     /** A downloaded update the user wants to install; the dialog then closes without saving. */
     private Updater.Staged stagedUpdate;
     private final GeneralSettings general;
 
-    /**
-     * @param nameDaysInFile number of persons with a name day in the open chronicle; when name
-     *                       days are disabled, the user is warned that they will be deleted
-     */
-    public SettingsDialog(Window owner, long nameDaysInFile) {
+    /** The program's settings; the name days are Chronicle Preferences ({@link ChroniclePreferencesDialog}). */
+    public SettingsDialog(Window owner) {
         initOwner(owner);
         setTitle(Texts.get("settings.title"));
         setHeaderText(null);
@@ -41,7 +36,7 @@ public class SettingsDialog extends Dialog<Boolean> {
 
         Supplier<Window> window = () -> getDialogPane().getScene().getWindow();
         general = new GeneralSettings(window, owner);
-        List<SettingsSection> sections = List.of(general, nameDays,
+        List<SettingsSection> sections = List.of(general,
                 new SmallSettings.WindowsSettings(owner), new SmallSettings.Editing(), new SmallSettings.Logs(window),
                 new OnlineSettings(this::checkForUpdates));
         SettingsGrid grid = new SettingsGrid();
@@ -52,11 +47,6 @@ public class SettingsDialog extends Dialog<Boolean> {
         setOnShown(e -> Platform.runLater(general::showLanguageProblems));
         ButtonType apply = Dialogs.button(Texts.get("common.apply"), ButtonBar.ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().addAll(apply, Dialogs.cancelButton());
-        getDialogPane().lookupButton(apply).addEventFilter(ActionEvent.ACTION, e -> {
-            if (!nameDays.confirm(window.get(), nameDaysInFile)) {
-                e.consume(); // dialog stays open
-            }
-        });
         setResultConverter(button -> {
             if (button != apply) {
                 return false;

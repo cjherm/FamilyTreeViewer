@@ -3,19 +3,14 @@ package cjherm.familytreeviewer.ui.settings;
 import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.log.LogFiles;
-import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.ErrorText;
-import cjherm.familytreeviewer.ui.format.NameDayCalendars;
 import cjherm.familytreeviewer.windows.FileAssociation;
 import javafx.geometry.Pos;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
 import javafx.scene.control.Spinner;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -28,52 +23,6 @@ import java.util.function.Supplier;
 final class SmallSettings {
 
     private SmallSettings() {
-    }
-
-    /** "Name days": on/off and the calendar; switching off deletes the name days of the open chronicle. */
-    static final class NameDaySettings implements SettingsSection {
-        private final CheckBox nameDays = new CheckBox(Texts.get("settings.useNameDays"));
-        private final ComboBox<NameDays.Calendar> calendar = new ComboBox<>();
-
-        @Override
-        public void addTo(SettingsGrid grid) {
-            nameDays.setSelected(AppSettings.isNameDaysEnabled());
-            calendar.setConverter(NameDayCalendars.converter());
-            calendar.getItems().setAll(NameDays.Calendar.values());
-            calendar.setValue(AppSettings.getNameDayCalendar());
-            calendar.disableProperty().bind(nameDays.selectedProperty().not());
-            Button addCalendar = new Button(Texts.get("settings.addCalendar"));
-            addCalendar.setDisable(true); // adding own calendars: not implemented yet
-
-            grid.section(Texts.get("calendar.nameDays"));
-            grid.wide(nameDays);
-            grid.row(Texts.get("settings.nameDayCalendar"), new HBox(8, calendar, addCalendar));
-            grid.hint(Texts.get("settings.nameDaysHint"));
-        }
-
-        @Override
-        public void save() {
-            AppSettings.setNameDaysEnabled(nameDays.isSelected());
-            AppSettings.setNameDayCalendar(calendar.getValue());
-        }
-
-        /**
-         * Asks before name days are switched off while the open chronicle has some.
-         *
-         * @return {@code false} if the user cancelled (the dialog stays open)
-         */
-        boolean confirm(Window window, long nameDaysInFile) {
-            boolean disabling = AppSettings.isNameDaysEnabled() && !nameDays.isSelected();
-            if (!disabling || nameDaysInFile == 0) {
-                return true;
-            }
-            ButtonType remove = Dialogs.button(Texts.get("settings.disableNameDaysButton"),
-                    ButtonBar.ButtonData.OK_DONE);
-            return Dialogs.ask(window, Alert.AlertType.WARNING,
-                    Texts.get("settings.disableNameDaysTitle"), Texts.get("settings.disableNameDaysHeader"),
-                    Texts.count("settings.disableNameDaysText", nameDaysInFile),
-                    remove, Dialogs.cancelButton()) == remove;
-        }
     }
 
     /** "Windows": the {@code .chronik} file association. */

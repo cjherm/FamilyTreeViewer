@@ -49,6 +49,7 @@
     <text key="undo.addPerson">Dodaj „{0}”</text>
     <text key="undo.deletePerson">Usuń „{0}”</text>
     <text key="undo.removeNameDays">Usunięcie imienin</text>
+    <text key="undo.chroniclePreferences">Zmiana preferencji kroniki</text>
     <text key="undo.coordinatesOne">Współrzędne dla „{0}”</text>
     <text key="undo.coordinatesMany">Współrzędne dla {0} miejsc</text>
     <text key="undo.setPortrait">Ustawienie portretu „{0}”</text>
@@ -455,6 +456,9 @@
     <text key="menu.saveAs">Zapisz jako…</text>
     <text key="menu.exportGedcom">Eksportuj jako GEDCOM</text>
     <text key="menu.settings">Ustawienia</text>
+    <text key="chroniclePreferences.hint">Te ustawienia dotyczą tylko tej kroniki i są w niej zapisywane.</text>
+    <text key="chroniclePreferences.title">Preferencje kroniki</text>
+    <text key="menu.chroniclePreferences">Preferencje kroniki</text>
     <text key="about.menu">O programie FamilyTreeViewer</text>
     <text key="about.title">O programie FamilyTreeViewer</text>
     <text key="about.version">Wersja {0}</text>

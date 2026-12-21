@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.ui.main;
 
+import cjherm.familytreeviewer.model.ChroniclePreferences;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
-import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.Conflict;
@@ -167,8 +167,9 @@ final class EditFlow implements RelativeActions {
     }
 
     private PersonEditDialog dialog(Person person, int imageCount) {
+        ChroniclePreferences preferences = ChroniclePreferencesFlow.of(tree);
         return new PersonEditDialog(stage, person, imageCount, images.portraitSupport(person),
-                AppSettings.isNameDaysEnabled() ? AppSettings.getNameDayCalendar() : null, tree.getPersons());
+                preferences.nameDays() ? preferences.calendar() : null, tree.getPersons());
     }
 
     @Override

@@ -24,6 +24,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.util.function.BooleanSupplier;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -50,6 +51,10 @@ final class BookPages {
     }
 
     private final Stage stage;
+    /** Whether name days are switched on in the Chronicle Preferences. */
+    private final BooleanSupplier nameDaysEnabled;
+    /** For what this PC remembers about the chronicle (the calendar's person selection). */
+    private final String chronicleId;
     private final FamilyTree tree;
     private final MediaActions images;
     private final PersonListPane personList;
@@ -73,8 +78,10 @@ final class BookPages {
      * @param afterChange called after the map stored coordinates found for places
      */
     BookPages(Stage stage, FamilyTree tree, MediaActions images, PersonListPane personList, PersonView personView,
-              FamilyTreeView treeView, Runnable afterChange) {
+              FamilyTreeView treeView, Runnable afterChange, BooleanSupplier nameDaysEnabled, String chronicleId) {
         this.stage = stage;
+        this.nameDaysEnabled = nameDaysEnabled;
+        this.chronicleId = chronicleId;
         this.tree = tree;
         this.images = images;
         this.personList = personList;
@@ -260,7 +267,9 @@ final class BookPages {
             case CALENDAR -> {
                 if (calendarView == null) {
                     calendarView = new CalendarView(personList::getPersons, images,
-                            p -> jumpToPerson(Page.CALENDAR, p), AppSettings::isNameDaysEnabled);
+                            p -> jumpToPerson(Page.CALENDAR, p), nameDaysEnabled,
+                            AppSettings.getCalendarPersons(chronicleId),
+                            ids -> AppSettings.setCalendarPersons(chronicleId, ids));
                 } else {
                     calendarView.refresh();
                 }

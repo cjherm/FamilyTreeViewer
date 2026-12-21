@@ -15,7 +15,8 @@ final class ChronicleMenu {
 
     /** What the menu items do. */
     record Actions(Runnable newFile, Runnable open, Runnable save, Runnable saveAs, Runnable export,
-                   Runnable addMedia, Runnable settings, Runnable about, Runnable exit) {
+                   Runnable addMedia, Runnable chroniclePreferences, Runnable settings, Runnable about,
+                   Runnable exit) {
     }
 
     private final MenuButton button = new MenuButton(Texts.get("menu.chronik"));
@@ -35,6 +36,7 @@ final class ChronicleMenu {
                 new SeparatorMenuItem(),
                 item("media.add", null, actions.addMedia()),
                 new SeparatorMenuItem(),
+                item("menu.chroniclePreferences", null, actions.chroniclePreferences()),
                 item("menu.settings", null, actions.settings()),
                 item("about.menu", null, actions.about()),
                 new SeparatorMenuItem(),

@@ -1,17 +1,18 @@
 package cjherm.familytreeviewer.config;
 
 import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.model.ChroniclePreferences;
 import cjherm.familytreeviewer.model.EditHistory;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
-import java.util.Locale;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.prefs.Preferences;
 
 /**
@@ -40,10 +41,15 @@ public final class AppSettings {
     private static final String ONLINE_MAP = "onlineMap";
     private static final String PLACE_SEARCH = "placeSearch";
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
-    /** Child node: last selected person per chronicle (key = hash of the file path). */
+    /**
+     * Child node: last selected person per chronicle (key = the chronicle's ID, which for a file without one is the
+     * hash of its path, the key used before 2026-12-21).
+     */
     private static final String LAST_PERSONS = "lastPersons";
-    /** Child node: the two pages last shown per chronicle, "LEFT,RIGHT" (page names; key = hash of the path). */
+    /** Child node: the two pages last shown per chronicle, "LEFT,RIGHT" (page names; key = the chronicle's ID). */
     private static final String LAST_PAGES = "lastPages";
+    /** Child node: the persons chosen for the calendar per chronicle, their IDs separated by "," (since 2026-12-21). */
+    private static final String CALENDAR_PERSONS = "calendarPersons";
 
     /** Allowed range for the number of undo steps. */
     public static final int MIN_UNDO_STEPS_SETTING = 1;
@@ -195,7 +201,7 @@ public final class AppSettings {
     /** The settings in one line for the log (no file names or other personal data). */
     public static String summary() {
         return "language=" + getLanguage() + ", openLastFile=" + isOpenLastFileOnStartup() + ", maxUndo=" + getMaxUndoSteps()
-                + ", nameDays=" + isNameDaysEnabled() + "/" + getNameDayCalendar()
+                + ", nameDayDefaults=" + getChroniclePreferenceDefaults()
                 + ", fileAssociation=" + isFileAssociationEnabled()
                 + ", online=" + isOnlineAllowed() + " (map=" + isOnlineMap() + ", placeSearch=" + isPlaceSearch()
                 + ", autoUpdateCheck=" + isAutoUpdateCheck() + ")"
@@ -261,25 +267,27 @@ public final class AppSettings {
         }
     }
 
-    public static boolean isNameDaysEnabled() {
-        return PREFS.getBoolean(NAME_DAYS, true);
+    /**
+     * The Chronicle Preferences a chronicle gets for values it does not store itself (a new one, or one from before
+     * 2026-12-21): the values last chosen in any chronicle. Before Chronicle Preferences existed these were the
+     * program's name day settings, so older chronicles keep behaving as before.
+     */
+    public static ChroniclePreferences getChroniclePreferenceDefaults() {
+        return new ChroniclePreferences(PREFS.getBoolean(NAME_DAYS, true), getNameDayCalendar());
     }
 
-    public static void setNameDaysEnabled(boolean value) {
-        PREFS.putBoolean(NAME_DAYS, value);
+    public static void setChroniclePreferenceDefaults(ChroniclePreferences preferences) {
+        PREFS.putBoolean(NAME_DAYS, preferences.nameDays());
+        PREFS.put(NAME_DAY_CALENDAR, preferences.calendar().name());
     }
 
-    /** Chosen name day calendar (default and for unknown values: Polish). */
-    public static NameDays.Calendar getNameDayCalendar() {
+    /** Last chosen name day calendar (default and for unknown values: Polish). */
+    private static NameDays.Calendar getNameDayCalendar() {
         try {
             return NameDays.Calendar.valueOf(PREFS.get(NAME_DAY_CALENDAR, NameDays.Calendar.POLISH.name()));
         } catch (IllegalArgumentException e) {
             return NameDays.Calendar.POLISH;
         }
-    }
-
-    public static void setNameDayCalendar(NameDays.Calendar calendar) {
-        PREFS.put(NAME_DAY_CALENDAR, calendar.name());
     }
 
     /** File of the chosen language in the texts folder (default: German); takes effect at the next start. */
@@ -291,29 +299,63 @@ public final class AppSettings {
         PREFS.put(LANGUAGE, file);
     }
 
-    /** ID of the person last selected in this chronicle, or {@code null}. */
-    public static String getLastPerson(Path file) {
-        return PREFS.node(LAST_PERSONS).get(key(file), null);
+    /** ID of the person last selected in this chronicle (by its ID), or {@code null}. */
+    public static String getLastPerson(String chronicleId) {
+        return PREFS.node(LAST_PERSONS).get(key(chronicleId), null);
     }
 
-    public static void setLastPerson(Path file, String personId) {
-        PREFS.node(LAST_PERSONS).put(key(file), personId);
+    public static void setLastPerson(String chronicleId, String personId) {
+        PREFS.node(LAST_PERSONS).put(key(chronicleId), personId);
     }
 
     /** The pages last shown in this chronicle as "LEFT,RIGHT" (names of the pages), or {@code null}. */
-    public static String getLastPages(Path file) {
-        return PREFS.node(LAST_PAGES).get(key(file), null);
+    public static String getLastPages(String chronicleId) {
+        return PREFS.node(LAST_PAGES).get(key(chronicleId), null);
     }
 
-    public static void setLastPages(Path file, String pages) {
-        PREFS.node(LAST_PAGES).put(key(file), pages);
+    public static void setLastPages(String chronicleId, String pages) {
+        PREFS.node(LAST_PAGES).put(key(chronicleId), pages);
     }
 
-    /** Key for a file: preferences keys must not be longer than 80 characters. */
-    private static String key(Path file) {
-        String path = file.toAbsolutePath().normalize().toString().toLowerCase(Locale.ROOT);
+    /** The persons chosen for the calendar of this chronicle (their IDs), or {@code null} for all persons. */
+    public static Set<String> getCalendarPersons(String chronicleId) {
+        String stored = PREFS.node(CALENDAR_PERSONS).get(key(chronicleId), null);
+        if (stored == null) {
+            return null;
+        }
+        Set<String> ids = new LinkedHashSet<>();
+        for (String id : stored.split(",")) {
+            if (!id.isBlank()) {
+                ids.add(id.trim());
+            }
+        }
+        return ids;
+    }
+
+    /**
+     * Remembers the persons chosen for the calendar; {@code null} = all persons. A choice too long for the Windows
+     * settings (several thousand persons) is not remembered: the calendar then shows all persons at the next start.
+     */
+    public static void setCalendarPersons(String chronicleId, Set<String> personIds) {
+        Preferences node = PREFS.node(CALENDAR_PERSONS);
+        String value = personIds == null ? null : String.join(",", personIds);
+        if (value == null || value.length() > Preferences.MAX_VALUE_LENGTH) {
+            node.remove(key(chronicleId));
+        } else {
+            node.put(key(chronicleId), value);
+        }
+    }
+
+    /**
+     * Preferences key for a chronicle ID: the ID itself if it is the usual hex number, else its hash (keys must not
+     * be longer than 80 characters; an ID in a file could have been edited by hand).
+     */
+    static String key(String chronicleId) {
+        if (chronicleId.matches("[0-9a-f]{1,64}")) {
+            return chronicleId;
+        }
         try {
-            byte[] hash = MessageDigest.getInstance("SHA-1").digest(path.getBytes(StandardCharsets.UTF_8));
+            byte[] hash = MessageDigest.getInstance("SHA-1").digest(chronicleId.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(hash);
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);

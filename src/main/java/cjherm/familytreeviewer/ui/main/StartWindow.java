@@ -155,9 +155,9 @@ public class StartWindow {
         return button;
     }
 
-    /** The same settings as in the main window; there is no chronicle open, so it holds no name days. */
+    /** The same settings as in the main window. */
     private void openSettings() {
-        SettingsDialog dialog = new SettingsDialog(stage, 0);
+        SettingsDialog dialog = new SettingsDialog(stage);
         dialog.showAndWait();
         if (dialog.stagedUpdate() != null && UpdateInstall.start(stage, dialog.stagedUpdate())) {
             Platform.exit();

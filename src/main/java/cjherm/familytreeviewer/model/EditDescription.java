@@ -75,6 +75,10 @@ public sealed interface EditDescription {
     }
 
     /** All name days were removed. */
+    /** The Chronicle Preferences were changed (switching name days off may also remove them). */
+    record ChroniclePreferencesChanged() implements EditDescription {
+    }
+
     record RemoveNameDays() implements EditDescription {
     }
 

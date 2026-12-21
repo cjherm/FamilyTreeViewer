@@ -64,15 +64,22 @@ public class CalendarView extends BorderPane {
     private YearMonth month = YearMonth.now();
     /** IDs of the selected persons, {@code null} = all. */
     private Set<String> selection;
+    private final Consumer<Set<String>> onSelectionChanged;
 
     /**
-     * @param persons         all persons, sorted as in the person list
-     * @param jumpTo          shows a person in the main window
-     * @param nameDaysEnabled whether name days are switched on in the settings (asked on every display)
+     * @param persons            all persons, sorted as in the person list
+     * @param jumpTo             shows a person in the main window
+     * @param nameDaysEnabled    whether name days are switched on in the Chronicle Preferences (asked on every
+     *                           display)
+     * @param selection          IDs of the persons chosen last time, {@code null} = all
+     * @param onSelectionChanged remembers a new choice ({@code null} = all)
      */
     public CalendarView(Supplier<List<Person>> persons, MediaActions images, Consumer<Person> jumpTo,
-                        BooleanSupplier nameDaysEnabled) {
+                        BooleanSupplier nameDaysEnabled, Set<String> selection,
+                        Consumer<Set<String>> onSelectionChanged) {
         this.nameDaysEnabled = nameDaysEnabled;
+        this.selection = selection;
+        this.onSelectionChanged = onSelectionChanged;
         this.persons = persons;
         this.images = images;
         this.jumpTo = jumpTo;
@@ -154,6 +161,7 @@ public class CalendarView extends BorderPane {
     private void choosePersons() {
         new PersonSelectionDialog(getScene().getWindow(), persons.get(), selection).showAndWait().ifPresent(chosen -> {
             selection = chosen.ids();
+            onSelectionChanged.accept(selection);
             render();
         });
     }

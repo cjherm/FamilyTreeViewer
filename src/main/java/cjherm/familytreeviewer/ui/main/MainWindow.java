@@ -110,23 +110,24 @@ public class MainWindow {
                 personList::select);
         this.editFlow = new EditFlow(stage, file, images, this::afterChange);
         this.personView = new PersonView(personList::select, editFlow::edit, editFlow, images,
-                AppSettings::isNameDaysEnabled);
+                () -> ChroniclePreferencesFlow.of(tree).nameDays());
         this.treeView = new FamilyTreeView(tree, images, personList::select, editFlow, true);
-        this.pages = new BookPages(stage, tree, images, personList, personView, treeView, () -> afterChange(null));
+        this.pages = new BookPages(stage, tree, images, personList, personView, treeView, () -> afterChange(null),
+                () -> ChroniclePreferencesFlow.of(tree).nameDays(), file.getChronicleId());
         personView.setOnShowPlace(pages::showPlace);
         personList.setOnSelect(person -> {
             Log.debug("ui", "Person shown: " + (person == null ? "-" : person.getId()));
             personView.show(person);
             treeView.show(person);
             pages.personShown(person);
-            if (person != null && file.getFile() != null) {
-                AppSettings.setLastPerson(file.getFile(), person.getId());
+            if (person != null) {
+                AppSettings.setLastPerson(file.getChronicleId(), person.getId());
             }
         });
         personView.setHasPersons(() -> !tree.getPersons().isEmpty());
         this.menu = new ChronicleMenu(new ChronicleMenu.Actions(this::newFile, this::openFile, saver::save, saver::saveAs,
                 () -> GedcomExportDialog.show(stage, file), images::addMedia,
-                this::openSettings, () -> AboutDialog.show(stage), this::exit));
+                this::openChroniclePreferences, this::openSettings, () -> AboutDialog.show(stage), this::exit));
     }
 
     public void show() {
@@ -167,7 +168,7 @@ public class MainWindow {
         stage.setMinHeight(stage.getHeight() - stage.getScene().getHeight()
                 + Math.max(MIN_CONTENT_HEIGHT, root.minHeight(-1)));
         Person start = StartPerson.choose(tree,
-                file.getFile() == null ? null : AppSettings.getLastPerson(file.getFile()),
+                AppSettings.getLastPerson(file.getChronicleId()),
                 ThreadLocalRandom.current()::nextInt);
         if (start != null) {
             personList.select(start);
@@ -189,7 +190,7 @@ public class MainWindow {
 
     /** The two pages of the last time in this chronicle (user's wish 2026-12-18); remembers every change. */
     private void restorePages() {
-        String stored = file.getFile() == null ? null : AppSettings.getLastPages(file.getFile());
+        String stored = AppSettings.getLastPages(file.getChronicleId());
         if (stored != null) {
             String[] parts = stored.split(",");
             Page left = parts.length == 2 ? Page.parse(parts[0]) : null;
@@ -199,9 +200,7 @@ public class MainWindow {
             }
         }
         pages.setOnPagesChanged((left, right) -> {
-            if (file.getFile() != null) { // a new chronicle remembers them once it has a file
-                AppSettings.setLastPages(file.getFile(), left.name() + "," + right.name());
-            }
+            AppSettings.setLastPages(file.getChronicleId(), left.name() + "," + right.name());
         });
     }
 
@@ -301,8 +300,16 @@ public class MainWindow {
         }
     }
 
+    /** The Chronicle Preferences of this chronicle; a change is one undo step. */
+    private void openChroniclePreferences() {
+        if (ChroniclePreferencesFlow.edit(stage, tree)) {
+            afterChange(null);
+            pages.refresh();
+        }
+    }
+
     private void openSettings() {
-        SettingsDialog dialog = new SettingsDialog(stage, tree.countNameDays());
+        SettingsDialog dialog = new SettingsDialog(stage);
         boolean saved = dialog.showAndWait().orElse(false);
         if (dialog.stagedUpdate() != null) {
             installUpdate(dialog.stagedUpdate());
@@ -310,12 +317,8 @@ public class MainWindow {
         }
         if (saved) {
             tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
-            if (!AppSettings.isNameDaysEnabled() && tree.removeNameDays()) {
-                afterChange(null);
-            } else {
-                personView.refresh();
-                pages.refresh();
-            }
+            personView.refresh();
+            pages.refresh();
             updateTitle();
             pages.updateMapBookmarks();
         }

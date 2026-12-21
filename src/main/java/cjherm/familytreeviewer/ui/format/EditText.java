@@ -27,6 +27,9 @@ public final class EditText {
         if (description instanceof EditDescription.RemoveNameDays) {
             return Texts.get("undo.removeNameDays");
         }
+        if (description instanceof EditDescription.ChroniclePreferencesChanged) {
+            return Texts.get("undo.chroniclePreferences");
+        }
         EditDescription.PlaceCoordinates c = (EditDescription.PlaceCoordinates) description;
         return c.place() != null
                 ? Texts.get("undo.coordinatesOne", c.place())
