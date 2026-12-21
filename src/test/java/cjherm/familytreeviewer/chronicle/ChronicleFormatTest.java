@@ -72,7 +72,7 @@ class ChronicleFormatTest {
         ChronicleData data = new ChronicleData();
         data.addMediaItem(new MediaItem("media/a.jpg", "Hochzeit & Feier <1946>",
                 List.of(new MediaTag("@I1@", 0.4213, 0.3102), MediaTag.withoutPosition("@I2@"))));
-        data.addMediaItem(new MediaItem("media/b.jpg", null, List.of()));
+        data.addMediaItem(new MediaItem("C:\\Fotos\\b.jpg", null, List.of(), 1234L, "0123456789abcdef"));
         List<GedcomNode> records = TestData.sampleRecords();
         GedcomNode note = new GedcomNode(0, "@N9@", "NOTE", " Zeile 1\nZeile 2\tmit Tab  und <&> \"Zeichen\" ");
         records.add(records.size() - 1, note);
@@ -83,7 +83,7 @@ class ChronicleFormatTest {
 
         assertEquals(data, read.data());
         assertEquals(new GedcomWriter().format(records), new GedcomWriter().format(read.records()));
-        assertTrue(out.toString(StandardCharsets.UTF_8).contains("<chronik version=\"4\">"));
+        assertTrue(out.toString(StandardCharsets.UTF_8).contains("<chronik version=\"5\">"));
     }
 
     @Test
@@ -109,10 +109,17 @@ class ChronicleFormatTest {
         try (ChronicleDocument doc = ChronicleDocument.open(sampleChronicle())) {
             assertEquals(ChronicleDocument.Format.CHRONICLE, doc.getFormat());
             assertEquals(11, doc.getTree().getPersons().size());
-            assertEquals(List.of(new MediaItem("media/heinrich.png", "Heinrich 1950",
-                    List.of(new MediaTag("@I1@", 0.5, 0.25)))), doc.getData().getMediaOf("@I1@"));
+            // an older chronicle: its media get their place in the media folder (named after the title)
+            MediaItem image = doc.getData().getMediaOf("@I1@").get(0);
+            assertEquals("Media/Photos/Heinrich 1950.png", image.file());
+            assertEquals(List.of(new MediaTag("@I1@", 0.5, 0.25)), image.tags());
+            assertEquals(FAKE_IMAGE.length, image.size());
+            assertNotNull(image.fingerprint());
+            assertArrayEquals(FAKE_IMAGE, Files.readAllBytes(doc.resolveMedia(image)));
+            assertEquals(1, doc.getConvertedMedia());
+            assertFalse(Files.exists(dir.resolve("Media")), "nothing changes next to the file before saving");
             assertFalse(doc.isImported());
-            assertFalse(doc.isModified());
+            assertTrue(doc.isModified(), "saving makes the chronicle file small");
         }
     }
 
@@ -139,13 +146,18 @@ class ChronicleFormatTest {
         try (ZipFile zip = new ZipFile(chronicle.toFile())) {
             assertNull(zip.getEntry("stammbaum.ged"), "new format: the family tree is inside chronik.xml");
             String xml = new String(zip.getInputStream(zip.getEntry("chronik.xml")).readAllBytes(), StandardCharsets.UTF_8);
-            assertTrue(xml.contains("<chronik version=\"4\">"));
+            assertTrue(xml.contains("<chronik version=\"5\">"));
             assertTrue(xml.contains("<stammbaum>"));
-            assertArrayEquals(FAKE_IMAGE, zip.getInputStream(zip.getEntry("media/heinrich.png")).readAllBytes());
+            assertEquals(1, zip.size(), "the media are no longer inside the chronicle file");
         }
+        assertArrayEquals(FAKE_IMAGE, Files.readAllBytes(dir.resolve("Media/Photos/Heinrich 1950.png")));
         try (ChronicleDocument reopened = ChronicleDocument.open(chronicle)) {
             assertEquals("Carl", reopened.getTree().getPerson("@I3@").getGivenName());
             assertEquals(1, reopened.getData().getMediaOf("@I1@").size());
+            assertEquals(0, reopened.getConvertedMedia());
+            assertFalse(reopened.isModified());
+            assertEquals(dir.resolve("Media/Photos/Heinrich 1950.png").toAbsolutePath(),
+                    reopened.resolveMedia(reopened.getData().getMediaOf("@I1@").get(0)));
         }
     }
 

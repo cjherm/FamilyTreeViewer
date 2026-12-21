@@ -18,9 +18,11 @@ public final class ChronicleData {
 
     /**
      * Version of the XML format; older versions (1–3, family tree still as a separate GEDCOM
-     * file in the archive) are still read. Version 4 contains the family tree in {@code chronik.xml}.
+     * file in the archive) are still read. Version 4 contains the family tree in {@code chronik.xml}. Since version 5
+     * the media are no longer in the chronicle file but in the folder {@code Media} next to it, or where they were
+     * (Chronicle Preferences); each with its size and fingerprint.
      */
-    public static final int FORMAT_VERSION = 4;
+    public static final int FORMAT_VERSION = 5;
 
     private final List<MediaItem> media = new ArrayList<>();
     private final Map<String, Portrait> portraits = new LinkedHashMap<>();
@@ -69,6 +71,25 @@ public final class ChronicleData {
     public void removeMediaItem(String file) {
         media.removeIf(i -> i.file().equals(file));
         portraits.values().removeIf(p -> p.file().equals(file));
+    }
+
+    /**
+     * Gives a medium a new key (file), keeping its place in the order; portraits of it follow. Not an undo step:
+     * only for converting a chronicle right after loading.
+     */
+    public void moveMediaItem(String file, MediaItem moved) {
+        for (int i = 0; i < media.size(); i++) {
+            if (media.get(i).file().equals(file)) {
+                if (!moved.file().equals(file) && getMediaItem(moved.file()) != null) {
+                    throw new IllegalArgumentException("Media file already exists: " + moved.file());
+                }
+                media.set(i, moved);
+                portraits.replaceAll((person, p) -> p.file().equals(file)
+                        ? new Portrait(p.personId(), moved.file(), p.x(), p.y(), p.size()) : p);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("Media file not found: " + file);
     }
 
     // --- Portraits ----------------------------------------------------------------

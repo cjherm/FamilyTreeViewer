@@ -1058,6 +1058,32 @@
     -fx-fill: -ww-photo-corner;
 }
 /* file type ("JPG", "MP4"), top left on the photo */
+/* Missing media files: a bar above the cards and a round warning symbol on the photo */
+.media-missing-bar {
+    -fx-background-color: -ww-danger, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 3;
+    -fx-padding: 8 12 8 12;
+    -fx-text-fill: -ww-danger;
+}
+.media-missing-bar .label {
+    -fx-text-fill: -ww-danger;
+}
+.media-missing-bar .media-missing-symbol, .media-missing-badge {
+    -fx-background-color: -ww-danger;
+    -fx-background-radius: 12;
+    -fx-text-fill: -ww-on-danger;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-alignment: center;
+}
+.media-missing-symbol {
+    -fx-min-width: 22; -fx-min-height: 22; -fx-max-width: 22; -fx-max-height: 22;
+}
+.media-missing-badge:hover {
+    -fx-background-color: -ww-danger-hover;
+}
+
 .media-type-badge {
     -fx-background-color: -ww-badge;
     -fx-background-radius: 3;

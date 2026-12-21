@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui.main;
 
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.chronicle.MediaFiles;
 import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.FamilyTree;
@@ -38,6 +39,7 @@ import javafx.stage.Window;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
@@ -185,6 +187,9 @@ public class MainWindow {
         } else if ((file.isNew() || file.isWrittenInThisSession()) && tree.getPersons().isEmpty()) {
             Platform.runLater(editFlow::addUnrelated); // a new chronicle starts with its first person
         }
+        if (file.getConvertedMedia() > 0) {
+            Platform.runLater(this::showConvertedMedia);
+        }
         autoUpdateCheck.accept(stage, this::installUpdate);
     }
 
@@ -230,7 +235,21 @@ public class MainWindow {
     }
 
     private boolean isEmptyNewChronicle() {
-        return file.isWrittenInThisSession() && file.getFile() != null && tree.getPersons().isEmpty();
+        return file.isWrittenInThisSession() && file.getFile() != null && tree.getPersons().isEmpty()
+                && file.getData().getMediaItems().isEmpty();
+    }
+
+    /**
+     * An older chronicle held its media inside the file: they now go into the media folder next to it (user's
+     * decision 2026-12-21); saving makes the chronicle file small.
+     */
+    private void showConvertedMedia() {
+        int count = file.getConvertedMedia();
+        Log.info("file", "Media of an older chronicle moved to the media folder: " + count);
+        Path folder = file.getFile().resolveSibling(MediaFiles.MEDIA_FOLDER);
+        Dialogs.ask(stage, Alert.AlertType.INFORMATION, Texts.get("convertedMedia.title"),
+                Texts.get("convertedMedia.header"),
+                ChronicleNameDialog.message(Texts.get("convertedMedia.text", folder)), ButtonType.OK);
     }
 
     /** "Chronicle "X" is empty. Keep it?"; closing the question keeps it. @return {@code true} = keep */

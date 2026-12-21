@@ -27,7 +27,9 @@ public sealed interface EditDescription {
         /** A link removed from audio or video. */
         REMOVE_LINK,
         SET_PORTRAIT,
-        REMOVE_PORTRAIT
+        REMOVE_PORTRAIT,
+        /** Missing media files found again ({@code count}). */
+        RELINK
     }
 
     /**
@@ -50,6 +52,11 @@ public sealed interface EditDescription {
         /** {@code count} media files added. */
         public static Media added(int count) {
             return new Media(MediaChange.ADD, null, null, null, count);
+        }
+
+        /** The files of {@code count} missing media found again. */
+        public static Media relinked(int count) {
+            return new Media(MediaChange.RELINK, null, null, null, count);
         }
 
         /**

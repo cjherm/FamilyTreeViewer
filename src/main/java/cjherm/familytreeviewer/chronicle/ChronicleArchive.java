@@ -18,15 +18,16 @@ import java.util.zip.ZipOutputStream;
 /**
  * Unpacks and packs a chronicle (ZIP archive).
  * <p>
- * Content: {@code chronik.xml} (family tree, media data, portraits) and {@code media/}
- * (images, audio, video). Older chronicles also contain the family tree as
- * {@code stammbaum.ged}.
+ * Content: {@code chronik.xml} (family tree, media data, portraits). Up to format version 4 also {@code media/}
+ * (images, audio, video; since version 5 they are in the media folder next to the file, see {@link MediaFiles}).
+ * Chronicles up to version 3 also contain the family tree as {@code stammbaum.ged}.
  */
 public final class ChronicleArchive {
 
     /** Family tree in chronicles up to format version 3 (only read any more). */
     public static final String GEDCOM_ENTRY = "stammbaum.ged";
     public static final String XML_ENTRY = "chronik.xml";
+    /** Media inside chronicles up to format version 4 (only read any more). */
     public static final String MEDIA_DIR = "media";
 
     private ChronicleArchive() {

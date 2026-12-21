@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui.settings;
 
 import cjherm.familytreeviewer.model.ChroniclePreferences;
+import cjherm.familytreeviewer.model.MediaStorage;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
@@ -13,6 +14,8 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.RadioButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.stage.Window;
 
@@ -20,8 +23,8 @@ import java.util.Optional;
 
 /**
  * The Chronicle Preferences ("Chronik-Präferenzen"): the settings of the open chronicle (see
- * {@link ChroniclePreferences}), separate from the program's settings. For now the name days: on/off and the
- * calendar. The caller stores the choice in the chronicle (one undo step).
+ * {@link ChroniclePreferences}), separate from the program's settings: the name days (on/off, calendar) and what
+ * happens to added media files. The caller stores the choice in the chronicle (one undo step).
  */
 public final class ChroniclePreferencesDialog {
 
@@ -67,6 +70,17 @@ public final class ChroniclePreferencesDialog {
         grid.wide(nameDays);
         grid.row(Texts.get("settings.nameDayCalendar"), new HBox(8, calendar, addCalendar));
         grid.hint(Texts.get("settings.nameDaysHint"));
+
+        ToggleGroup storage = new ToggleGroup();
+        RadioButton copy = new RadioButton(Texts.get("chroniclePreferences.mediaCopy"));
+        RadioButton link = new RadioButton(Texts.get("chroniclePreferences.mediaLink"));
+        copy.setToggleGroup(storage);
+        link.setToggleGroup(storage);
+        (current.media() == MediaStorage.LINK ? link : copy).setSelected(true);
+        grid.section(Texts.get("chroniclePreferences.media"));
+        grid.wide(copy);
+        grid.wide(link);
+        grid.hint(Texts.get("chroniclePreferences.mediaHint"));
         dialog.getDialogPane().setContent(grid.pane());
 
         ButtonType apply = Dialogs.button(Texts.get("common.apply"), ButtonBar.ButtonData.OK_DONE);
@@ -80,7 +94,8 @@ public final class ChroniclePreferencesDialog {
             }
         });
         dialog.setResultConverter(button -> button == apply
-                ? new Choice(new ChroniclePreferences(nameDays.isSelected(), calendar.getValue()), remove[0])
+                ? new Choice(new ChroniclePreferences(nameDays.isSelected(), calendar.getValue(),
+                        link.isSelected() ? MediaStorage.LINK : MediaStorage.COPY), remove[0])
                 : null);
         return dialog.showAndWait();
     }

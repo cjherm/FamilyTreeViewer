@@ -43,6 +43,8 @@
     <text key="document.noTree">Not a valid chronicle: the family tree is missing.</text>
     <text key="document.unsupportedImage">Unsupported image format: {0}</text>
     <text key="document.unsupportedMedia">Unsupported media format: {0}</text>
+    <text key="document.mediaAlreadyAdded">Already in the chronicle: {0}</text>
+    <text key="document.mediaNameTaken">The media folder already holds another file named {0}. Rename or move that file and save again; nothing was lost.</text>
 
     <!-- Undo steps -->
     <text key="undo.editPerson">Edit "{0}"</text>
@@ -446,6 +448,10 @@
     <text key="menu.exportGedcom">Export as GEDCOM</text>
     <text key="menu.settings">Settings</text>
     <text key="chroniclePreferences.hint">These settings apply only to this chronicle and are saved in it.</text>
+    <text key="chroniclePreferences.media">Media files</text>
+    <text key="chroniclePreferences.mediaCopy">Copy into the chronicle's folder (Media\Photos, Media\Videos, Media\Audio)</text>
+    <text key="chroniclePreferences.mediaLink">Leave them where they are (only their location is saved)</text>
+    <text key="chroniclePreferences.mediaHint">Applies to media added from now on. Media left where they are go missing\nin the chronicle when they are moved or deleted.</text>
     <text key="chroniclePreferences.title">Chronicle Preferences</text>
     <text key="menu.chroniclePreferences">Chronicle Preferences</text>
     <text key="about.menu">About FamilyTreeViewer</text>
@@ -521,6 +527,36 @@
     <text key="emptyChronicle.keepText">Deleting removes the file and its folder {0}.</text>
     <text key="emptyChronicle.keep">Keep</text>
     <text key="emptyChronicle.delete">Delete</text>
+    <text key="convertedMedia.title">Media folder</text>
+    <text key="convertedMedia.header">The media of this chronicle get their own folder</text>
+    <text key="convertedMedia.text">This chronicle still holds its media inside the file. At the next save they go into the folder below, and the chronicle file becomes much smaller. Until then the file stays as it is.\n\n{0}</text>
+    <text key="missingMedia.title">Missing media files</text>
+    <text key="missingMedia.notFound.one">1 file could not be found.</text>
+    <text key="missingMedia.notFound.other">{0} files could not be found.</text>
+    <text key="missingMedia.searchFolder">Search in folder</text>
+    <text key="missingMedia.searchFolderTitle">Folder to search for the missing files</text>
+    <text key="missingMedia.badgeTooltip">File not found. Click to look for it.</text>
+    <text key="missingMedia.findTitle">Find "{0}"</text>
+    <text key="missingMedia.useAnyway">Use anyway</text>
+    <text key="missingMedia.differentHeader">This file differs from the original</text>
+    <text key="missingMedia.differentText">{0} does not match the file that was added to the chronicle. Use it anyway?</text>
+    <text key="missingMedia.copyTitle">Media file</text>
+    <text key="missingMedia.copyText">Copying the file…</text>
+    <text key="missingMedia.search">Search</text>
+    <text key="missingMedia.dontSearch">Don't search</text>
+    <text key="missingMedia.searchHeader">Search this folder for more missing files?</text>
+    <text key="missingMedia.searchText.one">1 more file is missing. Search this folder and its subfolders for it?\n\n{1}</text>
+    <text key="missingMedia.searchText.other">{0} more files are missing. Search this folder and its subfolders for them?\n\n{1}</text>
+    <text key="missingMedia.searching">Searching {0}…</text>
+    <text key="missingMedia.found">{0} of {1} missing files found</text>
+    <text key="missingMedia.noneFound">None of the missing files found</text>
+    <text key="missingMedia.noneFoundText">Files are recognised by their content, even renamed. Another folder may hold them.</text>
+    <text key="missingMedia.allFound">All media files of the chronicle are there again.</text>
+    <text key="missingMedia.stillMissing.one">1 file is still missing.</text>
+    <text key="missingMedia.stillMissing.other">{0} files are still missing.</text>
+    <text key="missingMedia.failed">The file could not be used</text>
+    <text key="undo.relinkMedia.one">Find missing file</text>
+    <text key="undo.relinkMedia.other">Find {0} missing files</text>
     <text key="personView.personalData">Life events</text>
     <text key="personView.education">Education</text>
     <text key="personView.occupation">Occupation</text>

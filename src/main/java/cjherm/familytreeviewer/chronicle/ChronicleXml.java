@@ -47,22 +47,23 @@ import java.util.Locale;
  *       <node tag="NAME" value="Heinrich /Müller/"/>
  *     </node>
  *   </stammbaum>
- *   <images>
- *     <image file="media/3f2a.jpg" title="Hochzeit 1946">
+ *   <images>                                          <!-- since version 5 with size and fingerprint -->
+ *     <image file="Media/Photos/Hochzeit.jpg" title="Hochzeit 1946" size="181530" fingerprint="9c1e…">
  *       <tag person="@I1@" x="0.4213" y="0.3102"/>   <!-- marked spot (relative 0..1) -->
  *       <tag person="@I2@"/>                          <!-- linked, without a spot -->
  *     </image>
- *     <media file="media/91c0.mp4" title="Goldene Hochzeit">   <!-- since format version 3: audio/video -->
+ *     <media file="C:\Videos\Fest.mp4" title="Goldene Hochzeit">   <!-- since version 3: audio/video -->
  *       <tag person="@I1@"/>                          <!-- appears in it (never with a spot) -->
  *     </media>
  *   </images>
  *   <portraits>                                       <!-- since format version 2 -->
- *     <portrait person="@I1@" image="media/3f2a.jpg" x="0.4213" y="0.3102" size="0.2500"/>
+ *     <portrait person="@I1@" image="Media/Photos/Hochzeit.jpg" x="0.4213" y="0.3102" size="0.2500"/>
  *   </portraits>
  * </chronik>
  * }</pre>
  * The family tree is stored as a mirror of the GEDCOM lines, so that data the program itself
- * does not evaluate is kept as well. Up to format version 3 it was stored as
+ * does not evaluate is kept as well. A medium's {@code file} is relative to the chronicle's folder, or absolute for a
+ * file left where it was; up to version 4 it was {@code media/<uuid>.<ext>} inside the chronicle file. Up to format version 3 it was stored as
  * {@code stammbaum.ged} next to {@code chronik.xml}; then {@code <stammbaum>} is missing here.
  */
 public final class ChronicleXml {
@@ -71,8 +72,14 @@ public final class ChronicleXml {
      * Content of {@code chronik.xml}.
      *
      * @param records family tree, or {@code null} for older chronicles (format version up to 3)
+     * @param version format version of the file; below 5 the media are inside the chronicle file
      */
-    public record Content(List<GedcomNode> records, ChronicleData data) {
+    public record Content(List<GedcomNode> records, ChronicleData data, int version) {
+
+        /** Content in the current format version. */
+        public Content(List<GedcomNode> records, ChronicleData data) {
+            this(records, data, ChronicleData.FORMAT_VERSION);
+        }
     }
 
     private ChronicleXml() {
@@ -128,7 +135,9 @@ public final class ChronicleXml {
                 tags.add(x != null && y != null ? new MediaTag(person, x, y) : MediaTag.withoutPosition(person));
             }
             String title = image.getAttribute("title");
-            data.addMediaItem(new MediaItem(file, title.isEmpty() ? null : title, tags));
+            String fingerprint = image.getAttribute("fingerprint");
+            data.addMediaItem(new MediaItem(file, title.isEmpty() ? null : title, tags,
+                    parseSize(image.getAttribute("size")), fingerprint.isBlank() ? null : fingerprint));
         }
         for (Element portrait : elements(root, "portraits", "portrait")) {
             String person = portrait.getAttribute("person");
@@ -142,7 +151,7 @@ public final class ChronicleXml {
                 data.setPortrait(new Portrait(person, file, x, y, size));
             }
         }
-        return new Content(records, data);
+        return new Content(records, data, version);
     }
 
     /**
@@ -184,6 +193,12 @@ public final class ChronicleXml {
                 element.setAttribute("file", image.file());
                 if (image.title() != null) {
                     element.setAttribute("title", image.title());
+                }
+                if (image.size() != null) {
+                    element.setAttribute("size", String.valueOf(image.size()));
+                }
+                if (image.fingerprint() != null) {
+                    element.setAttribute("fingerprint", image.fingerprint());
                 }
                 for (MediaTag tag : image.tags()) {
                     Element t = doc.createElement("tag");
@@ -287,6 +302,15 @@ public final class ChronicleXml {
     /** Relative value with four decimals (more precise than a pixel for usual image sizes). */
     private static String format(double value) {
         return String.format(Locale.ROOT, "%.4f", value);
+    }
+
+    private static Long parseSize(String value) {
+        try {
+            long size = Long.parseLong(value.trim());
+            return size >= 0 ? size : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private static Double parseCoordinate(String value) {

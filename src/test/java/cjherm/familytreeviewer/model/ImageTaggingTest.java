@@ -75,8 +75,7 @@ class ImageTaggingTest {
         try (ChronicleDocument doc = open()) {
             MediaItem image = doc.importImage(image("Hochzeit 1946.JPG"));
 
-            assertTrue(image.file().startsWith("media/"));
-            assertTrue(image.file().endsWith(".jpg"));
+            assertEquals("Media/Photos/Hochzeit 1946.jpg", image.file());
             assertEquals("Hochzeit 1946", image.title());
             assertTrue(Files.exists(doc.resolveMedia(image)));
             assertTrue(doc.getData().isEmpty()); // only used through editMedia
@@ -173,9 +172,10 @@ class ImageTaggingTest {
             removed = b.file();
         }
         try (ZipFile zip = new ZipFile(chronicle.toFile())) {
-            assertNotNull(zip.getEntry(kept));
-            assertNull(zip.getEntry(removed));
+            assertNull(zip.getEntry(kept), "since format version 5 the media are next to the chronicle file");
         }
+        assertTrue(Files.exists(dir.resolve(kept)));
+        assertFalse(Files.exists(dir.resolve(removed)), "a medium no longer used is not copied");
         try (ChronicleDocument reopened = ChronicleDocument.open(chronicle)) {
             MediaItem image = reopened.getData().getMediaItem(kept);
             assertEquals(List.of(new MediaTag("@I1@", 0.3, 0.3)), image.tags());

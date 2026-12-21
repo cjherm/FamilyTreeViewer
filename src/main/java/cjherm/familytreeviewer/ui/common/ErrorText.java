@@ -73,6 +73,8 @@ public final class ErrorText {
             case CHRONICLE_WRITE_FAILED -> Texts.get("chronik.writeFailed", args);
             case UNSUPPORTED_IMAGE -> Texts.get("document.unsupportedImage", args);
             case UNSUPPORTED_MEDIA -> Texts.get("document.unsupportedMedia", args);
+            case MEDIA_ALREADY_ADDED -> Texts.get("document.mediaAlreadyAdded", args);
+            case MEDIA_NAME_TAKEN -> Texts.get("document.mediaNameTaken", args);
             case INTERRUPTED -> Texts.get("common.interrupted");
             case ONLINE_NOT_ALLOWED -> Texts.get("online.notAllowed");
             case MAP_HTTP_ERROR -> Texts.get("map.httpError", args);

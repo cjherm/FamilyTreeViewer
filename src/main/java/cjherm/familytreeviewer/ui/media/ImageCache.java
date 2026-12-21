@@ -48,6 +48,12 @@ final class ImageCache {
         videoFrames.frame(video.file(), uri(video), width, done);
     }
 
+    /** Forgets the pictures of a medium, e.g. after its missing file was found again. */
+    void forget(String file) {
+        thumbnails.keySet().removeIf(key -> key.startsWith(file + "@"));
+        portraitSources.remove(file);
+    }
+
     /** Image in full size (not cached). */
     Image full(MediaItem image) {
         return new Image(uri(image));

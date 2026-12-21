@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui.media;
 
 import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.model.MediaType;
 import javafx.animation.PauseTransition;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.image.Image;
@@ -54,7 +55,7 @@ final class VideoFrames {
         try {
             take(file, uri, width);
         } catch (RuntimeException e) { // e.g. MediaException for an unsupported file
-            Log.debug("media", "No preview for video " + file + ": " + e.getClass().getSimpleName());
+            Log.debug("media", "No preview for a " + MediaType.extension(file) + " video: " + e.getClass().getSimpleName());
             waiting.remove(file);
         }
     }
@@ -74,11 +75,11 @@ final class VideoFrames {
             waiting.remove(file);
         };
         giveUp.setOnFinished(e -> {
-            Log.debug("media", "No preview for video " + file + ": not ready in time");
+            Log.debug("media", "No preview for a " + MediaType.extension(file) + " video: not ready in time");
             finish.run();
         });
         player.setOnError(() -> {
-            Log.debug("media", "No preview for video " + file + ": " + player.getError().getType());
+            Log.debug("media", "No preview for a " + MediaType.extension(file) + " video: " + player.getError().getType());
             finish.run();
         });
         player.setOnReady(() -> {

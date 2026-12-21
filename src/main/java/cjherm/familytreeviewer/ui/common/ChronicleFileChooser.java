@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.texts.Texts;
+import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
@@ -71,6 +72,48 @@ public final class ChronicleFileChooser {
         }
         AppSettings.setLastImageDirectory(files.get(0).getParentFile());
         return files;
+    }
+
+    /**
+     * Choice of the file of a missing medium: files of the medium's type first, all files as the second filter.
+     *
+     * @return chosen file, or {@code null} on cancel
+     */
+    public static File showFindMediaDialog(Window owner, String title, MediaType type) {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle(title);
+        Set<String> extensions = switch (type) {
+            case IMAGE -> MediaType.IMAGE_EXTENSIONS;
+            case AUDIO -> MediaType.AUDIO_EXTENSIONS;
+            case VIDEO -> MediaType.VIDEO_EXTENSIONS;
+        };
+        chooser.getExtensionFilters().addAll(
+                filter(type == MediaType.IMAGE ? Texts.get("fileChooser.images")
+                        : Texts.get(type == MediaType.AUDIO ? "mediaType.audio" : "mediaType.video"), extensions),
+                filter(Texts.get("fileChooser.allMedia"), union(MediaType.IMAGE_EXTENSIONS, MediaType.AUDIO_EXTENSIONS,
+                        MediaType.VIDEO_EXTENSIONS)));
+        File dir = AppSettings.getLastImageDirectory();
+        chooser.setInitialDirectory(dir != null ? dir : AppSettings.getLastDirectory());
+        File file = chooser.showOpenDialog(owner);
+        if (file != null) {
+            AppSettings.setLastImageDirectory(file.getParentFile());
+        }
+        return file;
+    }
+
+    /** Choice of a folder to search for missing media files. @return the folder, or {@code null} on cancel */
+    public static File showSearchFolderDialog(Window owner) {
+        DirectoryChooser chooser = new DirectoryChooser();
+        chooser.setTitle(Texts.get("missingMedia.searchFolderTitle"));
+        File dir = AppSettings.getLastImageDirectory();
+        if (dir != null && dir.isDirectory()) {
+            chooser.setInitialDirectory(dir);
+        }
+        File folder = chooser.showDialog(owner);
+        if (folder != null) {
+            AppSettings.setLastImageDirectory(folder);
+        }
+        return folder;
     }
 
     /** Choice of exactly one image. @return chosen file, or {@code null} on cancel */

@@ -97,7 +97,7 @@ public final class ChronicleNameDialog {
     }
 
     /** The text of a message, {@link #MESSAGE_WIDTH} wide. */
-    private static Label message(String text) {
+    static Label message(String text) {
         Label label = new Label(text);
         label.setWrapText(true);
         label.setPrefWidth(MESSAGE_WIDTH);

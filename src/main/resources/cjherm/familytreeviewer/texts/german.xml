@@ -42,6 +42,8 @@
     <text key="document.noTree">Keine gültige Chronik: Der Stammbaum fehlt.</text>
     <text key="document.unsupportedImage">Kein unterstütztes Bildformat: {0}</text>
     <text key="document.unsupportedMedia">Kein unterstütztes Medienformat: {0}</text>
+    <text key="document.mediaAlreadyAdded">Schon in der Chronik: {0}</text>
+    <text key="document.mediaNameTaken">Im Medienordner liegt schon eine andere Datei namens {0}. Diese Datei umbenennen oder verschieben und erneut speichern; es ist nichts verloren gegangen.</text>
 
     <!-- Undo steps -->
     <text key="undo.editPerson">„{0}“ bearbeiten</text>
@@ -444,6 +446,10 @@
     <text key="menu.exportGedcom">Als GEDCOM exportieren</text>
     <text key="menu.settings">Einstellungen</text>
     <text key="chroniclePreferences.hint">Diese Einstellungen gelten nur für diese Chronik und werden in ihr gespeichert.</text>
+    <text key="chroniclePreferences.media">Mediendateien</text>
+    <text key="chroniclePreferences.mediaCopy">In den Ordner der Chronik kopieren (Media\Photos, Media\Videos, Media\Audio)</text>
+    <text key="chroniclePreferences.mediaLink">Am bisherigen Ort lassen (nur der Speicherort wird gemerkt)</text>
+    <text key="chroniclePreferences.mediaHint">Gilt für Medien, die ab jetzt hinzugefügt werden. Am bisherigen Ort gelassene\nMedien fehlen in der Chronik, wenn sie verschoben oder gelöscht werden.</text>
     <text key="chroniclePreferences.title">Chronik-Präferenzen</text>
     <text key="menu.chroniclePreferences">Chronik-Präferenzen</text>
     <text key="about.menu">Über FamilyTreeViewer</text>
@@ -519,6 +525,36 @@
     <text key="emptyChronicle.keepText">Beim Löschen werden die Datei und ihr Ordner {0} entfernt.</text>
     <text key="emptyChronicle.keep">Behalten</text>
     <text key="emptyChronicle.delete">Löschen</text>
+    <text key="convertedMedia.title">Medienordner</text>
+    <text key="convertedMedia.header">Die Medien dieser Chronik bekommen einen eigenen Ordner</text>
+    <text key="convertedMedia.text">Diese Chronik enthält ihre Medien noch in der Datei selbst. Beim nächsten Speichern kommen sie in den unten genannten Ordner, und die Chronik-Datei wird deutlich kleiner. Bis dahin bleibt die Datei unverändert.\n\n{0}</text>
+    <text key="missingMedia.title">Fehlende Mediendateien</text>
+    <text key="missingMedia.notFound.one">1 Datei konnte nicht gefunden werden.</text>
+    <text key="missingMedia.notFound.other">{0} Dateien konnten nicht gefunden werden.</text>
+    <text key="missingMedia.searchFolder">In Ordner suchen</text>
+    <text key="missingMedia.searchFolderTitle">Ordner, in dem die fehlenden Dateien gesucht werden</text>
+    <text key="missingMedia.badgeTooltip">Datei nicht gefunden. Klicken, um sie zu suchen.</text>
+    <text key="missingMedia.findTitle">„{0}“ suchen</text>
+    <text key="missingMedia.useAnyway">Trotzdem verwenden</text>
+    <text key="missingMedia.differentHeader">Diese Datei unterscheidet sich vom Original</text>
+    <text key="missingMedia.differentText">{0} passt nicht zu der Datei, die der Chronik hinzugefügt wurde. Trotzdem verwenden?</text>
+    <text key="missingMedia.copyTitle">Mediendatei</text>
+    <text key="missingMedia.copyText">Datei wird kopiert…</text>
+    <text key="missingMedia.search">Suchen</text>
+    <text key="missingMedia.dontSearch">Nicht suchen</text>
+    <text key="missingMedia.searchHeader">In diesem Ordner nach weiteren fehlenden Dateien suchen?</text>
+    <text key="missingMedia.searchText.one">1 weitere Datei fehlt. Diesen Ordner und seine Unterordner danach durchsuchen?\n\n{1}</text>
+    <text key="missingMedia.searchText.other">{0} weitere Dateien fehlen. Diesen Ordner und seine Unterordner danach durchsuchen?\n\n{1}</text>
+    <text key="missingMedia.searching">{0} wird durchsucht…</text>
+    <text key="missingMedia.found">{0} von {1} fehlenden Dateien gefunden</text>
+    <text key="missingMedia.noneFound">Keine der fehlenden Dateien gefunden</text>
+    <text key="missingMedia.noneFoundText">Dateien werden an ihrem Inhalt erkannt, auch wenn sie umbenannt wurden. Vielleicht liegen sie in einem anderen Ordner.</text>
+    <text key="missingMedia.allFound">Alle Mediendateien der Chronik sind wieder da.</text>
+    <text key="missingMedia.stillMissing.one">1 Datei fehlt noch.</text>
+    <text key="missingMedia.stillMissing.other">{0} Dateien fehlen noch.</text>
+    <text key="missingMedia.failed">Die Datei konnte nicht verwendet werden</text>
+    <text key="undo.relinkMedia.one">Fehlende Datei wiederfinden</text>
+    <text key="undo.relinkMedia.other">{0} fehlende Dateien wiederfinden</text>
     <text key="personView.personalData">Lebensdaten</text>
     <text key="personView.education">Bildung</text>
     <text key="personView.occupation">Beruf</text>

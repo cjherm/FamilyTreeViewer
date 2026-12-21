@@ -7,6 +7,14 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Moved the media out of the chronicle file and found missing media files again.
+  - Media are no longer stored inside the .chronik: copied ones go into Media\Photos, Media\Videos and Media\Audio next to the chronicle file when saving; chronicle format version 5.
+  - New Chronicle Preference "Media files": copy into the chronicle's folder (default) or leave them where they are and only store their location.
+  - Older chronicles move their media into the media folder when opened, with a hint; saving makes the file small.
+  - Removing a medium and saving takes it out of the media folder, undo brings it back; "Save as…" moves or copies the media along; own files in the media folder are never touched.
+  - Every medium stores its size and a fingerprint (checksum of start and end), so a file is recognised even renamed.
+  - The media page warns when files cannot be found ("X files could not be found", "Search in folder") and marks them with a warning symbol; a click looks for the file, asks before using a different one, and offers to search that folder and its subfolders for the others.
+  - A missing portrait image shows the silhouette; log lines no longer name media files.
 - Added Chronicle Preferences: settings stored in each chronicle.
   - New item "Chronicle Preferences" in the chronicle menu: name days on/off and the name day calendar now belong to the chronicle and are saved in it; a change is one undo step.
   - Name days left the program settings; a chronicle without its own preferences uses the values chosen last (at first the former program settings).

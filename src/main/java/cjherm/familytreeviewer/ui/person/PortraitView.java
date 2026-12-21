@@ -29,13 +29,8 @@ public final class PortraitView extends StackPane {
         setPrefSize(width, height);
         setMaxSize(width, height);
         Styles.style(this, "portrait");
-        if (image == null || portrait == null) {
-            SVGPath silhouette = new SVGPath();
-            silhouette.setContent(SILHOUETTE);
-            silhouette.setScaleX(width / 36);
-            silhouette.setScaleY(width / 36);
-            Styles.style(silhouette, "portrait-silhouette");
-            getChildren().add(silhouette);
+        if (image == null || portrait == null || image.isError()) {
+            getChildren().add(silhouette(width));
             return;
         }
         ImageView view = new ImageView(image);
@@ -53,6 +48,21 @@ public final class PortraitView extends StackPane {
                 }
             });
         }
+        // the image's file is missing (or broken): the silhouette instead of an empty frame
+        image.errorProperty().addListener((obs, old, error) -> {
+            if (error) {
+                getChildren().setAll(silhouette(width));
+            }
+        });
+    }
+
+    private static SVGPath silhouette(double width) {
+        SVGPath silhouette = new SVGPath();
+        silhouette.setContent(SILHOUETTE);
+        silhouette.setScaleX(width / 36);
+        silhouette.setScaleY(width / 36);
+        Styles.style(silhouette, "portrait-silhouette");
+        return silhouette;
     }
 
     /** Width of a portrait of the given height. */

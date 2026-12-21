@@ -34,6 +34,10 @@ public enum Problem {
     UNSUPPORTED_IMAGE,
     /** Args: file name. */
     UNSUPPORTED_MEDIA,
+    /** A file left where it is was added a second time. Args: file name. */
+    MEDIA_ALREADY_ADDED,
+    /** Saving: the media folder holds another file of the same name. Args: path below the chronicle folder. */
+    MEDIA_NAME_TAKEN,
     /** Waiting or a connection was interrupted. */
     INTERRUPTED,
     /** An online function was used although it is switched off in the settings. */

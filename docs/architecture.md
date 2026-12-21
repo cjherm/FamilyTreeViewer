@@ -60,7 +60,7 @@ adding a person) only has to touch what it changes.
 ## The `.chronik` file and the working copy
 
 A `.chronik` is a ZIP archive (detected by its `PK` bytes, not by the extension) containing `chronik.xml`
-and `media/`. Format versions:
+(up to version 4 also `media/`). Format versions:
 
 | Version | Adds |
 |---|---|
@@ -68,8 +68,9 @@ and `media/`. Format versions:
 | 2 | portraits |
 | 3 | audio and video |
 | 4 | the GEDCOM tree itself, mirrored as nested `<node>` elements (earlier versions had `stammbaum.ged`) |
+| 5 | media outside the file: `file` is relative to the chronicle's folder (`Media/Photos`, `Media/Videos`, `Media/Audio`) or an absolute path; each medium with `size` and `fingerprint` |
 
-Reading accepts all versions; saving always writes version 4. The element names (`<chronik>`, `<image>`,
+Reading accepts all versions; saving always writes version 5. The element names (`<chronik>`, `<image>`,
 `<media>`, `<tag>`, `<portrait>`, `<stammbaum>`, `<node>`) are stored in users' files and never change.
 
 `chronicle.ChronicleDocument` is an open chronicle (or an imported `.ged`, which is saved as a new
@@ -79,6 +80,23 @@ atomically. A lock file keeps the same chronicle from being opened twice. Closin
 a crash it stays, and the next opening offers to restore it (`ui.main.RecoveryPrompt`). Saving writes a temp
 file and moves it atomically over the target. GEDCOM is only exported (`GedcomExport`, GEDCOM 5.5.1,
 optionally with the media in a folder).
+
+**Media (version 5).** The Chronicle Preferences (`_FTV_MEDIA` in the GEDCOM header, `MediaStorage`) decide
+whether an added file is copied into the chronicle's media folder (`COPY`, the default) or only linked by its
+absolute path (`LINK`). A copied medium waits in the working copy under its final relative path and goes into the
+media folder when saving; a medium removed and saved moves from the media folder into the working copy, so undo
+can bring it back (`ChronicleDocument.resolveMedia` looks in the working copy first). Only media the chronicle
+references are ever moved; other files in the folder are never touched. Opening a chronicle up to version 4 moves
+its embedded media to their place (`Media/Photos/<title>.jpg`) and marks it unsaved; the next save writes the
+folder and a small file. `MediaFiles` holds the folder names (English, never translated) and the fingerprint
+(SHA-256 of the size and the first and last 64 KB) that finds a file again even renamed.
+
+**Missing media files.** The media page checks in the background which files cannot be found
+(`ChronicleDocument.isMissing`) and shows a warning bar ("Search in folder") and a warning symbol on each card. A
+click lets the user pick the file (another fingerprint asks first) and then offers to search that folder and its
+subfolders for the others (`chronicle.MediaSearch`: size first, then fingerprint; by name for media of unknown
+size). `ChronicleDocument.restoreMedia` puts a copied medium's file back in its place in the media folder (no undo
+step needed) or gives a linked medium its new path (one undo step, `EditDescription.Media.relinked`).
 
 ## Texts and languages
 

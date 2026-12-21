@@ -1,12 +1,16 @@
 package cjherm.familytreeviewer.ui.media;
 
+import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
+import cjherm.familytreeviewer.chronicle.MediaFiles;
+import cjherm.familytreeviewer.chronicle.MediaSearch;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
+import cjherm.familytreeviewer.model.MediaStorage;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
@@ -17,14 +21,20 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.ErrorText;
+import cjherm.familytreeviewer.ui.common.MediaTiles;
+import cjherm.familytreeviewer.ui.common.ProgressDialog;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.person.PersonEditDialog;
 import cjherm.familytreeviewer.ui.person.PersonView;
 import cjherm.familytreeviewer.ui.person.PortraitView;
+import javafx.application.Platform;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
@@ -33,11 +43,14 @@ import javafx.stage.Window;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -53,6 +66,8 @@ public final class MediaActions implements PersonView.MediaSupport {
     private static final double TAGGED_PORTRAIT_SIZE = 0.35;
     /** Default crop without a tagged spot: a large part of the image centre. */
     private static final double UNTAGGED_PORTRAIT_SIZE = 0.8;
+    /** Width of messages with a path (like the chronicle messages). */
+    private static final double MESSAGE_WIDTH = 640;
 
     private final Window owner;
     private final ChronicleDocument file;
@@ -61,6 +76,8 @@ public final class MediaActions implements PersonView.MediaSupport {
     private final Supplier<List<Person>> persons;
     private final Runnable onChanged;
     private final Consumer<Person> jumpTo;
+    /** Keys of the media whose file was not found at the last check ({@link #checkMissing}). */
+    private Set<String> missing = Set.of();
 
     /**
      * @param persons   persons for the choice list when tagging (sorted)
@@ -281,7 +298,190 @@ public final class MediaActions implements PersonView.MediaSupport {
 
     /** "All media": overview of all media of the chronicle (for the right page of the main window). */
     public GalleryView galleryView(Consumer<Person> jumpTo) {
-        return new GalleryView(tree, cache, this::openMedia, this::addMedia, jumpTo);
+        return new GalleryView(tree, cache, this::openMedia, this::addMedia, jumpTo, new GalleryView.Missing() {
+            @Override
+            public Set<String> keys() {
+                return missing;
+            }
+
+            @Override
+            public void check(Runnable changed) {
+                checkMissing(changed);
+            }
+
+            @Override
+            public void find(Window window, MediaItem item) {
+                findMissing(window, item);
+            }
+
+            @Override
+            public void searchFolder(Window window) {
+                File folder = ChronicleFileChooser.showSearchFolderDialog(window);
+                if (folder != null) {
+                    searchMissing(window, folder.toPath());
+                }
+            }
+        });
+    }
+
+    // --- Missing media files (user's wish 2026-12-21) ----------------------------------
+
+    /**
+     * Checks in the background which media files cannot be found (a medium left where it was may have been moved,
+     * or a file in the media folder deleted); calls {@code changed} on the FX thread if the result differs from the
+     * last one.
+     */
+    void checkMissing(Runnable changed) {
+        List<MediaItem> items = List.copyOf(tree.getChronicleData().getMediaItems());
+        Background.run("Media check", "media", "Checking the media files failed", () -> {
+            Set<String> found = new HashSet<>();
+            for (MediaItem item : items) {
+                if (file.isMissing(item)) {
+                    found.add(item.file());
+                }
+            }
+            Platform.runLater(() -> {
+                if (!found.equals(missing)) {
+                    Log.info("media", "Media files not found: " + found.size() + " of " + items.size());
+                    missing = Set.copyOf(found);
+                    changed.run();
+                }
+            });
+        });
+    }
+
+    /** The media of the chronicle whose file was not found at the last check. */
+    private List<MediaItem> missingMedia() {
+        return tree.getChronicleData().getMediaItems().stream().filter(i -> missing.contains(i.file())).toList();
+    }
+
+    /**
+     * The user looks for the file of a missing medium. A file that is not the original (other fingerprint) is only
+     * used after asking. Afterwards it offers to look for the other missing media in the same folder.
+     */
+    private void findMissing(Window window, MediaItem item) {
+        File chosen = ChronicleFileChooser.showFindMediaDialog(window,
+                Texts.get("missingMedia.findTitle", MediaTiles.title(item)), item.type());
+        if (chosen == null) {
+            return;
+        }
+        try {
+            MediaFiles.Info info = MediaFiles.info(chosen.toPath());
+            if (item.fingerprint() != null && !item.fingerprint().equals(info.fingerprint())) {
+                ButtonType use = Dialogs.button(Texts.get("missingMedia.useAnyway"), ButtonBar.ButtonData.OK_DONE);
+                if (Dialogs.ask(window, Alert.AlertType.WARNING, Texts.get("missingMedia.findTitle",
+                                MediaTiles.title(item)), Texts.get("missingMedia.differentHeader"),
+                        Texts.get("missingMedia.differentText", chosen.getName()), use, Dialogs.cancelButton())
+                        != use) {
+                    return;
+                }
+            }
+            Map<String, Path> found = Map.of(item.file(), chosen.toPath());
+            Map<MediaItem, MediaItem> restored = ProgressDialog.run(window, Texts.get("missingMedia.copyTitle"),
+                    Texts.get("missingMedia.copyText"), progress -> restore(List.of(item), found));
+            if (restored != null) {
+                apply(restored);
+                Log.info("media", "Missing " + item.type() + " found by the user");
+            }
+        } catch (Exception e) {
+            Log.warn("media", "Could not use the chosen file for a missing medium", e);
+            Dialogs.error(window, e, "missingMedia.title", "missingMedia.failed");
+            return;
+        }
+        List<MediaItem> others = missingMedia();
+        if (!others.isEmpty()) {
+            ButtonType search = Dialogs.button(Texts.get("missingMedia.search"), ButtonBar.ButtonData.OK_DONE);
+            ButtonType skip = Dialogs.button(Texts.get("missingMedia.dontSearch"), ButtonBar.ButtonData.CANCEL_CLOSE);
+            if (Dialogs.ask(window, Alert.AlertType.CONFIRMATION, Texts.get("missingMedia.title"),
+                    Texts.get("missingMedia.searchHeader"),
+                    message(Texts.count("missingMedia.searchText", others.size(), chosen.getParent())), search, skip)
+                    == search) {
+                searchMissing(window, chosen.getParentFile().toPath());
+            }
+        }
+    }
+
+    /** Looks for all missing media in a folder and its subfolders, uses what it finds and says how much. */
+    private void searchMissing(Window window, Path folder) {
+        List<MediaItem> wanted = missingMedia();
+        if (wanted.isEmpty()) {
+            return;
+        }
+        Map<MediaItem, MediaItem> restored;
+        try {
+            restored = ProgressDialog.run(window, Texts.get("missingMedia.title"),
+                    Texts.get("missingMedia.searching", folder), progress -> {
+                        Map<String, Path> found = MediaSearch.search(folder, wanted, progress::cancelled);
+                        return progress.cancelled() ? null : restore(wanted, found);
+                    });
+        } catch (Exception e) {
+            Log.warn("media", "Searching for missing media failed", e);
+            Dialogs.error(window, e, "missingMedia.title", "missingMedia.failed");
+            return;
+        }
+        if (restored == null) {
+            Log.info("media", "Search for missing media cancelled");
+            return;
+        }
+        apply(restored);
+        Log.info("media", "Search for missing media: found " + restored.size() + " of " + wanted.size());
+        int stillMissing = wanted.size() - restored.size();
+        Dialogs.ask(window, Alert.AlertType.INFORMATION, Texts.get("missingMedia.title"),
+                restored.isEmpty() ? Texts.get("missingMedia.noneFound")
+                        : Texts.get("missingMedia.found", restored.size(), wanted.size()),
+                restored.isEmpty() ? Texts.get("missingMedia.noneFoundText")
+                        : stillMissing == 0 ? Texts.get("missingMedia.allFound")
+                        : Texts.count("missingMedia.stillMissing", stillMissing), ButtonType.OK);
+    }
+
+    /** A message text that wraps at word boundaries, wide enough for a path on its own line. */
+    private static Label message(String text) {
+        Label label = new Label(text);
+        label.setWrapText(true);
+        label.setPrefWidth(MESSAGE_WIDTH);
+        return label;
+    }
+
+    /**
+     * Gives the media the files found (in the background: may copy large videos). A file another medium already
+     * uses is left out.
+     *
+     * @return the media restored, old → new
+     */
+    private Map<MediaItem, MediaItem> restore(List<MediaItem> items, Map<String, Path> found) throws IOException {
+        Map<MediaItem, MediaItem> restored = new LinkedHashMap<>();
+        for (MediaItem item : items) {
+            Path path = found.get(item.file());
+            if (path != null) {
+                MediaItem now = file.restoreMedia(item, path);
+                if (now.file().equals(item.file()) || tree.getChronicleData().getMediaItem(now.file()) == null) {
+                    restored.put(item, now);
+                }
+            }
+        }
+        return restored;
+    }
+
+    /** Stores what changed about the restored media as one undo step and shows them again. */
+    private void apply(Map<MediaItem, MediaItem> restored) {
+        if (restored.isEmpty()) {
+            return;
+        }
+        Map<MediaItem, MediaItem> changed = new LinkedHashMap<>();
+        restored.forEach((old, now) -> {
+            cache.forget(old.file());
+            if (!now.equals(old)) {
+                changed.put(old, now);
+            }
+        });
+        if (!changed.isEmpty()) {
+            tree.editMedia(EditDescription.Media.relinked(changed.size()),
+                    d -> changed.forEach((old, now) -> d.moveMediaItem(old.file(), now)));
+        }
+        Set<String> stillMissing = new HashSet<>(missing);
+        restored.keySet().forEach(i -> stillMissing.remove(i.file()));
+        missing = Set.copyOf(stillMissing);
+        onChanged.run();
     }
 
     // --- Editing persons -----------------------------------------------------
@@ -341,11 +541,13 @@ public final class MediaActions implements PersonView.MediaSupport {
         Map<File, IOException> failed = new LinkedHashMap<>();
         for (File f : files) {
             try {
-                MediaItem media = imagesOnly ? file.importImage(f.toPath()) : file.importMedia(f.toPath());
+                MediaStorage storage = tree.getMediaStorage();
+                MediaItem media = imagesOnly ? file.importImage(f.toPath(), storage)
+                        : file.importMedia(f.toPath(), storage);
                 imported.add(media);
-                // only the extension, never the file name: it may be personal
+                // only the extension, never the file name or path: they may be personal
                 Log.info("media", "Added " + media.type() + " " + MediaType.extension(f.getName()) + " ("
-                        + f.length() / 1024 + " KB) as " + media.file());
+                        + f.length() / 1024 + " KB), " + storage);
             } catch (IOException e) {
                 Log.warn("media", "Could not add a " + MediaType.extension(f.getName()) + " file", e);
                 failed.put(f, e);

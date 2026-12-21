@@ -33,6 +33,7 @@ import javafx.stage.Window;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -50,6 +51,21 @@ public class GalleryView extends BorderPane {
         Person open(Window owner, List<MediaItem> images, int index);
     }
 
+    /** Media whose file cannot be found, and how to find them again. */
+    interface Missing {
+        /** Keys of the media not found at the last check. */
+        Set<String> keys();
+
+        /** Checks again in the background; {@code changed} on the FX thread if the result changed. */
+        void check(Runnable changed);
+
+        /** The user looks for the file of one medium. */
+        void find(Window owner, MediaItem item);
+
+        /** The user chooses a folder to search for all missing files. */
+        void searchFolder(Window owner);
+    }
+
     /** The photo area of a card: the picture fills it (cut to its shape), held by four photo corners. */
     private static final double PHOTO_WIDTH = 172;
     private static final double PHOTO_HEIGHT = 124;
@@ -61,6 +77,8 @@ public class GalleryView extends BorderPane {
     /** File type box ("JPG", "MP4"), top left on the photo, just beside the photo corner. */
     private static final double BADGE_X = 12;
     private static final double BADGE_Y = 8;
+    /** Warning symbol of a missing file, top right on the photo, just beside the photo corner. */
+    private static final double WARNING_SIZE = 24;
     private final String all = Texts.get("gallery.all");
 
     private final FamilyTree tree;
@@ -70,18 +88,37 @@ public class GalleryView extends BorderPane {
     private final Label countLabel = new Label();
     private final ComboBox<String> typeFilter = new ComboBox<>();
     private final Consumer<Person> jumpTo;
+    private final Missing missing;
+    private final Label missingText = new Label();
+    private final HBox missingBar;
 
     /**
      * @param mediaOpener opens images (list, start index) and may return a person to jump to
      * @param addMedia  adds images (owner window) and may return a person to jump to
      * @param jumpTo     shows a person
+     * @param missing    media whose file is missing
      */
     GalleryView(FamilyTree tree, ImageCache cache, MediaOpener mediaOpener,
-                Function<Window, Person> addMedia, Consumer<Person> jumpTo) {
+                Function<Window, Person> addMedia, Consumer<Person> jumpTo, Missing missing) {
         this.tree = tree;
         this.cache = cache;
         this.mediaOpener = mediaOpener;
         this.jumpTo = jumpTo;
+        this.missing = missing;
+
+        // "3 files could not be found" with a search in a folder, only while files are missing
+        Label symbol = Styles.label("!", "media-missing-symbol");
+        missingText.setWrapText(true);
+        Button search = new Button(Texts.get("missingMedia.searchFolder"));
+        search.setMinWidth(Region.USE_PREF_SIZE);
+        search.setOnAction(e -> missing.searchFolder(getScene().getWindow()));
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        missingBar = new HBox(10, symbol, missingText, gap, search);
+        missingBar.setAlignment(Pos.CENTER_LEFT);
+        Styles.style(missingBar, "media-missing-bar");
+        missingBar.managedProperty().bind(missingBar.visibleProperty());
+        missingBar.setVisible(false);
 
         typeFilter.getItems().setAll(all, MediaTiles.typeName(MediaType.IMAGE), MediaTiles.typeName(MediaType.AUDIO),
                 MediaTiles.typeName(MediaType.VIDEO));
@@ -110,13 +147,23 @@ public class GalleryView extends BorderPane {
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         Styles.style(this, "gallery");
-        setTop(new VBox(header, BookParts.ornament()));
+        setTop(new VBox(header, BookParts.ornament(), missingBar));
         setCenter(scroll);
         refresh();
     }
 
-    /** Rebuilds, e.g. after media were added or changed. */
+    /** Rebuilds, e.g. after media were added or changed, and checks again which files are missing. */
     public void refresh() {
+        render();
+        missing.check(this::render);
+    }
+
+    private void render() {
+        Set<String> missingKeys = missing.keys();
+        long missingCount = tree.getChronicleData().getMediaItems().stream()
+                .filter(i -> missingKeys.contains(i.file())).count();
+        missingText.setText(Texts.count("missingMedia.notFound", missingCount));
+        missingBar.setVisible(missingCount > 0);
         String filter = typeFilter.getValue();
         List<MediaItem> images = tree.getChronicleData().getMediaItems().stream()
                 .filter(i -> all.equals(filter) || MediaTiles.typeName(i.type()).equals(filter))
@@ -135,7 +182,8 @@ public class GalleryView extends BorderPane {
     /** A card like a photo in an album: the picture held by four photo corners, title and persons below. */
     private Node tile(List<MediaItem> images, int index) {
         MediaItem image = images.get(index);
-        Node picture = image.isImage()
+        boolean lost = missing.keys().contains(image.file());
+        Node picture = image.isImage() && !lost
                 ? filling(cache.thumbnail(image, THUMB_HEIGHT))
                 : MediaTiles.tile(image, PHOTO_WIDTH, PHOTO_HEIGHT, false);
         Pane photo = new Pane(picture,
@@ -149,7 +197,20 @@ public class GalleryView extends BorderPane {
             type.relocate(BADGE_X, BADGE_Y);
             photo.getChildren().add(type);
         }
-        if (image.type() == MediaType.VIDEO) {
+        if (lost) {
+            Label warning = Styles.label("!", "media-missing-badge");
+            warning.setMinSize(WARNING_SIZE, WARNING_SIZE);
+            warning.setPrefSize(WARNING_SIZE, WARNING_SIZE);
+            warning.setAlignment(Pos.CENTER);
+            warning.relocate(PHOTO_WIDTH - WARNING_SIZE - BADGE_X, BADGE_Y);
+            warning.setCursor(Cursor.HAND);
+            Tooltip.install(warning, new Tooltip(Texts.get("missingMedia.badgeTooltip")));
+            warning.setOnMouseClicked(e -> {
+                e.consume();
+                missing.find(getScene().getWindow(), image);
+            });
+            photo.getChildren().add(warning);
+        } else if (image.type() == MediaType.VIDEO) {
             // the symbol until the picture of the video is there; the first child is the picture
             cache.videoFrame(image, PHOTO_WIDTH * 2, frame -> photo.getChildren().set(0, filling(frame)));
         }
@@ -171,8 +232,15 @@ public class GalleryView extends BorderPane {
         VBox.setMargin(title, new Insets(10, 0, 0, 0));
         tile.setCursor(Cursor.HAND);
         Styles.style(tile, "media-card");
-        Tooltip.install(tile, new Tooltip(tagNames(image)));
-        tile.setOnMouseClicked(e -> handleJump(mediaOpener.open(getScene().getWindow(), images, index)));
+        Tooltip.install(tile, new Tooltip(lost ? Texts.get("missingMedia.badgeTooltip") : tagNames(image)));
+        // a missing file cannot be shown: a click looks for it instead
+        tile.setOnMouseClicked(e -> {
+            if (lost) {
+                missing.find(getScene().getWindow(), image);
+            } else {
+                handleJump(mediaOpener.open(getScene().getWindow(), images, index));
+            }
+        });
         return tile;
     }
 

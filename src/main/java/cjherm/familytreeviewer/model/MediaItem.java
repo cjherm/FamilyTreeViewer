@@ -8,14 +8,28 @@ import java.util.List;
  * video, persons are only linked ("appears in it"). Immutable; changes create a new instance
  * (important for undo).
  *
- * @param file  path inside the chronicle, e.g. {@code media/3f2a….jpg}; unique
- * @param title optional title, or {@code null}
- * @param tags  tags, at most one per person
+ * @param file        where the file is, and the medium's key (unique): relative to the chronicle's folder with "/"
+ *                    (e.g. {@code Media/Photos/IMG_0001.jpg}), or an absolute path for a file that was left where it
+ *                    was (Chronicle Preferences)
+ * @param title       optional title, or {@code null}
+ * @param tags        tags, at most one per person
+ * @param size        file size in bytes, or {@code null} if not known (to find a missing file again)
+ * @param fingerprint checksum of the file's start and end ({@code MediaFiles}), or {@code null} if not known
  */
-public record MediaItem(String file, String title, List<MediaTag> tags) {
+public record MediaItem(String file, String title, List<MediaTag> tags, Long size, String fingerprint) {
 
     public MediaItem {
         tags = List.copyOf(tags);
+    }
+
+    /** A medium whose size and fingerprint are not known. */
+    public MediaItem(String file, String title, List<MediaTag> tags) {
+        this(file, title, tags, null, null);
+    }
+
+    /** The same medium at another place (e.g. its folder in the chronicle) with the file's size and fingerprint. */
+    public MediaItem withFile(String newFile, Long newSize, String newFingerprint) {
+        return new MediaItem(newFile, title, tags, newSize, newFingerprint);
     }
 
     /** Type of the file (determined from the extension); {@code IMAGE} also for unknown extensions. */
@@ -34,7 +48,8 @@ public record MediaItem(String file, String title, List<MediaTag> tags) {
     }
 
     public MediaItem withTitle(String newTitle) {
-        return new MediaItem(file, newTitle == null || newTitle.isBlank() ? null : newTitle.trim(), tags);
+        return new MediaItem(file, newTitle == null || newTitle.isBlank() ? null : newTitle.trim(), tags, size,
+                fingerprint);
     }
 
     /** Adds the tag; an existing tag of the same person is replaced. */
@@ -46,7 +61,7 @@ public record MediaItem(String file, String title, List<MediaTag> tags) {
             }
         }
         result.add(tag);
-        return new MediaItem(file, title, result);
+        return new MediaItem(file, title, result, size, fingerprint);
     }
 
     /** Replaces a tag (e.g. another person or a new position). */
@@ -57,6 +72,6 @@ public record MediaItem(String file, String title, List<MediaTag> tags) {
     public MediaItem withoutTag(MediaTag tag) {
         List<MediaTag> result = new ArrayList<>(tags);
         result.remove(tag);
-        return new MediaItem(file, title, result);
+        return new MediaItem(file, title, result, size, fingerprint);
     }
 }

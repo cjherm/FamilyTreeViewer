@@ -1,5 +1,5 @@
 /**
- * The {@code .chronik} file format and an open chronicle: the ZIP archive with {@code chronik.xml} and the
- * media, the working copy with crash recovery (autosave), saving, and the export as GEDCOM 5.5.1.
+ * The {@code .chronik} file format and an open chronicle: the ZIP archive with {@code chronik.xml}, the media
+ * folder next to it, the working copy with crash recovery (autosave), saving, and the export as GEDCOM 5.5.1.
  */
 package cjherm.familytreeviewer.chronicle;

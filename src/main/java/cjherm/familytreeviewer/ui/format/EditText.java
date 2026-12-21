@@ -46,6 +46,7 @@ public final class EditText {
                 : m.name().isEmpty() ? Texts.get("person.noName") : m.name();
         return switch (m.change()) {
             case ADD -> Texts.count("undo.addMedia", m.count());
+            case RELINK -> Texts.count("undo.relinkMedia", m.count());
             case REMOVE -> image ? Texts.get("imageWindow.remove") : Texts.get("player.remove", typeName(m.type()));
             case TITLE -> Texts.get(image ? "undo.imageTitle" : "undo.mediaTitle");
             case TAG -> Texts.get("undo.tagOnImage", name);

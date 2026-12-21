@@ -67,7 +67,7 @@ class MediaTest {
 
         data.addMediaItem(new MediaItem("media/b.mp4", "Feier", List.of(MediaTag.withoutPosition("@I2@"))));
         String xml = xml(data);
-        assertTrue(xml.contains("version=\"4\""));
+        assertTrue(xml.contains("version=\"5\""));
         assertTrue(xml.contains("<media file=\"media/b.mp4\""));
         assertTrue(xml.contains("<image file=\"media/a.jpg\""));
 

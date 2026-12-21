@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.gedcom.GedcomParser;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
+import cjherm.familytreeviewer.model.MediaStorage;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.problem.Problem;
 import cjherm.familytreeviewer.problem.ProblemException;
@@ -13,19 +14,26 @@ import cjherm.familytreeviewer.problem.ProblemException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * An open chronicle (ZIP archive with {@code chronik.xml} and media) or an imported GEDCOM file
+ * An open chronicle (ZIP archive with {@code chronik.xml}) or an imported GEDCOM file
  * that has not been saved as a chronicle yet.
+ * <p>
+ * Media (since format version 5): copied ones live in the folder {@code Media} next to the chronicle file
+ * ({@link MediaFiles}), others stay where they are (absolute path). A medium added since the last save waits in the
+ * working directory under the same relative path and goes into the media folder when saving; a medium removed and
+ * saved goes from the media folder into the working directory, so undo can bring it back. Chronicles up to version 4
+ * held their media inside the file: opening one moves them into the media folder ({@link #getConvertedMedia()}).
  * <p>
  * On opening, the content is unpacked into a working directory ({@link Autosave}). After every
  * change, {@link #writeWorkingCopy()} writes the state there, so it can be restored after a
@@ -54,6 +62,10 @@ public final class ChronicleDocument implements AutoCloseable {
     /** See {@link #isWrittenInThisSession}. */
     private boolean writtenInThisSession;
     private final FamilyTree tree;
+    /** Media of the media folder as last saved (relative paths): removed ones leave the folder when saving. */
+    private Set<String> savedMedia = new HashSet<>();
+    /** See {@link #getConvertedMedia()}. */
+    private int convertedMedia;
 
     private ChronicleDocument(Path file, Format format, Autosave autosave, FamilyTree tree, ChronicleData data) {
         this.file = file;
@@ -114,12 +126,14 @@ public final class ChronicleDocument implements AutoCloseable {
             ChronicleXml.Content content = Files.exists(xml)
                     ? ChronicleXml.read(xml) : new ChronicleXml.Content(new ArrayList<>(), new ChronicleData());
             List<GedcomNode> records = content.records() == null ? new ArrayList<>() : content.records();
+            int converted = convertEmbeddedMedia(content, autosave.dir(), null);
             ChronicleDocument doc = new ChronicleDocument(null, Format.NEW, autosave, FamilyTree.of(records),
                     content.data());
-            if (recovery.unsaved()) {
+            if (recovery.unsaved() || converted > 0) {
                 doc.tree.markUnsaved();
             }
-            autosave.update(null, doc.tree.isModified());
+            doc.convertedMedia = converted;
+            doc.writeWorkingCopy();
             return doc;
         } catch (IOException | RuntimeException e) {
             autosave.release(); // do not lose the recovery
@@ -173,12 +187,29 @@ public final class ChronicleDocument implements AutoCloseable {
                 }
                 records = new GedcomParser().parse(ged);
             }
+            Path folder = chronicle ? absolute.getParent() : null;
+            int converted = convertEmbeddedMedia(content, dir, folder);
             ChronicleDocument doc = new ChronicleDocument(absolute, chronicle ? Format.CHRONICLE : Format.GEDCOM,
                     autosave, FamilyTree.of(records), content.data());
             if (recovery != null && recovery.unsaved()) {
                 doc.tree.markUnsaved(); // only an edit dialog draft: the chronicle is as saved
             }
-            autosave.update(absolute, doc.tree.isModified());
+            if (converted > 0) {
+                doc.tree.markUnsaved(); // the chronicle file still holds the media until it is saved
+            }
+            doc.convertedMedia = converted;
+            if (folder != null) {
+                for (MediaItem item : doc.getData().getMediaItems()) {
+                    if (MediaFiles.isInMediaFolder(item.file()) && Files.exists(inside(folder, item.file()))) {
+                        doc.savedMedia.add(item.file());
+                    }
+                }
+            }
+            if (converted > 0) {
+                doc.writeWorkingCopy(); // the moved files must match the working copy if the program crashes
+            } else {
+                autosave.update(absolute, doc.tree.isModified());
+            }
             return doc;
         } catch (IOException | GedcomParseException | RuntimeException e) {
             if (recovery != null) {
@@ -226,43 +257,176 @@ public final class ChronicleDocument implements AutoCloseable {
 
     // --- Media -------------------------------------------------------------
 
-    /** Like {@link #importMedia}, but for images only (e.g. for portraits). */
-    public MediaItem importImage(Path source) throws IOException {
+    /** Like {@link #importMedia(Path, MediaStorage)}, but for images only (e.g. for portraits). */
+    public MediaItem importImage(Path source, MediaStorage storage) throws IOException {
         if (MediaType.of(source.getFileName().toString()) != MediaType.IMAGE) {
             throw new ProblemException(Problem.UNSUPPORTED_IMAGE, source.getFileName());
         }
-        return importMedia(source);
+        return importMedia(source, storage);
+    }
+
+    /** {@link #importImage(Path, MediaStorage)} copying the file into the chronicle's media folder. */
+    public MediaItem importImage(Path source) throws IOException {
+        return importImage(source, MediaStorage.COPY);
+    }
+
+    /** {@link #importMedia(Path, MediaStorage)} copying the file into the chronicle's media folder. */
+    public MediaItem importMedia(Path source) throws IOException {
+        return importMedia(source, MediaStorage.COPY);
     }
 
     /**
-     * Copies an image, audio or video file into the chronicle (working directory, folder
-     * {@code media/}). This does not use the file yet; use {@link FamilyTree#editMedia}
-     * or {@link FamilyTree#updatePerson(Person, PersonData, Set, Consumer)} for that.
+     * Adds an image, audio or video file: {@link MediaStorage#COPY} copies it (into the working directory until the
+     * next save, then into the media folder {@code Media/Photos} etc. under its own name, with {@code _2} … if the
+     * name is taken); {@link MediaStorage#LINK} only remembers its absolute path. This does not use the file yet;
+     * use {@link FamilyTree#editMedia} or {@link FamilyTree#updatePerson(Person, PersonData, Set, Consumer)} for that.
      *
-     * @return new medium without tags; the title is the original file name
+     * @return new medium without tags, with the file's size and fingerprint; the title is the original file name
+     * @throws ProblemException {@link Problem#MEDIA_ALREADY_ADDED} if a file left where it is is added twice
      */
-    public MediaItem importMedia(Path source) throws IOException {
+    public MediaItem importMedia(Path source, MediaStorage storage) throws IOException {
         String name = source.getFileName().toString();
         int dot = name.lastIndexOf('.');
-        String extension = MediaType.extension(name);
-        if (MediaType.of(name) == null) {
+        String title = dot > 0 ? name.substring(0, dot) : name;
+        MediaType type = MediaType.of(name);
+        if (type == null) {
             throw new ProblemException(Problem.UNSUPPORTED_MEDIA, name);
         }
-        String relative = ChronicleArchive.MEDIA_DIR + "/" + UUID.randomUUID() + extension;
-        Path target = autosave.dir().resolve(relative);
+        MediaFiles.Info info = MediaFiles.info(source);
+        if (storage == MediaStorage.LINK) {
+            String path = source.toAbsolutePath().normalize().toString();
+            if (getData().getMediaItem(path) != null) {
+                throw new ProblemException(Problem.MEDIA_ALREADY_ADDED, name);
+            }
+            return new MediaItem(path, title, List.of(), info.size(), info.fingerprint());
+        }
+        String relative = MediaFiles.freePath(type, title, MediaType.extension(name), this::isTaken);
+        Path target = inside(autosave.dir(), relative);
         Files.createDirectories(target.getParent());
         Files.copy(source, target);
-        return new MediaItem(relative, dot > 0 ? name.substring(0, dot) : name, List.of());
+        return new MediaItem(relative, title, List.of(), info.size(), info.fingerprint());
     }
 
-    /** File of a medium in the working directory. */
+    /** Whether a path in the media folder (lower case) is used by a medium or a file, here or in the media folder. */
+    private boolean isTaken(String relative) {
+        Path folder = folder();
+        return getData().getMediaItems().stream().anyMatch(i -> i.file().toLowerCase(Locale.ROOT).equals(relative))
+                || Files.exists(inside(autosave.dir(), relative))
+                || folder != null && Files.exists(inside(folder, relative));
+    }
+
+    /**
+     * Where a medium's file is: its absolute path, or for a copied one the working directory (added or removed since
+     * the last save) or else the chronicle's media folder. The file may be missing.
+     */
     public Path resolveMedia(MediaItem image) {
-        Path root = autosave.dir().toAbsolutePath().normalize();
-        Path path = root.resolve(image.file()).normalize();
-        if (!path.startsWith(root)) {
-            throw new IllegalArgumentException("Invalid media path: " + image.file());
+        String key = image.file();
+        if (MediaFiles.isAbsolute(key)) {
+            return Path.of(key);
         }
-        return path;
+        Path pending = inside(autosave.dir(), key);
+        Path folder = folder();
+        return folder == null || Files.exists(pending) ? pending : inside(folder, key);
+    }
+
+    /** Whether a medium's file cannot be found. May be slow (network drives): call it in the background. */
+    public boolean isMissing(MediaItem item) {
+        try {
+            return !Files.isRegularFile(resolveMedia(item));
+        } catch (IllegalArgumentException e) { // also InvalidPathException: a key that is no path
+            return true;
+        }
+    }
+
+    /**
+     * Gives a missing medium its file again ({@code found}, chosen or found by the user). A copied medium gets a copy
+     * of it in its place in the media folder (in the working directory before the first save), so its key stays; a
+     * medium left where it was now points to {@code found}. Only copies a file: the caller stores the returned medium
+     * as an undo step if it differs from {@code item}.
+     *
+     * @return the medium with its (new) place and the size and fingerprint of {@code found}
+     */
+    public MediaItem restoreMedia(MediaItem item, Path found) throws IOException {
+        MediaFiles.Info info = MediaFiles.info(found);
+        if (MediaFiles.isAbsolute(item.file())) {
+            return item.withFile(found.toAbsolutePath().normalize().toString(), info.size(), info.fingerprint());
+        }
+        Path folder = folder();
+        Path target = inside(folder != null ? folder : autosave.dir(), item.file());
+        Files.createDirectories(target.getParent());
+        Files.copy(found, target);
+        if (folder != null) {
+            savedMedia.add(item.file()); // it is in the media folder now, like after a save
+        }
+        return item.withFile(item.file(), info.size(), info.fingerprint());
+    }
+
+    /** The folder of the chronicle file (holding the media folder), or {@code null} before the first save. */
+    private Path folder() {
+        return format == Format.CHRONICLE && file != null ? file.getParent() : null;
+    }
+
+    /** {@code relative} below {@code root}; never outside it (a manipulated file could contain {@code ../}). */
+    private static Path inside(Path root, String relative) {
+        Path base = root.toAbsolutePath().normalize();
+        try {
+            Path path = base.resolve(relative).normalize();
+            if (path.startsWith(base) && !path.equals(base)) {
+                return path;
+            }
+        } catch (InvalidPathException e) {
+            // reported below
+        }
+        throw new IllegalArgumentException("Invalid media path: " + relative);
+    }
+
+    /**
+     * Number of media that were inside the chronicle file (format version up to 4) and were moved into the media
+     * folder when opening it; they stay in the old file until the chronicle is saved. {@code 0} otherwise.
+     */
+    public int getConvertedMedia() {
+        return convertedMedia;
+    }
+
+    /**
+     * Gives the media of an older chronicle (inside the file as {@code media/<uuid>.<ext>}) their place in the media
+     * folder ({@code Media/Photos/<title>.jpg}); the files move within the working directory and go into the media
+     * folder at the next save.
+     *
+     * @param folder the chronicle's folder (names taken there are avoided), or {@code null}
+     * @return number of converted media
+     */
+    private static int convertEmbeddedMedia(ChronicleXml.Content content, Path dir, Path folder) throws IOException {
+        if (content.version() >= 5) {
+            return 0;
+        }
+        ChronicleData data = content.data();
+        int converted = 0;
+        for (MediaItem item : new ArrayList<>(data.getMediaItems())) {
+            if (MediaFiles.isAbsolute(item.file()) || MediaFiles.isInMediaFolder(item.file())) {
+                continue;
+            }
+            Path old = inside(dir, item.file());
+            String name = item.title() != null ? item.title()
+                    : old.getFileName().toString().replaceFirst("\\.[^.]*$", "");
+            String relative = MediaFiles.freePath(item.type(), name, MediaType.extension(item.file()),
+                    taken -> data.getMediaItems().stream().anyMatch(i -> i.file().toLowerCase(Locale.ROOT).equals(taken))
+                            || Files.exists(inside(dir, taken))
+                            || folder != null && Files.exists(inside(folder, taken)));
+            Long size = null;
+            String fingerprint = null;
+            if (Files.isRegularFile(old)) {
+                Path target = inside(dir, relative);
+                Files.createDirectories(target.getParent());
+                Files.move(old, target);
+                MediaFiles.Info info = MediaFiles.info(target);
+                size = info.size();
+                fingerprint = info.fingerprint();
+            }
+            data.moveMediaItem(item.file(), item.withFile(relative, size, fingerprint));
+            converted++;
+        }
+        return converted;
     }
 
     // --- Saving ------------------------------------------------------------
@@ -331,16 +495,38 @@ public final class ChronicleDocument implements AutoCloseable {
      */
     public boolean moveTo(Path target) throws IOException {
         Path previous = format == Format.CHRONICLE ? file : null;
+        Set<String> previousMedia = new HashSet<>(savedMedia);
         saveAs(target);
         if (previous == null || previous.equals(file)) {
             return true;
+        }
+        boolean complete = true;
+        Path oldFolder = previous.getParent();
+        if (oldFolder != null && !oldFolder.equals(file.getParent())) {
+            // the media go with it: used ones are in the new folder now, removed ones wait in the working directory
+            previousMedia.addAll(savedMedia);
+            for (String relative : previousMedia) {
+                Path old = inside(oldFolder, relative);
+                try {
+                    Path pending = inside(autosave.dir(), relative);
+                    if (!savedMedia.contains(relative) && !Files.exists(pending) && Files.exists(old)) {
+                        Files.createDirectories(pending.getParent());
+                        Files.move(old, pending);
+                    } else {
+                        Files.deleteIfExists(old);
+                    }
+                } catch (IOException e) {
+                    complete = false;
+                }
+            }
+            MediaFiles.deleteEmptyFolders(oldFolder);
         }
         try {
             deleteChronicleFile(previous);
         } catch (IOException e) {
             return false;
         }
-        return true;
+        return complete;
     }
 
     /**
@@ -354,6 +540,7 @@ public final class ChronicleDocument implements AutoCloseable {
         String name = chronicle.getFileName().toString();
         if (folder != null && folder.getFileName() != null
                 && name.equals(folder.getFileName() + CHRONICLE_EXTENSION)) {
+            MediaFiles.deleteEmptyFolders(folder);
             deleteIfEmpty(folder);
         }
     }
@@ -387,21 +574,81 @@ public final class ChronicleDocument implements AutoCloseable {
         return GedcomExport.export(tree.getRecords(), getData(), this::resolveMedia, target, withMedia, words);
     }
 
-    /** Replaces {@code target} only once the new version is completely written. */
+    /**
+     * Copies the media into the media folder next to {@code target}, then replaces {@code target} once the new
+     * version is completely written. Afterwards copies in the working directory are no longer needed, and media
+     * removed from this folder's chronicle move into the working directory (for undo; deleted when it closes).
+     */
     private void writeTo(Path target) throws IOException {
         writeWorkingCopy();
+        Path targetFolder = target.toAbsolutePath().normalize().getParent();
+        Path working = autosave.dir().toAbsolutePath().normalize();
+        Set<String> inFolder = new HashSet<>();
+        List<Path> copied = new ArrayList<>();
+        for (MediaItem item : getData().getMediaItems()) {
+            if (MediaFiles.isAbsolute(item.file())) {
+                continue; // left where it is
+            }
+            inFolder.add(item.file());
+            Path source = resolveMedia(item);
+            Path dest = inside(targetFolder, item.file());
+            if (source.equals(dest) || !Files.isRegularFile(source)) {
+                continue; // already there, or missing
+            }
+            if (Files.exists(dest)) {
+                if (!sameFile(dest, item, source)) {
+                    throw new ProblemException(Problem.MEDIA_NAME_TAKEN, item.file());
+                }
+            } else {
+                Files.createDirectories(dest.getParent());
+                Files.copy(source, dest);
+            }
+            if (source.startsWith(working)) {
+                copied.add(source);
+            }
+        }
         Path temp = target.resolveSibling(target.getFileName() + ".saving");
         try {
-            List<String> entries = new ArrayList<>(List.of(ChronicleArchive.XML_ENTRY));
-            // Only media still in use (removed ones stay in the working directory for undo)
-            getData().getMediaItems().forEach(i -> entries.add(i.file()));
             try (OutputStream out = Files.newOutputStream(temp)) {
-                ChronicleArchive.create(autosave.dir(), entries, out);
+                ChronicleArchive.create(autosave.dir(), List.of(ChronicleArchive.XML_ENTRY), out);
             }
             Autosave.moveReplacing(temp, target);
         } finally {
             Files.deleteIfExists(temp);
         }
+        for (Path path : copied) {
+            try {
+                Files.deleteIfExists(path);
+            } catch (IOException e) {
+                // e.g. a video still playing: stays in the working directory, which is deleted when it closes
+            }
+        }
+        if (targetFolder.equals(folder())) {
+            for (String relative : savedMedia) {
+                if (inFolder.contains(relative)) {
+                    continue;
+                }
+                try {
+                    Path pending = inside(working, relative);
+                    Path old = inside(targetFolder, relative);
+                    if (Files.exists(old) && !Files.exists(pending)) {
+                        Files.createDirectories(pending.getParent());
+                        Files.move(old, pending);
+                    }
+                } catch (IOException e) {
+                    // stays in the media folder; it does no harm
+                }
+            }
+            MediaFiles.deleteEmptyFolders(targetFolder);
+        }
+        savedMedia = inFolder;
+    }
+
+    /** Whether {@code existing} is the medium's file (a file of the same name in the media folder may be another). */
+    private static boolean sameFile(Path existing, MediaItem item, Path source) throws IOException {
+        MediaFiles.Info found = MediaFiles.info(existing);
+        String expected = item.fingerprint() != null ? item.fingerprint() : MediaFiles.info(source).fingerprint();
+        return found.fingerprint().equals(expected);
     }
 
     /** Removes the working directory. Unsaved changes are lost. */

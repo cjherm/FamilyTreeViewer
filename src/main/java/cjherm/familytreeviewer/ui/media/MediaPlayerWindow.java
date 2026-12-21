@@ -147,7 +147,7 @@ class MediaPlayerWindow extends MediaWindow {
             Media source = new Media(document.resolveMedia(current).toUri().toString());
             player = new MediaPlayer(source);
         } catch (MediaException e) {
-            Log.warn("media", "Cannot play " + current.file(), e);
+            Log.warn("media", "Cannot play a " + MediaType.extension(current.file()) + " file", e);
             showUnplayable(Texts.get("player.playFailed"));
             return;
         }

@@ -269,8 +269,9 @@ public final class AppSettings {
 
     /**
      * The Chronicle Preferences a chronicle gets for values it does not store itself (a new one, or one from before
-     * 2026-12-21): the values last chosen in any chronicle. Before Chronicle Preferences existed these were the
-     * program's name day settings, so older chronicles keep behaving as before.
+     * 2026-12-21): the name days as last chosen in any chronicle (before Chronicle Preferences existed these were the
+     * program's name day settings, so older chronicles keep behaving as before); media are always copied into the
+     * chronicle's folder unless the chronicle says otherwise (the user's default).
      */
     public static ChroniclePreferences getChroniclePreferenceDefaults() {
         return new ChroniclePreferences(PREFS.getBoolean(NAME_DAYS, true), getNameDayCalendar());

@@ -49,6 +49,18 @@ class ChroniclePreferencesTest {
     }
 
     @Test
+    void mediaAreCopiedUnlessTheChronicleSaysOtherwise() {
+        assertEquals(MediaStorage.COPY, tree.getMediaStorage());
+        ChroniclePreferences link = new ChroniclePreferences(true, NameDays.Calendar.POLISH, MediaStorage.LINK);
+        assertTrue(tree.setPreferences(link, false));
+        assertEquals("LINK", head().childValue(FamilyTree.MEDIA_TAG));
+        assertEquals(MediaStorage.LINK, tree.getMediaStorage());
+        assertEquals(link, tree.getPreferences(ON));
+        tree.undo();
+        assertEquals(MediaStorage.COPY, tree.getMediaStorage());
+    }
+
+    @Test
     void unchangedValuesAreNoStep() {
         tree.setPreferences(ON, false);
         assertFalse(tree.setPreferences(ON, false));

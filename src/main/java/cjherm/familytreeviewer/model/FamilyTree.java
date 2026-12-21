@@ -1030,6 +1030,8 @@ public final class FamilyTree {
     public static final String NAME_DAYS_TAG = "_FTV_NAMEDAYS";
     /** Own header field: the name day calendar, the name of a {@link NameDays.Calendar}. */
     public static final String NAME_DAY_CALENDAR_TAG = "_FTV_NAMEDAY_CALENDAR";
+    /** Own header field: what happens to added media, the name of a {@link MediaStorage}. */
+    public static final String MEDIA_TAG = "_FTV_MEDIA";
 
     private Optional<GedcomNode> header() {
         return records.stream().filter(r -> r.getTag().equals("HEAD")).findFirst();
@@ -1080,7 +1082,22 @@ public final class FamilyTree {
             }
         }
         return new ChroniclePreferences(nameDays == null || nameDays.isBlank() ? defaults.nameDays()
-                : nameDays.trim().equalsIgnoreCase("Y"), calendar);
+                : nameDays.trim().equalsIgnoreCase("Y"), calendar, mediaStorage(head, defaults.media()));
+    }
+
+    /** What happens to added media files (Chronicle Preferences); {@link MediaStorage#COPY} if not stored. */
+    public MediaStorage getMediaStorage() {
+        return mediaStorage(header().orElse(null), MediaStorage.COPY);
+    }
+
+    private static MediaStorage mediaStorage(GedcomNode head, MediaStorage fallback) {
+        String stored = head == null ? null : head.childValue(MEDIA_TAG);
+        for (MediaStorage storage : MediaStorage.values()) {
+            if (storage.name().equals(stored)) {
+                return storage;
+            }
+        }
+        return fallback;
     }
 
     /**
@@ -1093,10 +1110,12 @@ public final class FamilyTree {
         GedcomNode head = header().orElse(null);
         String nameDays = preferences.nameDays() ? "Y" : "N";
         String calendar = preferences.calendar().name();
+        String media = preferences.media().name();
         List<Person> affected = removeNameDays
                 ? persons.values().stream().filter(p -> p.getNameDay() != null).toList() : List.of();
         if (head != null && nameDays.equals(head.childValue(NAME_DAYS_TAG))
-                && calendar.equals(head.childValue(NAME_DAY_CALENDAR_TAG)) && affected.isEmpty()) {
+                && calendar.equals(head.childValue(NAME_DAY_CALENDAR_TAG)) && media.equals(head.childValue(MEDIA_TAG))
+                && affected.isEmpty()) {
             return false;
         }
         Edit step = new Edit();
@@ -1108,6 +1127,7 @@ public final class FamilyTree {
         head = headerOrNew();
         head.setChildValue(NAME_DAYS_TAG, nameDays);
         head.setChildValue(NAME_DAY_CALENDAR_TAG, calendar);
+        head.setChildValue(MEDIA_TAG, media);
         affected.forEach(p -> step.touch(p.getNode()));
         affected.forEach(p -> p.getNode().child(Person.NAME_DAY_TAG).ifPresent(p.getNode()::removeChild));
         reload(affected);
