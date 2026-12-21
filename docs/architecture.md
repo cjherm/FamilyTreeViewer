@@ -14,7 +14,7 @@ All code lives under `cjherm.familytreeviewer`. From the bottom up:
 | Layer | Packages | May use |
 |---|---|---|
 | Core | `problem`, `gedcom`, `model`, `chronicle` | each other, the JDK – **no JavaFX, no texts, no UI, no app** |
-| Services | `log`, `background`, `texts`, `config` (settings, version), `net`, `map`, `update`, `windows` (file association) | the core and the services listed before them; `net`, `map`, `update` **no texts, no UI** |
+| Services | `log`, `background`, `texts`, `config` (settings, version), `net`, `map`, `update`, `windows` (file association, title bar colour) | the core and the services listed before them; `net`, `map`, `update` **no texts, no UI** |
 | UI | `ui.common`, `ui.format`, `ui.person`, `ui.media`, `ui.tree`, `ui.calendar`, `ui.map`, `ui.export`, `ui.update`, `ui.settings`, `ui.main` | everything below |
 | App | `app` (entry point) | everything; nothing uses it |
 
@@ -122,6 +122,8 @@ removed from every line.
 - **Look:** one look, a leather-bound book. `ui/theme/colors.css` defines the colour variables (`-ww-*`, plus a
   few `-ftv-*`), `ui/theme/app.css` holds the rules. The main window and the start window have the class
   `book-window`; `ui.common.Theme` marks every other scene root (dialogs, popups, media windows) `paper-window`,
+  colours the Windows title bars from the CSS class `window-title-bar` (`windows.TitleBar` via JNA, the only
+  library; its `jnidispatch.dll` is shipped in the program folder so nothing is unpacked into the temp folder),
   adds the stylesheets to every scene and loads the bundled fonts (`ui/theme/fonts`, SIL Open Font License).
   `ui.common.BookParts` makes page titles, the ornamental line, oval portraits and the leather head of dialogs.
   No colours in Java code: add a CSS class and set it with `Styles.style(node, cls)`.

@@ -1,12 +1,18 @@
 package cjherm.familytreeviewer.ui.common;
 
 import cjherm.familytreeviewer.log.Log;
+import cjherm.familytreeviewer.windows.TitleBar;
 import javafx.collections.ListChangeListener;
-import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.ButtonBar;
+import javafx.scene.control.Label;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.Background;
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 import javafx.scene.text.Font;
 import javafx.stage.Window;
 import javafx.stage.WindowEvent;
@@ -19,7 +25,9 @@ import java.util.Objects;
 /**
  * Look of the UI. Every scene of the application (also dialogs, popups and context menus) gets
  * {@code colors.css} with the colour variables plus {@code app.css} with the rules; Modena stays the base
- * stylesheet. Also loads the bundled fonts of the main window (SIL Open Font License, see {@code theme/fonts}).
+ * stylesheet. Also loads the bundled fonts of the main window (SIL Open Font License, see {@code theme/fonts}) and
+ * colours the Windows title bars like the leather ({@link TitleBar}; the colours come from the CSS class
+ * {@code window-title-bar}).
  * <p>
  * JavaFX shows each weight of a loaded font as its own family, so the CSS chooses the weight by the family
  * name: "Cormorant Garamond Medium" (also italic), "Cormorant Garamond SemiBold", "Cormorant Garamond" (bold),
@@ -39,6 +47,11 @@ public final class Theme {
     /** Style class given to the root of every other window (dialogs, popups): sheets of the book's paper. */
     public static final String PAPER_WINDOW = "paper-window";
     private static boolean applied;
+    /**
+     * Colours of the title bars as 0xRRGGBB (bar, title), read from the CSS once; {@code null} until then, empty if
+     * the CSS has none (then the title bars stay as they are).
+     */
+    private static int[] titleBarColours;
 
     private Theme() {
     }
@@ -78,7 +91,13 @@ public final class Theme {
     private static void watch(Window window) {
         style(window.getScene());
         window.sceneProperty().addListener((obs, old, scene) -> style(scene));
-        window.addEventHandler(WindowEvent.WINDOW_SHOWN, e -> remeasureButtonBars(window.getScene()));
+        window.addEventHandler(WindowEvent.WINDOW_SHOWN, e -> {
+            colourTitleBars();
+            remeasureButtonBars(window.getScene());
+        });
+        if (window.isShowing()) {
+            colourTitleBars();
+        }
     }
 
     /**
@@ -100,6 +119,35 @@ public final class Theme {
                 bar.requestLayout();
             }
         }
+    }
+
+    private static void colourTitleBars() {
+        if (titleBarColours == null) {
+            titleBarColours = readTitleBarColours();
+        }
+        if (titleBarColours.length == 2) {
+            TitleBar.colourThreadWindows(titleBarColours[0], titleBarColours[1]);
+        }
+    }
+
+    /** Background and text colour of the CSS class {@code window-title-bar}. */
+    private static int[] readTitleBarColours() {
+        Label probe = Styles.style(new Label(), "window-title-bar");
+        Scene scene = new Scene(new StackPane(probe));
+        scene.getStylesheets().addAll(COLORS_CSS, APP_CSS);
+        probe.applyCss();
+        Background background = probe.getBackground();
+        Paint bar = background == null || background.getFills().isEmpty() ? null : background.getFills().get(0).getFill();
+        if (!(bar instanceof Color barColour) || !(probe.getTextFill() instanceof Color textColour)) {
+            Log.warn("ui", "No colours for the title bars in the CSS");
+            return new int[0];
+        }
+        return new int[]{rgb(barColour), rgb(textColour)};
+    }
+
+    private static int rgb(Color color) {
+        return ((int) Math.round(color.getRed() * 255) << 16) | ((int) Math.round(color.getGreen() * 255) << 8)
+                | (int) Math.round(color.getBlue() * 255);
     }
 
     private static void markPaper(Parent root) {

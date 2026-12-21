@@ -438,6 +438,7 @@
     <text key="about.javaLicence">Licence terms of the runtime included in the program folder</text>
     <text key="about.openRuntimeLegal">Open the folder</text>
     <text key="about.icons">Icons for undo and redo: Material Icons by Google</text>
+    <text key="about.jna">Colour of the window title bars: JNA (Java Native Access)</text>
     <text key="about.licence.apache">Apache License, version 2.0</text>
     <text key="about.fonts">Fonts of the main window: Cormorant Garamond by Christian Thalmann, Alegreya Sans by Huerta Tipográfica</text>
     <text key="about.licence.ofl">SIL Open Font License, version 1.1</text>

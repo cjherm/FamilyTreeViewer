@@ -19,6 +19,8 @@ repositories {
 }
 
 dependencies {
+    // Windows functions without own native code (TitleBar: colour of the title bars); Apache License 2.0
+    implementation("net.java.dev.jna:jna:5.17.0")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -159,12 +161,19 @@ val jpackageInput = layout.buildDirectory.dir("jpackage-input")
 val jpackageOutput = layout.buildDirectory.dir("jpackage")
 
 // The jar, its libraries and the file icon: everything jpackage puts into the app folder.
+// JNA's native part (jnidispatch.dll) is put there as a file too, so JNA loads it from the program folder instead of
+// unpacking it into the temp folder at every start (an antivirus may block DLLs that appear there).
 val prepareJpackageInput by tasks.registering(Sync::class) {
     group = "distribution"
-    description = "Collects the jar, its libraries and chronik.ico for jpackage."
+    description = "Collects the jar, its libraries, JNA's DLL and chronik.ico for jpackage."
     from(tasks.jar)
     from(configurations.runtimeClasspath)
     from(chronikIcon)
+    from({ configurations.runtimeClasspath.get().filter { it.name.startsWith("jna-") }.map { zipTree(it) } }) {
+        include("com/sun/jna/win32-x86-64/jnidispatch.dll")
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
     into(jpackageInput)
 }
 
@@ -192,6 +201,9 @@ tasks.register<Exec>("jpackage") {
         // Java crash reports into the program's app folder; the next start moves them into the
         // log folder (CrashReports). The path can only be set when Java starts.
         "--java-options", "-XX:ErrorFile=\$APPDIR/hs_err_pid%p.log",
+        // JNA loads its DLL from the app folder and never unpacks one (see prepareJpackageInput)
+        "--java-options", "-Djna.boot.library.path=\$APPDIR",
+        "--java-options", "-Djna.nounpack=true",
         "--dest", outputDir.absolutePath
     )
 

@@ -436,6 +436,7 @@
     <text key="about.javaLicence">Lizenzbedingungen der Laufzeit liegen im Programmordner bei</text>
     <text key="about.openRuntimeLegal">Ordner öffnen</text>
     <text key="about.icons">Symbole für Rückgängig und Wiederholen: Material Icons von Google</text>
+    <text key="about.jna">Farbe der Fenstertitelleisten: JNA (Java Native Access)</text>
     <text key="about.licence.apache">Apache License, Version 2.0</text>
     <text key="about.fonts">Schriften des Hauptfensters: Cormorant Garamond von Christian Thalmann, Alegreya Sans von Huerta Tipográfica</text>
     <text key="about.licence.ofl">SIL Open Font License, Version 1.1</text>

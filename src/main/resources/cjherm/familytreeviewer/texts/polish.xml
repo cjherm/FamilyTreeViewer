@@ -449,6 +449,7 @@
     <text key="about.javaLicence">Warunki licencji środowiska znajdują się w folderze programu</text>
     <text key="about.openRuntimeLegal">Otwórz folder</text>
     <text key="about.icons">Ikony cofania i ponawiania: Material Icons od Google</text>
+    <text key="about.jna">Kolor pasków tytułu okien: JNA (Java Native Access)</text>
     <text key="about.licence.apache">Apache License, wersja 2.0</text>
     <text key="about.fonts">Czcionki okna głównego: Cormorant Garamond autorstwa Christiana Thalmanna, Alegreya Sans autorstwa Huerta Tipográfica</text>
     <text key="about.licence.ofl">SIL Open Font License, wersja 1.1</text>

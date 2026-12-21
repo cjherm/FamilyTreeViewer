@@ -1576,3 +1576,9 @@
     -fx-background-insets: 2, 3;
     -fx-background-radius: 3, 2;
 }
+
+/* Windows title bars of all windows (Theme reads these two colours; Windows 11 only, Windows 10 shows dark) */
+.window-title-bar {
+    -fx-background-color: -ww-leather;
+    -fx-text-fill: -ww-brass;
+}

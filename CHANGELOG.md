@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Coloured the window title bars like the leather.
+  - On Windows 11 every window's title bar is leather green with the title in brass; Windows 10 shows a dark title bar; older versions keep theirs.
+  - Uses JNA (Apache License 2.0), the program's first library; it is listed in the About dialog.
+  - JNA's DLL lies in the program folder, so nothing is unpacked into the temp folder at start.
 - Fixed cut-off button texts in dialogs.
   - Dialogs opened from the main window (e.g. "Choose persons" in the calendar) measured their buttons before the paper look's font applied, so texts like "Übernehmen" were cut off.
   - The buttons of every dialog are measured again when it appears.
