@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  File icon for .ged files (GEDCOM) opened with FamilyTreeViewer: the sheet and tree of the .chronik icon, so the
+  two look related, but a slate blue stripe with "GED" on it instead of the brown binding.
+  Source for "gradle generateIcons" (packaging/ged.ico, goes into the program folder as app/ged.ico).
+  IconGenerator only understands: rect, path, g with transform="translate(x y) rotate(w) scale(s)",
+  fill, stroke, stroke-width, stroke-linecap, stroke-linejoin.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Sheet and folded corner -->
+  <path d="M52 12H164L212 60V244H52Z" fill="#F6EEDC" stroke="#7A5230" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M164 12V60H212Z" fill="#E0CFA9" stroke="#7A5230" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Stripe with "GED" -->
+  <path d="M56 200H208V240H56Z" fill="#2F4A5A"/>
+  <g transform="translate(4.5 0)">
+    <path d="M113 213H102Q95 213 95 220V227Q95 234 102 234H113V224H106" fill="none" stroke="#F6EEDC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M136 213H122V234H136M122 223.5H133" fill="none" stroke="#F6EEDC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M145 213V234H151Q160 234 160 225V222Q160 213 151 213Z" fill="none" stroke="#F6EEDC" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Tree from the app icon, scaled down -->
+  <g transform="translate(23 68.2) scale(0.85)">
+    <path d="M128 140V96M128 104L100 86M128 104L156 86M128 96L96 62M128 96L160 62M128 96V44"
+          fill="none" stroke="#7A5230" stroke-width="9" stroke-linecap="round"/>
+    <g transform="translate(96 92) rotate(-105)">
+      <path d="M0 -24C16 -10.8 16 10.8 0 24C-16 10.8 -16 -10.8 0 -24Z" fill="#4F8A3A"/>
+      <path d="M0 -16V20" stroke="#F6EEDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(160 92) rotate(105)">
+      <path d="M0 -24C16 -10.8 16 10.8 0 24C-16 10.8 -16 -10.8 0 -24Z" fill="#4F8A3A"/>
+      <path d="M0 -16V20" stroke="#F6EEDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(88 56) rotate(-50)">
+      <path d="M0 -28C18 -12.6 18 12.6 0 28C-18 12.6 -18 -12.6 0 -28Z" fill="#3E6B35"/>
+      <path d="M0 -20V24" stroke="#F6EEDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(168 56) rotate(50)">
+      <path d="M0 -28C18 -12.6 18 12.6 0 28C-18 12.6 -18 -12.6 0 -28Z" fill="#3E6B35"/>
+      <path d="M0 -20V24" stroke="#F6EEDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(128 32)">
+      <path d="M0 -30C19 -13.5 19 13.5 0 30C-19 13.5 -19 -13.5 0 -30Z" fill="#4F8A3A"/>
+      <path d="M0 -22V26" stroke="#F6EEDC" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

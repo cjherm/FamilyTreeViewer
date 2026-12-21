@@ -15,6 +15,7 @@
     <!-- Windows file type -->
     <text key="fileAssociation.onlyExe">Nur in der gebauten FamilyTreeViewer.exe möglich.</text>
     <text key="fileAssociation.typeName">FamilyTreeViewer-Chronik</text>
+    <text key="fileAssociation.gedcomTypeName">GEDCOM-Stammbaum</text>
     <text key="fileAssociation.rejected">Windows hat die Einstellung abgelehnt (Code {0}).</text>
     <text key="fileAssociation.timeout">Windows hat nicht rechtzeitig geantwortet.</text>
 
@@ -370,7 +371,7 @@
     <!-- Settings -->
     <text key="settings.title">Einstellungen</text>
     <text key="settings.useNameDays">Namenstage verwenden</text>
-    <text key="settings.fileAssociation">„.chronik“-Dateien mit FamilyTreeViewer verknüpfen</text>
+    <text key="settings.fileAssociation">„.chronik“- und „.ged“-Dateien mit FamilyTreeViewer verknüpfen</text>
     <text key="settings.addCalendar">Hinzufügen</text>
     <text key="settings.general">Allgemein</text>
     <text key="settings.autoOpenHint">Ist der Haken gesetzt, wird das Hauptmenü beim Start übersprungen.\nHaken entfernen, um es wieder anzuzeigen.</text>
@@ -383,7 +384,7 @@
     <text key="settings.nameDayCalendar">Namenstagskalender:</text>
     <text key="settings.nameDaysHint">Namenstage werden pro Person in „Person bearbeiten“ eingetragen und\nerscheinen in der Personenansicht und im Kalender.</text>
     <text key="settings.windows">Windows</text>
-    <text key="settings.fileAssociationHint">Chroniken bekommen im Explorer ein eigenes Symbol, ein Doppelklick öffnet sie.\nHaken entfernen, um die Verknüpfung aus Windows wieder zu entfernen.</text>
+    <text key="settings.fileAssociationHint">Chroniken bekommen im Explorer ein eigenes Symbol, ein Doppelklick öffnet sie. GEDCOM-Dateien (.ged) ebenso, außer ein anderes Programm ist dafür schon eingestellt: dann lässt sich FamilyTreeViewer unter „Öffnen mit“ wählen.\nHaken entfernen, um die Verknüpfung aus Windows wieder zu entfernen.</text>
     <text key="settings.fileAssociationUnavailable">Nur verfügbar, wenn FamilyTreeViewer als Programm (FamilyTreeViewer.exe) läuft.</text>
     <text key="settings.editing">Bearbeiten</text>
     <text key="settings.maxUndo">Maximale „Rückgängig“-Schritte:</text>

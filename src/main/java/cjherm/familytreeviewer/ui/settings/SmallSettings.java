@@ -98,7 +98,7 @@ final class SmallSettings {
                     : Texts.get("settings.fileAssociationUnavailable"));
         }
 
-        /** Registers or unregisters {@code .chronik} with Windows if the check box was changed. */
+        /** Registers or unregisters {@code .chronik} and {@code .ged} with Windows if the check box was changed. */
         @Override
         public void save() {
             boolean wanted = fileAssociation.isSelected();
@@ -108,7 +108,8 @@ final class SmallSettings {
             AppSettings.setFileAssociationEnabled(wanted);
             try {
                 if (wanted) {
-                    FileAssociation.register(Texts.get("fileAssociation.typeName"));
+                    FileAssociation.register(Texts.get("fileAssociation.typeName"),
+                            Texts.get("fileAssociation.gedcomTypeName"));
                 } else {
                     FileAssociation.unregister();
                 }

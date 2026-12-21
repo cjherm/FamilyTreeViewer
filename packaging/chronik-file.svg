@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   File icon for .chronik files (design B): a paper-coloured sheet with a folded corner,
-  on it the tree of leaves from the app icon, a binding stripe at the bottom.
+  on it the tree of leaves from the app icon, a binding stripe at the bottom with "CHRONIK" on it.
   Source for "gradle generateIcons" (packaging/chronik.ico, goes into the program folder as app/chronik.ico).
   IconGenerator only understands: rect, path, g with transform="translate(x y) rotate(w) scale(s)",
   fill, stroke, stroke-width, stroke-linecap, stroke-linejoin.
@@ -10,8 +10,15 @@
   <!-- Sheet and folded corner -->
   <path d="M52 12H164L212 60V244H52Z" fill="#F6EEDC" stroke="#7A5230" stroke-width="8" stroke-linejoin="round"/>
   <path d="M164 12V60H212Z" fill="#E0CFA9" stroke="#7A5230" stroke-width="8" stroke-linejoin="round"/>
-  <!-- Binding stripe -->
-  <path d="M56 204H208V240H56Z" fill="#8B5E34"/>
+  <!-- Binding stripe with "CHRONIK" (letters as strokes, IconGenerator has no text) -->
+  <path d="M56 200H208V240H56Z" fill="#8B5E34"/>
+  <path d="M83 216Q81 214 77.5 214Q72 214 72 220V227Q72 233 77.5 233Q81 233 83 231" fill="none" stroke="#F6EEDC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M92 214V233M103 214V233M92 223.5H103" fill="none" stroke="#F6EEDC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M112 233V214H118Q123 214 123 219Q123 224 118 224H112M117 224L123 233" fill="none" stroke="#F6EEDC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M137.5 214Q132 214 132 220V227Q132 233 137.5 233Q143 233 143 227V220Q143 214 137.5 214Z" fill="none" stroke="#F6EEDC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M152 233V214L163 233V214" fill="none" stroke="#F6EEDC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M172 214V233" fill="none" stroke="#F6EEDC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M181 214V233M192 214L181 225M184.5 221.5L192 233" fill="none" stroke="#F6EEDC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
   <!-- Tree from the app icon, scaled down -->
   <g transform="translate(23 68.2) scale(0.85)">
     <path d="M128 140V96M128 104L100 86M128 104L156 86M128 96L96 62M128 96L160 62M128 96V44"

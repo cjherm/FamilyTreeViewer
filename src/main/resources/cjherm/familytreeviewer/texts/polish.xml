@@ -16,6 +16,7 @@
     <!-- Windows file type -->
     <text key="fileAssociation.onlyExe">Możliwe tylko w zbudowanym programie FamilyTreeViewer.exe.</text>
     <text key="fileAssociation.typeName">Kronika FamilyTreeViewer</text>
+    <text key="fileAssociation.gedcomTypeName">Drzewo genealogiczne GEDCOM</text>
     <text key="fileAssociation.rejected">Windows odrzucił ustawienie (kod {0}).</text>
     <text key="fileAssociation.timeout">Windows nie odpowiedział na czas.</text>
 
@@ -382,7 +383,7 @@
     <!-- Settings -->
     <text key="settings.title">Ustawienia</text>
     <text key="settings.useNameDays">Używaj imienin</text>
-    <text key="settings.fileAssociation">Otwieraj pliki „.chronik” w FamilyTreeViewer</text>
+    <text key="settings.fileAssociation">Otwieraj pliki „.chronik” i „.ged” w FamilyTreeViewer</text>
     <text key="settings.addCalendar">Dodaj</text>
     <text key="settings.general">Ogólne</text>
     <text key="settings.autoOpenHint">Gdy pole jest zaznaczone, menu główne jest pomijane przy uruchomieniu.\nOdznacz je, aby ponownie wyświetlać menu główne.</text>
@@ -395,7 +396,7 @@
     <text key="settings.nameDayCalendar">Kalendarz imienin:</text>
     <text key="settings.nameDaysHint">Imieniny wpisuje się dla każdej osoby w „Edytuj osobę”;\nsą widoczne w widoku osoby i w kalendarzu.</text>
     <text key="settings.windows">Windows</text>
-    <text key="settings.fileAssociationHint">Kroniki otrzymują w Eksploratorze własną ikonę, dwukrotne kliknięcie je otwiera.\nOdznacz, aby usunąć to powiązanie z systemu Windows.</text>
+    <text key="settings.fileAssociationHint">Kroniki otrzymują w Eksploratorze własną ikonę, dwukrotne kliknięcie je otwiera. Pliki GEDCOM (.ged) również, chyba że ustawiono już dla nich inny program: wtedy FamilyTreeViewer można wybrać w „Otwórz za pomocą”.\nOdznacz, aby usunąć to powiązanie z systemu Windows.</text>
     <text key="settings.fileAssociationUnavailable">Dostępne tylko, gdy FamilyTreeViewer działa jako program (FamilyTreeViewer.exe).</text>
     <text key="settings.editing">Edycja</text>
     <text key="settings.maxUndo">Maksymalna liczba kroków „Cofnij”:</text>

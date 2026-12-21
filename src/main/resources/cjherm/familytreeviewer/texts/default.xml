@@ -16,6 +16,7 @@
     <!-- Windows file type -->
     <text key="fileAssociation.onlyExe">Only possible in the built FamilyTreeViewer.exe.</text>
     <text key="fileAssociation.typeName">FamilyTreeViewer chronicle</text>
+    <text key="fileAssociation.gedcomTypeName">GEDCOM family tree</text>
     <text key="fileAssociation.rejected">Windows refused the setting (code {0}).</text>
     <text key="fileAssociation.timeout">Windows did not answer in time.</text>
 
@@ -372,7 +373,7 @@
     <!-- Settings -->
     <text key="settings.title">Settings</text>
     <text key="settings.useNameDays">Use name days</text>
-    <text key="settings.fileAssociation">Open ".chronik" files with FamilyTreeViewer</text>
+    <text key="settings.fileAssociation">Open ".chronik" and ".ged" files with FamilyTreeViewer</text>
     <text key="settings.addCalendar">Add</text>
     <text key="settings.general">General</text>
     <text key="settings.autoOpenHint">When checked, the main menu is skipped at start.\nUncheck it to show the main menu again.</text>
@@ -385,7 +386,7 @@
     <text key="settings.nameDayCalendar">Name day calendar:</text>
     <text key="settings.nameDaysHint">Name days are entered per person in "Edit person" and\nappear in the person view and in the calendar.</text>
     <text key="settings.windows">Windows</text>
-    <text key="settings.fileAssociationHint">Chronicles get their own icon in Explorer, a double-click opens them.\nUncheck it to remove the association from Windows again.</text>
+    <text key="settings.fileAssociationHint">Chronicles get their own icon in Explorer, a double-click opens them. GEDCOM files (.ged) too, unless another program is already set for them: then FamilyTreeViewer can be chosen under "Open with".\nUncheck it to remove the association from Windows again.</text>
     <text key="settings.fileAssociationUnavailable">Only available when FamilyTreeViewer runs as a program (FamilyTreeViewer.exe).</text>
     <text key="settings.editing">Editing</text>
     <text key="settings.maxUndo">Maximum "Undo" steps:</text>

@@ -52,10 +52,11 @@ public class FamilyTreeViewerApp extends Application {
         AppIcon.install();
         Browser.init(getHostServices());
         AppIcon.apply(stage); // before showing, so the taskbar shows it right away
-        FileAssociation.ensureRegisteredInBackground(Texts.get("fileAssociation.typeName"));
+        FileAssociation.ensureRegisteredInBackground(Texts.get("fileAssociation.typeName"),
+                Texts.get("fileAssociation.gedcomTypeName"));
         // after an update: report how it went, once the first window is shown
         Platform.runLater(() -> failedUpdate = UpdateFlow.showResult(null));
-        // double-click on a .chronik in Explorer: Windows passes the file as an argument
+        // double-click on a .chronik or .ged in Explorer: Windows passes the file as an argument
         List<String> args = getParameters().getRaw();
         if (!args.isEmpty()) {
             File file = new File(args.get(0));

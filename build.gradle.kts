@@ -125,15 +125,27 @@ val tools by sourceSets.creating {
 }
 
 val appIcon = layout.projectDirectory.file("packaging/FamilyTreeViewer.ico")
-// Icon for .chronik files; lies in the program folder (app/chronik.ico), see FileAssociation
+// Icons for .chronik and .ged files; they lie in the program folder (app/chronik.ico, app/ged.ico), see
+// FileAssociation
 val chronikIcon = layout.projectDirectory.file("packaging/chronik.ico")
+val gedIcon = layout.projectDirectory.file("packaging/ged.ico")
 
-val generateFileIcon by tasks.registering(JavaExec::class) {
-    group = "build"
-    description = "Generates packaging/chronik.ico (file icon) from packaging/chronik-file.svg."
+val generateChronikFileIcon by tasks.registering(JavaExec::class) {
     classpath = tools.runtimeClasspath
     mainClass = "cjherm.familytreeviewer.tools.IconGenerator"
     args(file("packaging/chronik-file.svg").absolutePath, chronikIcon.asFile.absolutePath)
+}
+
+val generateGedFileIcon by tasks.registering(JavaExec::class) {
+    classpath = tools.runtimeClasspath
+    mainClass = "cjherm.familytreeviewer.tools.IconGenerator"
+    args(file("packaging/ged-file.svg").absolutePath, gedIcon.asFile.absolutePath)
+}
+
+val generateFileIcon by tasks.registering {
+    group = "build"
+    description = "Generates the file icons packaging/chronik.ico and packaging/ged.ico from their SVGs."
+    dependsOn(generateChronikFileIcon, generateGedFileIcon)
 }
 
 tasks.register<JavaExec>("generateIcons") {
@@ -165,10 +177,11 @@ val jpackageOutput = layout.buildDirectory.dir("jpackage")
 // unpacking it into the temp folder at every start (an antivirus may block DLLs that appear there).
 val prepareJpackageInput by tasks.registering(Sync::class) {
     group = "distribution"
-    description = "Collects the jar, its libraries, JNA's DLL and chronik.ico for jpackage."
+    description = "Collects the jar, its libraries, JNA's DLL and the file icons for jpackage."
     from(tasks.jar)
     from(configurations.runtimeClasspath)
     from(chronikIcon)
+    from(gedIcon)
     from({ configurations.runtimeClasspath.get().filter { it.name.startsWith("jna-") }.map { zipTree(it) } }) {
         include("com/sun/jna/win32-x86-64/jnidispatch.dll")
         eachFile { path = name }

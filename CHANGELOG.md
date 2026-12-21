@@ -7,6 +7,11 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Opened .ged files with FamilyTreeViewer and gave both file types a labelled icon.
+  - The file association setting now also registers .ged (file type FamilyTreeViewer.Gedcom): FamilyTreeViewer is always offered under "Open with" and opens .ged files on a double-click unless another program is already set for them.
+  - Unchecking the setting removes only FamilyTreeViewer's own .ged entries; existing installations register .ged at their next start.
+  - New file icon for .ged files: the sheet and tree of the chronicle icon with a slate blue "GED" stripe.
+  - The chronicle icon now carries "CHRONIK" on its brown stripe.
 - Coloured the window title bars like the leather.
   - On Windows 11 every window's title bar is leather green with the title in brass; Windows 10 shows a dark title bar; older versions keep theirs.
   - Uses JNA (Apache License 2.0), the program's first library; it is listed in the About dialog.
