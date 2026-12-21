@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Offered images added in the edit dialog as portrait sources.
+  - "Choose portrait" in the person edit dialog shows the images added in the same dialog first, before they are copied into the chronicle.
+  - Choosing one copies only that file; on "Apply" it is not added a second time and opens for tagging together with the other new images.
 ## 0.4.0 – 2026-12-21
 
 - Sorted the children in the person view by birth.

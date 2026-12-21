@@ -236,6 +236,7 @@
     <text key="portraitSource.title">Porträt wählen</text>
     <text key="portraitSource.header">Porträt für „{0}“ wählen</text>
     <text key="portraitSource.noImages">Die Chronik enthält noch keine Bilder.</text>
+    <text key="portraitSource.addedImages">In diesem Dialog hinzugefügt (werden beim Übernehmen kopiert)</text>
     <text key="portraitSource.ownImages">Bilder von „{0}“</text>
     <text key="portraitSource.otherImages">Weitere Bilder der Chronik</text>
     <text key="portraitSource.hint">Ein Bild anklicken; danach wird der Ausschnitt festgelegt.</text>

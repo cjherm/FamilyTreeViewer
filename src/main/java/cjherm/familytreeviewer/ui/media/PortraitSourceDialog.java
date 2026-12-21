@@ -20,12 +20,13 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
+import java.io.File;
 import java.util.List;
 import java.util.function.Function;
 
 /**
- * "Choose portrait": shows all images of the chronicle (the person's first) for selection,
- * plus "New photo from disk …" and "No portrait".
+ * "Choose portrait": shows the images just added in the edit dialog, then all images of the chronicle (the person's
+ * first) for selection, plus "New photo from disk" and "No portrait".
  */
 final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
 
@@ -35,6 +36,10 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
 
     /** An existing image of the chronicle. */
     record Existing(MediaItem image) implements Choice {
+    }
+
+    /** An image added in the edit dialog that is not copied into the chronicle yet. */
+    record Added(File file) implements Choice {
     }
 
     /** A new photo from disk (chosen afterwards). */
@@ -50,11 +55,13 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
     /**
      * @param ownImages    images the person is linked to
      * @param otherImages  all other images of the chronicle
+     * @param addedImages  images added in the edit dialog, not copied yet
      * @param currentFile  image of the current portrait (highlighted), or {@code null}
+     * @param currentAdded the added image the current portrait comes from (highlighted), or {@code null}
      * @param thumbnails   supplies thumbnails at the given height
      */
     PortraitSourceDialog(Window owner, String personName, List<MediaItem> ownImages,
-                         List<MediaItem> otherImages, String currentFile,
+                         List<MediaItem> otherImages, List<File> addedImages, String currentFile, File currentAdded,
                          Function<MediaItem, Image> thumbnails) {
         initOwner(owner);
         setTitle(Texts.get("portraitSource.title"));
@@ -64,8 +71,17 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
 
         VBox content = new VBox(10);
         content.setPadding(new Insets(12));
-        if (ownImages.isEmpty() && otherImages.isEmpty()) {
+        if (ownImages.isEmpty() && otherImages.isEmpty() && addedImages.isEmpty()) {
             content.getChildren().add(Styles.placeholder(Texts.get("portraitSource.noImages")));
+        }
+        if (!addedImages.isEmpty()) {
+            FlowPane pane = tilePane();
+            for (File file : addedImages) {
+                // straight from the file: it is only copied into the chronicle when chosen
+                Image thumb = new Image(file.toURI().toString(), 0, THUMB_HEIGHT * 2, true, true, true);
+                pane.getChildren().add(tile(thumb, file.getName(), file.equals(currentAdded), new Added(file)));
+            }
+            content.getChildren().addAll(Styles.bold(Texts.get("portraitSource.addedImages")), pane);
         }
         if (!ownImages.isEmpty()) {
             content.getChildren().addAll(Styles.bold(Texts.get("portraitSource.ownImages", personName)),
@@ -86,7 +102,7 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
         ButtonType fromDisk = Dialogs.button(Texts.get("portraitSource.fromDisk"), ButtonBar.ButtonData.LEFT);
         ButtonType remove = Dialogs.button(Texts.get("portraitSource.none"), ButtonBar.ButtonData.LEFT);
         getDialogPane().getButtonTypes().add(fromDisk);
-        if (currentFile != null) {
+        if (currentFile != null || currentAdded != null) {
             getDialogPane().getButtonTypes().add(remove);
         }
         getDialogPane().getButtonTypes().add(Dialogs.cancelButton());
@@ -100,26 +116,38 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
 
     private Node tiles(List<MediaItem> images, String currentFile,
                        Function<MediaItem, Image> thumbnails) {
-        FlowPane pane = new FlowPane(8, 8);
-        pane.setAlignment(Pos.TOP_LEFT);
+        FlowPane pane = tilePane();
         for (MediaItem image : images) {
-            ImageView view = new ImageView(thumbnails.apply(image));
-            view.setFitHeight(THUMB_HEIGHT);
-            view.setPreserveRatio(true);
-            StackPane frame = new StackPane(view);
-            frame.setMinHeight(THUMB_HEIGHT);
-            Styles.style(frame, "thumbnail-frame");
-            if (image.file().equals(currentFile)) {
-                Styles.style(frame, "current");
-            }
-            frame.setCursor(Cursor.HAND);
-            Tooltip.install(frame, new Tooltip(image.title() != null ? image.title() : Texts.get("media.untitled")));
-            frame.setOnMouseClicked(e -> {
-                setResult(new Existing(image));
-                close();
-            });
-            pane.getChildren().add(frame);
+            pane.getChildren().add(tile(thumbnails.apply(image),
+                    image.title() != null ? image.title() : Texts.get("media.untitled"),
+                    image.file().equals(currentFile), new Existing(image)));
         }
         return pane;
+    }
+
+    private static FlowPane tilePane() {
+        FlowPane pane = new FlowPane(8, 8);
+        pane.setAlignment(Pos.TOP_LEFT);
+        return pane;
+    }
+
+    /** A thumbnail; a click chooses it. */
+    private Node tile(Image thumbnail, String title, boolean current, Choice choice) {
+        ImageView view = new ImageView(thumbnail);
+        view.setFitHeight(THUMB_HEIGHT);
+        view.setPreserveRatio(true);
+        StackPane frame = new StackPane(view);
+        frame.setMinHeight(THUMB_HEIGHT);
+        Styles.style(frame, "thumbnail-frame");
+        if (current) {
+            Styles.style(frame, "current");
+        }
+        frame.setCursor(Cursor.HAND);
+        Tooltip.install(frame, new Tooltip(title));
+        frame.setOnMouseClicked(e -> {
+            setResult(choice);
+            close();
+        });
+        return frame;
     }
 }

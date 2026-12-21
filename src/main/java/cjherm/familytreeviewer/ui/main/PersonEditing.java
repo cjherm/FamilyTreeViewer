@@ -8,6 +8,7 @@ import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
 import cjherm.familytreeviewer.ui.person.PersonEditDialog;
 
+import java.io.File;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -59,6 +60,30 @@ final class PersonEditing {
         }
         return !Objects.equals(change.portrait(), tree.getChronicleData().getPortrait(person.getId()))
                 || change.newImage() != null;
+    }
+
+    /**
+     * The files added in the dialog that still have to be copied: without the one the new portrait was cut from (it
+     * is already copied and comes with the portrait).
+     */
+    static List<File> filesToImport(List<File> added, PersonEditDialog.PortraitChange portrait) {
+        File used = usedAddedFile(added, portrait);
+        return used == null ? added : added.stream().filter(f -> !f.equals(used)).toList();
+    }
+
+    /**
+     * The image a portrait was cut from if it is one of the files added in the dialog, so it is opened for tagging
+     * like the others; otherwise {@code null}.
+     */
+    static MediaItem addedPortraitImage(List<File> added, PersonEditDialog.PortraitChange portrait) {
+        return usedAddedFile(added, portrait) != null ? portrait.newImage() : null;
+    }
+
+    private static File usedAddedFile(List<File> added, PersonEditDialog.PortraitChange portrait) {
+        if (portrait == null || portrait.newImage() == null || portrait.source() == null) {
+            return null;
+        }
+        return added.contains(portrait.source()) ? portrait.source() : null;
     }
 
     /**

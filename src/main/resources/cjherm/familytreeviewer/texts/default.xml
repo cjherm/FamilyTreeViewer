@@ -238,6 +238,7 @@
     <text key="portraitSource.title">Choose portrait</text>
     <text key="portraitSource.header">Choose portrait for "{0}"</text>
     <text key="portraitSource.noImages">The chronicle does not contain any images yet.</text>
+    <text key="portraitSource.addedImages">Added in this dialog (copied when applying)</text>
     <text key="portraitSource.ownImages">Images of "{0}"</text>
     <text key="portraitSource.otherImages">Other images of the chronicle</text>
     <text key="portraitSource.hint">Click an image; then choose the crop.</text>

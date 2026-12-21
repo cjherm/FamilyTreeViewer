@@ -247,7 +247,8 @@ final class EditFlow implements RelativeActions {
                 Log.info("edit", "Adding a person cancelled");
                 return;
             }
-            List<MediaItem> newImages = images.importFor(person, result.get().newImages());
+            List<MediaItem> newImages = images.importFor(person,
+                    PersonEditing.filesToImport(result.get().newImages(), result.get().portrait()));
             Consumer<ChronicleData> mediaEdit = PersonEditing.mediaEdit(newImages,
                     result.get().portrait() != null ? MediaActions.portraitEdit(person, result.get().portrait()) : null);
             FamilyLinks links = result.get().links();
@@ -257,7 +258,7 @@ final class EditFlow implements RelativeActions {
                     + links.created().size() + " new relatives");
             afterChange.accept(person);
             offerToEdit(links.created());
-            List<MediaItem> newPictures = newImages.stream().filter(MediaItem::isImage).toList();
+            List<MediaItem> newPictures = newPictures(newImages, result.get());
             if (!newPictures.isEmpty()) {
                 images.open(newPictures, 0);
             }
@@ -322,7 +323,8 @@ final class EditFlow implements RelativeActions {
             return; // cancel: change nothing at all
         }
         // media that could not be copied were reported and are left out; the rest of the edit still applies
-        List<MediaItem> newImages = images.importFor(person, result.newImages());
+        List<MediaItem> newImages = images.importFor(person,
+                PersonEditing.filesToImport(result.newImages(), result.portrait()));
         Consumer<ChronicleData> imageEdit = PersonEditing.mediaEdit(newImages,
                 PersonEditing.portraitChanged(tree, person, result.portrait())
                         ? MediaActions.portraitEdit(person, result.portrait()) : null);
@@ -334,9 +336,23 @@ final class EditFlow implements RelativeActions {
             afterChange.accept(person);
         }
         offerToEdit(result.links().created());
-        List<MediaItem> newPictures = newImages.stream().filter(MediaItem::isImage).toList();
+        List<MediaItem> newPictures = newPictures(newImages, result);
         if (!newPictures.isEmpty()) {
             images.open(newPictures, 0); // tag the person's spot on the new images
         }
+    }
+
+    /**
+     * The new images to open for tagging after the dialog; includes an added image the portrait was cut from (taken
+     * from the stored data, where it has the person's tag), first, as the person is surely on it.
+     */
+    private List<MediaItem> newPictures(List<MediaItem> imported, PersonEditDialog.Result result) {
+        List<MediaItem> pictures = new ArrayList<>(imported.stream().filter(MediaItem::isImage).toList());
+        MediaItem portraitImage = PersonEditing.addedPortraitImage(result.newImages(), result.portrait());
+        MediaItem stored = portraitImage == null ? null : tree.getChronicleData().getMediaItem(portraitImage.file());
+        if (stored != null) {
+            pictures.add(0, stored);
+        }
+        return pictures;
     }
 }

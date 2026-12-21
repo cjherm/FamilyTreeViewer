@@ -216,8 +216,9 @@ public final class MediaActions implements PersonView.MediaSupport {
 
             @Override
             public Optional<PersonEditDialog.PortraitChange> choose(Window window,
-                                                                     PersonEditDialog.PortraitChange current) {
-                return choosePortraitForEdit(window, person, current);
+                                                                     PersonEditDialog.PortraitChange current,
+                                                                     List<File> added) {
+                return choosePortraitForEdit(window, person, current, added);
             }
         };
     }
@@ -240,7 +241,7 @@ public final class MediaActions implements PersonView.MediaSupport {
     }
 
     private Optional<PersonEditDialog.PortraitChange> choosePortraitForEdit(
-            Window window, Person person, PersonEditDialog.PortraitChange current) {
+            Window window, Person person, PersonEditDialog.PortraitChange current, List<File> added) {
         String personId = person.getId();
         ChronicleData data = tree.getChronicleData();
         Portrait shown = current == null ? data.getPortrait(personId) : current.portrait();
@@ -248,8 +249,10 @@ public final class MediaActions implements PersonView.MediaSupport {
         List<MediaItem> own = mediaOf(person).stream().filter(MediaItem::isImage).toList();
         List<MediaItem> others = data.getMediaItems().stream()
                 .filter(i -> i.isImage() && !i.shows(personId)).toList();
+        File currentAdded = current != null && current.newImage() != null ? current.source() : null;
         PortraitSourceDialog.Choice choice = new PortraitSourceDialog(window, PersonFormat.fullName(person), own, others,
-                shown == null ? null : shown.file(), i -> cache.thumbnail(i, 90)).showAndWait().orElse(null);
+                added, currentAdded != null || shown == null ? null : shown.file(), currentAdded,
+                i -> cache.thumbnail(i, 90)).showAndWait().orElse(null);
 
         if (choice instanceof PortraitSourceDialog.Remove) {
             return Optional.of(new PersonEditDialog.PortraitChange(null, null));
@@ -258,17 +261,36 @@ public final class MediaActions implements PersonView.MediaSupport {
             return cropPortrait(window, personId, existing.image(), shown)
                     .map(p -> new PersonEditDialog.PortraitChange(p, null));
         }
+        if (choice instanceof PortraitSourceDialog.Added a) {
+            return portraitFromFile(window, personId, a.file(), current);
+        }
         if (choice instanceof PortraitSourceDialog.FromDisk) {
             File source = ChronicleFileChooser.showImageDialog(window, Texts.get("portrait.choosePhoto"));
-            List<MediaItem> imported = source == null ? List.of() : importFiles(window, List.of(source), true);
+            return source == null ? Optional.empty() : portraitFromFile(window, personId, source, current);
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Copies an image file into the working copy (once: chosen again, the copy of {@code current} is reused) and
+     * lets the user crop the portrait from it.
+     */
+    private Optional<PersonEditDialog.PortraitChange> portraitFromFile(Window window, String personId, File source,
+                                                                      PersonEditDialog.PortraitChange current) {
+        MediaItem image;
+        Portrait previous = null;
+        if (current != null && current.newImage() != null && source.equals(current.source())) {
+            image = current.newImage();
+            previous = current.portrait();
+        } else {
+            List<MediaItem> imported = importFiles(window, List.of(source), true);
             if (imported.isEmpty()) {
                 return Optional.empty();
             }
-            MediaItem image = imported.get(0);
-            return cropPortrait(window, personId, image, null)
-                    .map(p -> new PersonEditDialog.PortraitChange(p, image));
+            image = imported.get(0);
         }
-        return Optional.empty();
+        return cropPortrait(window, personId, image, previous)
+                .map(p -> new PersonEditDialog.PortraitChange(p, image, source));
     }
 
     /** Image the portrait comes from: a newly chosen photo or an image of the chronicle. */

@@ -246,6 +246,7 @@
     <text key="portraitSource.title">Wybierz portret</text>
     <text key="portraitSource.header">Wybierz portret dla „{0}”</text>
     <text key="portraitSource.noImages">Kronika nie zawiera jeszcze zdjęć.</text>
+    <text key="portraitSource.addedImages">Dodane w tym oknie (zostaną skopiowane po zatwierdzeniu)</text>
     <text key="portraitSource.ownImages">Zdjęcia „{0}”</text>
     <text key="portraitSource.otherImages">Pozostałe zdjęcia kroniki</text>
     <text key="portraitSource.hint">Kliknij zdjęcie; następnie wybierz wycinek.</text>

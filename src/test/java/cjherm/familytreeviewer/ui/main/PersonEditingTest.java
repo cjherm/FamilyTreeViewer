@@ -96,6 +96,28 @@ class PersonEditingTest {
     }
 
     @Test
+    void anAddedImageUsedForThePortraitIsNotCopiedTwice() {
+        java.io.File oma = new java.io.File("C:/Fotos/Oma.jpg");
+        java.io.File feier = new java.io.File("C:/Fotos/Feier.mp4");
+        MediaItem copied = new MediaItem("Media/Photos/Oma.jpg", "Oma", List.of());
+        Portrait portrait = new Portrait(karl.getId(), copied.file(), 0.5, 0.5, 0.3);
+        List<java.io.File> added = List.of(oma, feier);
+
+        PersonEditDialog.PortraitChange fromAdded = new PersonEditDialog.PortraitChange(portrait, copied, oma);
+        assertEquals(List.of(feier), PersonEditing.filesToImport(added, fromAdded));
+        assertEquals(copied, PersonEditing.addedPortraitImage(added, fromAdded));
+
+        // a photo from disk that was not added in the dialog, an existing image, no portrait change
+        PersonEditDialog.PortraitChange fromDisk = new PersonEditDialog.PortraitChange(portrait, copied,
+                new java.io.File("C:/Fotos/Anders.jpg"));
+        for (PersonEditDialog.PortraitChange other : java.util.Arrays.asList(fromDisk,
+                new PersonEditDialog.PortraitChange(portrait, null), null)) {
+            assertEquals(added, PersonEditing.filesToImport(added, other));
+            assertNull(PersonEditing.addedPortraitImage(added, other));
+        }
+    }
+
+    @Test
     void mediaEditAddsNewMediaBeforeThePortrait() {
         assertNull(PersonEditing.mediaEdit(List.of(), null));
         MediaItem image = new MediaItem("media/b.jpg", null, List.of());

@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
+import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.model.Sex;
 import cjherm.familytreeviewer.texts.Texts;
@@ -77,8 +78,13 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
      * @param portrait the new portrait, or {@code null} to remove it
      * @param newImage image from disk (already copied into the working copy) that has to be
      *                 added to the chronicle for it, or {@code null}
+     * @param source   the file {@code newImage} was copied from, or {@code null}; if it is one of the files added in
+     *                 the same dialog, it is not added a second time
      */
-    public record PortraitChange(Portrait portrait, MediaItem newImage) {
+    public record PortraitChange(Portrait portrait, MediaItem newImage, File source) {
+        public PortraitChange(Portrait portrait, MediaItem newImage) {
+            this(portrait, newImage, null);
+        }
     }
 
     /** Preview and choice of the portrait. */
@@ -90,9 +96,10 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
          * Lets the user choose and crop a portrait.
          *
          * @param current the previous choice in the dialog, or {@code null}
+         * @param added   images added in the same dialog and not yet copied (offered as sources too)
          * @return the new choice, or empty on cancel
          */
-        Optional<PortraitChange> choose(Window owner, PortraitChange current);
+        Optional<PortraitChange> choose(Window owner, PortraitChange current, List<File> added);
     }
 
     /** Height of the portrait (about three rows); width in passport format. */
@@ -463,7 +470,9 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     }
 
     private void choosePortrait() {
-        portraits.choose(getDialogPane().getScene().getWindow(), portraitChange).ifPresent(change -> {
+        List<File> addedImages = newMedia.files().stream()
+                .filter(f -> MediaType.of(f.getName()) == MediaType.IMAGE).toList();
+        portraits.choose(getDialogPane().getScene().getWindow(), portraitChange, addedImages).ifPresent(change -> {
             portraitChange = change;
             updatePortrait();
         });
