@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as it should, or the program crashed.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please **do not upload real family data or photos**: names, dates and pictures of
+        your family would be public here. A screenshot with the private parts covered, or a small made-up example
+        file, is enough. The log files contain no personal data and can be attached safely.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Shown under Chronicle → About FamilyTreeViewer.
+      placeholder: e.g. 0.3.0
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options:
+        - Windows 11
+        - Windows 10
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a chronicle
+        2. Click on …
+        3. …
+  - type: textarea
+    id: log
+    attributes:
+      label: Log file
+      description: |
+        Settings → Logs → "Open folder". Drag the log of the start where the problem happened
+        (e.g. `ftv_0_3_0_log__2026_12_16__23_22_12.log`) into this field. After a crash, please also attach any
+        `…_hs_err_pid….log` file.

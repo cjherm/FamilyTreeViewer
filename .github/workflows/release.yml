@@ -53,6 +53,22 @@ jobs:
           if (-not $text) {
             throw "CHANGELOG.md has no section '## $declared' with the changes of this version"
           }
+          # below the marker: how to download; the program's update dialog leaves it out (Release.DOWNLOAD_MARKER)
+          $download = @"
+
+          <!-- download -->
+          ---
+
+          ## Download
+
+          1. Download **FamilyTreeViewer-$declared.zip** below and unpack it to a folder you can write to without
+             administrator rights, e.g. ``%LOCALAPPDATA%\Programs``.
+          2. Start ``FamilyTreeViewer.exe``. Windows 10 or 11 (64 bit), no Java installation needed.
+
+          Already installed? The program finds the new version itself and offers to install it.
+          ``FamilyTreeViewer-$declared.zip.sha256`` holds the zip's SHA-256 checksum.
+          "@
+          $text = $text + "`n" + $download
           Set-Content -Path notes.md -Value $text -Encoding utf8
 
       - name: Test and build

@@ -25,6 +25,10 @@ A Windows desktop application for viewing and editing family trees. Import a GED
 from another genealogy program, or keep everything together in a FamilyTreeViewer chronicle: a `.chronik` file
 with its photos, recordings and films in a folder next to it.
 
+<p align="center">
+  <img src="docs/images/family-tree.png" alt="The main window: an open book with the family tree on the left page and a person with portrait, life events, parents and siblings on the right page" width="900">
+</p>
+
 ## Features
 
 | Feature | What it does |
@@ -43,6 +47,21 @@ with its photos, recordings and films in a folder next to it.
 | **Import** | Add another chronicle or GEDCOM file to the open chronicle, with its media; undo takes it back. |
 | **Book look** | The chronicle as an open book: leather cover, paper pages and coloured bookmarks. |
 | **Three languages** | English, German and Polish; more can be added as a language file. |
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/photo-tagging.jpg" alt="A family photo from 1914 with seven persons marked by name"></td>
+    <td width="50%"><img src="docs/images/calendar-map.jpg" alt="Calendar page with birthdays and death days next to a map with the birthplaces of the family"></td>
+  </tr>
+  <tr>
+    <td align="center">Mark who is on a photo</td>
+    <td align="center">Calendar and map of the family</td>
+  </tr>
+</table>
+
+<sub>The family in the screenshots is made up. The photos (Franz Johann Mauthe, Tailfingen, around 1900–1915) are in
+the public domain, from <a href="https://commons.wikimedia.org/wiki/Category:Portrait_photographs_by_Franz_Johann_Mauthe">Wikimedia Commons</a>;
+the persons on them are unknown and were given invented names.</sub>
 
 ## Download and install
 
@@ -145,6 +164,8 @@ build-and-run.bat      # build the exe and start it
 ```
 
 - [CONTRIBUTING.md](CONTRIBUTING.md): the rules
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): how we treat each other
+- [SECURITY.md](SECURITY.md): how to report a security problem privately
 - [docs/architecture.md](docs/architecture.md): how the code is organised
 - [CHANGELOG.md](CHANGELOG.md): the changes of each version
 

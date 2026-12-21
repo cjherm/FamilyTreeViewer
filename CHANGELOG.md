@@ -7,6 +7,11 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Presented the project better on GitHub.
+  - README with screenshots of a made-up demo family with public-domain photos.
+  - Release notes get a download section; the update dialog leaves it out.
+  - Issue forms for bug reports, feature requests and translations.
+  - Added a security policy and a code of conduct.
 - Added importing another chronicle into the open one.
   - New item "Import chronicle" in the Chronicle menu, directly above "Export as GEDCOM": adds the persons, families, notes, sources and media of another chronicle (any format version) or GEDCOM file as one undo step.
   - The open chronicle's preferences apply: media are copied into its media folder or stay where they are, as set there; media embedded in older chronicle files are always copied.

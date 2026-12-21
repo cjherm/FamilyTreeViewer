@@ -1,0 +1,24 @@
+name: Translation
+description: Offer a new language or report a wrong or clumsy text.
+labels: ["translation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A new language is a copy of `src/main/resources/cjherm/familytreeviewer/texts/default.xml` with translated
+        texts (see "Adding a language" in CONTRIBUTING.md). You can also try it without building: Settings → add a
+        language file.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: e.g. French
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is it about?
+      description: A new language (attach the file or open a pull request), or a text that is wrong, with where it appears and a better wording.
+    validations:
+      required: true

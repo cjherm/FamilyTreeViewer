@@ -57,6 +57,13 @@ class UpdaterTest {
     }
 
     @Test
+    void leavesTheDownloadExplanationOutOfTheNotes() {
+        assertEquals("- Added updates.", Release.notes("- Added updates.\n\n" + Release.DOWNLOAD_MARKER
+                + "\n## Download\n1. Unpack the zip."));
+        assertEquals("- Added updates.", Release.notes("  - Added updates.\n"));
+    }
+
+    @Test
     void readsRelease() throws IOException {
         Release release = Release.fromJson(RELEASE, true);
         assertEquals("1.2.0", release.version());

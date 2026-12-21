@@ -1,7 +1,9 @@
 # Contributing
 
 Thanks for your interest in FamilyTreeViewer! This page explains how to build the program and the rules the
-code follows. How the code is organised is described in [docs/architecture.md](docs/architecture.md).
+code follows. How the code is organised is described in [docs/architecture.md](docs/architecture.md). Everyone
+taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md); security problems are reported privately, see
+[SECURITY.md](SECURITY.md).
 
 ## Requirements
 
@@ -49,6 +51,12 @@ build-and-run.bat      # jpackage, then start the exe
   `Documents\FamilyTreeViewer`, the GEDCOM tags `_FTV_*`, the ProgIDs `FamilyTreeViewer.Chronik` and
   `FamilyTreeViewer.Gedcom`, the folders under `%LOCALAPPDATA%\FamilyTreeViewer` and the log file names.
 - Keep each file's line endings; `.bat` and `.ps1` files use CRLF (see `.gitattributes`).
+
+## Screenshots
+
+The pictures in `docs/images/` show a made-up demo chronicle with public-domain photos, never real family data.
+`social-preview.png` is the image GitHub shows when the repository is shared (uploaded by hand under Settings →
+Social preview).
 
 ## Adding a language
 

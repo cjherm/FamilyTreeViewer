@@ -68,7 +68,19 @@ public record Release(String version, Instant published, String notes, URI zip, 
         if (zip == null || checksum == null) {
             throw new ProblemException(Problem.UPDATE_NO_DOWNLOAD, version);
         }
-        return new Release(version, published, text(release.get("body")).strip(), zip, checksum, size);
+        return new Release(version, published, notes(text(release.get("body"))), zip, checksum, size);
+    }
+
+    /**
+     * Marks the end of the changes in a release's text: below it the release page explains the download, which the
+     * update dialog leaves out (written by {@code .github/workflows/release.yml}).
+     */
+    static final String DOWNLOAD_MARKER = "<!-- download -->";
+
+    /** The changes of a release text, without the download explanation below {@link #DOWNLOAD_MARKER}. */
+    static String notes(String body) {
+        int marker = body.indexOf(DOWNLOAD_MARKER);
+        return (marker < 0 ? body : body.substring(0, marker)).strip();
     }
 
     private static String text(Object value) {
