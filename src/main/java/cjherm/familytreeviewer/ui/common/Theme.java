@@ -2,10 +2,14 @@ package cjherm.familytreeviewer.ui.common;
 
 import cjherm.familytreeviewer.log.Log;
 import javafx.collections.ListChangeListener;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.layout.Region;
 import javafx.scene.text.Font;
 import javafx.stage.Window;
+import javafx.stage.WindowEvent;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -74,6 +78,28 @@ public final class Theme {
     private static void watch(Window window) {
         style(window.getScene());
         window.sceneProperty().addListener((obs, old, scene) -> style(scene));
+        window.addEventHandler(WindowEvent.WINDOW_SHOWN, e -> remeasureButtonBars(window.getScene()));
+    }
+
+    /**
+     * A dialog's button bar gives all its buttons the width of the widest one, measured once and kept as their
+     * preferred width. Opened from the main window, it measures before the paper look (font, padding) is applied,
+     * so texts like "Übernehmen" were cut off. Measured again here, when the window shows with its final look.
+     */
+    private static void remeasureButtonBars(Scene scene) {
+        if (scene == null) {
+            return;
+        }
+        for (Node node : scene.getRoot().lookupAll(".button-bar")) {
+            if (node instanceof ButtonBar bar) {
+                bar.getButtons().forEach(button -> {
+                    if (button instanceof Region region) {
+                        region.setPrefWidth(Region.USE_COMPUTED_SIZE);
+                    }
+                });
+                bar.requestLayout();
+            }
+        }
     }
 
     private static void markPaper(Parent root) {

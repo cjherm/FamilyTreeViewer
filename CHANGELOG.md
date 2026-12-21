@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Fixed cut-off button texts in dialogs.
+  - Dialogs opened from the main window (e.g. "Choose persons" in the calendar) measured their buttons before the paper look's font applied, so texts like "Übernehmen" were cut off.
+  - The buttons of every dialog are measured again when it appears.
 - Highlighted the weekend in the calendar.
   - Saturday and Sunday have a light green tint, their day numbers and the column headings are green.
   - The days outside the month keep their own darker paper, so the two can't be mixed up.
