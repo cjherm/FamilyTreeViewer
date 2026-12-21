@@ -584,6 +584,7 @@
     <text key="personEdit.familyHint">Ankreuzen, wenn sicher bekannt ist, dass es keine gibt (statt „nicht erfasst“).</text>
     <text key="personEdit.invalidNameDay">Ungültiges Datum. Korrekt: 29.06. oder 29. Juni.</text>
     <text key="personEdit.invalidDate">Kein gültiges Datum. Zum Beispiel: 2022, März 2022, 03.03.2022 oder 3. März 2022</text>
+    <text key="personEdit.futureDate">Das Datum liegt in der Zukunft. Möglich sind nur Daten bis heute.</text>
     <text key="personEdit.partnershipUnknown">Partnerschaft (Partner nicht erfasst)</text>
     <text key="personEdit.partnershipWith">Partnerschaft mit {0}</text>
     <text key="personEdit.appliesToFamily">Gilt für diese Familie.</text>

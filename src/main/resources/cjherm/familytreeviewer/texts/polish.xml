@@ -599,6 +599,7 @@
     <text key="personEdit.familyHint">Zaznacz, jeśli wiadomo na pewno, że ich nie ma (zamiast „nie zapisano”).</text>
     <text key="personEdit.invalidNameDay">Nieprawidłowa data. Poprawnie: 29.06. lub 29 czerwca.</text>
     <text key="personEdit.invalidDate">Nieprawidłowa data. Na przykład: 2022, marzec 2022, 03.03.2022 lub 3 marca 2022</text>
+    <text key="personEdit.futureDate">Ta data leży w przyszłości. Możliwe są tylko daty do dzisiaj.</text>
     <text key="personEdit.partnershipUnknown">Związek (partner nie zapisany)</text>
     <text key="personEdit.partnershipWith">Związek z {0}</text>
     <text key="personEdit.appliesToFamily">Dotyczy tej rodziny.</text>

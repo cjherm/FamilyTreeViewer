@@ -1,5 +1,7 @@
 package cjherm.familytreeviewer.ui.format;
 
+import java.time.LocalDate;
+
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -72,5 +74,16 @@ class GedcomDateFormatterTest {
     })
     void rejectedDateInput(String input) {
         assertFalse(GedcomDateFormatter.isValidInput(input), input);
+    }
+
+    /** Today in these tests: 21 December 2026. */
+    @ParameterizedTest
+    @CsvSource(delimiter = ';', value = {
+            "21.12.2026; false", "22.12.2026; true", "2026; false", "Dezember 2026; false", "12.2026; false",
+            "2027; true", "Januar 2027; true", "ca. 2026; false", "ca. 2027; true", "vor 2030; true", "vor 2026; false",
+            "nach 2027; true", "zwischen 2020 und 2030; true", "zwischen 2020 und 2025; false", "von 2024 bis 2027; true",
+            "von 2030 bis 2031; true", "1920; false", "'' ; false"})
+    void datesAfterTodayAreInTheFuture(String input, boolean future) {
+        assertEquals(future, GedcomDateFormatter.isInFuture(input, LocalDate.of(2026, 12, 21)), input);
     }
 }

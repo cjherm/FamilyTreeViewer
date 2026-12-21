@@ -230,6 +230,41 @@ public final class GedcomDateFormatter {
         return qualified.matches() ? isValidSimple(qualified.group(2)) : isValidSimple(gedcom);
     }
 
+    /**
+     * Whether a valid input (see {@link #isValidInput}) names a day after {@code today} (user's rule 2026-12-21):
+     * every date in it counts, also after "before"/"after" and both ends of a range, each with its earliest day
+     * ({@code December 2026} is the 1st of December, {@code 2027} the 1st of January). So the current year or month
+     * is accepted, {@code before 2030} or {@code between 2020 and 2030} is not.
+     */
+    public static boolean isInFuture(String input, LocalDate today) {
+        if (input == null || input.isBlank()) {
+            return false;
+        }
+        String gedcom = toGedcom(input).toUpperCase(Locale.ROOT);
+        Matcher range = RANGE.matcher(gedcom);
+        if (range.matches()) {
+            return isAfter(range.group(2), today) || isAfter(range.group(4), today);
+        }
+        Matcher qualified = QUALIFIED.matcher(gedcom);
+        return isAfter(qualified.matches() ? qualified.group(2) : gedcom, today);
+    }
+
+    /** Whether the earliest day of a simple GEDCOM date ({@code 3 MAR 2022}, {@code MAR 2022}, {@code 2022}) is after {@code today}. */
+    private static boolean isAfter(String date, LocalDate today) {
+        Matcher m = SIMPLE.matcher(date.trim());
+        if (!m.matches()) {
+            return false;
+        }
+        int year = Integer.parseInt(m.group(3));
+        int month = m.group(2) == null ? 1 : MONTHS.indexOf(m.group(2)) + 1;
+        int day = m.group(1) == null ? 1 : Integer.parseInt(m.group(1));
+        try {
+            return LocalDate.of(year, Math.max(month, 1), day).isAfter(today);
+        } catch (DateTimeException e) {
+            return false; // not a date: isValidInput reports it
+        }
+    }
+
     private static boolean isValidSimple(String date) {
         Matcher m = SIMPLE.matcher(date.trim());
         if (!m.matches()) {

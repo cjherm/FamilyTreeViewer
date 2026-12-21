@@ -586,6 +586,7 @@
     <text key="personEdit.familyHint">Check if it is certain that there are none (instead of "not recorded").</text>
     <text key="personEdit.invalidNameDay">Invalid date. Correct: 29.06. or 29 June.</text>
     <text key="personEdit.invalidDate">Not a valid date. For example: 2022, March 2022, 03.03.2022 or 3 March 2022</text>
+    <text key="personEdit.futureDate">The date lies in the future. Only dates up to today are possible.</text>
     <text key="personEdit.partnershipUnknown">Partnership (partner not recorded)</text>
     <text key="personEdit.partnershipWith">Partnership with {0}</text>
     <text key="personEdit.appliesToFamily">Applies to this family.</text>

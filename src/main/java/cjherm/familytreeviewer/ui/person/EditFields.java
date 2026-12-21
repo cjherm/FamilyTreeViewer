@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.person;
 
+import java.time.LocalDate;
 import java.util.function.BooleanSupplier;
 import javafx.scene.layout.VBox;
 import javafx.scene.Node;
@@ -36,20 +37,29 @@ final class EditFields {
 
     /**
      * The date field with a red hint below it while the input is no date (see
-     * {@link GedcomDateFormatter#isValidInput}); checked when leaving the field and by {@link #checkDates}. An
-     * unchanged value is always accepted (e.g. an unusual date from an imported file), a disabled field too.
+     * {@link GedcomDateFormatter#isValidInput}) or lies in the future (see {@link GedcomDateFormatter#isInFuture});
+     * checked when leaving the field and by {@link #checkDates}. An unchanged value is always accepted (e.g. an
+     * unusual date from an imported file), a disabled field too.
      */
     static VBox dateCell(TextField field, String originalDate) {
-        Label hint = Styles.label(Texts.get("personEdit.invalidDate"), Styles.CONFLICT_TEXT);
+        Label hint = Styles.label("", Styles.CONFLICT_TEXT);
         hint.setWrapText(true);
         showHint(hint, false);
         Styles.style(field, "date-input");
         BooleanSupplier check = () -> {
-            boolean valid = field.isDisabled()
-                    || field.getText().equals(GedcomDateFormatter.format(originalDate))
-                    || GedcomDateFormatter.isValidInput(field.getText());
-            showHint(hint, !valid);
-            return valid;
+            String problem = null;
+            if (!field.isDisabled() && !field.getText().equals(GedcomDateFormatter.format(originalDate))) {
+                if (!GedcomDateFormatter.isValidInput(field.getText())) {
+                    problem = "personEdit.invalidDate";
+                } else if (GedcomDateFormatter.isInFuture(field.getText(), LocalDate.now())) {
+                    problem = "personEdit.futureDate";
+                }
+            }
+            if (problem != null) {
+                hint.setText(Texts.get(problem));
+            }
+            showHint(hint, problem != null);
+            return problem == null;
         };
         field.getProperties().put(DATE_CHECK, check);
         field.textProperty().addListener((obs, old, text) -> showHint(hint, false));

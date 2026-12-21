@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Rejected dates in the future in the person editor.
+  - A changed date field shows a red hint and blocks "Apply" if any date in it lies after today, also after "before"/"after" and at either end of a range.
+  - The current year or month is still accepted; unchanged dates from the file are never rejected.
 - Named the log files after the program version.
   - New log files are named ftv_<version>_log__<start time>.log, e.g. ftv_0_3_0_log__2026_12_20__13_47_25.log.
   - Log files of older versions without the prefix still count when old files are deleted and when the previous start is checked; the order is always the start time.
