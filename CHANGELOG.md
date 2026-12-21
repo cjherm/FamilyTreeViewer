@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+## 0.4.0 – 2026-12-21
+
 - Sorted the children in the person view by birth.
   - The children of each partnership are shown oldest first; children without a birth date come last, in the order of the file.
   - Only the display changes: the order in the file stays as it is.
