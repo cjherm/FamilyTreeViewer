@@ -715,6 +715,19 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="tree.zoomIn">Vergrößern (Strg+Plus, Strg+Mausrad)</text>
     <text key="tree.fit">Einpassen</text>
     <text key="tree.fitTooltip">Den ganzen Stammbaum ins Fenster einpassen</text>
+    <text key="tree.generations">Generationen</text>
+    <text key="tree.generationsTooltip">Wie viele Generationen von Vorfahren und Nachkommen gezeigt werden</text>
+    <text key="tree.generations.up">Vorfahren</text>
+    <text key="tree.generations.up.1">Eltern</text>
+    <text key="tree.generations.up.2">Bis zu den Großeltern</text>
+    <text key="tree.generations.up.3">Bis zu den Urgroßeltern</text>
+    <text key="tree.generations.up.4">Bis zu den Ururgroßeltern</text>
+    <text key="tree.generations.up.5">Bis zu den Urururgroßeltern</text>
+    <text key="tree.generations.down">Nachkommen</text>
+    <text key="tree.generations.down.1">Kinder</text>
+    <text key="tree.generations.down.2">Bis zu den Enkeln</text>
+    <text key="tree.generations.down.3">Bis zu den Urenkeln</text>
+    <text key="tree.generations.down.4">Bis zu den Ururenkeln</text>
     <text key="tree.zoomLabelTooltip">Doppelklick: 100 % (Strg+0)</text>
 
     <!-- Relationships in the family tree -->
@@ -742,12 +755,27 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="role.grandparent.male">Großvater</text>
     <text key="role.grandparent.female">Großmutter</text>
     <text key="role.grandparent.unknown">Großelternteil</text>
+    <text key="role.greatGrandparent.male">Urgroßvater</text>
+    <text key="role.greatGrandparent.female">Urgroßmutter</text>
+    <text key="role.greatGrandparent.unknown">Urgroßelternteil</text>
+    <text key="role.great2Grandparent.male">Ururgroßvater</text>
+    <text key="role.great2Grandparent.female">Ururgroßmutter</text>
+    <text key="role.great2Grandparent.unknown">Ururgroßelternteil</text>
+    <text key="role.great3Grandparent.male">Urururgroßvater</text>
+    <text key="role.great3Grandparent.female">Urururgroßmutter</text>
+    <text key="role.great3Grandparent.unknown">Urururgroßelternteil</text>
     <text key="role.parentInLaw.male">Schwiegervater</text>
     <text key="role.parentInLaw.female">Schwiegermutter</text>
     <text key="role.parentInLaw.unknown">Schwiegerelternteil</text>
     <text key="role.grandchild.male">Enkel</text>
     <text key="role.grandchild.female">Enkelin</text>
     <text key="role.grandchild.unknown">Enkelkind</text>
+    <text key="role.greatGrandchild.male">Urenkel</text>
+    <text key="role.greatGrandchild.female">Urenkelin</text>
+    <text key="role.greatGrandchild.unknown">Urenkelkind</text>
+    <text key="role.great2Grandchild.male">Ururenkel</text>
+    <text key="role.great2Grandchild.female">Ururenkelin</text>
+    <text key="role.great2Grandchild.unknown">Ururenkelkind</text>
 
     <!-- Image window -->
     <text key="imageWindow.hint">Ins Bild klicken, um eine Stelle (z. B. ein Gesicht) mit einer Person zu verknüpfen. Markierungen lassen sich mit der Maus verschieben; ein Klick darauf öffnet weitere Möglichkeiten.</text>

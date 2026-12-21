@@ -737,6 +737,19 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="tree.zoomIn">Powiększ (Ctrl+Plus, Ctrl+kółko myszy)</text>
     <text key="tree.fit">Dopasuj</text>
     <text key="tree.fitTooltip">Dopasuj całe drzewo do okna</text>
+    <text key="tree.generations">Pokolenia</text>
+    <text key="tree.generationsTooltip">Ile pokoleń przodków i potomków jest pokazywanych</text>
+    <text key="tree.generations.up">Przodkowie</text>
+    <text key="tree.generations.up.1">Rodzice</text>
+    <text key="tree.generations.up.2">Do dziadków</text>
+    <text key="tree.generations.up.3">Do pradziadków</text>
+    <text key="tree.generations.up.4">Do prapradziadków</text>
+    <text key="tree.generations.up.5">Do praprapradziadków</text>
+    <text key="tree.generations.down">Potomkowie</text>
+    <text key="tree.generations.down.1">Dzieci</text>
+    <text key="tree.generations.down.2">Do wnuków</text>
+    <text key="tree.generations.down.3">Do prawnuków</text>
+    <text key="tree.generations.down.4">Do praprawnuków</text>
     <text key="tree.zoomLabelTooltip">Dwukrotne kliknięcie: 100 % (Ctrl+0)</text>
 
     <!-- Relationships in the family tree -->
@@ -764,12 +777,27 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="role.grandparent.male">Dziadek</text>
     <text key="role.grandparent.female">Babcia</text>
     <text key="role.grandparent.unknown">Dziadek/babcia</text>
+    <text key="role.greatGrandparent.male">Pradziadek</text>
+    <text key="role.greatGrandparent.female">Prababcia</text>
+    <text key="role.greatGrandparent.unknown">Pradziadek/prababcia</text>
+    <text key="role.great2Grandparent.male">Prapradziadek</text>
+    <text key="role.great2Grandparent.female">Praprababcia</text>
+    <text key="role.great2Grandparent.unknown">Prapradziadek/praprababcia</text>
+    <text key="role.great3Grandparent.male">Praprapradziadek</text>
+    <text key="role.great3Grandparent.female">Prapraprababcia</text>
+    <text key="role.great3Grandparent.unknown">Praprapradziadek/prapraprababcia</text>
     <text key="role.parentInLaw.male">Teść</text>
     <text key="role.parentInLaw.female">Teściowa</text>
     <text key="role.parentInLaw.unknown">Rodzic partnera</text>
     <text key="role.grandchild.male">Wnuk</text>
     <text key="role.grandchild.female">Wnuczka</text>
     <text key="role.grandchild.unknown">Wnuczę</text>
+    <text key="role.greatGrandchild.male">Prawnuk</text>
+    <text key="role.greatGrandchild.female">Prawnuczka</text>
+    <text key="role.greatGrandchild.unknown">Prawnuczę</text>
+    <text key="role.great2Grandchild.male">Praprawnuk</text>
+    <text key="role.great2Grandchild.female">Praprawnuczka</text>
+    <text key="role.great2Grandchild.unknown">Praprawnuczę</text>
 
     <!-- Image window -->
     <text key="imageWindow.hint">Kliknij w zdjęcie, aby powiązać miejsce (np. twarz) z osobą. Oznaczenia można przesuwać myszą; kliknięcie oznaczenia otwiera więcej opcji.</text>

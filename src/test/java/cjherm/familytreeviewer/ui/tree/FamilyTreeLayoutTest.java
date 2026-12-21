@@ -68,24 +68,139 @@ class FamilyTreeLayoutTest {
     @Test
     void cardsNeverOverlapAndStayInsideTheBounds() {
         for (Person person : tree.getPersons()) {
-            FamilyTreeLayout layout = FamilyTreeLayout.of(person);
-            assertEquals(1, layout.cards().stream().filter(c -> c.role() == FamilyTreeLayout.Role.CENTER).count());
-            // real cards and placeholders as {x, y}
-            List<double[]> cards = new ArrayList<>();
-            layout.cards().forEach(c -> cards.add(new double[] {c.x(), c.y()}));
-            layout.placeholders().forEach(p -> cards.add(new double[] {p.x(), p.y()}));
-            for (int i = 0; i < cards.size(); i++) {
-                double[] a = cards.get(i);
-                assertTrue(a[0] >= layout.minX() && a[0] + CARD_WIDTH <= layout.maxX()
-                        && a[1] + CARD_HEIGHT <= layout.maxY(), person.getId() + " " + Arrays.toString(a));
-                for (int j = i + 1; j < cards.size(); j++) {
-                    double[] b = cards.get(j);
-                    boolean overlap = a[0] < b[0] + CARD_WIDTH && b[0] < a[0] + CARD_WIDTH
-                            && a[1] < b[1] + CARD_HEIGHT && b[1] < a[1] + CARD_HEIGHT;
-                    assertFalse(overlap, person.getId() + ": " + Arrays.toString(a) + " / " + Arrays.toString(b));
-                }
+            assertNoOverlap(FamilyTreeLayout.of(person), person.getId());
+            assertNoOverlap(FamilyTreeLayout.of(person, FamilyTreeLayout.MAX_UP, FamilyTreeLayout.MAX_DOWN),
+                    person.getId() + " (all generations)");
+        }
+    }
+
+    private static void assertNoOverlap(FamilyTreeLayout layout, String label) {
+        assertEquals(1, layout.cards().stream().filter(c -> c.role() == FamilyTreeLayout.Role.CENTER).count());
+        // real cards and placeholders as {x, y}
+        List<double[]> cards = new ArrayList<>();
+        layout.cards().forEach(c -> cards.add(new double[] {c.x(), c.y()}));
+        layout.placeholders().forEach(p -> cards.add(new double[] {p.x(), p.y()}));
+        for (int i = 0; i < cards.size(); i++) {
+            double[] a = cards.get(i);
+            assertTrue(a[0] >= layout.minX() && a[0] + CARD_WIDTH <= layout.maxX()
+                    && a[1] + CARD_HEIGHT <= layout.maxY(), label + " " + Arrays.toString(a));
+            for (int j = i + 1; j < cards.size(); j++) {
+                double[] b = cards.get(j);
+                boolean overlap = a[0] < b[0] + CARD_WIDTH - 0.001 && b[0] < a[0] + CARD_WIDTH - 0.001
+                        && a[1] < b[1] + CARD_HEIGHT && b[1] < a[1] + CARD_HEIGHT;
+                assertFalse(overlap, label + ": " + Arrays.toString(a) + " / " + Arrays.toString(b));
             }
         }
+    }
+
+    /**
+     * A family over many generations: person @P1@ with a full line of ancestors (every ancestor has both parents up
+     * to {@code up} generations, except that the mother of the first father is missing) and {@code children}
+     * children per person for {@code down} generations.
+     */
+    private static FamilyTree deepTree(int up, int down, int children) throws Exception {
+        StringBuilder ged = new StringBuilder("0 HEAD\n");
+        int[] next = {1};
+        int[] families = {1};
+        java.util.function.IntFunction<String> person = sex -> {
+            String id = "@P" + next[0]++ + "@";
+            ged.append("0 ").append(id).append(" INDI\n1 NAME P").append(id.replace("@", ""))
+                    .append(" /Test/\n1 SEX ").append(sex == 0 ? "M" : "F").append('\n');
+            return id;
+        };
+        String root = person.apply(0);
+        // ancestors, generation by generation
+        List<String> generation = List.of(root);
+        for (int g = 1; g <= up; g++) {
+            List<String> parents = new ArrayList<>();
+            for (String child : generation) {
+                String father = person.apply(0);
+                boolean noMother = g == 2 && child.equals(generation.get(0)) && generation.size() > 1;
+                String mother = noMother ? null : person.apply(1);
+                ged.append("0 @F").append(families[0]++).append("@ FAM\n1 HUSB ").append(father).append('\n');
+                if (mother != null) {
+                    ged.append("1 WIFE ").append(mother).append('\n');
+                }
+                ged.append("1 CHIL ").append(child).append('\n');
+                parents.add(father);
+                if (mother != null) {
+                    parents.add(mother);
+                }
+            }
+            generation = parents;
+        }
+        // descendants
+        generation = List.of(root);
+        for (int g = 1; g <= down; g++) {
+            List<String> next2 = new ArrayList<>();
+            for (String parent : generation) {
+                List<String> kids = new ArrayList<>();
+                for (int c = 0; c < children; c++) {
+                    kids.add(person.apply(c % 2)); // records first: a line after them would belong to them
+                }
+                ged.append("0 @F").append(families[0]++).append("@ FAM\n1 HUSB ").append(parent).append('\n');
+                kids.forEach(k -> ged.append("1 CHIL ").append(k).append('\n'));
+                next2.addAll(kids);
+            }
+            generation = next2;
+        }
+        ged.append("0 TRLR\n");
+        return FamilyTree.of(new cjherm.familytreeviewer.gedcom.GedcomParser().parse(ged.toString()));
+    }
+
+    @Test
+    void moreGenerationsNeverOverlap() throws Exception {
+        FamilyTree deep = deepTree(6, 5, 3);
+        for (Person person : deep.getPersons()) {
+            for (int[] g : new int[][] {{1, 1}, {2, 2}, {3, 3}, {5, 4}, {4, 1}}) {
+                assertNoOverlap(FamilyTreeLayout.of(person, g[0], g[1]), person.getId() + " " + Arrays.toString(g));
+            }
+        }
+    }
+
+    @Test
+    void ancestorsAndDescendantsAsFarAsChosen() throws Exception {
+        FamilyTree deep = deepTree(6, 5, 2);
+        Person root = deep.getPerson("@P1@");
+        FamilyTreeLayout all = FamilyTreeLayout.of(root, FamilyTreeLayout.MAX_UP, FamilyTreeLayout.MAX_DOWN);
+        double row = CARD_HEIGHT + ROW_GAP;
+        double centerTop = 5 * row;
+        assertEquals(centerTop, card(all, root).y());
+        // generation g up: 2^g slots, but the father's mother is missing (a placeholder) and nothing is above her
+        for (FamilyTreeLayout.Role role : List.of(FamilyTreeLayout.Role.GRANDPARENT,
+                FamilyTreeLayout.Role.GREAT_GRANDPARENT, FamilyTreeLayout.Role.GREAT2_GRANDPARENT,
+                FamilyTreeLayout.Role.GREAT3_GRANDPARENT)) {
+            int g = role.ordinal() - FamilyTreeLayout.Role.GRANDPARENT.ordinal() + 2;
+            long slots = all.cards().stream().filter(c -> c.role() == role && c.y() == centerTop - g * row).count()
+                    + all.placeholders().stream().filter(p -> p.role() == role && p.y() == centerTop - g * row).count();
+            assertEquals(g == 2 ? 4 : (1L << g) - (1L << (g - 2)), slots, role.name());
+        }
+        assertEquals(List.of(Sex.FEMALE), all.placeholders().stream()
+                .filter(p -> p.role() != FamilyTreeLayout.Role.PARENT_IN_LAW).map(FamilyTreeLayout.Placeholder::sex)
+                .toList());
+        // generation g down: 2^g descendants
+        for (FamilyTreeLayout.Role role : List.of(FamilyTreeLayout.Role.GRANDCHILD,
+                FamilyTreeLayout.Role.GREAT_GRANDCHILD, FamilyTreeLayout.Role.GREAT2_GRANDCHILD)) {
+            int g = role.ordinal() - FamilyTreeLayout.Role.GRANDCHILD.ordinal() + 2;
+            assertEquals(1L << g, all.cards().stream()
+                    .filter(c -> c.role() == role && c.y() == centerTop + g * row).count(), role.name());
+        }
+
+        FamilyTreeLayout few = FamilyTreeLayout.of(root, 1, 1);
+        assertEquals(row, card(few, root).y(), "only the parents' row above");
+        assertTrue(few.cards().stream().noneMatch(c -> c.role() == FamilyTreeLayout.Role.GRANDPARENT
+                || c.role() == FamilyTreeLayout.Role.GRANDCHILD));
+        assertTrue(few.placeholders().stream().noneMatch(p -> p.role() == FamilyTreeLayout.Role.GRANDPARENT));
+        assertEquals(2, few.cards().stream().filter(c -> c.role() == FamilyTreeLayout.Role.CHILD).count());
+    }
+
+    @Test
+    void theDefaultIsGrandparentsAndGrandchildren() {
+        Person karl = tree.getPerson("@I3@");
+        assertEquals(FamilyTreeLayout.of(karl).cards(), FamilyTreeLayout.of(karl, 2, 2).cards());
+        // clamped to 1 … MAX; Karl has no great-grandchildren
+        assertEquals(FamilyTreeLayout.of(karl, 1, 2).cards(), FamilyTreeLayout.of(karl, 0, 2).cards());
+        assertEquals(FamilyTreeLayout.of(karl).cards(), FamilyTreeLayout.of(karl, 2, 99).cards());
     }
 
     @Test

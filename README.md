@@ -34,7 +34,7 @@ with its photos, recordings and films in a folder next to it.
 | Feature | What it does |
 |---|---|
 | **Chronicles** | Each chronicle has a name and its own folder under `Documents\FamilyTreeViewer`; start with an empty one or import a `.ged`. |
-| **Family tree** | Parents, grandparents, partners, children and grandchildren around one person; click to move on. |
+| **Family tree** | Ancestors up to the 3rd great-grandparents, partners, siblings and descendants down to the 2nd great-grandchildren around one person; click to move on. |
 | **Person pages** | Life events, education, occupations, family, notes, portrait and current age. |
 | **Photos** | Mark on a photo who is in it; cut a passport-style portrait from any photo. |
 | **Audio and video** | Play recordings and films in the app and link the persons who appear in them. |

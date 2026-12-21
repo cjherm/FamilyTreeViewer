@@ -11,13 +11,16 @@ import java.util.List;
 /**
  * Where the cards and lines of the family tree page go (no JavaFX, so it can be tested). x = 0 is the
  * centre of the person in the middle, y = 0 the top of the highest row. Rows from top to bottom:
- * grandparents, parents, the person with partners and the next older/younger sibling, children per
- * partnership, grandchildren below each child.
+ * the ancestors (by default grandparents, then parents), the person with partners and the next older/younger
+ * sibling, children per partnership, and the descendants below each child (by default grandchildren). How many
+ * generations up and down is chosen on the page (user's wish 2026-12-21): up to {@link #MAX_UP} and
+ * {@link #MAX_DOWN}.
  * <p>
- * Every recorded person in the ancestor rows shows two parents (user's wish): the person in the middle always has
- * a father and a mother slot, each recorded parent two grandparent slots. A missing one is a dashed
- * {@link Placeholder}; a placeholder has no parents of its own (otherwise the tree would never end). Each partner
- * shows their two parents too (parents-in-law), in the parents' row outside the person's own parents.
+ * Every recorded person in the ancestor rows below the top one shows two parents (user's wish): the person in the
+ * middle always has a father and a mother slot, each recorded ancestor two slots above. A missing one is a dashed
+ * {@link Placeholder}; a placeholder has no parents of its own (otherwise the tree would never end). Each couple sits
+ * symmetrically above its child, as far apart as the ancestors above them need. Each partner shows their two parents
+ * too (parents-in-law), in the parents' row outside the person's own parents.
  */
 final class FamilyTreeLayout {
 
@@ -34,11 +37,37 @@ final class FamilyTreeLayout {
     static final double ROW_GAP = 60;
     /** Length of the dashed extension for hidden siblings. */
     static final double MORE_STUB = 30;
+    /** Ancestor generations shown by default (parents and grandparents) and at most (up to 3rd great-grandparents). */
+    static final int DEFAULT_UP = 2;
+    static final int MAX_UP = 5;
+    /** Descendant generations shown by default (children and grandchildren) and at most (up to great-great-...). */
+    static final int DEFAULT_DOWN = 2;
+    static final int MAX_DOWN = 4;
 
     /** Relationship of a card to the person in the middle. */
     enum Role {
-        CENTER, FATHER, MOTHER, GRANDPARENT, PARENT_IN_LAW, OLDER_SIBLING, YOUNGER_SIBLING,
-        PARTNER, SPOUSE, EX_PARTNER, EX_SPOUSE, CHILD, GRANDCHILD
+        CENTER, FATHER, MOTHER, GRANDPARENT, GREAT_GRANDPARENT, GREAT2_GRANDPARENT, GREAT3_GRANDPARENT, PARENT_IN_LAW,
+        OLDER_SIBLING, YOUNGER_SIBLING, PARTNER, SPOUSE, EX_PARTNER, EX_SPOUSE, CHILD, GRANDCHILD, GREAT_GRANDCHILD,
+        GREAT2_GRANDCHILD;
+
+        /** The role of an ancestor {@code generation} rows up (2 = grandparent … {@link #MAX_UP}). */
+        static Role ancestor(int generation) {
+            return switch (generation) {
+                case 2 -> GRANDPARENT;
+                case 3 -> GREAT_GRANDPARENT;
+                case 4 -> GREAT2_GRANDPARENT;
+                default -> GREAT3_GRANDPARENT;
+            };
+        }
+
+        /** The role of a descendant {@code generation} rows down (2 = grandchild … {@link #MAX_DOWN}). */
+        static Role descendant(int generation) {
+            return switch (generation) {
+                case 2 -> GRANDCHILD;
+                case 3 -> GREAT_GRANDCHILD;
+                default -> GREAT2_GRANDCHILD;
+            };
+        }
     }
 
     /**
@@ -55,9 +84,10 @@ final class FamilyTreeLayout {
     }
 
     /**
-     * A dashed card for a parent or grandparent who is not recorded.
+     * A dashed card for a parent or another ancestor who is not recorded.
      *
-     * @param role {@link Role#FATHER}, {@link Role#MOTHER}, {@link Role#GRANDPARENT} or {@link Role#PARENT_IN_LAW}
+     * @param role {@link Role#FATHER}, {@link Role#MOTHER}, an ancestor role ({@link Role#ancestor}) or
+     *             {@link Role#PARENT_IN_LAW}
      * @param sex   male for a father's slot, female for a mother's slot
      * @param child whose father or mother is missing
      */
@@ -82,12 +112,28 @@ final class FamilyTreeLayout {
     /** Left and right edge of the person's own parents in the parents' row. */
     private double parentsLeft;
     private double parentsRight;
+    /** Ancestor and descendant generations to show (1 = only parents / children). */
+    private final int up;
+    private final int down;
+    /** Number of ancestor rows above the person (the top one has y = 0). */
+    private int ancestorRows;
 
-    private FamilyTreeLayout() {
+    private FamilyTreeLayout(int up, int down) {
+        this.up = Math.max(1, Math.min(MAX_UP, up));
+        this.down = Math.max(1, Math.min(MAX_DOWN, down));
     }
 
+    /** The default view: parents and grandparents, children and grandchildren. */
     static FamilyTreeLayout of(Person person) {
-        FamilyTreeLayout layout = new FamilyTreeLayout();
+        return of(person, DEFAULT_UP, DEFAULT_DOWN);
+    }
+
+    /**
+     * @param up   ancestor generations, 1 (parents) to {@link #MAX_UP}
+     * @param down descendant generations, 1 (children) to {@link #MAX_DOWN}
+     */
+    static FamilyTreeLayout of(Person person, int up, int down) {
+        FamilyTreeLayout layout = new FamilyTreeLayout(up, down);
         layout.build(person);
         return layout;
     }
@@ -128,9 +174,10 @@ final class FamilyTreeLayout {
 
     private void build(Person person) {
         FamilyCircle circle = FamilyCircle.of(person);
-        // grandparent row only above a recorded parent (who then always shows two slots)
-        double parentTop = circle.hasParents() ? CARD_HEIGHT + ROW_GAP : 0;
-        double centerTop = parentTop + CARD_HEIGHT + ROW_GAP;
+        // a row of slots only above a recorded person (who then always shows two)
+        ancestorRows = rows(person, up);
+        double centerTop = ancestorRows * (CARD_HEIGHT + ROW_GAP);
+        double parentTop = centerTop - CARD_HEIGHT - ROW_GAP;
 
         // without siblings (no parents' family) the line goes down to the person
         parents(circle, parentTop, circle.hasParents() ? centerTop - ROW_GAP / 2 : centerTop);
@@ -146,44 +193,106 @@ final class FamilyTreeLayout {
     }
 
     /**
-     * Father and mother (or their placeholders) and above each recorded parent their two parents; the line ends at
+     * Number of ancestor rows above a recorded person when {@code remaining} generations may be shown: a recorded
+     * person shows the slots of both parents; a missing one (placeholder) nothing above.
+     */
+    private static int rows(Person person, int remaining) {
+        if (person == null || remaining == 0) {
+            return 0;
+        }
+        return 1 + Math.max(rows(person.getFather(), remaining - 1), rows(person.getMother(), remaining - 1));
+    }
+
+    /**
+     * How far a card and its ancestors reach to the left and right of the card's centre, row by row: element 0 is
+     * the card's own row, element k the row k generations up ({left, right}, both measured outwards).
+     *
+     * @param remaining generations that may be shown above it
+     */
+    private static List<double[]> contour(Person person, int remaining) {
+        List<double[]> rows = new ArrayList<>();
+        rows.add(new double[] {CARD_WIDTH / 2, CARD_WIDTH / 2});
+        if (person == null || remaining == 0) {
+            return rows;
+        }
+        List<double[]> father = contour(person.getFather(), remaining - 1);
+        List<double[]> mother = contour(person.getMother(), remaining - 1);
+        double half = distance(father, mother, CHILD_GAP) / 2;
+        for (int k = 0; k < Math.max(father.size(), mother.size()); k++) {
+            double left = -Double.MAX_VALUE;
+            double right = -Double.MAX_VALUE;
+            if (k < father.size()) {
+                left = half + father.get(k)[0];
+                right = father.get(k)[1] - half;
+            }
+            if (k < mother.size()) {
+                left = Math.max(left, mother.get(k)[0] - half);
+                right = Math.max(right, half + mother.get(k)[1]);
+            }
+            rows.add(new double[] {left, right});
+        }
+        return rows;
+    }
+
+    /**
+     * Distance between the centres of a couple's cards: in every row the father's ancestors must stay left of the
+     * mother's, {@link #GROUP_GAP} apart; the two cards themselves {@code cardGap} apart.
+     */
+    private static double distance(List<double[]> father, List<double[]> mother, double cardGap) {
+        double distance = father.get(0)[1] + mother.get(0)[0] + cardGap;
+        for (int k = 1; k < Math.min(father.size(), mother.size()); k++) {
+            distance = Math.max(distance, father.get(k)[1] + mother.get(k)[0] + GROUP_GAP);
+        }
+        return distance;
+    }
+
+    /**
+     * Father and mother (or their placeholders) and above each recorded parent their ancestors; the line ends at
      * {@code lineEndY} (above the sibling row, or at the person if there are no siblings).
      */
     private void parents(FamilyCircle circle, double top, double lineEndY) {
         double width = CARD_WIDTH;
-        // grandparent couples must not overlap
-        double fatherRow = circle.father() == null ? 0 : rowWidth(2, CARD_WIDTH, CHILD_GAP);
-        double motherRow = circle.mother() == null ? 0 : rowWidth(2, CARD_WIDTH, CHILD_GAP);
-        double distance = Math.max(width + PARENT_GAP, fatherRow / 2 + motherRow / 2 + GROUP_GAP);
+        Person person = circle.person();
+        double distance = distance(contour(circle.father(), up - 1), contour(circle.mother(), up - 1), PARENT_GAP);
         double fatherX = -distance / 2;
         double motherX = distance / 2;
         parentsLeft = fatherX - width / 2;
         parentsRight = motherX + width / 2;
-        slot(circle.father(), Role.FATHER, Sex.MALE, circle.person(), fatherX - width / 2, top, true);
-        slot(circle.mother(), Role.MOTHER, Sex.FEMALE, circle.person(), motherX - width / 2, top, true);
-        if (circle.father() != null) {
-            grandparents(circle.father(), fatherX, top);
-        }
-        if (circle.mother() != null) {
-            grandparents(circle.mother(), motherX, top);
-        }
+        slot(circle.father(), Role.FATHER, Sex.MALE, person, fatherX - width / 2, top, true);
+        slot(circle.mother(), Role.MOTHER, Sex.FEMALE, person, motherX - width / 2, top, true);
+        ancestors(circle.father(), fatherX, top, 2);
+        ancestors(circle.mother(), motherX, top, 2);
         double lineY = top + CARD_HEIGHT / 2;
         line(fatherX + width / 2, lineY, motherX - width / 2, lineY, circle.father() == null || circle.mother() == null);
         line(0, lineY, 0, lineEndY, !circle.hasParents());
     }
 
-    /** The two parents of {@code parent} (or their placeholders), centred above the parent at {@code parentX}. */
-    private void grandparents(Person parent, double parentX, double parentTop) {
+    /**
+     * The two parents of {@code child} (or their placeholders) and their ancestors, the couple centred above the
+     * child's card at {@code childX}/{@code childTop}; nothing for a placeholder or above the top generation.
+     *
+     * @param generation the parents' generation (2 = grandparents)
+     */
+    private void ancestors(Person child, double childX, double childTop, int generation) {
+        if (child == null || generation > up) {
+            return;
+        }
+        int remaining = up - generation + 1;
+        Person father = child.getFather();
+        Person mother = child.getMother();
+        double distance = distance(contour(father, remaining - 1), contour(mother, remaining - 1), CHILD_GAP);
         double width = CARD_WIDTH;
-        double x = parentX - rowWidth(2, width, CHILD_GAP) / 2;
-        FamilyCircle parents = FamilyCircle.of(parent);
-        slot(parents.father(), Role.GRANDPARENT, Sex.MALE, parent, x, 0, false);
-        slot(parents.mother(), Role.GRANDPARENT, Sex.FEMALE, parent, x + width + CHILD_GAP, 0, false);
-        boolean noFather = parents.father() == null;
-        boolean noMother = parents.mother() == null;
-        double lineY = CARD_HEIGHT / 2;
-        line(parentX - CHILD_GAP / 2, lineY, parentX + CHILD_GAP / 2, lineY, noFather || noMother);
-        line(parentX, lineY, parentX, parentTop, noFather && noMother);
+        double top = childTop - CARD_HEIGHT - ROW_GAP;
+        double fatherX = childX - distance / 2;
+        double motherX = childX + distance / 2;
+        Role role = Role.ancestor(generation);
+        slot(father, role, Sex.MALE, child, fatherX - width / 2, top, false);
+        slot(mother, role, Sex.FEMALE, child, motherX - width / 2, top, false);
+        ancestors(father, fatherX, top, generation + 1);
+        ancestors(mother, motherX, top, generation + 1);
+        double lineY = top + CARD_HEIGHT / 2;
+        line(fatherX + width / 2, lineY, motherX - width / 2, lineY, father == null || mother == null);
+        line(childX, lineY, childX, childTop, father == null && mother == null);
     }
 
     /** A partner card in the person's row: the partner and the x of the card's centre. */
@@ -333,7 +442,7 @@ final class FamilyTreeLayout {
 
     /**
      * Children per partnership, as close as possible below their attachment point, laid out
-     * from left to right without overlap; below each child their children.
+     * from left to right without overlap; below each child their descendants.
      */
     private void children(List<Anchor> anchors, double rowBottom) {
         if (anchors.isEmpty()) {
@@ -346,8 +455,7 @@ final class FamilyTreeLayout {
         for (int group = 0; group < sorted.size(); group++) {
             Anchor anchor = sorted.get(group);
             List<Double> columns = anchor.children().stream()
-                    .map(child -> Math.max(width,
-                            rowWidth(FamilyCircle.grandchildren(child).size(), CARD_WIDTH, CHILD_GAP)))
+                    .map(child -> descendantsWidth(child, down - 1))
                     .toList();
             double groupWidth = columns.stream().mapToDouble(Double::doubleValue).sum()
                     + (columns.size() - 1) * CHILD_GAP;
@@ -363,7 +471,7 @@ final class FamilyTreeLayout {
                 double childCenter = x + columns.get(i) / 2;
                 card(child, Role.CHILD, childCenter - width / 2, top, true);
                 line(childCenter, barY, childCenter, top);
-                grandchildren(child, childCenter, top + CARD_HEIGHT);
+                descendants(child, childCenter, top + CARD_HEIGHT, 2);
                 first = Double.isNaN(first) ? childCenter : first;
                 last = childCenter;
                 x += columns.get(i) + CHILD_GAP;
@@ -373,23 +481,48 @@ final class FamilyTreeLayout {
         }
     }
 
-    /** Grandchildren below the child with the centre {@code childX}. */
-    private void grandchildren(Person child, double childX, double childBottom) {
-        List<Person> grandchildren = FamilyCircle.grandchildren(child);
-        if (grandchildren.isEmpty()) {
+    /** Width of the column of a card and the descendants below it ({@code remaining} generations). */
+    private static double descendantsWidth(Person person, int remaining) {
+        List<Person> children = remaining == 0 ? List.of() : FamilyCircle.grandchildren(person);
+        double sum = 0;
+        for (Person child : children) {
+            sum += descendantsWidth(child, remaining - 1);
+        }
+        return Math.max(CARD_WIDTH, sum + Math.max(0, children.size() - 1) * CHILD_GAP);
+    }
+
+    /**
+     * The children of {@code parent} (whose card has its centre at {@code parentX}) and their descendants, each in a
+     * column as wide as its descendants need.
+     *
+     * @param generation the children's generation (2 = grandchildren)
+     */
+    private void descendants(Person parent, double parentX, double parentBottom, int generation) {
+        if (generation > down) {
             return;
         }
+        List<Person> children = FamilyCircle.grandchildren(parent);
+        if (children.isEmpty()) {
+            return;
+        }
+        int remaining = down - generation;
+        List<Double> columns = children.stream().map(c -> descendantsWidth(c, remaining)).toList();
+        double total = columns.stream().mapToDouble(Double::doubleValue).sum() + (columns.size() - 1) * CHILD_GAP;
         double width = CARD_WIDTH;
-        double top = childBottom + ROW_GAP;
-        double barY = childBottom + ROW_GAP / 2;
-        double rowWidth = rowWidth(grandchildren.size(), width, CHILD_GAP);
-        double x = childX - rowWidth / 2;
-        line(childX, childBottom, childX, barY);
-        line(x + width / 2, barY, x + rowWidth - width / 2, barY);
-        for (Person grandchild : grandchildren) {
-            card(grandchild, Role.GRANDCHILD, x, top, false);
-            line(x + width / 2, barY, x + width / 2, top);
-            x += width + CHILD_GAP;
+        double top = parentBottom + ROW_GAP;
+        double barY = parentBottom + ROW_GAP / 2;
+        double x = parentX - total / 2;
+        double first = x + columns.get(0) / 2;
+        double last = x + total - columns.get(columns.size() - 1) / 2;
+        line(parentX, parentBottom, parentX, barY);
+        line(first, barY, last, barY);
+        Role role = Role.descendant(generation);
+        for (int i = 0; i < children.size(); i++) {
+            double center = x + columns.get(i) / 2;
+            card(children.get(i), role, center - width / 2, top, false);
+            line(center, barY, center, top);
+            descendants(children.get(i), center, top + CARD_HEIGHT, generation + 1);
+            x += columns.get(i) + CHILD_GAP;
         }
     }
 

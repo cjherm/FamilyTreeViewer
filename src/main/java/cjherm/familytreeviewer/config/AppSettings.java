@@ -26,6 +26,9 @@ public final class AppSettings {
     private static final String LAST_IMAGE_DIRECTORY = "lastImageDirectory";
     private static final String OPEN_LAST_FILE_ON_STARTUP = "openLastFileOnStartup";
     private static final String MAX_UNDO_STEPS = "maxUndoSteps";
+    /** Generations of ancestors and descendants on the family tree page (the view clamps them). */
+    private static final String TREE_GENERATIONS_UP = "treeGenerationsUp";
+    private static final String TREE_GENERATIONS_DOWN = "treeGenerationsDown";
     private static final String MAX_LOG_FILES = "maxLogFiles";
     private static final String DETAILED_LOGGING = "detailedLogging";
     private static final String NAME_DAYS = "nameDays";
@@ -177,6 +180,21 @@ public final class AppSettings {
 
     public static void setMaxUndoSteps(int value) {
         PREFS.putInt(MAX_UNDO_STEPS, value);
+    }
+
+    /** Ancestor generations on the family tree page (default 2: parents and grandparents). */
+    public static int getTreeGenerationsUp() {
+        return PREFS.getInt(TREE_GENERATIONS_UP, 2);
+    }
+
+    /** Descendant generations on the family tree page (default 2: children and grandchildren). */
+    public static int getTreeGenerationsDown() {
+        return PREFS.getInt(TREE_GENERATIONS_DOWN, 2);
+    }
+
+    public static void setTreeGenerations(int up, int down) {
+        PREFS.putInt(TREE_GENERATIONS_UP, up);
+        PREFS.putInt(TREE_GENERATIONS_DOWN, down);
     }
 
     /** How many log files are kept; older ones are deleted. */

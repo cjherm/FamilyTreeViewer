@@ -717,6 +717,19 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="tree.zoomIn">Zoom in (Ctrl+Plus, Ctrl+mouse wheel)</text>
     <text key="tree.fit">Fit</text>
     <text key="tree.fitTooltip">Fit the whole family tree into the window</text>
+    <text key="tree.generations">Generations</text>
+    <text key="tree.generationsTooltip">How many generations of ancestors and descendants are shown</text>
+    <text key="tree.generations.up">Ancestors</text>
+    <text key="tree.generations.up.1">Parents</text>
+    <text key="tree.generations.up.2">Up to grandparents</text>
+    <text key="tree.generations.up.3">Up to great-grandparents</text>
+    <text key="tree.generations.up.4">Up to 2nd great-grandparents</text>
+    <text key="tree.generations.up.5">Up to 3rd great-grandparents</text>
+    <text key="tree.generations.down">Descendants</text>
+    <text key="tree.generations.down.1">Children</text>
+    <text key="tree.generations.down.2">Down to grandchildren</text>
+    <text key="tree.generations.down.3">Down to great-grandchildren</text>
+    <text key="tree.generations.down.4">Down to 2nd great-grandchildren</text>
     <text key="tree.zoomLabelTooltip">Double-click: 100 % (Ctrl+0)</text>
 
     <!-- Relationships in the family tree -->
@@ -744,12 +757,27 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="role.grandparent.male">Grandfather</text>
     <text key="role.grandparent.female">Grandmother</text>
     <text key="role.grandparent.unknown">Grandparent</text>
+    <text key="role.greatGrandparent.male">Great-grandfather</text>
+    <text key="role.greatGrandparent.female">Great-grandmother</text>
+    <text key="role.greatGrandparent.unknown">Great-grandparent</text>
+    <text key="role.great2Grandparent.male">2nd great-grandfather</text>
+    <text key="role.great2Grandparent.female">2nd great-grandmother</text>
+    <text key="role.great2Grandparent.unknown">2nd great-grandparent</text>
+    <text key="role.great3Grandparent.male">3rd great-grandfather</text>
+    <text key="role.great3Grandparent.female">3rd great-grandmother</text>
+    <text key="role.great3Grandparent.unknown">3rd great-grandparent</text>
     <text key="role.parentInLaw.male">Father-in-law</text>
     <text key="role.parentInLaw.female">Mother-in-law</text>
     <text key="role.parentInLaw.unknown">Parent-in-law</text>
     <text key="role.grandchild.male">Grandson</text>
     <text key="role.grandchild.female">Granddaughter</text>
     <text key="role.grandchild.unknown">Grandchild</text>
+    <text key="role.greatGrandchild.male">Great-grandson</text>
+    <text key="role.greatGrandchild.female">Great-granddaughter</text>
+    <text key="role.greatGrandchild.unknown">Great-grandchild</text>
+    <text key="role.great2Grandchild.male">2nd great-grandson</text>
+    <text key="role.great2Grandchild.female">2nd great-granddaughter</text>
+    <text key="role.great2Grandchild.unknown">2nd great-grandchild</text>
 
     <!-- Image window -->
     <text key="imageWindow.hint">Click into the image to link a spot (e.g. a face) with a person. Tags can be moved with the mouse; clicking one opens more options.</text>

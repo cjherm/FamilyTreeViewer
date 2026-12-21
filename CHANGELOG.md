@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Showed more generations in the family tree.
+  - New menu "Generations" on the family tree page: ancestors from the parents up to the 3rd great-grandparents, descendants from the children down to the 2nd great-grandchildren.
+  - The default stays grandparents and grandchildren; the choice is remembered.
+  - Each couple stays centred above its child and the generations never overlap; the cards say "Great-grandfather", "2nd great-granddaughter" and so on.
 - Offered images added in the edit dialog as portrait sources.
   - "Choose portrait" in the person edit dialog shows the images added in the same dialog first, before they are copied into the chronicle.
   - Choosing one copies only that file; on "Apply" it is not added a second time and opens for tagging together with the other new images.

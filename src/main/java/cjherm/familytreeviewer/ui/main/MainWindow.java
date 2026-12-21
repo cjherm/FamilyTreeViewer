@@ -116,6 +116,8 @@ public class MainWindow {
         this.personView = new PersonView(personList::select, editFlow::edit, editFlow, images,
                 () -> ChroniclePreferencesFlow.of(tree).nameDays());
         this.treeView = new FamilyTreeView(tree, images, personList::select, editFlow, true);
+        treeView.setGenerations(AppSettings.getTreeGenerationsUp(), AppSettings.getTreeGenerationsDown());
+        treeView.setOnGenerationsChanged(AppSettings::setTreeGenerations);
         this.pages = new BookPages(stage, tree, images, personList, personView, treeView, () -> afterChange(null),
                 () -> ChroniclePreferencesFlow.of(tree).nameDays(), file.getChronicleId());
         personView.setOnShowPlace(pages::showPlace);

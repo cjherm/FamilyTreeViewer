@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.tree;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Sex;
 import cjherm.familytreeviewer.model.Person;
@@ -28,9 +29,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
+import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -53,6 +57,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import static cjherm.familytreeviewer.ui.tree.FamilyTreeLayout.CARD_HEIGHT;
@@ -111,6 +116,12 @@ public class FamilyTreeView extends BorderPane {
     private final Button showInMain = new Button(Texts.get("tree.showInMain"));
     private final Label zoomLabel = new Label();
     private double zoom;
+    /** Ancestor and descendant generations shown (see {@link FamilyTreeLayout#of(Person, int, int)}). */
+    private int up = FamilyTreeLayout.DEFAULT_UP;
+    private int down = FamilyTreeLayout.DEFAULT_DOWN;
+    private final ToggleGroup upChoice = new ToggleGroup();
+    private final ToggleGroup downChoice = new ToggleGroup();
+    private BiConsumer<Integer, Integer> onGenerationsChanged = (u, d) -> { };
 
     /** ID of the person in the centre, or {@code null}. */
     private String centerId;
@@ -183,7 +194,7 @@ public class FamilyTreeView extends BorderPane {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox zoomBar = Styles.style(new HBox(4, zoomOut, zoomLabel, zoomIn, auto, fit), "zoom-bar");
         zoomBar.setAlignment(Pos.CENTER);
-        HBox header = new HBox(8, BookParts.pageTitle(Texts.get("page.tree")), spacer, zoomBar);
+        HBox header = new HBox(8, BookParts.pageTitle(Texts.get("page.tree")), spacer, generationsButton(), zoomBar);
         if (!embedded) {
             header.getChildren().add(showInMain);
             HBox.setMargin(showInMain, new Insets(0, 0, 0, 16));
@@ -248,6 +259,71 @@ public class FamilyTreeView extends BorderPane {
             }
         });
         updateZoomLabel();
+    }
+
+    /**
+     * "Generations": how many generations of ancestors (parents … 3rd great-grandparents) and descendants
+     * (children … 2nd great-grandchildren) are shown.
+     */
+    private MenuButton generationsButton() {
+        Menu ancestors = new Menu(Texts.get("tree.generations.up"));
+        for (int i = 1; i <= FamilyTreeLayout.MAX_UP; i++) {
+            ancestors.getItems().add(generationItem("tree.generations.up." + i, i, upChoice, i == up));
+        }
+        Menu descendants = new Menu(Texts.get("tree.generations.down"));
+        for (int i = 1; i <= FamilyTreeLayout.MAX_DOWN; i++) {
+            descendants.getItems().add(generationItem("tree.generations.down." + i, i, downChoice, i == down));
+        }
+        MenuButton button = new MenuButton(Texts.get("tree.generations"), null, ancestors, descendants);
+        button.setTooltip(new Tooltip(Texts.get("tree.generationsTooltip")));
+        button.setFocusTraversable(false);
+        upChoice.selectedToggleProperty().addListener((o, old, now) -> generationsChosen());
+        downChoice.selectedToggleProperty().addListener((o, old, now) -> generationsChosen());
+        return button;
+    }
+
+    private static RadioMenuItem generationItem(String key, int count, ToggleGroup group, boolean selected) {
+        RadioMenuItem item = new RadioMenuItem(Texts.get(key));
+        item.setUserData(count);
+        item.setToggleGroup(group);
+        item.setSelected(selected);
+        return item;
+    }
+
+    private void generationsChosen() {
+        int newUp = upChoice.getSelectedToggle() == null ? up : (int) upChoice.getSelectedToggle().getUserData();
+        int newDown = downChoice.getSelectedToggle() == null ? down
+                : (int) downChoice.getSelectedToggle().getUserData();
+        if (newUp == up && newDown == down) {
+            return;
+        }
+        up = newUp;
+        down = newDown;
+        Log.info("ui", "Family tree generations: " + up + " up, " + down + " down");
+        onGenerationsChanged.accept(up, down);
+        autoZoom = true;
+        render();
+    }
+
+    /**
+     * Shows {@code up} ancestor and {@code down} descendant generations (clamped to the allowed range), e.g. the ones
+     * remembered; call it before showing a person (it does not rebuild or report a change).
+     */
+    public void setGenerations(int up, int down) {
+        this.up = Math.max(1, Math.min(FamilyTreeLayout.MAX_UP, up));
+        this.down = Math.max(1, Math.min(FamilyTreeLayout.MAX_DOWN, down));
+        selectGeneration(upChoice, this.up);
+        selectGeneration(downChoice, this.down);
+    }
+
+    private static void selectGeneration(ToggleGroup group, int count) {
+        group.getToggles().stream().filter(t -> (int) t.getUserData() == count).findFirst()
+                .ifPresent(t -> t.setSelected(true));
+    }
+
+    /** Called when the user chooses other generations (ancestors, descendants), e.g. to remember them. */
+    public void setOnGenerationsChanged(BiConsumer<Integer, Integer> onGenerationsChanged) {
+        this.onGenerationsChanged = onGenerationsChanged;
     }
 
     /** Called after every rebuild with the person in the centre (or {@code null}). */
@@ -553,7 +629,7 @@ public class FamilyTreeView extends BorderPane {
             finishLayout();
             return;
         }
-        FamilyTreeLayout layout = FamilyTreeLayout.of(person);
+        FamilyTreeLayout layout = FamilyTreeLayout.of(person, up, down);
         // lines behind the cards (each line used to be inserted at the front, hence the reverse order)
         List<FamilyTreeLayout.Connector> lines = new ArrayList<>(layout.lines());
         Collections.reverse(lines);
@@ -686,8 +762,8 @@ public class FamilyTreeView extends BorderPane {
         String role = switch (placeholder.role()) {
             case FATHER -> Texts.get("personView.father");
             case MOTHER -> Texts.get("personView.mother");
-            case PARENT_IN_LAW -> Texts.get("role.parentInLaw." + placeholder.sex().name().toLowerCase(Locale.ROOT));
-            default -> Texts.get("role.grandparent." + placeholder.sex().name().toLowerCase(Locale.ROOT));
+            default -> Texts.get("role." + roleKey(placeholder.role()) + "."
+                    + placeholder.sex().name().toLowerCase(Locale.ROOT));
         };
         Label label = Styles.label("+ " + role, "family-tree-placeholder");
         StackPane card = Styles.style(new StackPane(label), "family-tree-card");
@@ -718,21 +794,29 @@ public class FamilyTreeView extends BorderPane {
             case CENTER -> null;
             case FATHER -> Texts.get("personView.father");
             case MOTHER -> Texts.get("personView.mother");
-            case GRANDPARENT -> role("grandparent", person);
-            case PARENT_IN_LAW -> role("parentInLaw", person);
-            case OLDER_SIBLING -> role("olderSibling", person);
-            case YOUNGER_SIBLING -> role("youngerSibling", person);
-            case PARTNER -> role("partner", person);
-            case SPOUSE -> role("spouse", person);
-            case EX_PARTNER -> role("exPartner", person);
-            case EX_SPOUSE -> role("exSpouse", person);
-            case CHILD -> role("child", person);
-            case GRANDCHILD -> role("grandchild", person);
+            default -> Texts.get("role." + roleKey(role) + "." + person.getSex().name().toLowerCase(Locale.ROOT));
         };
     }
 
-    /** Relationship text {@code role.<kind>.<male|female|unknown>} for the person's sex. */
-    private static String role(String kind, Person person) {
-        return Texts.get("role." + kind + "." + person.getSex().name().toLowerCase(Locale.ROOT));
+    /** The {@code <kind>} of the text key {@code role.<kind>.<male|female|unknown>}. */
+    private static String roleKey(FamilyTreeLayout.Role role) {
+        return switch (role) {
+            case CENTER, FATHER, MOTHER -> throw new IllegalArgumentException("No role text key: " + role);
+            case GRANDPARENT -> "grandparent";
+            case GREAT_GRANDPARENT -> "greatGrandparent";
+            case GREAT2_GRANDPARENT -> "great2Grandparent";
+            case GREAT3_GRANDPARENT -> "great3Grandparent";
+            case PARENT_IN_LAW -> "parentInLaw";
+            case OLDER_SIBLING -> "olderSibling";
+            case YOUNGER_SIBLING -> "youngerSibling";
+            case PARTNER -> "partner";
+            case SPOUSE -> "spouse";
+            case EX_PARTNER -> "exPartner";
+            case EX_SPOUSE -> "exSpouse";
+            case CHILD -> "child";
+            case GRANDCHILD -> "grandchild";
+            case GREAT_GRANDCHILD -> "greatGrandchild";
+            case GREAT2_GRANDCHILD -> "great2Grandchild";
+        };
     }
 }
