@@ -17,6 +17,7 @@ import cjherm.familytreeviewer.ui.main.StartWindow;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;
 import cjherm.familytreeviewer.update.Updater;
 import cjherm.familytreeviewer.windows.FileAssociation;
+import cjherm.familytreeviewer.windows.Restart;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.stage.Stage;
@@ -56,11 +57,11 @@ public class FamilyTreeViewerApp extends Application {
                 Texts.get("fileAssociation.gedcomTypeName"));
         // after an update: report how it went, once the first window is shown
         Platform.runLater(() -> failedUpdate = UpdateFlow.showResult(null));
-        // double-click on a .chronik or .ged in Explorer: Windows passes the file as an argument
+        // double-click on a .chronik or .ged in Explorer (Windows passes the file as an argument), or a restart
         List<String> args = getParameters().getRaw();
         if (!args.isEmpty()) {
             File file = new File(args.get(0));
-            Log.info("app", "Started with a file (double-click in Explorer): " + Log.path(file.toPath()));
+            Log.info("app", "Started with a file (double-click in Explorer or restart): " + Log.path(file.toPath()));
             if (file.isFile() && openFile(file, null)) {
                 return;
             }
@@ -79,6 +80,7 @@ public class FamilyTreeViewerApp extends Application {
     @Override
     public void stop() {
         Logging.end();
+        Restart.launchIfRequested(); // after the log's end, see Restart
     }
 
     /** Screens and their scaling, for layout problems. */

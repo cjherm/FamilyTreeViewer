@@ -382,6 +382,9 @@
     <text key="settings.languageTitle">Language</text>
     <text key="settings.languageChanged">Language changed to "{0}".</text>
     <text key="settings.languageRestart">The new language appears at the next start of FamilyTreeViewer.</text>
+    <text key="settings.languageRestartAsk">The new language appears after FamilyTreeViewer restarts. An open chronicle is opened again afterwards; if it has unsaved changes, you are asked first.</text>
+    <text key="settings.restartNow">Restart now</text>
+    <text key="settings.restartLater">Later</text>
     <text key="settings.addLanguage">Add</text>
     <text key="settings.nameDayCalendar">Name day calendar:</text>
     <text key="settings.nameDaysHint">Name days are entered per person in "Edit person" and\nappear in the person view and in the calendar.</text>

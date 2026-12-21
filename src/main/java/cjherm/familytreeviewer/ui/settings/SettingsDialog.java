@@ -27,6 +27,7 @@ public class SettingsDialog extends Dialog<Boolean> {
     private final SmallSettings.NameDaySettings nameDays = new SmallSettings.NameDaySettings();
     /** A downloaded update the user wants to install; the dialog then closes without saving. */
     private Updater.Staged stagedUpdate;
+    private final GeneralSettings general;
 
     /**
      * @param nameDaysInFile number of persons with a name day in the open chronicle; when name
@@ -39,7 +40,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         Dialogs.bookHeader(this);
 
         Supplier<Window> window = () -> getDialogPane().getScene().getWindow();
-        GeneralSettings general = new GeneralSettings(window, owner);
+        general = new GeneralSettings(window, owner);
         List<SettingsSection> sections = List.of(general, nameDays,
                 new SmallSettings.WindowsSettings(owner), new SmallSettings.Editing(), new SmallSettings.Logs(window),
                 new OnlineSettings(this::checkForUpdates));
@@ -64,6 +65,14 @@ public class SettingsDialog extends Dialog<Boolean> {
             Log.info("settings", "Saved: " + AppSettings.summary());
             return true;
         });
+    }
+
+    /**
+     * Whether the user chose to restart the program now (after changing the language); the caller closes what is
+     * open (asking about unsaved changes), requests the restart and exits.
+     */
+    public boolean restartRequested() {
+        return general.restartRequested();
     }
 
     /** The update the user chose to install, or {@code null}; the caller installs it and exits. */

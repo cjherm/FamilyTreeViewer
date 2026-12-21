@@ -380,6 +380,9 @@
     <text key="settings.languageTitle">Sprache</text>
     <text key="settings.languageChanged">Sprache auf „{0}“ umgestellt.</text>
     <text key="settings.languageRestart">Die neue Sprache erscheint beim nächsten Start von FamilyTreeViewer.</text>
+    <text key="settings.languageRestartAsk">Die neue Sprache erscheint nach einem Neustart von FamilyTreeViewer. Eine geöffnete Chronik wird danach wieder geöffnet; hat sie ungespeicherte Änderungen, wird vorher gefragt.</text>
+    <text key="settings.restartNow">Jetzt neu starten</text>
+    <text key="settings.restartLater">Später</text>
     <text key="settings.addLanguage">Hinzufügen</text>
     <text key="settings.nameDayCalendar">Namenstagskalender:</text>
     <text key="settings.nameDaysHint">Namenstage werden pro Person in „Person bearbeiten“ eingetragen und\nerscheinen in der Personenansicht und im Kalender.</text>

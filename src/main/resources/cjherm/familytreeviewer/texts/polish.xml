@@ -392,6 +392,9 @@
     <text key="settings.languageTitle">Język</text>
     <text key="settings.languageChanged">Zmieniono język na „{0}”.</text>
     <text key="settings.languageRestart">Nowy język pojawi się przy następnym uruchomieniu FamilyTreeViewer.</text>
+    <text key="settings.languageRestartAsk">Nowy język pojawi się po ponownym uruchomieniu FamilyTreeViewer. Otwarta kronika zostanie potem ponownie otwarta; jeśli ma niezapisane zmiany, najpierw pojawi się pytanie.</text>
+    <text key="settings.restartNow">Uruchom ponownie teraz</text>
+    <text key="settings.restartLater">Później</text>
     <text key="settings.addLanguage">Dodaj</text>
     <text key="settings.nameDayCalendar">Kalendarz imienin:</text>
     <text key="settings.nameDaysHint">Imieniny wpisuje się dla każdej osoby w „Edytuj osobę”;\nsą widoczne w widoku osoby i w kalendarzu.</text>

@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Offered a restart after changing the language.
+  - After a language change the settings ask "Restart now" or "Later"; restarting asks about unsaved changes first and opens the same chronicle again.
+  - The program starts itself again only after its log is closed, so the new start does not report the old one as crashed.
+  - When run from Gradle or the IDE there is no program to restart: the old hint stays.
 - Rejected dates in the future in the person editor.
   - A changed date field shows a red hint and blocks "Apply" if any date in it lies after today, also after "before"/"after" and at either end of a range.
   - The current year or month is still accepted; unchanged dates from the file are never rejected.

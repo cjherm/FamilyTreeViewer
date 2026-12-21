@@ -19,6 +19,7 @@ import cjherm.familytreeviewer.ui.person.PersonView;
 import cjherm.familytreeviewer.ui.settings.SettingsDialog;
 import cjherm.familytreeviewer.ui.tree.FamilyTreeView;
 import cjherm.familytreeviewer.update.Updater;
+import cjherm.familytreeviewer.windows.Restart;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
@@ -259,6 +260,24 @@ public class MainWindow {
             updateTitle();
             pages.updateMapBookmarks();
         }
+        if (dialog.restartRequested()) {
+            restart();
+        }
+    }
+
+    /**
+     * Restarts the program (after asking about unsaved changes) and opens this chronicle again; on "Cancel" it
+     * stays open and the new setting applies at the next start.
+     */
+    private void restart() {
+        if (!saver.confirmUnsavedChanges()) {
+            Log.info("app", "Restart cancelled");
+            return;
+        }
+        Log.info("app", "Restarting");
+        Restart.request(file.getFile()); // read after saving: "Save as" may have given it a new file
+        file.close();
+        Platform.exit();
     }
 
     // --- Changes -------------------------------------------------------------------

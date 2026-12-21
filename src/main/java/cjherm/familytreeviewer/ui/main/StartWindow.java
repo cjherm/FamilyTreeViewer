@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.main;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.config.AppVersion;
 import cjherm.familytreeviewer.texts.Texts;
@@ -9,6 +10,7 @@ import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.settings.SettingsDialog;
+import cjherm.familytreeviewer.windows.Restart;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -158,6 +160,10 @@ public class StartWindow {
         SettingsDialog dialog = new SettingsDialog(stage, 0);
         dialog.showAndWait();
         if (dialog.stagedUpdate() != null && UpdateInstall.start(stage, dialog.stagedUpdate())) {
+            Platform.exit();
+        } else if (dialog.restartRequested()) {
+            Log.info("app", "Restarting");
+            Restart.request(null);
             Platform.exit();
         }
     }

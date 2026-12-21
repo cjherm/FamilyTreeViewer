@@ -1,9 +1,11 @@
 package cjherm.familytreeviewer.ui.settings;
 
 import cjherm.familytreeviewer.config.AppSettings;
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;
+import cjherm.familytreeviewer.windows.Restart;
 import javafx.beans.binding.Bindings;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -33,6 +35,7 @@ final class GeneralSettings implements SettingsSection {
     private final ComboBox<Texts.Language> language = new ComboBox<>();
     private final Supplier<Window> dialog;
     private final Window owner;
+    private boolean restartRequested;
 
     /**
      * @param dialog the settings dialog's window, for questions while it is open
@@ -161,7 +164,15 @@ final class GeneralSettings implements SettingsSection {
                 .findFirst().orElse(language.getItems().get(0)));
     }
 
-    /** Stores a changed language and tells the user that it applies after a restart. */
+    /** Whether the user chose to restart now after changing the language. */
+    boolean restartRequested() {
+        return restartRequested;
+    }
+
+    /**
+     * Stores a changed language and tells the user that it applies after a restart; in the built .exe it offers
+     * to restart right away (see {@link #restartRequested}).
+     */
     private void applyLanguage() {
         Texts.Language chosen = language.getValue();
         if (chosen == null || chosen.id().equals(AppSettings.getLanguage())) {
@@ -178,8 +189,17 @@ final class GeneralSettings implements SettingsSection {
             }
         }
         AppSettings.setLanguage(chosen.id());
-        Dialogs.ask(owner, Alert.AlertType.INFORMATION, Texts.get("settings.languageTitle"),
-                Texts.get("settings.languageChanged", chosen.name()), Texts.get("settings.languageRestart"),
-                ButtonType.OK);
+        if (!Restart.isAvailable()) {
+            Dialogs.ask(owner, Alert.AlertType.INFORMATION, Texts.get("settings.languageTitle"),
+                    Texts.get("settings.languageChanged", chosen.name()), Texts.get("settings.languageRestart"),
+                    ButtonType.OK);
+            return;
+        }
+        ButtonType now = Dialogs.button(Texts.get("settings.restartNow"), ButtonBar.ButtonData.OK_DONE);
+        ButtonType later = Dialogs.button(Texts.get("settings.restartLater"), ButtonBar.ButtonData.CANCEL_CLOSE);
+        restartRequested = Dialogs.ask(owner, Alert.AlertType.CONFIRMATION, Texts.get("settings.languageTitle"),
+                Texts.get("settings.languageChanged", chosen.name()), Texts.get("settings.languageRestartAsk"),
+                now, later) == now;
+        Log.info("settings", "Language changed, restart " + (restartRequested ? "now" : "later"));
     }
 }
