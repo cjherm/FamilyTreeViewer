@@ -41,8 +41,8 @@ Things the program computes are never stored: ages (`Age`, with ranges for impre
 
 Program-specific GEDCOM tags: `_NAMEDAY` (name day, e.g. `1 _NAMEDAY 29 JUN`) and `_NOSIBLINGS Y`. In the header:
 `_FTV_ID` (the chronicle's fixed ID, `ChronicleId`; the key for the view state this PC remembers) and the Chronicle
-Preferences `_FTV_NAMEDAYS Y|N` and `_FTV_NAMEDAY_CALENDAR` (`ChroniclePreferences`). The GEDCOM export removes all
-of them.
+Preferences `_FTV_NAMEDAYS Y|N`, `_FTV_NAMEDAY_CALENDAR` and `_FTV_MEDIA COPY|LINK` (`ChroniclePreferences`). The
+GEDCOM export removes all of them.
 Media, person tags on media and portraits are not GEDCOM: they live in `ChronicleData`
 (`MediaItem`, `MediaTag`, `Portrait`).
 
@@ -74,7 +74,8 @@ Reading accepts all versions; saving always writes version 5. The element names 
 `<media>`, `<tag>`, `<portrait>`, `<stammbaum>`, `<node>`) are stored in users' files and never change.
 
 `chronicle.ChronicleDocument` is an open chronicle (or an imported `.ged`, which is saved as a new
-`.chronik`). It works in a **working copy** (`Autosave`) in
+`.chronik`). New chronicles get a name and their own folder, `Documents\FamilyTreeViewer\<Name>\<Name>.chronik`
+(`ChronicleName`, the documents folder from `windows.KnownFolders`); the media folder lies next to the file. It works in a **working copy** (`Autosave`) in
 `%LOCALAPPDATA%\FamilyTreeViewer\autosave\<uuid>\`: after every change `chronik.xml` is written there
 atomically. A lock file keeps the same chronicle from being opened twice. Closing deletes the directory; after
 a crash it stays, and the next opening offers to restore it (`ui.main.RecoveryPrompt`). Saving writes a temp
@@ -136,7 +137,8 @@ One log file per start in `%LOCALAPPDATA%\FamilyTreeViewer\logs\` (`log.LogFiles
 `log.Log.debug/info/warn/error(area, message)`; areas: app, file, edit, ui, media, map, online, update,
 settings, java. INFO for user actions, WARN for problems the user doesn't see, DEBUG for details. **No
 personal data**: only person ids and counts, never names, dates, places or notes; the Windows user name is
-removed from every line.
+removed from every line. Media files are logged by type, extension and size, never by name or path. The file
+name holds the version and the start time (`ftv_0_3_0_log__2026_12_16__23_22_12.log`).
 
 ## UI conventions
 

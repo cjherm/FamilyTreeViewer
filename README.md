@@ -22,20 +22,24 @@
 </p>
 
 A Windows desktop application for viewing and editing family trees. Import a GEDCOM (`.ged`) file
-from another genealogy program, or keep everything together in FamilyTreeViewer's own `.chronik` file.
+from another genealogy program, or keep everything together in a FamilyTreeViewer chronicle: a `.chronik` file
+with its photos, recordings and films in a folder next to it.
 
 ## Features
 
 | Feature | What it does |
 |---|---|
+| **Chronicles** | Each chronicle has a name and its own folder under `Documents\FamilyTreeViewer`; start with an empty one or import a `.ged`. |
 | **Family tree** | Parents, grandparents, partners, children and grandchildren around one person; click to move on. |
 | **Person pages** | Life events, education, occupations, family, notes, portrait and current age. |
 | **Photos** | Mark on a photo who is in it; cut a passport-style portrait from any photo. |
 | **Audio and video** | Play recordings and films in the app and link the persons who appear in them. |
+| **Media files** | Copied into the chronicle's `Media\Photos`, `Videos` and `Audio` folders, or left where they are. Moved or renamed files are found again by their content. |
+| **Chronicle Preferences** | Settings that travel with the chronicle: name days, the name day calendar and how media files are kept. |
 | **Calendar** | Birthdays, death days and name days per month. |
 | **Map** | Birthplaces of the whole family on OpenStreetMap. |
 | **Safe editing** | Undo and redo, and recovery of unsaved changes after a crash. |
-| **GEDCOM** | Import `.ged` files and export to GEDCOM 5.5.1, with media if you like. |
+| **GEDCOM** | Open `.ged` files (also by double-click) and export to GEDCOM 5.5.1, with media if you like. |
 | **Book look** | The chronicle as an open book: leather cover, paper pages and coloured bookmarks. |
 | **Three languages** | English, German and Polish; more can be added as a language file. |
 
@@ -60,7 +64,7 @@ from another genealogy program, or keep everything together in FamilyTreeViewer'
 ## Updates
 
 - At start the program looks for a new release on GitHub (can be switched off).
-- You can also look yourself: Settings → Online functions → "Check for updates …".
+- You can also look yourself: Settings → Online functions → "Check for updates".
 - An update is downloaded, checked against its SHA-256 checksum and installed after the program
   has closed; then the program starts again.
 - If anything goes wrong, the previous version is kept.
@@ -68,7 +72,7 @@ from another genealogy program, or keep everything together in FamilyTreeViewer'
 ## Privacy
 
 - ✅ No account, no telemetry, no tracking.
-- ✅ Chronicles, photos and settings stay on your computer.
+- ✅ Chronicles, photos and settings stay on your computer (chronicles under `Documents\FamilyTreeViewer`).
 - ✅ Every online feature can be switched off under Settings → Online functions:
 
 | Feature | Server | What is sent | Setting |
@@ -97,11 +101,13 @@ connect to the internet at all (every request goes through one place in the code
 Each start writes a log file (Settings → Logs → "Open folder").
 
 **Program crashed or stopped responding?** Please send:
-- the log of that start (its name is the start time, e.g. `2026_12_16__23_22_12.log`)
+- the log of that start (its name holds the version and the start time, e.g.
+  `ftv_0_3_0_log__2026_12_16__23_22_12.log`)
 - any `…_hs_err_pid….log` file
 
 The logs stay on your computer and contain **no personal data**: no names, dates, places or notes of
-persons (only IDs such as `@I12@`), and the Windows user name is replaced by `%USERPROFILE%`. Only the
+persons (only IDs such as `@I12@`), no names of media files, and the Windows user name is replaced by
+`%USERPROFILE%`. Only the
 newest 20 are kept (adjustable).
 
 | Folder under `%LOCALAPPDATA%\FamilyTreeViewer` | Contents |
@@ -109,12 +115,16 @@ newest 20 are kept (adjustable).
 | `logs` | log files |
 | `tiles` | cached map tiles |
 | `autosave` | working copies of open chronicles (for crash recovery) |
+| `languages` | language files you added yourself |
+| `update` | downloads and results of updates |
 
 ## Uninstall
 
-1. Settings → Windows: untick the file association (removes the `.chronik` registration).
+1. Settings → Windows: untick the file association (removes the `.chronik` and `.ged` registration).
 2. Delete the program folder.
 3. Delete `%LOCALAPPDATA%\FamilyTreeViewer`.
+
+Your chronicles under `Documents\FamilyTreeViewer` stay; delete them only if you no longer need them.
 
 The settings are stored in the registry under
 `HKEY_CURRENT_USER\Software\JavaSoft\Prefs\cjherm\familytreeviewer`.
