@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Highlighted the weekend in the calendar.
+  - Saturday and Sunday have a light green tint, their day numbers and the column headings are green.
+  - The days outside the month keep their own darker paper, so the two can't be mixed up.
+
 ## 0.3.0 – 2026-12-20
 
 - Described the book look of the dialogs in the architecture notes.

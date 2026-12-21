@@ -109,6 +109,9 @@ public class CalendarView extends BorderPane {
         List<String> weekdays = List.of(Texts.get("calendar.weekdays").split(","));
         for (int i = 0; i < 7; i++) {
             Label weekday = Styles.label(weekdays.get(i).toUpperCase(Texts.locale()), "calendar-weekday");
+            if (i >= 5) {
+                Styles.style(weekday, "weekend"); // Saturday and Sunday, like their columns below
+            }
             weekdayRow.add(weekday, i, 0);
         }
         VBox top = new VBox(monthRow, filters, BookParts.ornament(), weekdayRow);

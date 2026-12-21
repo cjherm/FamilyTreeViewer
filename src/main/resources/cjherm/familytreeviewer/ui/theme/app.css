@@ -786,6 +786,9 @@
     -fx-font-size: 13px;
     -fx-padding: 0 8 8 8;
 }
+.calendar-weekday.weekend {
+    -fx-text-fill: -ww-weekend-text;
+}
 
 .calendar-scroll,
 .calendar-scroll:focused,
@@ -818,6 +821,11 @@
     -fx-border-width: 0;
 }
 
+/* Saturday and Sunday: a light green tint (before .empty, so days outside the month stay sunk) */
+.calendar-day.weekend {
+    -fx-background-color: -ww-weekend;
+}
+
 /* Days before and after the month */
 .calendar-day.empty {
     -fx-background-color: -ww-paper-sunk;
@@ -829,7 +837,7 @@
     -fx-text-fill: -ww-text;
 }
 .calendar-day.weekend .calendar-day-number {
-    -fx-text-fill: #8A6A32;
+    -fx-text-fill: -ww-weekend-text;
 }
 
 /* Today: a lighter day with a green frame, its number in a green circle */

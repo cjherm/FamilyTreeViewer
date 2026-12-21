@@ -70,6 +70,8 @@
     -ww-ribbon: #2F5D45;
 
     /* Media (album) and map */
+    -ww-weekend: rgba(47, 93, 69, 0.08);
+    -ww-weekend-text: #2F5D45;
     -ww-photo-corner: #3A2A1C;
     -ww-badge: #000000;
 
