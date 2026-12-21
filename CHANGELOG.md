@@ -7,6 +7,12 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added backups of the last three sessions per chronicle.
+  - Before a chronicle file is overwritten for the first time after opening, the previous file is copied into the folder Backups next to it (Name_yyyy-MM-dd_HH-mm-ss.chronik.bak); the newest three are kept.
+  - A file created in the same session gets no backup; renaming or moving a chronicle takes its backups along.
+  - New item "Restore backup" in the Chronicle menu: choose a backup, the current state is kept as a backup and the chronicle opens again.
+  - A chronicle that cannot be opened offers its backups; the damaged file is kept as .chronik.damaged.
+  - Media files are not part of a backup.
 - Presented the project better on GitHub.
   - README with screenshots of a made-up demo family with public-domain photos.
   - Release notes get a download section; the update dialog leaves it out.

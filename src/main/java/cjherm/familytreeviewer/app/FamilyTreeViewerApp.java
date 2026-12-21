@@ -12,6 +12,7 @@ import cjherm.familytreeviewer.ui.common.AppIcon;
 import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Theme;
+import cjherm.familytreeviewer.ui.main.BackupFlow;
 import cjherm.familytreeviewer.ui.main.ChronicleNameDialog;
 import cjherm.familytreeviewer.ui.main.MainWindow;
 import cjherm.familytreeviewer.ui.main.RecoveryPrompt;
@@ -134,8 +135,8 @@ public class FamilyTreeViewerApp extends Application {
             }
             file = ChronicleDocument.open(gedFile.toPath(), restore);
         } catch (IOException | GedcomParseException e) {
-            Dialogs.error(owner, e, "app.openFailed", "common.file", gedFile.getName());
-            return false;
+            // a damaged chronicle: offer one of its backups, then open it again
+            return BackupFlow.offerAfterOpenFailure(owner, gedFile.toPath(), e) && openFile(gedFile, owner);
         }
         AppSettings.setLastFile(gedFile);
         Log.info("file", "Opened " + gedFile.getName() + " (" + file.getFormat() + "): "

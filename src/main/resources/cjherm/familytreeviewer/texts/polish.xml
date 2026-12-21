@@ -457,6 +457,18 @@
     <text key="menu.open">Otwórz</text>
     <text key="menu.saveAs">Zapisz jako…</text>
     <text key="menu.importChronicle">Importuj kronikę</text>
+    <text key="menu.restoreBackup">Przywróć kopię zapasową</text>
+    <text key="backup.title">Kopie zapasowe</text>
+    <text key="backup.header">Przywrócić wcześniejszy stan tej kroniki?</text>
+    <text key="backup.text">Przy pierwszym zapisie po otwarciu poprzedni stan zostaje zachowany jako kopia zapasowa w folderze „{2}” obok kroniki (ostatnie {0}). Wybrana kopia zastąpi „{1}”. Obecny stan zostanie zachowany jako kopia zapasowa, więc nic nie zostanie utracone. Pliki multimedialne nie są częścią kopii zapasowej.</text>
+    <text key="backup.newest">{0} (najnowsza)</text>
+    <text key="backup.restore">Przywróć</text>
+    <text key="backup.openFailedHeader">Nie udało się otworzyć kroniki „{0}”. Przywrócić kopię zapasową?</text>
+    <text key="backup.openFailedText">{0}
+
+Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, zostanie zachowany w folderze „{1}”.</text>
+    <text key="backup.restoreFailed">Nie udało się przywrócić kopii zapasowej.</text>
+    <text key="backup.listFailed">Nie udało się odczytać kopii zapasowych.</text>
     <text key="importChronicle.title">Import kroniki</text>
     <text key="importChronicle.chooseTitle">Kronika lub plik GEDCOM do zaimportowania</text>
     <text key="importChronicle.reading">Wczytywanie {0}…</text>

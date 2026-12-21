@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.main;
 
+import cjherm.familytreeviewer.chronicle.Backups;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.chronicle.MediaFiles;
 import cjherm.familytreeviewer.config.AppSettings;
@@ -40,6 +41,7 @@ import javafx.stage.Window;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
@@ -128,7 +130,8 @@ public class MainWindow {
         });
         personView.setHasPersons(() -> !tree.getPersons().isEmpty());
         this.menu = new ChronicleMenu(new ChronicleMenu.Actions(this::newFile, this::openFile, saver::save, saver::saveAs,
-                this::importChronicle,
+                this::importChronicle, this::restoreBackup,
+                () -> file.getFormat() == ChronicleDocument.Format.CHRONICLE && Backups.exist(file.getFile()),
                 () -> GedcomExportDialog.show(stage, file), images::addMedia,
                 this::openChroniclePreferences, this::openSettings, () -> AboutDialog.show(stage), this::exit));
     }
@@ -298,6 +301,32 @@ public class MainWindow {
         } else {
             deleteWhenClosed = false; // stays open
         }
+    }
+
+    /**
+     * Replaces this chronicle with one of its backups (the current file is kept as a backup) and opens it again.
+     * Unsaved changes are asked about first.
+     */
+    private void restoreBackup() {
+        Path chronicle = file.getFile();
+        List<Backups.Backup> backups;
+        try {
+            backups = Backups.list(chronicle);
+        } catch (IOException e) {
+            Dialogs.error(stage, e, "backup.title", "backup.listFailed");
+            return;
+        }
+        if (backups.isEmpty()) {
+            return;
+        }
+        Optional<Backups.Backup> chosen = BackupFlow.choose(stage, backups, Texts.get("backup.header"),
+                Texts.get("backup.text", Backups.KEEP, chronicle.getFileName(), Backups.FOLDER));
+        if (chosen.isEmpty() || !saver.confirmUnsavedChanges()) {
+            return;
+        }
+        stage.hide(); // closes the chronicle, so its file is free
+        BackupFlow.restore(null, chosen.get(), chronicle, true);
+        onOpenFile.test(chronicle.toFile(), null); // the restored file, or the old one if restoring failed
     }
 
     /** Starts the update (after asking about unsaved changes) and exits; it restarts the program. */

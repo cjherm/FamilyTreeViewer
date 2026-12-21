@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.chronicle;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
@@ -69,6 +70,11 @@ public final class ChronicleDocument implements AutoCloseable {
     private Set<String> savedMedia = new HashSet<>();
     /** See {@link #getConvertedMedia()}. */
     private int convertedMedia;
+    /**
+     * Files this document has written or backed up: only the first overwrite of a file that existed before makes a
+     * {@link Backups backup} (one per session, user's decision 2026-12-21).
+     */
+    private final Set<Path> backedUp = new HashSet<>();
 
     private ChronicleDocument(Path file, Format format, Autosave autosave, FamilyTree tree, ChronicleData data) {
         this.file = file;
@@ -629,6 +635,7 @@ public final class ChronicleDocument implements AutoCloseable {
             }
             MediaFiles.deleteEmptyFolders(oldFolder);
         }
+        Backups.move(previous, file);
         try {
             deleteChronicleFile(previous);
         } catch (IOException e) {
@@ -649,6 +656,7 @@ public final class ChronicleDocument implements AutoCloseable {
         if (folder != null && folder.getFileName() != null
                 && name.equals(folder.getFileName() + CHRONICLE_EXTENSION)) {
             MediaFiles.deleteEmptyFolders(folder);
+            Backups.deleteIfEmpty(folder.resolve(Backups.FOLDER));
             deleteIfEmpty(folder);
         }
     }
@@ -689,6 +697,7 @@ public final class ChronicleDocument implements AutoCloseable {
      */
     private void writeTo(Path target) throws IOException {
         writeWorkingCopy();
+        backUp(target);
         Path targetFolder = target.toAbsolutePath().normalize().getParent();
         Path working = autosave.dir().toAbsolutePath().normalize();
         Set<String> inFolder = new HashSet<>();
@@ -750,6 +759,23 @@ public final class ChronicleDocument implements AutoCloseable {
             MediaFiles.deleteEmptyFolders(targetFolder);
         }
         savedMedia = inFolder;
+    }
+
+    /**
+     * Before the first overwrite of a file in this session: copies it into its backup folder. A file this document
+     * created gets none (there was nothing before). Saving goes on if the backup fails.
+     */
+    private void backUp(Path target) {
+        Path absolute = target.toAbsolutePath().normalize();
+        if (!backedUp.add(absolute) || !Files.isRegularFile(absolute)) {
+            return;
+        }
+        try {
+            Path backup = Backups.create(absolute);
+            Log.info("file", "Backup made: " + Log.path(backup));
+        } catch (IOException | RuntimeException e) {
+            Log.warn("file", "Backup not made, saving anyway: " + Log.path(absolute), e);
+        }
     }
 
     /** Whether {@code existing} is the medium's file (a file of the same name in the media folder may be another). */

@@ -444,6 +444,18 @@
     <text key="menu.open">Öffnen</text>
     <text key="menu.saveAs">Speichern unter…</text>
     <text key="menu.importChronicle">Chronik importieren</text>
+    <text key="menu.restoreBackup">Sicherung wiederherstellen</text>
+    <text key="backup.title">Sicherungen</text>
+    <text key="backup.header">Einen früheren Stand dieser Chronik wiederherstellen?</text>
+    <text key="backup.text">Beim ersten Speichern nach dem Öffnen wird der vorige Stand als Sicherung im Ordner „{2}“ neben der Chronik aufbewahrt (die letzten {0}). Die gewählte Sicherung ersetzt „{1}“. Der jetzige Stand bleibt als Sicherung erhalten, es geht also nichts verloren. Mediendateien sind nicht Teil einer Sicherung.</text>
+    <text key="backup.newest">{0} (neueste)</text>
+    <text key="backup.restore">Wiederherstellen</text>
+    <text key="backup.openFailedHeader">Die Chronik „{0}“ konnte nicht geöffnet werden. Eine Sicherung wiederherstellen?</text>
+    <text key="backup.openFailedText">{0}
+
+Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ, bleibt im Ordner „{1}“ erhalten.</text>
+    <text key="backup.restoreFailed">Die Sicherung konnte nicht wiederhergestellt werden.</text>
+    <text key="backup.listFailed">Die Sicherungen konnten nicht gelesen werden.</text>
     <text key="importChronicle.title">Chronik importieren</text>
     <text key="importChronicle.chooseTitle">Chronik oder GEDCOM-Datei, die importiert wird</text>
     <text key="importChronicle.reading">{0} wird gelesen…</text>

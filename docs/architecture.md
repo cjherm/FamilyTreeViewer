@@ -79,7 +79,10 @@ Reading accepts all versions; saving always writes version 5. The element names 
 `%LOCALAPPDATA%\FamilyTreeViewer\autosave\<uuid>\`: after every change `chronik.xml` is written there
 atomically. A lock file keeps the same chronicle from being opened twice. Closing deletes the directory; after
 a crash it stays, and the next opening offers to restore it (`ui.main.RecoveryPrompt`). Saving writes a temp
-file and moves it atomically over the target. GEDCOM is only exported (`GedcomExport`, GEDCOM 5.5.1,
+file and moves it atomically over the target. Before the first overwrite of an existing file after opening,
+`Backups` copies it into `Backups\<Name>_yyyy-MM-dd_HH-mm-ss.chronik.bak` next to it (the newest 3 are kept, so
+they are the chronicle at the start of the last sessions); the menu and a failed opening offer to restore one
+(`ui.main.BackupFlow`). GEDCOM is only exported (`GedcomExport`, GEDCOM 5.5.1,
 optionally with the media in a folder).
 
 **Media (version 5).** The Chronicle Preferences (`_FTV_MEDIA` in the GEDCOM header, `MediaStorage`) decide

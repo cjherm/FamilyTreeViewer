@@ -10,12 +10,14 @@ import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCombination;
 
+import java.util.function.BooleanSupplier;
+
 /** The "Chronicle" button left of the person search, with the commands of the former menu bar. */
 final class ChronicleMenu {
 
     /** What the menu items do. */
     record Actions(Runnable newFile, Runnable open, Runnable save, Runnable saveAs, Runnable importChronicle,
-                   Runnable export,
+                   Runnable restoreBackup, BooleanSupplier hasBackups, Runnable export,
                    Runnable addMedia, Runnable chroniclePreferences, Runnable settings, Runnable about,
                    Runnable exit) {
     }
@@ -26,6 +28,9 @@ final class ChronicleMenu {
     ChronicleMenu(Actions actions) {
         MenuItem newItem = item("menu.new", Shortcuts.of(KeyCode.N), actions.newFile());
         saveItem = item("save.save", Shortcuts.of(KeyCode.S), actions.save());
+        MenuItem restoreItem = item("menu.restoreBackup", null, actions.restoreBackup());
+        // only while the chronicle has backups; checked whenever the menu opens
+        button.setOnShowing(e -> restoreItem.setDisable(!actions.hasBackups().getAsBoolean()));
 
         button.setFocusTraversable(false);
         button.getItems().addAll(
@@ -34,6 +39,7 @@ final class ChronicleMenu {
                 saveItem,
                 item("menu.saveAs", Shortcuts.withShift(KeyCode.S), actions.saveAs()),
                 item("menu.importChronicle", null, actions.importChronicle()),
+                restoreItem,
                 item("menu.exportGedcom", Shortcuts.of(KeyCode.E), actions.export()),
                 new SeparatorMenuItem(),
                 item("media.add", null, actions.addMedia()),

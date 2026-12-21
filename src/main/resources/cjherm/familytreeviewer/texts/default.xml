@@ -446,6 +446,18 @@
     <text key="menu.open">Open</text>
     <text key="menu.saveAs">Save as…</text>
     <text key="menu.importChronicle">Import chronicle</text>
+    <text key="menu.restoreBackup">Restore backup</text>
+    <text key="backup.title">Backups</text>
+    <text key="backup.header">Restore an earlier state of this chronicle?</text>
+    <text key="backup.text">When a chronicle is saved for the first time after opening, the previous state is kept as a backup in the folder "{2}" next to it (the last {0}). The chosen backup replaces "{1}". The current state is kept as a backup, so nothing is lost. Media files are not part of a backup.</text>
+    <text key="backup.newest">{0} (newest)</text>
+    <text key="backup.restore">Restore</text>
+    <text key="backup.openFailedHeader">The chronicle "{0}" could not be opened. Restore a backup?</text>
+    <text key="backup.openFailedText">{0}
+
+A backup can replace the file. The file that could not be opened is kept in the folder "{1}".</text>
+    <text key="backup.restoreFailed">The backup could not be restored.</text>
+    <text key="backup.listFailed">The backups could not be read.</text>
     <text key="importChronicle.title">Import chronicle</text>
     <text key="importChronicle.chooseTitle">Chronicle or GEDCOM file to import</text>
     <text key="importChronicle.reading">Reading {0}…</text>
