@@ -14,8 +14,12 @@ import java.util.stream.Stream;
 
 /**
  * The log files: one per program start in {@code %LOCALAPPDATA%\FamilyTreeViewer\logs}, named after
- * the start time ({@code 2026_12_16__23_22_12.log}; a second start in the same second gets
- * {@code _2}, {@code _3}, …). Only the newest files are kept (their number is a setting, passed in at the start).
+ * the program version and the start time ({@code ftv_0_3_0_log__2026_12_16__23_22_12.log}; a second start in the
+ * same second gets {@code _2}, {@code _3}, …). Only the newest files are kept (their number is a setting, passed in
+ * at the start).
+ * <p>
+ * Files of versions before 0.3.0 have no prefix ({@code 2026_12_16__23_22_12.log}): they still count as log files
+ * for pruning and for the "previous start" check. The order is always the start time, not the version.
  * <p>
  * Problems with the folder never stop the program: then there is simply no log file.
  */
@@ -25,8 +29,12 @@ public final class LogFiles {
     static final String DIR_PROPERTY = "familytreeviewer.logs";
 
     private static final DateTimeFormatter NAME = DateTimeFormatter.ofPattern("yyyy_MM_dd__HH_mm_ss");
-    /** Names written by this class; nothing else in the folder is ever deleted. */
-    private static final Pattern OWN_FILE = Pattern.compile("\\d{4}_\\d{2}_\\d{2}__\\d{2}_\\d{2}_\\d{2}(_\\d+)?\\.log");
+    /**
+     * Names written by this class, with the version prefix or (older versions) without; nothing else in the folder
+     * is ever deleted. Group 1 is the start time with the number, without the prefix.
+     */
+    private static final Pattern OWN_FILE = Pattern.compile(
+            "(?:ftv_[0-9A-Za-z_]+?_log__)?(\\d{4}_\\d{2}_\\d{2}__\\d{2}_\\d{2}_\\d{2}(?:_\\d+)?)\\.log");
 
     /** The log file of this program start, or {@code null} if it could not be created (static: see {@link Log}). */
     private static Path current;
@@ -50,11 +58,12 @@ public final class LogFiles {
      * Creates the log file of this program start and deletes the oldest ones above the limit.
      *
      * @param maxFiles number of log files to keep (setting)
+     * @param version  program version, part of the file name
      * @return the new file, or {@code null} if it could not be created (the program runs anyway)
      */
-    static Path start(int maxFiles) {
+    static Path start(int maxFiles, String version) {
         try {
-            current = create(directory(), LocalDateTime.now());
+            current = create(directory(), version, LocalDateTime.now());
             prune(directory(), maxFiles, current);
         } catch (IOException | RuntimeException e) {
             current = null;
@@ -122,10 +131,10 @@ public final class LogFiles {
         }
     }
 
-    /** Creates a new, empty log file named after {@code start}. */
-    static Path create(Path dir, LocalDateTime start) throws IOException {
+    /** Creates a new, empty log file named after {@code version} and {@code start}. */
+    static Path create(Path dir, String version, LocalDateTime start) throws IOException {
         Files.createDirectories(dir);
-        String base = NAME.format(start);
+        String base = prefix(version) + NAME.format(start);
         for (int n = 1; ; n++) {
             Path file = dir.resolve(n == 1 ? base + ".log" : base + "_" + n + ".log");
             try {
@@ -168,10 +177,16 @@ public final class LogFiles {
         }
     }
 
+    /** {@code ftv_0_3_0_log__} for version {@code 0.3.0}; anything but letters and digits becomes {@code _}. */
+    static String prefix(String version) {
+        String safe = version == null ? "" : version.replaceAll("[^0-9A-Za-z]+", "_").replaceAll("^_+|_+$", "");
+        return "ftv_" + (safe.isEmpty() ? "0_0_0" : safe) + "_log__";
+    }
+
     /** Start time and then the number ("…_10" after "…_9"), so the order is the order of the starts. */
     private static String sortKey(Path file) {
-        String name = file.getFileName().toString();
-        name = name.substring(0, name.length() - ".log".length());
+        var matcher = OWN_FILE.matcher(file.getFileName().toString());
+        String name = matcher.matches() ? matcher.group(1) : file.getFileName().toString();
         String time = name.substring(0, 20);
         String number = name.length() > 20 ? name.substring(21) : "1";
         return time + String.format("%06d", Integer.parseInt(number));

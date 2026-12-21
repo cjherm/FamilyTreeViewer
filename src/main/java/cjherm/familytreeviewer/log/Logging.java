@@ -45,7 +45,7 @@ public final class Logging {
     /** First thing at program start; never throws. */
     public static void start(Setup setup) {
         try {
-            Path file = LogFiles.start(setup.maxFiles());
+            Path file = LogFiles.start(setup.maxFiles(), setup.version());
             if (file == null) {
                 return; // no log this time
             }

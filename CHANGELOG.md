@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Named the log files after the program version.
+  - New log files are named ftv_<version>_log__<start time>.log, e.g. ftv_0_3_0_log__2026_12_20__13_47_25.log.
+  - Log files of older versions without the prefix still count when old files are deleted and when the previous start is checked; the order is always the start time.
 - Opened .ged files with FamilyTreeViewer and gave both file types a labelled icon.
   - The file association setting now also registers .ged (file type FamilyTreeViewer.Gedcom): FamilyTreeViewer is always offered under "Open with" and opens .ged files on a double-click unless another program is already set for them.
   - Unchecking the setting removes only FamilyTreeViewer's own .ged entries; existing installations register .ged at their next start.

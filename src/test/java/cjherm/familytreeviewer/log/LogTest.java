@@ -77,9 +77,9 @@ class LogTest {
 
     @Test
     void previousIsTheNewestOtherLog() throws IOException {
-        Path older = LogFiles.create(dir, LocalDateTime.of(2026, 12, 1, 8, 0, 0));
-        Path newer = LogFiles.create(dir, LocalDateTime.of(2026, 12, 2, 8, 0, 0));
-        Path current = LogFiles.create(dir, LocalDateTime.of(2026, 12, 3, 8, 0, 0));
+        Path older = LogFiles.create(dir, "0.3.0", LocalDateTime.of(2026, 12, 1, 8, 0, 0));
+        Path newer = LogFiles.create(dir, "0.3.0", LocalDateTime.of(2026, 12, 2, 8, 0, 0));
+        Path current = LogFiles.create(dir, "0.3.0", LocalDateTime.of(2026, 12, 3, 8, 0, 0));
         assertEquals(newer, LogFiles.previous(dir, current));
         assertEquals(older, LogFiles.previous(dir, newer));
         assertNull(LogFiles.previous(dir, older));
