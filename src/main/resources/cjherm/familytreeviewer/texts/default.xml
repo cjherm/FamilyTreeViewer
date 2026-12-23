@@ -269,6 +269,7 @@
     <text key="fileChooser.chronikAndGedcom">Chronicle and GEDCOM (*.chronik, *.ged)</text>
     <text key="fileChooser.chronik">Chronicle (*.chronik)</text>
     <text key="fileChooser.gedcom">GEDCOM file (*.ged)</text>
+    <text key="fileChooser.pdf">PDF file (*.pdf)</text>
     <text key="fileChooser.allFiles">All files</text>
     <text key="fileChooser.openTitle">Open chronicle or GEDCOM file</text>
     <text key="fileChooser.addMediaTitle">Add media</text>
@@ -345,6 +346,21 @@
     <text key="export.failedHeader">"{0}" could not be saved.</text>
     <text key="export.doneMedia">The media files are next to it in the folder "{0}".</text>
     <text key="export.doneText">Saved as "{0}" in the folder {1}.</text>
+
+    <!-- PDF export (person or calendar) -->
+    <text key="pdf.title">Export as PDF</text>
+    <text key="pdf.header">What should the PDF show?</text>
+    <text key="pdf.personHint">The details from the person page with the portrait, without photos and other media.</text>
+    <text key="pdf.calendarHint">Everything on one A4 page. As on the calendar page: {0}.</text>
+    <text key="pdf.withoutDeceased">without deceased persons</text>
+    <text key="pdf.year">Whole year</text>
+    <text key="pdf.threeQuarters">Three quarters ({0}–{1})</text>
+    <text key="pdf.halfYear">Half-year {0} ({1}–{2})</text>
+    <text key="pdf.quarter">Quarter {0} ({1}–{2})</text>
+    <text key="pdf.calendarFile">{0} – Calendar {1}</text>
+    <text key="pdf.footer">{0} · as of {1}</text>
+    <text key="pdf.creating">Creating the PDF…</text>
+    <text key="pdf.open">Open PDF</text>
 
     <!-- Calendar -->
     <text key="calendar.weekdays">Mon,Tue,Wed,Thu,Fri,Sat,Sun</text>
@@ -476,6 +492,7 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="importChronicle.media.other">{0} media files</text>
     <text key="undo.importChronicle">Import of "{0}"</text>
     <text key="menu.exportGedcom">Export as GEDCOM</text>
+    <text key="menu.exportPdf">Export as PDF</text>
     <text key="menu.settings">Settings</text>
     <text key="chroniclePreferences.hint">These settings apply only to this chronicle and are saved in it.</text>
     <text key="chroniclePreferences.media">Media files</text>
@@ -502,6 +519,7 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="about.openRuntimeLegal">Open the folder</text>
     <text key="about.icons">Icons for undo and redo: Material Icons by Google</text>
     <text key="about.jna">Colour of the window title bars: JNA (Java Native Access)</text>
+    <text key="about.pdfbox">PDF export: Apache PDFBox</text>
     <text key="about.licence.apache">Apache License, version 2.0</text>
     <text key="about.fonts">Fonts of the main window: Cormorant Garamond by Christian Thalmann, Alegreya Sans by Huerta Tipográfica</text>
     <text key="about.licence.ofl">SIL Open Font License, version 1.1</text>

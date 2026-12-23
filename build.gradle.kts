@@ -21,6 +21,8 @@ repositories {
 dependencies {
     // Windows functions without own native code (TitleBar: colour of the title bars); Apache License 2.0
     implementation("net.java.dev.jna:jna:5.17.0")
+    // PDF export (ui.export.PdfCanvas); Apache License 2.0
+    implementation("org.apache.pdfbox:pdfbox:3.0.8")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")

@@ -153,6 +153,12 @@ public class CalendarView extends BorderPane {
         render();
     }
 
+    /** What is shown at the moment (persons and kinds of days), also for the PDF export. */
+    public CalendarFilter filter() {
+        return new CalendarFilter(selection, deceased.isSelected(), birthdays.isSelected(), deathDays.isSelected(),
+                nameDaysEnabled.getAsBoolean() && nameDays.isSelected());
+    }
+
     private void showMonth(YearMonth month) {
         this.month = month;
         render();
@@ -174,8 +180,7 @@ public class CalendarView extends BorderPane {
         boolean nameDaysEnabled = this.nameDaysEnabled.getAsBoolean();
         nameDays.setVisible(nameDaysEnabled);
         nameDays.setManaged(nameDaysEnabled);
-        CalendarFilter filter = new CalendarFilter(selection, deceased.isSelected(), birthdays.isSelected(),
-                deathDays.isSelected(), nameDaysEnabled && nameDays.isSelected());
+        CalendarFilter filter = filter();
         selectionLabel.setText(selection == null ? Texts.get("calendar.allPersons")
                 : Texts.get("calendar.somePersons", filter.chosenCount(all), all.size()));
         List<Anniversary> entries = filter.entries(all, month);

@@ -18,6 +18,7 @@ final class ChronicleMenu {
     /** What the menu items do. */
     record Actions(Runnable newFile, Runnable open, Runnable save, Runnable saveAs, Runnable importChronicle,
                    Runnable restoreBackup, BooleanSupplier hasBackups, Runnable export,
+                   Runnable exportPdf, BooleanSupplier hasPersons,
                    Runnable addMedia, Runnable chroniclePreferences, Runnable settings, Runnable about,
                    Runnable exit) {
     }
@@ -29,8 +30,12 @@ final class ChronicleMenu {
         MenuItem newItem = item("menu.new", Shortcuts.of(KeyCode.N), actions.newFile());
         saveItem = item("save.save", Shortcuts.of(KeyCode.S), actions.save());
         MenuItem restoreItem = item("menu.restoreBackup", null, actions.restoreBackup());
-        // only while the chronicle has backups; checked whenever the menu opens
-        button.setOnShowing(e -> restoreItem.setDisable(!actions.hasBackups().getAsBoolean()));
+        MenuItem pdfItem = item("menu.exportPdf", null, actions.exportPdf());
+        // only while the chronicle has backups or persons; checked whenever the menu opens
+        button.setOnShowing(e -> {
+            restoreItem.setDisable(!actions.hasBackups().getAsBoolean());
+            pdfItem.setDisable(!actions.hasPersons().getAsBoolean());
+        });
 
         button.setFocusTraversable(false);
         button.getItems().addAll(
@@ -41,6 +46,7 @@ final class ChronicleMenu {
                 item("menu.importChronicle", null, actions.importChronicle()),
                 restoreItem,
                 item("menu.exportGedcom", Shortcuts.of(KeyCode.E), actions.export()),
+                pdfItem,
                 new SeparatorMenuItem(),
                 item("media.add", null, actions.addMedia()),
                 new SeparatorMenuItem(),

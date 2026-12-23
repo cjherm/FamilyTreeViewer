@@ -101,6 +101,8 @@ final class AboutDialog {
                         licenceLink(owner, Texts.get("about.showLicence"), "Apache License 2.0", "apache-2.0.txt")),
                 thirdParty(Texts.get("about.jna"), Texts.get("about.licence.apache"),
                         licenceLink(owner, Texts.get("about.showLicence"), "Apache License 2.0", "apache-2.0.txt")),
+                thirdParty(Texts.get("about.pdfbox"), Texts.get("about.licence.apache"),
+                        licenceLink(owner, Texts.get("about.showLicence"), "Apache License 2.0", "apache-2.0.txt")),
                 thirdParty(Texts.get("about.fonts"), Texts.get("about.licence.ofl"),
                         links(licenceLink(owner, "Cormorant Garamond", "Cormorant Garamond – SIL Open Font License 1.1",
                                         "ofl-cormorant-garamond.txt"),

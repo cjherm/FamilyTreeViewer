@@ -85,6 +85,11 @@ they are the chronicle at the start of the last sessions); the menu and a failed
 (`ui.main.BackupFlow`). GEDCOM is only exported (`GedcomExport`, GEDCOM 5.5.1,
 optionally with the media in a folder).
 
+**PDF export.** `ui.export.PdfExportDialog` makes a PDF of a person or a calendar with Apache PDFBox. `PersonSheet`
+holds the text of a person (same sections and rows as the person page, both from `ui.person.PersonRows`),
+`PersonPdf` and `CalendarPdf` lay it out, and `PdfCanvas` is the only class that draws with PDFBox: positions from the
+top left, the book's fonts embedded, Segoe UI for letters they lack, and the print colours.
+
 **Media (version 5).** The Chronicle Preferences (`_FTV_MEDIA` in the GEDCOM header, `MediaStorage`) decide
 whether an added file is copied into the chronicle's media folder (`COPY`, the default) or only linked by its
 absolute path (`LINK`). A copied medium waits in the working copy under its final relative path and goes into the
@@ -156,8 +161,7 @@ name holds the version and the start time (`ftv_0_3_0_log__2026_12_16__23_22_12.
 - **Look:** one look, a leather-bound book. `ui/theme/colors.css` defines the colour variables (`-ww-*`, plus a
   few `-ftv-*`), `ui/theme/app.css` holds the rules. The main window and the start window have the class
   `book-window`; `ui.common.Theme` marks every other scene root (dialogs, popups, media windows) `paper-window`,
-  colours the Windows title bars from the CSS class `window-title-bar` (`windows.TitleBar` via JNA, the only
-  library; its `jnidispatch.dll` is shipped in the program folder so nothing is unpacked into the temp folder),
+  colours the Windows title bars from the CSS class `window-title-bar` (`windows.TitleBar` via JNA; its `jnidispatch.dll` is shipped in the program folder so nothing is unpacked into the temp folder),
   adds the stylesheets to every scene and loads the bundled fonts (`ui/theme/fonts`, SIL Open Font License).
   `ui.common.BookParts` makes page titles, the ornamental line, oval portraits and the leather head of dialogs.
   No colours in Java code: add a CSS class and set it with `Styles.style(node, cls)`.

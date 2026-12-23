@@ -267,6 +267,7 @@
     <text key="fileChooser.chronikAndGedcom">Chronik und GEDCOM (*.chronik, *.ged)</text>
     <text key="fileChooser.chronik">Chronik (*.chronik)</text>
     <text key="fileChooser.gedcom">GEDCOM-Datei (*.ged)</text>
+    <text key="fileChooser.pdf">PDF-Datei (*.pdf)</text>
     <text key="fileChooser.allFiles">Alle Dateien</text>
     <text key="fileChooser.openTitle">Chronik oder GEDCOM-Datei öffnen</text>
     <text key="fileChooser.addMediaTitle">Medien hinzufügen</text>
@@ -343,6 +344,21 @@
     <text key="export.failedHeader">„{0}“ konnte nicht gespeichert werden.</text>
     <text key="export.doneMedia">Die Mediendateien liegen daneben im Ordner „{0}“.</text>
     <text key="export.doneText">Gespeichert als „{0}“ im Ordner {1}.</text>
+
+    <!-- PDF export (person or calendar) -->
+    <text key="pdf.title">Als PDF exportieren</text>
+    <text key="pdf.header">Was soll das PDF zeigen?</text>
+    <text key="pdf.personHint">Die Angaben der Personenseite mit Porträt, ohne Fotos und andere Medien.</text>
+    <text key="pdf.calendarHint">Alles auf einer A4-Seite. Wie auf der Kalenderseite: {0}.</text>
+    <text key="pdf.withoutDeceased">ohne Verstorbene</text>
+    <text key="pdf.year">Ganzes Jahr</text>
+    <text key="pdf.threeQuarters">Dreivierteljahr ({0}–{1})</text>
+    <text key="pdf.halfYear">{0}. Halbjahr ({1}–{2})</text>
+    <text key="pdf.quarter">{0}. Quartal ({1}–{2})</text>
+    <text key="pdf.calendarFile">{0} – Kalender {1}</text>
+    <text key="pdf.footer">{0} · Stand: {1}</text>
+    <text key="pdf.creating">PDF wird erstellt…</text>
+    <text key="pdf.open">PDF öffnen</text>
 
     <!-- Calendar -->
     <text key="calendar.weekdays">Mo,Di,Mi,Do,Fr,Sa,So</text>
@@ -474,6 +490,7 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="importChronicle.media.other">{0} Mediendateien</text>
     <text key="undo.importChronicle">Import von „{0}“</text>
     <text key="menu.exportGedcom">Als GEDCOM exportieren</text>
+    <text key="menu.exportPdf">Als PDF exportieren</text>
     <text key="menu.settings">Einstellungen</text>
     <text key="chroniclePreferences.hint">Diese Einstellungen gelten nur für diese Chronik und werden in ihr gespeichert.</text>
     <text key="chroniclePreferences.media">Mediendateien</text>
@@ -500,6 +517,7 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="about.openRuntimeLegal">Ordner öffnen</text>
     <text key="about.icons">Symbole für Rückgängig und Wiederholen: Material Icons von Google</text>
     <text key="about.jna">Farbe der Fenstertitelleisten: JNA (Java Native Access)</text>
+    <text key="about.pdfbox">PDF-Export: Apache PDFBox</text>
     <text key="about.licence.apache">Apache License, Version 2.0</text>
     <text key="about.fonts">Schriften des Hauptfensters: Cormorant Garamond von Christian Thalmann, Alegreya Sans von Huerta Tipográfica</text>
     <text key="about.licence.ofl">SIL Open Font License, Version 1.1</text>

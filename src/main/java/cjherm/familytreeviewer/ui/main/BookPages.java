@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.net.Http;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.calendar.CalendarFilter;
 import cjherm.familytreeviewer.ui.calendar.CalendarView;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.common.Toast;
@@ -208,6 +209,17 @@ final class BookPages {
             Side other = showing == leftSide ? rightSide : leftSide;
             showPage(showing, Page.insteadOfMap(other.page));
         }
+    }
+
+    boolean isOpen(Page page) {
+        return sideShowing(page) != null;
+    }
+
+    /** What the calendar page shows, or would show if it has not been opened yet. */
+    CalendarFilter calendarFilter() {
+        return calendarView != null ? calendarView.filter()
+                : new CalendarFilter(AppSettings.getCalendarPersons(chronicleId), true, true, true,
+                        nameDaysEnabled.getAsBoolean());
     }
 
     /** The page currently showing {@code page}, or {@code null}. */

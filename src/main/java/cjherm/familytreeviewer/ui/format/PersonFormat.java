@@ -2,11 +2,15 @@ package cjherm.familytreeviewer.ui.format;
 
 import cjherm.familytreeviewer.model.Age;
 import cjherm.familytreeviewer.model.Anniversary;
+import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.Sex;
 import cjherm.familytreeviewer.texts.Texts;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /** Uniform text representation of persons in the UI. */
@@ -78,6 +82,47 @@ public final class PersonFormat {
             case DEATH -> Texts.get("anniversary.death", name, a.count());
             case NAME_DAY -> Texts.get("anniversary.nameDay", name);
         };
+    }
+
+    /** Like {@link #anniversary} where space is scarce (printed calendar): "* Peter M. (23)", "† Heinrich M. (31)". */
+    public static String anniversaryShort(Anniversary a) {
+        return switch (a.type()) {
+            case BIRTH -> "* " + shortName(a.person()) + " (" + a.count() + ")";
+            case DEATH -> "† " + shortName(a.person()) + " (" + a.count() + ")";
+            case NAME_DAY -> anniversary(a);
+        };
+    }
+
+    /**
+     * Birth name, years and age in one line, e.g. "née Müller, 1923–2008, died at the age of 84" or
+     * "* 1976, 50 years old"; empty if nothing is known.
+     */
+    public static String subtitle(Person person, LocalDate today) {
+        List<String> parts = new ArrayList<>();
+        if (person.getBirthSurname() != null) {
+            parts.add(Texts.get("person.bornAs", person.getBirthSurname()));
+        }
+        String span = lifespan(person);
+        if (!span.isEmpty()) {
+            parts.add(span);
+        }
+        Age.of(person, today).ifPresent(age -> {
+            String text = age(age, parts.isEmpty());
+            parts.add(age.deceased() ? text : Texts.get("age.living", text));
+        });
+        return String.join(", ", parts);
+    }
+
+    /** Date and place of an event, e.g. "3 April 1920 in Stuttgart"; empty if nothing is recorded. */
+    public static String event(Event event) {
+        if (event == null || event.isEmpty()) {
+            return "";
+        }
+        String date = GedcomDateFormatter.format(event.date());
+        if (event.place() == null || event.place().isBlank()) {
+            return date;
+        }
+        return date.isEmpty() ? Texts.get("place.in", event.place()) : Texts.get("place.dateIn", date, event.place());
     }
 
     private static String years(int n) {

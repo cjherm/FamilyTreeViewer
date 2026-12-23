@@ -7,6 +7,12 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added the export of a person or a calendar as a PDF.
+  - New item "Export as PDF" in the Chronicle menu, below "Export as GEDCOM".
+  - Person: the details of the person page with the portrait on A4, without photos and other media; long notes continue on further pages.
+  - Calendar: a whole year, three quarters, half a year or a quarter on one A4 page, a column per month; persons and filters as on the calendar page.
+  - A calendar is only divided over several pages if its text would become too small to read, so no entry is left out.
+  - New library Apache PDFBox (Apache License 2.0); the fonts of the book are embedded.
 - Showed more generations in the family tree.
   - New menu "Generations" on the family tree page: ancestors from the parents up to the 3rd great-grandparents, descendants from the children down to the 2nd great-grandchildren.
   - The default stays grandparents and grandchildren; the choice is remembered.
@@ -14,6 +20,7 @@ released version as its release notes, which the program shows when it offers th
 - Offered images added in the edit dialog as portrait sources.
   - "Choose portrait" in the person edit dialog shows the images added in the same dialog first, before they are copied into the chronicle.
   - Choosing one copies only that file; on "Apply" it is not added a second time and opens for tagging together with the other new images.
+
 ## 0.4.0 – 2026-12-21
 
 - Sorted the children in the person view by birth.

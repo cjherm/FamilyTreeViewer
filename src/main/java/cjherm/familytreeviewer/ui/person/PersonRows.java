@@ -9,27 +9,27 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Which sections and rows the person page shows (no JavaFX here, so it can be tested). Sections and rows
+ * Which sections and rows the person page and the PDF of a person show (no JavaFX here, so it can be tested). Sections and rows
  * without data are left out (user's wish 2026-12-16): no "unknown" or "none recorded". Only the explicit
  * "no siblings"/"no children" flags are shown, and "deceased" without a date. The media section decides
  * for itself and always comes last.
  */
-final class PersonRows {
+public final class PersonRows {
 
     /** The sections in the order they are shown. */
-    enum Section { PERSONAL_DATA, EDUCATION, OCCUPATION, PARENTS, SIBLINGS, PARTNERS_AND_CHILDREN, NOTES }
+    public enum Section { PERSONAL_DATA, EDUCATION, OCCUPATION, PARENTS, SIBLINGS, PARTNERS_AND_CHILDREN, NOTES }
 
     /** Rows of the personal data. */
-    enum DataRow { SEX, BIRTH, BAPTISM, FIRST_COMMUNION, CONFIRMATION, DEATH, NAME_DAY }
+    public enum DataRow { SEX, BIRTH, BAPTISM, FIRST_COMMUNION, CONFIRMATION, DEATH, NAME_DAY }
 
     /** Rows of one partnership. */
-    enum FamilyRow { PARTNER, ENGAGEMENT, MARRIAGE, DIVORCE, CHILDREN }
+    public enum FamilyRow { PARTNER, ENGAGEMENT, MARRIAGE, DIVORCE, CHILDREN }
 
     private PersonRows() {
     }
 
     /** @param nameDays whether name days are switched on in the settings */
-    static List<Section> sections(Person person, boolean nameDays) {
+    public static List<Section> sections(Person person, boolean nameDays) {
         List<Section> sections = new ArrayList<>();
         if (!dataRows(person, nameDays).isEmpty()) {
             sections.add(Section.PERSONAL_DATA);
@@ -56,7 +56,7 @@ final class PersonRows {
         return sections;
     }
 
-    static List<DataRow> dataRows(Person person, boolean nameDays) {
+    public static List<DataRow> dataRows(Person person, boolean nameDays) {
         List<DataRow> rows = new ArrayList<>();
         if (person.getSex() != Sex.UNKNOWN) {
             rows.add(DataRow.SEX);
@@ -75,7 +75,7 @@ final class PersonRows {
     }
 
     /** Rows of a partnership of the person; empty = the partnership is not shown. */
-    static List<FamilyRow> familyRows(Person person, Family family) {
+    public static List<FamilyRow> familyRows(Person person, Family family) {
         List<FamilyRow> rows = new ArrayList<>();
         if (family.getPartnerOf(person) != null) {
             rows.add(FamilyRow.PARTNER);
@@ -92,7 +92,7 @@ final class PersonRows {
     }
 
     /** Whether the event has a date or place. */
-    static boolean recorded(Event event) {
+    public static boolean recorded(Event event) {
         return event != null && !event.isEmpty();
     }
 

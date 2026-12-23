@@ -38,13 +38,13 @@ build-and-run.bat      # jpackage, then start the exe
   `Texts.count(key, n, args…)`. A new key goes into **all three** files; `TextsTest` fails on missing or
   unused keys. Brand names and symbols (`*`, `†`, `–`) may stay in code.
 - **No colours in Java code:** add a CSS class to `ui/theme/app.css` using the `-ftv-*`/`-ww-*` variables of
-  `colors.css`, and set it with `Styles.style(node, cls)`.
+  `colors.css`, and set it with `Styles.style(node, cls)`. Only the PDF export has its print colours in code (`PdfCanvas`).
 - **No personal data in logs:** only person ids and counts – never names, dates, places, notes or media file
   names (log the extension and the size instead).
 - **Layers:** the core packages (`problem`, `gedcom`, `model`, `chronicle`) use no JavaFX, texts or UI;
   only `ui.main` and `ui.settings` read the settings. `LayersTest` checks this.
 - **Background work** only through `Background`; **network** only through `Http.send` with an `Http.Feature`.
-- **Libraries:** JNA is the only one. Please ask in an issue before adding another.
+- **Libraries:** only JNA and Apache PDFBox (PDF export). Please ask in an issue before adding another.
 - **Compatibility:** never rename what is stored on users' machines or in their files: the preferences node
   `/cjherm/familytreeviewer` and its keys, the `.chronik` element names and `chronik.xml`, the media folders
   `Media\Photos`, `Media\Videos`, `Media\Audio` and the fingerprint, the chronicle folders under

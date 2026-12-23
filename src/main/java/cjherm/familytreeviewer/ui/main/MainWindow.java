@@ -14,6 +14,7 @@ import cjherm.familytreeviewer.ui.common.Shortcuts;
 import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.export.GedcomExportDialog;
+import cjherm.familytreeviewer.ui.export.PdfExportDialog;
 import cjherm.familytreeviewer.ui.media.MediaActions;
 import cjherm.familytreeviewer.ui.person.PersonListPane;
 import cjherm.familytreeviewer.ui.person.PersonSearchField;
@@ -134,7 +135,8 @@ public class MainWindow {
         this.menu = new ChronicleMenu(new ChronicleMenu.Actions(this::newFile, this::openFile, saver::save, saver::saveAs,
                 this::importChronicle, this::restoreBackup,
                 () -> file.getFormat() == ChronicleDocument.Format.CHRONICLE && Backups.exist(file.getFile()),
-                () -> GedcomExportDialog.show(stage, file), images::addMedia,
+                () -> GedcomExportDialog.show(stage, file), this::exportPdf,
+                () -> !tree.getPersons().isEmpty(), images::addMedia,
                 this::openChroniclePreferences, this::openSettings, () -> AboutDialog.show(stage), this::exit));
     }
 
@@ -357,6 +359,13 @@ public class MainWindow {
             afterChange(imported.first());
             pages.refresh();
         });
+    }
+
+    /** A person or a calendar as a PDF; suggests what is open in the book. */
+    private void exportPdf() {
+        PdfExportDialog.show(stage, file, personList.getPersons(), personList.getSelected(),
+                pages.isOpen(Page.CALENDAR) && !pages.isOpen(Page.PERSON), pages.calendarFilter(),
+                ChroniclePreferencesFlow.of(tree).nameDays());
     }
 
     /** The Chronicle Preferences of this chronicle; a change is one undo step. */

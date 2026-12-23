@@ -87,7 +87,7 @@ final class PersonViewParts {
      */
     Node eventNode(String what, Event event) {
         if (event == null || event.place() == null || event.place().isBlank()) {
-            return text(event(event));
+            return text(PersonFormat.event(event));
         }
         String date = GedcomDateFormatter.format(event.date());
         Hyperlink place = Styles.style(new Hyperlink(event.place()), "place-link");
@@ -122,17 +122,6 @@ final class PersonViewParts {
 
     private static void openInBrowser(Event event) {
         Browser.open(OsmLink.url(event));
-    }
-
-    private static String event(Event event) {
-        if (event == null || event.isEmpty()) {
-            return ""; // not shown: rows are only added for recorded events
-        }
-        String date = GedcomDateFormatter.format(event.date());
-        if (event.place() == null) {
-            return date;
-        }
-        return date.isEmpty() ? Texts.get("place.in", event.place()) : Texts.get("place.dateIn", date, event.place());
     }
 
     // --- Layout ------------------------------------------------------------

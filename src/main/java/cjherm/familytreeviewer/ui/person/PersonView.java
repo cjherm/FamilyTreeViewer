@@ -28,7 +28,6 @@ import javafx.scene.layout.VBox;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -160,25 +159,12 @@ public class PersonView extends BorderPane {
         Label name = Styles.label(PersonFormat.fullName(person), "person-name");
         name.setWrapText(true);
         LocalDate today = LocalDate.now();
-        Optional<Age> age = Age.of(person, today);
-        // one line, e.g. "née Müller, 1923–2008, died at the age of 84" or "* 1976, 50 years old"
-        List<String> parts = new ArrayList<>();
-        if (person.getBirthSurname() != null) {
-            parts.add(Texts.get("person.bornAs", person.getBirthSurname()));
-        }
-        String span = PersonFormat.lifespan(person);
-        if (!span.isEmpty()) {
-            parts.add(span);
-        }
-        if (age.isPresent()) {
-            String ageText = PersonFormat.age(age.get(), parts.isEmpty());
-            parts.add(age.get().deceased() ? ageText : Texts.get("age.living", ageText));
-        }
+        String details = PersonFormat.subtitle(person, today);
         VBox title = new VBox(6, name);
         title.setMinWidth(0);
         HBox.setHgrow(title, Priority.ALWAYS);
-        if (!parts.isEmpty()) {
-            Label subtitle = Styles.label(String.join(", ", parts), "person-subtitle");
+        if (!details.isEmpty()) {
+            Label subtitle = Styles.label(details, "person-subtitle");
             subtitle.setWrapText(true);
             title.getChildren().add(subtitle);
         }

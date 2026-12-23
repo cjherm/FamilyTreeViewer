@@ -96,7 +96,7 @@ public final class GedcomExportDialog {
         }
     }
 
-    private static String baseName(ChronicleDocument file) {
+    static String baseName(ChronicleDocument file) {
         if (file.getFile() == null) {
             return Texts.get("main.untitled");
         }

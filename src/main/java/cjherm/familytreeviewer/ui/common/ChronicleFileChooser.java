@@ -27,6 +27,8 @@ public final class ChronicleFileChooser {
             Texts.get("fileChooser.chronik"), "*.chronik");
     private static final FileChooser.ExtensionFilter GEDCOM = new FileChooser.ExtensionFilter(
             Texts.get("fileChooser.gedcom"), "*.ged", "*.GED");
+    private static final FileChooser.ExtensionFilter PDF = new FileChooser.ExtensionFilter(
+            Texts.get("fileChooser.pdf"), "*.pdf");
     private static final FileChooser.ExtensionFilter ALL_FILES = new FileChooser.ExtensionFilter(
             Texts.get("fileChooser.allFiles"), "*.*");
 
@@ -167,6 +169,11 @@ public final class ChronicleFileChooser {
      */
     public static File showExportDialog(Window owner, File suggestion) {
         return showTargetDialog(owner, Texts.get("export.title"), suggestion, GEDCOM, ChronicleDocument.GEDCOM_EXTENSION);
+    }
+
+    /** Like {@link #showExportDialog}, for a PDF. */
+    public static File showPdfDialog(Window owner, File suggestion) {
+        return showTargetDialog(owner, Texts.get("pdf.title"), suggestion, PDF, ".pdf");
     }
 
     private static File showTargetDialog(Window owner, String title, File suggestion,
