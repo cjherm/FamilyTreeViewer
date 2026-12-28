@@ -338,6 +338,7 @@
     <text key="export.withMedia">Bilder, Audio und Videos mitexportieren</text>
     <text key="export.noMedia">Diese Chronik enthält keine Medien.</text>
     <text key="export.mediaHint">Die {0} werden in einen Ordner „{1}“ neben der GEDCOM-Datei kopiert und mit den Personen verknüpft.</text>
+    <text key="export.running">GEDCOM-Datei wird erstellt…</text>
     <text key="export.openFolder">Ordner öffnen</text>
     <text key="export.doneHeader">Export fertiggestellt</text>
     <text key="export.otherPlace">Anderen Ort wählen</text>
@@ -796,6 +797,8 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="role.great2Grandchild.unknown">Ururenkelkind</text>
 
     <!-- Image window -->
+    <text key="imageWindow.damaged">Das Bild lässt sich nicht anzeigen. Die Datei ist vielleicht beschädigt.</text>
+    <text key="imageWindow.noDecoder">Windows kann dieses {0}-Bild nicht anzeigen. Vielleicht fehlt die passende Bilderweiterung aus dem Microsoft Store, oder die Datei ist beschädigt.\nPersonen lassen sich trotzdem ohne Stelle verknüpfen.</text>
     <text key="imageWindow.hint">Ins Bild klicken, um eine Stelle (z. B. ein Gesicht) mit einer Person zu verknüpfen. Markierungen lassen sich mit der Maus verschieben; ein Klick darauf öffnet weitere Möglichkeiten.</text>
     <text key="imageWindow.title">Bild – {0}</text>
     <text key="imageWindow.position">Bild {0} von {1}</text>

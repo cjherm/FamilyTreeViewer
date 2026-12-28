@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.ui.media;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
+import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -11,6 +12,7 @@ import javafx.scene.Node;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
@@ -78,7 +80,7 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
             FlowPane pane = tilePane();
             for (File file : addedImages) {
                 // straight from the file: it is only copied into the chronicle when chosen
-                Image thumb = new Image(file.toURI().toString(), 0, THUMB_HEIGHT * 2, true, true, true);
+                Image thumb = new Image(Pictures.url(file.toPath(), 1200), 0, THUMB_HEIGHT * 2, true, true, true);
                 pane.getChildren().add(tile(thumb, file.getName(), file.equals(currentAdded), new Added(file)));
             }
             content.getChildren().addAll(Styles.bold(Texts.get("portraitSource.addedImages")), pane);
@@ -138,6 +140,13 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
         view.setPreserveRatio(true);
         StackPane frame = new StackPane(view);
         frame.setMinHeight(THUMB_HEIGHT);
+        Pictures.onError(thumbnail, () -> {
+            Label name = new Label(title);
+            name.setWrapText(true);
+            name.setMaxWidth(THUMB_HEIGHT);
+            frame.setMinWidth(THUMB_HEIGHT);
+            frame.getChildren().setAll(name);
+        });
         Styles.style(frame, "thumbnail-frame");
         if (current) {
             Styles.style(frame, "current");

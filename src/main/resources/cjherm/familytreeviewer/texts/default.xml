@@ -340,6 +340,7 @@
     <text key="export.withMedia">Also export images, audio and videos</text>
     <text key="export.noMedia">This chronicle does not contain any media.</text>
     <text key="export.mediaHint">The {0} are copied into a folder "{1}" next to the GEDCOM file and linked with the persons.</text>
+    <text key="export.running">Creating the GEDCOM file…</text>
     <text key="export.openFolder">Open folder</text>
     <text key="export.doneHeader">Export finished</text>
     <text key="export.otherPlace">Choose another place</text>
@@ -798,6 +799,8 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="role.great2Grandchild.unknown">2nd great-grandchild</text>
 
     <!-- Image window -->
+    <text key="imageWindow.damaged">The image cannot be shown. The file may be damaged.</text>
+    <text key="imageWindow.noDecoder">Windows cannot show this {0} image. The matching image extension from the Microsoft Store may be missing, or the file may be damaged.\nPersons can still be linked without a spot.</text>
     <text key="imageWindow.hint">Click into the image to link a spot (e.g. a face) with a person. Tags can be moved with the mouse; clicking one opens more options.</text>
     <text key="imageWindow.title">Image – {0}</text>
     <text key="imageWindow.position">Image {0} of {1}</text>

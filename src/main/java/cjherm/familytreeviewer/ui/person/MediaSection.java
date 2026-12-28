@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.MediaTiles;
+import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.person.PersonView;
 import javafx.geometry.Pos;
@@ -13,6 +14,7 @@ import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.FlowPane;
@@ -68,10 +70,14 @@ public final class MediaSection {
         MediaItem image = list.get(index);
         StackPane frame;
         if (image.isImage()) {
-            ImageView view = new ImageView(images.thumbnail(image, THUMB_HEIGHT));
+            Image thumbnail = images.thumbnail(image, THUMB_HEIGHT);
+            ImageView view = new ImageView(thumbnail);
             view.setFitHeight(THUMB_HEIGHT);
             view.setPreserveRatio(true);
-            frame = new StackPane(view);
+            StackPane picture = new StackPane(view);
+            Pictures.onError(thumbnail, () -> picture.getChildren()
+                    .setAll(MediaTiles.tile(image, THUMB_HEIGHT * 1.3, THUMB_HEIGHT, true)));
+            frame = picture;
         } else {
             frame = new StackPane(MediaTiles.tile(image, THUMB_HEIGHT * 1.3, THUMB_HEIGHT, true));
         }

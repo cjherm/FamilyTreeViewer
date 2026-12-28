@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui.export;
 
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.Portrait;
+import cjherm.familytreeviewer.ui.common.Pictures;
 import javafx.scene.image.Image;
 import javafx.scene.image.PixelFormat;
 
@@ -28,7 +29,7 @@ final class PortraitPicture {
             Log.warn("file", "PDF without portrait: the photo is missing");
             return null;
         }
-        Image image = new Image(photo.toUri().toString(), SOURCE_SIZE, SOURCE_SIZE, true, true);
+        Image image = new Image(Pictures.url(photo, (int) SOURCE_SIZE), SOURCE_SIZE, SOURCE_SIZE, true, true);
         if (image.isError() || image.getWidth() <= 0) {
             Log.warn("file", "PDF without portrait: the photo cannot be read");
             return null;

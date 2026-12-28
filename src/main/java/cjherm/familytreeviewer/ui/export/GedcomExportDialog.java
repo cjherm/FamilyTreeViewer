@@ -8,6 +8,7 @@ import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.ErrorText;
+import cjherm.familytreeviewer.ui.common.ProgressDialog;
 import cjherm.familytreeviewer.ui.common.Styles;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
@@ -19,7 +20,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
 import java.io.File;
-import java.io.IOException;
+import java.nio.file.Path;
 
 /**
  * "Chronicle → Export …": family tree as a GEDCOM file (5.5.1) for other programs,
@@ -69,11 +70,20 @@ public final class GedcomExportDialog {
             }
             long started = System.nanoTime();
             try {
-                result = file.exportGedcom(target.toPath(), withMedia.isSelected(), words());
+                Path path = target.toPath();
+                boolean media = withMedia.isSelected();
+                GedcomExport.Words words = words();
+                // in the background: converting images to JPG may take a while
+                result = ProgressDialog.run(owner, Texts.get("export.title"), Texts.get("export.running"),
+                        progress -> file.exportGedcom(path, media, words));
+                if (result == null) {
+                    Log.info("file", "GEDCOM export cancelled");
+                    return;
+                }
                 Log.info("file", "Exported GEDCOM to " + Log.path(target.toPath()) + ": " + result.persons()
                         + " persons, " + (result.mediaDir() == null ? "no media" : result.mediaFiles() + " media files")
                         + ", " + Log.millisSince(started) + " ms");
-            } catch (IOException e) {
+            } catch (Exception e) {
                 // "Choose another place …" opens the file chooser again
                 ButtonType otherPlace = Dialogs.button(Texts.get("export.otherPlace"), ButtonBar.ButtonData.OK_DONE);
                 if (Dialogs.failure(owner, e, "export.title", Texts.get("export.failedHeader", target.getName()),

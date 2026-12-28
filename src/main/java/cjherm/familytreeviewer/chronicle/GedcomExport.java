@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.chronicle;
 
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomWriter;
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.GedcomDate;
@@ -9,8 +10,10 @@ import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.Portrait;
+import cjherm.familytreeviewer.windows.WindowsImaging;
 
 import java.io.IOException;
+import java.io.InterruptedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -38,7 +41,8 @@ import java.util.function.UnaryOperator;
  *       is kept.</li>
  *   <li>Optionally, the media are copied into a folder next to the file and linked to the
  *       persons via {@code OBJE} (portrait image first, many programs take the first one as
- *       the main image). GEDCOM has no tagged spots or portrait crops.</li>
+ *       the main image). GEDCOM has no tagged spots or portrait crops. Images many programs
+ *       cannot open (WebP, AVIF, JPEG XL, camera RAW) are exported as JPG.</li>
  * </ul>
  */
 public final class GedcomExport {
@@ -49,6 +53,9 @@ public final class GedcomExport {
 
     /** Header lines that are rewritten on export; all others stay. */
     private static final Set<String> REPLACED_HEAD_TAGS = Set.of("SOUR", "DATE", "SUBM", "FILE", "GEDC", "CHAR");
+
+    /** Longest side of images converted to JPG; larger than most cameras deliver. */
+    private static final int MAX_JPEG_SIDE = 8000;
 
     private static final String PROGRAM = "FamilyTreeViewer";
 
@@ -90,6 +97,7 @@ public final class GedcomExport {
             mediaDir = mediaDirFor(absolute, words);
             mediaPaths = copyMedia(data, resolve, mediaDir, words.mediumName());
         }
+        stopIfInterrupted();
         List<GedcomNode> prepared = prepare(records, absolute.getFileName().toString(), LocalDate.now(), words.unknownSubmitter());
         if (!mediaPaths.isEmpty()) {
             addMediaLinks(prepared, data, mediaPaths);
@@ -200,20 +208,48 @@ public final class GedcomExport {
         Map<String, String> paths = new LinkedHashMap<>();
         Set<String> used = new HashSet<>();
         for (MediaItem image : data.getMediaItems()) {
+            stopIfInterrupted();
             Path source = resolve.apply(image);
             if (!Files.isRegularFile(source)) {
                 continue;
             }
             String extension = MediaType.extension(image.file());
             String base = safeFileName(image.title() != null ? image.title() : mediumName, mediumName);
-            String name = base + extension;
-            for (int i = 2; !used.add(name.toLowerCase(Locale.ROOT)); i++) {
-                name = base + " (" + i + ")" + extension;
+            String name = null;
+            if (MediaType.isSpecialImage(image.file())) {
+                name = freeName(base, ".jpg", used);
+                try {
+                    WindowsImaging.convertToJpeg(source, dir.resolve(name), MAX_JPEG_SIDE);
+                } catch (IOException e) {
+                    Log.warn("file", "Exported a " + extension + " image without converting it", e);
+                    Files.deleteIfExists(dir.resolve(name));
+                    used.remove(name.toLowerCase(Locale.ROOT));
+                    name = null;
+                }
             }
-            Files.copy(source, dir.resolve(name), StandardCopyOption.REPLACE_EXISTING);
+            if (name == null) {
+                name = freeName(base, extension, used);
+                Files.copy(source, dir.resolve(name), StandardCopyOption.REPLACE_EXISTING);
+            }
             paths.put(image.file(), dir.getFileName() + "/" + name);
         }
         return paths;
+    }
+
+    /** A file name not used yet; it is added to {@code used}. */
+    private static String freeName(String base, String extension, Set<String> used) {
+        String name = base + extension;
+        for (int i = 2; !used.add(name.toLowerCase(Locale.ROOT)); i++) {
+            name = base + " (" + i + ")" + extension;
+        }
+        return name;
+    }
+
+    /** The export runs in the background; cancelling it interrupts the thread. */
+    private static void stopIfInterrupted() throws InterruptedIOException {
+        if (Thread.currentThread().isInterrupted()) {
+            throw new InterruptedIOException("Export cancelled");
+        }
     }
 
     /** Without characters Windows does not allow in file names; at most 80 characters. */
@@ -249,7 +285,7 @@ public final class GedcomExport {
                 }
                 GedcomNode obje = record.addChild("OBJE", "");
                 GedcomNode file = obje.addChild("FILE", path);
-                file.addChild("FORM", form(image.file()));
+                file.addChild("FORM", form(path));
                 if (image.title() != null && !image.title().isBlank()) {
                     obje.addChild("TITL", image.title());
                 }

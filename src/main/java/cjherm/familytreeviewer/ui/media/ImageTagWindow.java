@@ -4,11 +4,14 @@ import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
+import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
 import javafx.application.Platform;
+import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -23,6 +26,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
 import java.util.List;
@@ -57,6 +61,8 @@ class ImageTagWindow extends MediaWindow {
     private final Pane canvas = new Pane();
     private final ImageView imageView = new ImageView();
     private final Label errorLabel = new Label();
+    /** Instead of an image that cannot be shown: why, and a button for the default program. */
+    private final VBox unreadable;
 
     private Image image;
 
@@ -86,7 +92,13 @@ class ImageTagWindow extends MediaWindow {
         });
         Styles.style(errorLabel, "media-area-text");
         Styles.style(canvas, "media-photo"); // the picture with a passe-partout, like in an album
-        imageArea.getChildren().addAll(canvas, errorLabel);
+        errorLabel.setWrapText(true);
+        errorLabel.setMaxWidth(460);
+        Button external = new Button(Texts.get("player.openExternal"));
+        external.setOnAction(e -> cache.openExternally(current()));
+        unreadable = new VBox(12, errorLabel, external);
+        unreadable.setAlignment(Pos.CENTER);
+        imageArea.getChildren().addAll(canvas, unreadable);
         Styles.style(imageArea, "media-area");
         imageArea.setMinSize(300, 200);
         imageArea.widthProperty().addListener((obs, o, n) -> relayout());
@@ -113,9 +125,25 @@ class ImageTagWindow extends MediaWindow {
     @Override
     protected void loadCurrent() {
         MediaItem current = current();
-        image = cache.full(current);
+        Image loading = cache.fullForViewing(current);
+        image = loading;
         imageView.setImage(image);
-        errorLabel.setText(image.isError() ? Texts.get("portrait.loadFailed") : "");
+        canvas.setVisible(false); // no spots of the image before until this one is there
+        unreadable.setVisible(false);
+        // only if the user has not paged on in the meantime
+        Pictures.onLoaded(loading, () -> {
+            if (image == loading) {
+                canvas.setVisible(true);
+                relayout();
+            }
+        });
+        Pictures.onError(loading, () -> {
+            if (image == loading) {
+                errorLabel.setText(Texts.get(MediaType.isShownByJavaFx(current.file()) ? "imageWindow.damaged"
+                        : "imageWindow.noDecoder", GalleryView.fileType(current)));
+                unreadable.setVisible(true);
+            }
+        });
         showFrame(Texts.get("imageWindow.position", media.index() + 1, media.size()));
         refresh();
         Platform.runLater(this::relayout);

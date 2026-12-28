@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.media;
 
+import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.EditDescription.MediaChange;
@@ -12,6 +13,7 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.MediaTiles;
 import cjherm.familytreeviewer.ui.common.Styles;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -33,6 +35,7 @@ import javafx.scene.media.MediaView;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -143,8 +146,39 @@ class MediaPlayerWindow extends MediaWindow {
             showUnplayable(Texts.get("player.unsupportedFormat"));
             return;
         }
+        Path path = document.resolveMedia(current);
+        if (!PlayableFiles.needsAlias(current.file())) {
+            startPlayer(current, path);
+            return;
+        }
+        controls.setDisable(true); // until the film is ready, usually at once
+        Background.run("film-link", "media", "Cannot prepare a film", () -> {
+            Path alias = null;
+            try {
+                alias = PlayableFiles.alias(path, true).orElse(null);
+            } finally {
+                Path playable = alias;
+                Platform.runLater(() -> filmReady(current, playable));
+            }
+        });
+    }
+
+    /** @param playable the film for the player, or {@code null} if it could not be prepared */
+    private void filmReady(MediaItem film, Path playable) {
+        // closed or paged on in the meantime (the item itself changes with its title and persons)
+        if (!stage.isShowing() || current() == null || !current().file().equals(film.file()) || player != null) {
+            return;
+        }
+        if (playable == null) {
+            showUnplayable(Texts.get("player.playFailed"));
+        } else {
+            startPlayer(current(), playable);
+        }
+    }
+
+    private void startPlayer(MediaItem current, Path path) {
         try {
-            Media source = new Media(document.resolveMedia(current).toUri().toString());
+            Media source = new Media(path.toUri().toString());
             player = new MediaPlayer(source);
         } catch (MediaException e) {
             Log.warn("media", "Cannot play a " + MediaType.extension(current.file()) + " file", e);

@@ -2,6 +2,9 @@ package cjherm.familytreeviewer.ui.media;
 
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.model.MediaItem;
+import cjherm.familytreeviewer.model.MediaType;
+import cjherm.familytreeviewer.ui.common.Browser;
+import cjherm.familytreeviewer.ui.common.Pictures;
 import javafx.scene.image.Image;
 
 import java.util.HashMap;
@@ -17,6 +20,9 @@ final class ImageCache {
     private final ChronicleDocument document;
     private static final double PORTRAIT_SOURCE_SIZE = 1600;
 
+    /** Longest side for thumbnails read by Windows: enough for wide pictures too. */
+    private static final int THUMBNAIL_SOURCE_SIZE = 1200;
+
     private final Map<String, Image> thumbnails = new HashMap<>();
     private final Map<String, Image> portraitSources = new HashMap<>();
     private final VideoFrames videoFrames = new VideoFrames();
@@ -28,7 +34,7 @@ final class ImageCache {
     /** Thumbnail with the given height; loaded in the background. */
     Image thumbnail(MediaItem image, double height) {
         return thumbnails.computeIfAbsent(image.file() + "@" + height,
-                key -> new Image(uri(image), 0, height, true, true, true));
+                key -> new Image(url(image, THUMBNAIL_SOURCE_SIZE), 0, height, true, true, true));
     }
 
     /**
@@ -37,7 +43,7 @@ final class ImageCache {
      */
     Image portraitSource(MediaItem image) {
         return portraitSources.computeIfAbsent(image.file(),
-                key -> new Image(uri(image), PORTRAIT_SOURCE_SIZE, PORTRAIT_SOURCE_SIZE, true, true, true));
+                key -> new Image(url(image, (int) PORTRAIT_SOURCE_SIZE), PORTRAIT_SOURCE_SIZE, PORTRAIT_SOURCE_SIZE, true, true, true));
     }
 
     /**
@@ -45,7 +51,7 @@ final class ImageCache {
      * never if the video cannot be played.
      */
     void videoFrame(MediaItem video, double width, Consumer<Image> done) {
-        videoFrames.frame(video.file(), uri(video), width, done);
+        videoFrames.frame(video.file(), document.resolveMedia(video), width, done);
     }
 
     /** Forgets the pictures of a medium, e.g. after its missing file was found again. */
@@ -54,12 +60,22 @@ final class ImageCache {
         portraitSources.remove(file);
     }
 
-    /** Image in full size (not cached). */
+    /** Image in full size (not cached), completely loaded. */
     Image full(MediaItem image) {
-        return new Image(uri(image));
+        return new Image(url(image, Pictures.LARGE));
     }
 
-    private String uri(MediaItem image) {
-        return document.resolveMedia(image).toUri().toString();
+    /** Like {@link #full}, but images read by Windows load in the background: camera RAW may take seconds. */
+    Image fullForViewing(MediaItem image) {
+        return new Image(url(image, Pictures.LARGE), !MediaType.isShownByJavaFx(image.file()));
+    }
+
+    /** Opens the image with the Windows default program. */
+    void openExternally(MediaItem image) {
+        Browser.openFile(document.resolveMedia(image));
+    }
+
+    private String url(MediaItem image, int maxSide) {
+        return Pictures.url(document.resolveMedia(image), maxSide);
     }
 }

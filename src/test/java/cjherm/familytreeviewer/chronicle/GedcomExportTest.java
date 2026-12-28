@@ -15,6 +15,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.charset.StandardCharsets;
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -170,6 +172,33 @@ class GedcomExportTest {
         assertEquals("export_Medien/Porträt.png", first.getValue(), "portrait image first");
         assertEquals("png", first.childValue("FORM"));
         assertEquals("Porträt", objects.get(0).childValue("TITL"));
+    }
+
+    /** Windows recognizes images by their content, so a TIFF named .webp stands for the formats that are converted. */
+    @Test
+    void specialImagesBecomeJpgAndUnreadableOnesStay() throws Exception {
+        Path target = dir.resolve("export.ged");
+        Path readable = dir.resolve("Hof.webp");
+        ImageIO.write(new BufferedImage(8, 4, BufferedImage.TYPE_INT_RGB), "tiff", readable.toFile());
+        Path broken = dir.resolve("Garten.webp");
+        Files.write(broken, new byte[]{1, 2, 3});
+        Path tiff = dir.resolve("Scan.tif");
+        Files.write(tiff, new byte[]{4});
+        try (ChronicleDocument doc = open()) {
+            for (Path file : List.of(readable, broken, tiff)) {
+                MediaItem item = doc.importMedia(file).withTag(MediaTag.withoutPosition("@I1@"));
+                doc.getTree().editMedia(EditDescription.Media.added(1), d -> d.addMediaItem(item));
+            }
+            assertEquals(3, doc.exportGedcom(target, true, WORDS).mediaFiles());
+        }
+        assertEquals(8, ImageIO.read(dir.resolve("export_Medien/Hof.jpg").toFile()).getWidth());
+        assertFalse(Files.exists(dir.resolve("export_Medien/Hof.webp")));
+        assertArrayEquals(new byte[]{1, 2, 3}, Files.readAllBytes(dir.resolve("export_Medien/Garten.webp")));
+        assertFalse(Files.exists(dir.resolve("export_Medien/Garten.jpg")));
+        List<String> forms = new GedcomParser().parse(target).stream()
+                .filter(r -> "@I1@".equals(r.getXref())).findFirst().orElseThrow().children("OBJE").stream()
+                .map(o -> o.child("FILE").orElseThrow().childValue("FORM")).toList();
+        assertEquals(List.of("jpg", "webp", "tif"), forms);
     }
 
     @Test

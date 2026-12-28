@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.MediaTiles;
+import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import javafx.geometry.Insets;
@@ -210,6 +211,10 @@ public class GalleryView extends BorderPane {
                 missing.find(getScene().getWindow(), image);
             });
             photo.getChildren().add(warning);
+        } else if (image.isImage()) {
+            // e.g. Windows has no decoder for the format: the symbol instead of an empty card; the first child is the picture
+            Pictures.onError(cache.thumbnail(image, THUMB_HEIGHT), () -> photo.getChildren()
+                    .set(0, MediaTiles.tile(image, PHOTO_WIDTH, PHOTO_HEIGHT, false)));
         } else if (image.type() == MediaType.VIDEO) {
             // the symbol until the picture of the video is there; the first child is the picture
             cache.videoFrame(image, PHOTO_WIDTH * 2, frame -> photo.getChildren().set(0, filling(frame)));

@@ -37,7 +37,18 @@ class MediaTest {
         assertNull(MediaType.of("notiz.txt"));
         assertNull(MediaType.of("ohne-endung"));
 
+        assertEquals(MediaType.IMAGE, MediaType.of("Scan.TIFF"));
+        assertEquals(MediaType.IMAGE, MediaType.of("DSC_0001.NEF"));
+        assertNull(MediaType.of("IMG_0001.heic"));
+        assertEquals(MediaType.AUDIO, MediaType.of("memo.amr"));
+        assertEquals(MediaType.VIDEO, MediaType.of("00001.MTS"));
+        assertTrue(MediaType.isShownByJavaFx("Hochzeit.JPG"));
+        assertFalse(MediaType.isShownByJavaFx("Scan.tif"));
+        assertTrue(MediaType.isSpecialImage("bild.webp"));
+        assertFalse(MediaType.isSpecialImage("Scan.tif"));
+
         assertTrue(MediaType.isPlayableInApp("feier.MP4"));
+        assertTrue(MediaType.isPlayableInApp("iphone.mov"));
         assertTrue(MediaType.isPlayableInApp("oma.m4a"));
         assertFalse(MediaType.isPlayableInApp("alt.avi"));
         assertFalse(MediaType.isPlayableInApp("musik.flac"));

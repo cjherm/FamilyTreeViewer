@@ -158,6 +158,8 @@ name holds the version and the start time (`ftv_0_3_0_log__2026_12_16__23_22_12.
 
 ## UI conventions
 
+- **Image files** are always loaded via `ui.common.Pictures`: JavaFX reads JPG, PNG, GIF and BMP itself; TIFF, WebP,
+  AVIF, JPEG XL and camera RAW are read by Windows (`windows.WindowsImaging`, via JNA).
 - **Look:** one look, a leather-bound book. `ui/theme/colors.css` defines the colour variables (`-ww-*`, plus a
   few `-ftv-*`), `ui/theme/app.css` holds the rules. The main window and the start window have the class
   `book-window`; `ui.common.Theme` marks every other scene root (dialogs, popups, media windows) `paper-window`,

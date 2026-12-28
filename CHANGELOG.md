@@ -7,6 +7,12 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added more image, audio and video formats.
+  - Images: TIFF, WebP, AVIF, JPEG XL and camera RAW can be added, tagged and used for portraits; Windows reads them, some need an image extension from the Microsoft Store.
+  - An image Windows cannot read shows a placeholder and can be opened with the default program.
+  - MOV films with H.264 play in the program and get a preview picture.
+  - With the default program: AMR, 3GA, M4B, MTS, M2TS, TS, VOB, 3G2, ASF and DIVX.
+  - The GEDCOM export converts WebP, AVIF, JPEG XL and camera RAW to JPG, because many programs cannot open them; it shows its progress and can be cancelled.
 - Added the export of a person or a calendar as a PDF.
   - New item "Export as PDF" in the Chronicle menu, below "Export as GEDCOM".
   - Person: the details of the person page with the portrait on A4, without photos and other media; long notes continue on further pages.

@@ -1,8 +1,10 @@
 package cjherm.familytreeviewer.ui.media;
 
+import cjherm.familytreeviewer.background.Background;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.MediaType;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.image.Image;
 import javafx.scene.media.Media;
@@ -11,6 +13,7 @@ import javafx.scene.media.MediaView;
 import javafx.scene.paint.Color;
 import javafx.util.Duration;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -39,7 +42,7 @@ final class VideoFrames {
      * Calls {@code done} on the FX thread with the picture of the video, at most {@code width} wide; at once if
      * it is known, never if the video cannot be played.
      */
-    void frame(String file, String uri, double width, Consumer<Image> done) {
+    void frame(String file, Path path, double width, Consumer<Image> done) {
         Image known = frames.get(file);
         if (known != null) {
             done.accept(known);
@@ -52,8 +55,30 @@ final class VideoFrames {
         }
         callers = new ArrayList<>(List.of(done));
         waiting.put(file, callers);
+        if (!PlayableFiles.needsAlias(file)) {
+            start(file, path, width);
+            return;
+        }
+        Background.run("film-link", "media", "No preview for a film", () -> {
+            Path alias = null;
+            try {
+                alias = PlayableFiles.alias(path, false).orElse(null);
+            } finally {
+                Path playable = alias;
+                Platform.runLater(() -> {
+                    if (playable == null) {
+                        waiting.remove(file);
+                    } else {
+                        start(file, playable, width);
+                    }
+                });
+            }
+        });
+    }
+
+    private void start(String file, Path path, double width) {
         try {
-            take(file, uri, width);
+            take(file, path.toUri().toString(), width);
         } catch (RuntimeException e) { // e.g. MediaException for an unsupported file
             Log.debug("media", "No preview for a " + MediaType.extension(file) + " video: " + e.getClass().getSimpleName());
             waiting.remove(file);

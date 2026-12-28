@@ -348,6 +348,7 @@
     <text key="export.withMedia">Eksportuj także zdjęcia, audio i wideo</text>
     <text key="export.noMedia">Ta kronika nie zawiera multimediów.</text>
     <text key="export.mediaHint">Pliki ({0}) zostaną skopiowane do folderu „{1}” obok pliku GEDCOM i powiązane z osobami.</text>
+    <text key="export.running">Tworzenie pliku GEDCOM…</text>
     <text key="export.openFolder">Otwórz folder</text>
     <text key="export.doneHeader">Eksport zakończony</text>
     <text key="export.otherPlace">Wybierz inne miejsce</text>
@@ -818,6 +819,8 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="role.great2Grandchild.unknown">Praprawnuczę</text>
 
     <!-- Image window -->
+    <text key="imageWindow.damaged">Nie można wyświetlić zdjęcia. Plik może być uszkodzony.</text>
+    <text key="imageWindow.noDecoder">System Windows nie może wyświetlić tego obrazu {0}. Być może brakuje odpowiedniego rozszerzenia obrazów ze sklepu Microsoft Store albo plik jest uszkodzony.\nOsoby można mimo to powiązać bez wskazania miejsca.</text>
     <text key="imageWindow.hint">Kliknij w zdjęcie, aby powiązać miejsce (np. twarz) z osobą. Oznaczenia można przesuwać myszą; kliknięcie oznaczenia otwiera więcej opcji.</text>
     <text key="imageWindow.title">Zdjęcie – {0}</text>
     <text key="imageWindow.position">Zdjęcie {0} z {1}</text>
