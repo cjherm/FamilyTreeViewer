@@ -1,0 +1,66 @@
+Sample chronicle of FamilyTreeViewer
+====================================
+
+The family in this chronicle is made up. Names, dates, places and stories are invented;
+any resemblance to real persons is a coincidence.
+
+The photos are real, old photographs from Wikimedia Commons, marked there as public domain.
+They show other people than the invented persons they stand for here; the titles and years
+in the chronicle belong to the invented story. The files are unchanged except for their names.
+
+Photos (folder Media/Photos)
+----------------------------
+
+Familie Bauer um 1867.jpg
+  Original: A group including a man, a woman and two children NLW3364662.jpg
+  By:       John Thomas (1838-1905), ca. 1875; The National Library of Wales
+  Licence:  Public domain
+  Page:     https://commons.wikimedia.org/wiki/File:A_group_including_a_man,_a_woman_and_two_children_NLW3364662.jpg
+
+Familie Mueller 1883.jpg
+  Original: A family group (Jones) (1883) NLW3364618.jpg
+  By:       John Thomas (1838-1905), 1883; The National Library of Wales
+  Licence:  Public domain
+  Page:     https://commons.wikimedia.org/wiki/File:A_family_group_(Jones)_(1883)_NLW3364618.jpg
+
+Berta Emil und Hermann um 1900.jpg
+  Original: FJ Mauthe (Tailfingen) - Porträt von drei Geschwistern (Kabinett).jpg
+  By:       Franz Johann Mauthe, ca. 1900
+  Licence:  Public domain
+  Page:     https://commons.wikimedia.org/wiki/File:FJ_Mauthe_(Tailfingen)_-_Portr%C3%A4t_von_drei_Geschwistern_(Kabinett).jpg
+
+Rodzina Kowalskich 1905.jpg
+  Original: Avgust Berthold - Družinski portret.jpg
+  By:       Avgust Berthold (died 1919), ca. 1905; Museum of Arts and Crafts, Zagreb
+  Licence:  Public domain
+  Page:     https://commons.wikimedia.org/wiki/File:Avgust_Berthold_-_Dru%C5%BEinski_portret.jpg
+
+Ludwig Schmidt.jpg
+  Original: FJ Mauthe - Porträt eines am kleinen Flechtweidentisch stehenden Mannes (Kabinett).jpg
+  By:       Franz Johann Mauthe, ca. 1910
+  Licence:  Public domain
+  Page:     https://commons.wikimedia.org/wiki/File:FJ_Mauthe_-_Portr%C3%A4t_eines_am_kleinen_Flechtweidentisch_stehenden_Mannes_(Kabinett).jpg
+
+Pauline Schmidt um 1912.jpg
+  Original: FJ Mauthe - Passepartout-Porträt einer stehenden Frau im dunklen geschlossenen Kleid.jpg
+  By:       Franz Johann Mauthe, 1910s
+  Licence:  Public domain
+  Page:     https://commons.wikimedia.org/wiki/File:FJ_Mauthe_-_Passepartout-Portr%C3%A4t_einer_stehenden_Frau_im_dunklen_geschlossenen_Kleid.jpg
+
+Familie Mueller 1914.jpg
+  Original: FJ Mauthe - Württembergischer Soldat inmitten seiner Familie - mit Eltern, Ehefrau und drei Söhnen (AK 1914).jpg
+  By:       Franz Johann Mauthe, 1914
+  Licence:  Public domain
+  Page:     https://commons.wikimedia.org/wiki/File:FJ_Mauthe_-_W%C3%BCrttembergischer_Soldat_inmitten_seiner_Familie_-_mit_Eltern,_Ehefrau_und_drei_S%C3%B6hnen_(AK_1914).jpg
+
+Gottlob mit Otto und Eugen Bauer um 1915.jpg
+  Original: FJ Mauthe - Württembergischer Soldat stehend in Begleitung von zwei Männern in zivil (AK um 1915).jpg
+  By:       Franz Johann Mauthe, ca. 1915
+  Licence:  Public domain
+  Page:     https://commons.wikimedia.org/wiki/File:FJ_Mauthe_-_W%C3%BCrttembergischer_Soldat_stehend_in_Begleitung_von_zwei_M%C3%A4nnern_in_zivil_(AK_um_1915).jpg
+
+Hermann Schmidt um 1918.jpg
+  Original: FJ Mauthe - Junger Mann in einem Anzug und einem Hemd mit modernem Kragen stehend (AK).jpg
+  By:       Franz Johann Mauthe
+  Licence:  Public domain
+  Page:     https://commons.wikimedia.org/wiki/File:FJ_Mauthe_-_Junger_Mann_in_einem_Anzug_und_einem_Hemd_mit_modernem_Kragen_stehend_(AK).jpg

@@ -11,6 +11,7 @@
     <!-- Start -->
     <text key="app.openFailed">Nie udało się otworzyć pliku</text>
     <text key="app.newFailedText">Nie udało się utworzyć folderu roboczego dla nowej kroniki.</text>
+    <text key="app.sampleFailed">Nie udało się skopiować przykładowej kroniki do „{0}”.</text>
     <text key="app.newFailed">Nie udało się utworzyć nowej kroniki</text>
 
     <!-- Windows file type -->
@@ -269,6 +270,8 @@
     <text key="start.continue">Kontynuuj</text>
     <text key="start.open">Otwórz</text>
     <text key="start.new">Nowa</text>
+    <text key="start.sample">Przykładowa kronika</text>
+    <text key="start.sampleTooltip">Zmyślona rodzina do wypróbowania programu.\nOtwierana jest kopia, więc nic nie można zepsuć.</text>
     <text key="start.settings">Ustawienia</text>
     <text key="start.exit">Zakończ</text>
     <text key="start.autoOpenTooltip">Przy następnym uruchomieniu menu główne zostanie pominięte.\nAby je ponownie wyświetlić: Kronika → Ustawienia</text>

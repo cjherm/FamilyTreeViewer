@@ -14,6 +14,9 @@ version = "0.4.0"
 // copied as XML files into the folder "texts" next to the exe (see the jpackage task).
 val languageSources = layout.projectDirectory.dir("src/main/resources/cjherm/familytreeviewer/texts")
 
+// The sample chronicle, shipped in the folder "sample" next to the exe (see SampleChronicle)
+val sampleChronicle = layout.projectDirectory.dir("sample-chronicle")
+
 repositories {
     mavenCentral()
 }
@@ -50,6 +53,7 @@ tasks.test {
 // Unlike the tests, run uses the real settings, autosave and log folders.
 tasks.named<JavaExec>("run") {
     systemProperty("familytreeviewer.texts", languageSources.asFile.absolutePath)
+    systemProperty("familytreeviewer.sample", sampleChronicle.asFile.absolutePath)
 }
 
 // Version and build time for the program (AppVersion): written anew at every build.
@@ -222,8 +226,12 @@ tasks.register<Exec>("jpackage") {
         "--dest", outputDir.absolutePath
     )
 
-    // the other languages as editable files next to the exe (Texts.textsDirectory)
+    // the sample chronicle, and the other languages as editable files, next to the exe (Texts.textsDirectory)
     doLast {
+        copy {
+            from(sampleChronicle)
+            into(File(outputDir, "FamilyTreeViewer/sample"))
+        }
         copy {
             from(languageSources) {
                 include("*.xml")

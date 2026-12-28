@@ -107,6 +107,10 @@ subfolders for the others (`chronicle.MediaSearch`: size first, then fingerprint
 size). `ChronicleDocument.restoreMedia` puts a copied medium's file back in its place in the media folder (no undo
 step needed) or gives a linked medium its new path (one undo step, `EditDescription.Media.relinked`).
 
+**Sample chronicle.** `sample-chronicle/` holds a made-up family with public-domain photos (`SOURCES.txt` lists their
+sources). jpackage puts it into the folder `sample` next to the .exe; "Sample chronicle" in the start window copies it
+to the other chronicles and opens the copy (`chronicle.SampleChronicle`). An existing copy is opened as it is.
+
 **Importing a chronicle.** "Import chronicle" adds the content of another chronicle (any version) or GEDCOM file
 to the open one. `ChronicleDocument.readImport` reads it and puts its media in place following the open
 chronicle's media setting (embedded media of old files are always copied; a file the chronicle already has, by

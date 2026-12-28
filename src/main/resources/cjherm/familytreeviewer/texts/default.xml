@@ -11,6 +11,7 @@
     <!-- Start -->
     <text key="app.openFailed">Could not open the file</text>
     <text key="app.newFailedText">The working folder for the new chronicle could not be created.</text>
+    <text key="app.sampleFailed">The sample chronicle could not be copied to "{0}".</text>
     <text key="app.newFailed">Could not create a new chronicle</text>
 
     <!-- Windows file type -->
@@ -261,6 +262,8 @@
     <text key="start.continue">Continue</text>
     <text key="start.open">Open</text>
     <text key="start.new">New</text>
+    <text key="start.sample">Sample chronicle</text>
+    <text key="start.sampleTooltip">A made-up family for trying everything out.\nA copy is opened, so nothing can go wrong.</text>
     <text key="start.settings">Settings</text>
     <text key="start.exit">Exit</text>
     <text key="start.autoOpenTooltip">The main menu is skipped at the next start.\nTo show it again: Chronicle → Settings</text>

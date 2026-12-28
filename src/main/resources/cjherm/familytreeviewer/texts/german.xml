@@ -10,6 +10,7 @@
     <!-- Start -->
     <text key="app.openFailed">Datei konnte nicht geöffnet werden</text>
     <text key="app.newFailedText">Der Arbeitsordner für die neue Chronik konnte nicht angelegt werden.</text>
+    <text key="app.sampleFailed">Die Beispiel-Chronik konnte nicht nach „{0}“ kopiert werden.</text>
     <text key="app.newFailed">Neue Chronik konnte nicht angelegt werden</text>
 
     <!-- Windows file type -->
@@ -259,6 +260,8 @@
     <text key="start.continue">Fortfahren</text>
     <text key="start.open">Öffnen</text>
     <text key="start.new">Neu</text>
+    <text key="start.sample">Beispiel-Chronik</text>
+    <text key="start.sampleTooltip">Eine erfundene Familie zum Ausprobieren.\nGeöffnet wird eine Kopie, es kann also nichts kaputtgehen.</text>
     <text key="start.settings">Einstellungen</text>
     <text key="start.exit">Beenden</text>
     <text key="start.autoOpenTooltip">Beim nächsten Programmstart wird das Hauptmenü übersprungen.\nWieder anzeigen: Chronik → Einstellungen</text>

@@ -50,6 +50,7 @@ public class StartWindow {
     private final Stage stage;
     private final BiPredicate<File, Stage> onOpenFile;
     private final Predicate<Stage> onNewFile;
+    private final Predicate<Stage> onOpenSample;
 
     /**
      * @param stage      the window in which the start screen is shown
@@ -57,11 +58,15 @@ public class StartWindow {
      *                   error messages); returns {@code true} on success, then the start
      *                   window closes
      * @param onNewFile  creates a new chronicle (argument: this window as owner); {@code true} on success
+     * @param onOpenSample opens the sample chronicle (argument: this window as owner), {@code true} on success;
+     *                   {@code null} if there is none
      */
-    public StartWindow(Stage stage, BiPredicate<File, Stage> onOpenFile, Predicate<Stage> onNewFile) {
+    public StartWindow(Stage stage, BiPredicate<File, Stage> onOpenFile, Predicate<Stage> onNewFile,
+                       Predicate<Stage> onOpenSample) {
         this.stage = stage;
         this.onOpenFile = onOpenFile;
         this.onNewFile = onNewFile;
+        this.onOpenSample = onOpenSample;
     }
 
     public void show() {
@@ -87,6 +92,16 @@ public class StartWindow {
                 stage.close();
             }
         });
+
+        Button sampleButton = createButton(Texts.get("start.sample"));
+        sampleButton.setTooltip(new Tooltip(Texts.get("start.sampleTooltip")));
+        sampleButton.setOnAction(e -> {
+            if (onOpenSample.test(stage)) {
+                stage.close();
+            }
+        });
+        sampleButton.setVisible(onOpenSample != null);
+        sampleButton.setManaged(onOpenSample != null);
 
         Button settingsButton = createButton(Texts.get("start.settings"));
 
@@ -115,8 +130,8 @@ public class StartWindow {
             root.getChildren().add(logoView);
         }
         Node ornament = BookParts.ornament();
-        root.getChildren().addAll(title, version, ornament, continueButton, openButton, newButton, settingsButton,
-                exitButton, autoOpen, about);
+        root.getChildren().addAll(title, version, ornament, continueButton, openButton, newButton, sampleButton,
+                settingsButton, exitButton, autoOpen, about);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(30, 34, 24, 34));
         VBox.setMargin(title, new Insets(6, 0, -10, 0));
@@ -134,7 +149,7 @@ public class StartWindow {
         cover.getStyleClass().addAll(Theme.BOOK_WINDOW, "start-window");
 
         stage.setTitle("FamilyTreeViewer");
-        stage.setScene(new Scene(cover, 380, 600));
+        stage.setScene(new Scene(cover, 380, onOpenSample == null ? 600 : 648));
         stage.setResizable(false);
         stage.show();
     }

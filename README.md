@@ -34,6 +34,7 @@ with its photos, recordings and films in a folder next to it.
 | Feature | What it does |
 |---|---|
 | **Chronicles** | Each chronicle has a name and its own folder under `Documents\FamilyTreeViewer`; start with an empty one or import a `.ged`. |
+| **Sample chronicle** | A made-up family of 53 persons for trying everything out ("Sample chronicle" in the start window); you work on a copy. |
 | **Family tree** | Ancestors up to the 3rd great-grandparents, partners, siblings and descendants down to the 2nd great-grandchildren around one person; click to move on. |
 | **Person pages** | Life events, education, occupations, family, notes, portrait and current age. |
 | **Photos** | Mark on a photo who is in it; cut a passport-style portrait from any photo. |
@@ -202,4 +203,6 @@ GPL-3.0, see [LICENSE](LICENSE).
 - The Polish name day calendar (`src/main/resources/cjherm/familytreeviewer/namedays/pl.txt`) is
   based on the Wikipedia article "Name days in Poland" and is licensed under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- The photos of the sample chronicle are in the public domain; their sources are listed in
+  [sample-chronicle/SOURCES.txt](sample-chronicle/SOURCES.txt).
 - Map data and tiles © OpenStreetMap contributors.

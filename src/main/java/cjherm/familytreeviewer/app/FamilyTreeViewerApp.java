@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.app;
 import cjherm.familytreeviewer.chronicle.Autosave;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.chronicle.ChronicleName;
+import cjherm.familytreeviewer.chronicle.SampleChronicle;
 import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.gedcom.GedcomParseException;
 import cjherm.familytreeviewer.log.Log;
@@ -78,7 +79,8 @@ public class FamilyTreeViewerApp extends Application {
             return;
         }
         Log.info("ui", "Start window shown");
-        new StartWindow(stage, this::openFile, this::newFile).show();
+        new StartWindow(stage, this::openFile, this::newFile,
+                SampleChronicle.original().isPresent() ? this::openSample : null).show();
     }
 
     @Override
@@ -177,6 +179,23 @@ public class FamilyTreeViewerApp extends Application {
         ChronicleNameDialog.showCreated(owner, name.get(), target.getParent());
         new MainWindow(new Stage(), file, this::openFile, this::newFile, this::checkForUpdateOnce).show();
         return true;
+    }
+
+    /** Opens the user's copy of the sample chronicle; the copy is made the first time. */
+    private boolean openSample(Stage owner) {
+        Path base = ChronicleNameDialog.baseFolder();
+        Path copy;
+        try {
+            copy = SampleChronicle.copy(SampleChronicle.original().orElseThrow(), base);
+        } catch (IOException | RuntimeException e) {
+            Dialogs.error(owner, e, "start.sample", "app.sampleFailed", base);
+            return false;
+        }
+        Log.info("file", "Sample chronicle chosen");
+        if (AppSettings.getLastPerson(SampleChronicle.CHRONICLE_ID) == null) {
+            AppSettings.setLastPerson(SampleChronicle.CHRONICLE_ID, SampleChronicle.START_PERSON);
+        }
+        return openFile(copy.toFile(), owner);
     }
 
     /**

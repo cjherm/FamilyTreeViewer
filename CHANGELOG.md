@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added a sample chronicle.
+  - New button "Sample chronicle" in the start window: opens a copy of a made-up family under Documents\FamilyTreeViewer, so the original stays as it is.
+  - 53 persons in 18 families with photos, tagged persons and portraits, a second marriage, twins, imprecise dates and Polish name days.
+  - The photos are in the public domain; their sources are listed in SOURCES.txt.
 - Listed what a GEDCOM export leaves out.
   - The export dialog shows the things that are not included as a list instead of a sentence.
   - New in the list: Chronicle Preferences, and images, audio and videos unless they are exported too.
