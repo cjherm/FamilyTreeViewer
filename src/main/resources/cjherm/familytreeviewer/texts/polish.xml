@@ -344,7 +344,14 @@
     <text key="export.title">Eksport</text>
     <text key="export.header">Zapisz drzewo genealogiczne dla innych programów genealogicznych</text>
     <text key="export.button">Eksportuj</text>
-    <text key="export.info">Powstanie plik GEDCOM (.ged) – format, który otwiera niemal każdy program genealogiczny. Zawiera wszystkie osoby i rodziny.\n\nNie są zawarte: oznaczenia na zdjęciach, wycinki portretów, imieniny ani informacja „Nie ma rodzeństwa”.</text>
+    <text key="export.contents">Powstanie plik GEDCOM (.ged) – format, który otwiera niemal każdy program genealogiczny. Zawiera wszystkie osoby i rodziny.</text>
+    <text key="export.lost">Nie są zawarte:</text>
+    <text key="export.lost.media">Zdjęcia, audio i wideo, jeśli nie zaznaczono ich poniżej</text>
+    <text key="export.lost.spots">Oznaczenia na zdjęciach</text>
+    <text key="export.lost.portraits">Wycinki portretów</text>
+    <text key="export.lost.nameDays">Imieniny</text>
+    <text key="export.lost.noSiblings">Informacja „Nie ma rodzeństwa”</text>
+    <text key="export.lost.preferences">Preferencje kroniki</text>
     <text key="export.withMedia">Eksportuj także zdjęcia, audio i wideo</text>
     <text key="export.noMedia">Ta kronika nie zawiera multimediów.</text>
     <text key="export.mediaHint">Pliki ({0}) zostaną skopiowane do folderu „{1}” obok pliku GEDCOM i powiązane z osobami.</text>

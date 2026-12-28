@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Listed what a GEDCOM export leaves out.
+  - The export dialog shows the things that are not included as a list instead of a sentence.
+  - New in the list: Chronicle Preferences, and images, audio and videos unless they are exported too.
 - Added more image, audio and video formats.
   - Images: TIFF, WebP, AVIF, JPEG XL and camera RAW can be added, tagged and used for portraits; Windows reads them, some need an image extension from the Microsoft Store.
   - An image Windows cannot read shows a placeholder and can be opened with the default program.

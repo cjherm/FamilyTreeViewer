@@ -336,7 +336,14 @@
     <text key="export.title">Export</text>
     <text key="export.header">Save the family tree for other genealogy programs</text>
     <text key="export.button">Export</text>
-    <text key="export.info">This creates a GEDCOM file (.ged) – the format almost all genealogy programs can open. It contains all persons and families.\n\nNot included: tagged spots on images, portrait crops, name days and the "No siblings" flag.</text>
+    <text key="export.contents">This creates a GEDCOM file (.ged) – the format almost all genealogy programs can open. It contains all persons and families.</text>
+    <text key="export.lost">Not included:</text>
+    <text key="export.lost.media">Images, audio and videos, unless ticked below</text>
+    <text key="export.lost.spots">Tagged spots on images</text>
+    <text key="export.lost.portraits">Portrait crops</text>
+    <text key="export.lost.nameDays">Name days</text>
+    <text key="export.lost.noSiblings">The "No siblings" flag</text>
+    <text key="export.lost.preferences">Chronicle Preferences</text>
     <text key="export.withMedia">Also export images, audio and videos</text>
     <text key="export.noMedia">This chronicle does not contain any media.</text>
     <text key="export.mediaHint">The {0} are copied into a folder "{1}" next to the GEDCOM file and linked with the persons.</text>

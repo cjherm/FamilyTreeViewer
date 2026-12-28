@@ -10,12 +10,16 @@ import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.ErrorText;
 import cjherm.familytreeviewer.ui.common.ProgressDialog;
 import cjherm.familytreeviewer.ui.common.Styles;
+import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
@@ -35,8 +39,14 @@ public final class GedcomExportDialog {
         int mediaCount = file.getData().getMediaItems().size();
         String baseName = baseName(file);
 
-        Label info = new Label(Texts.get("export.info"));
+        Label info = new Label(Texts.get("export.contents"));
         info.setWrapText(true);
+        VBox lost = new VBox(3, Styles.bold(Texts.get("export.lost")));
+        if (mediaCount > 0) {
+            lost.getChildren().add(bullet("export.lost.media"));
+        }
+        lost.getChildren().addAll(bullet("export.lost.spots"), bullet("export.lost.portraits"),
+                bullet("export.lost.nameDays"), bullet("export.lost.noSiblings"), bullet("export.lost.preferences"));
         CheckBox withMedia = new CheckBox(Texts.get("export.withMedia"));
         withMedia.setDisable(mediaCount == 0);
         Label mediaHint = Styles.hint(mediaCount == 0
@@ -44,7 +54,7 @@ public final class GedcomExportDialog {
                 : Texts.get("export.mediaHint", Texts.count("count.mediaFiles", mediaCount),
                         Texts.get("export.mediaFolder", "…")));
         mediaHint.setWrapText(true);
-        VBox content = new VBox(10, info, withMedia, mediaHint);
+        VBox content = new VBox(10, info, lost, withMedia, mediaHint);
         content.setPrefWidth(460);
 
         Dialog<ButtonType> dialog = new Dialog<>();
@@ -104,6 +114,18 @@ public final class GedcomExportDialog {
         if (choice == openFolder) {
             Browser.openFile(target.getAbsoluteFile().getParentFile().toPath());
         }
+    }
+
+    /** A list item; further lines of a long text start below the text, not below the bullet. */
+    private static HBox bullet(String key) {
+        Label text = new Label(Texts.get(key));
+        text.setWrapText(true);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        Label symbol = new Label("•");
+        symbol.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = new HBox(8, symbol, text);
+        row.setPadding(new Insets(0, 0, 0, 6));
+        return row;
     }
 
     static String baseName(ChronicleDocument file) {

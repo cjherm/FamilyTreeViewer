@@ -334,7 +334,14 @@
     <text key="export.title">Exportieren</text>
     <text key="export.header">Stammbaum für andere Ahnenforschungs-Programme speichern</text>
     <text key="export.button">Exportieren</text>
-    <text key="export.info">Es entsteht eine GEDCOM-Datei (.ged) – das Format, das fast alle Ahnenforschungs-Programme öffnen können. Sie enthält alle Personen und Familien.\n\nNicht enthalten: markierte Stellen auf Bildern, Porträt-Ausschnitte, Namenstage und die Angabe „Keine Geschwister“.</text>
+    <text key="export.contents">Es entsteht eine GEDCOM-Datei (.ged) – das Format, das fast alle Ahnenforschungs-Programme öffnen können. Sie enthält alle Personen und Familien.</text>
+    <text key="export.lost">Nicht enthalten:</text>
+    <text key="export.lost.media">Bilder, Audio und Videos, wenn unten kein Haken gesetzt ist</text>
+    <text key="export.lost.spots">Markierte Stellen auf Bildern</text>
+    <text key="export.lost.portraits">Porträt-Ausschnitte</text>
+    <text key="export.lost.nameDays">Namenstage</text>
+    <text key="export.lost.noSiblings">Die Angabe „Keine Geschwister“</text>
+    <text key="export.lost.preferences">Chronik-Präferenzen</text>
     <text key="export.withMedia">Bilder, Audio und Videos mitexportieren</text>
     <text key="export.noMedia">Diese Chronik enthält keine Medien.</text>
     <text key="export.mediaHint">Die {0} werden in einen Ordner „{1}“ neben der GEDCOM-Datei kopiert und mit den Personen verknüpft.</text>
