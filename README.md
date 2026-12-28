@@ -46,7 +46,7 @@ with its photos, recordings and films in a folder next to it.
 | **Safe editing** | Undo and redo, recovery of unsaved changes after a crash, and backups of the last three sessions (Chronicle → Restore backup). |
 | **GEDCOM** | Open `.ged` files (also by double-click) and export to GEDCOM 5.5.1, with media if you like. |
 | **PDF** | Print a person page, or a birthday calendar on one A4 page, for a whole year or part of it (Chronicle → Export as PDF). |
-| **Import** | Add another chronicle or GEDCOM file to the open chronicle, completely or only chosen persons, with its media; undo takes it back. |
+| **Import** | Add another chronicle or GEDCOM file to the open chronicle, completely or only chosen persons, with its media. Persons who are already here are recognised and only completed; you decide where data contradict. Undo takes it all back. |
 | **Book look** | The chronicle as an open book: leather cover, paper pages and coloured bookmarks. |
 | **Three languages** | English, German and Polish; more can be added as a language file. |
 

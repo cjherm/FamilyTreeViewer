@@ -123,7 +123,7 @@ final class PersonWriter {
      * Birth name as a further {@code NAME} with {@code TYPE birth} right after the main name
      * (GEDCOM 5.5.1); empty removes it.
      */
-    private static void writeBirthName(GedcomNode node, GedcomNode mainName, String given, String birthSurname) {
+    static void writeBirthName(GedcomNode node, GedcomNode mainName, String given, String birthSurname) {
         GedcomNode birthName = Person.birthNameNode(node);
         if (birthSurname.isEmpty()) {
             if (birthName != null) {

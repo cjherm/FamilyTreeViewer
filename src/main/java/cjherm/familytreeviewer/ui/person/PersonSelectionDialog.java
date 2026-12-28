@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.person;
 
+import cjherm.familytreeviewer.model.ImportComparison;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.Relatives;
 import cjherm.familytreeviewer.texts.Texts;
@@ -11,6 +12,7 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.transformation.FilteredList;
+import javafx.css.PseudoClass;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -32,6 +34,8 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +57,13 @@ public class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selectio
     public record Selection(Set<String> ids) {
     }
 
+    private static final BooleanProperty NEVER = new SimpleBooleanProperty(false);
+    private static final PseudoClass FIXED = PseudoClass.getPseudoClass("fixed");
+
+    /** The persons who can be chosen. */
     private final Map<Person, BooleanProperty> checked = new LinkedHashMap<>();
+    /** The persons who cannot be chosen: already here with the same data. */
+    private final Set<Person> fixed = new HashSet<>();
 
     /**
      * For the calendar.
@@ -61,29 +71,39 @@ public class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selectio
      * @param selection the previous selection (IDs), {@code null} = all
      */
     public PersonSelectionDialog(Window owner, List<Person> persons, Set<String> selection) {
-        this(owner, persons, selection, Texts.get("personSelection.title"), Texts.get("personSelection.header"),
+        this(owner, persons, selection, null, Texts.get("personSelection.title"), Texts.get("personSelection.header"),
                 Texts.get("common.apply"), null);
     }
 
     /**
-     * For an import: everybody is chosen at first, and at least one person has to be.
+     * For an import: everybody is chosen at first, and at least one person has to be. Persons who are already here
+     * with the same data are grey and cannot be chosen, but their relatives can.
      *
-     * @param summary says what comes along with a selection
+     * @param selection the previous selection when coming back to this window, {@code null} = all
+     * @param status    how a person relates to those already here
+     * @param summary   says what comes along with a selection
      */
-    public static PersonSelectionDialog forImport(Window owner, List<Person> persons,
+    public static PersonSelectionDialog forImport(Window owner, List<Person> persons, Set<String> selection,
+                                                  Function<Person, ImportComparison.Status> status,
                                                   Function<Selection, String> summary) {
-        return new PersonSelectionDialog(owner, persons, null, Texts.get("importChronicle.title"),
+        return new PersonSelectionDialog(owner, persons, selection, status, Texts.get("importChronicle.title"),
                 Texts.get("importChronicle.choosePersons"), Texts.get("importChronicle.import"), summary);
     }
 
-    private PersonSelectionDialog(Window owner, List<Person> persons, Set<String> selection, String title,
-                                  String header, String applyText, Function<Selection, String> summary) {
+    private PersonSelectionDialog(Window owner, List<Person> persons, Set<String> selection,
+                                  Function<Person, ImportComparison.Status> status, String title, String header,
+                                  String applyText, Function<Selection, String> summary) {
         initOwner(owner);
         setTitle(title);
         setHeaderText(header);
         Dialogs.bookHeader(this);
         for (Person person : persons) {
-            checked.put(person, new SimpleBooleanProperty(selection == null || selection.contains(person.getId())));
+            if (status != null && status.apply(person) == ImportComparison.Status.PRESENT) {
+                fixed.add(person);
+            } else {
+                checked.put(person,
+                        new SimpleBooleanProperty(selection == null || selection.contains(person.getId())));
+            }
         }
 
         TextField search = new TextField();
@@ -93,23 +113,13 @@ public class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selectio
                 visible.setPredicate(p -> PersonFormat.matches(p, text)));
 
         ListView<Person> list = new ListView<>(visible);
-        list.setCellFactory(CheckBoxListCell.forListView(checked::get, new StringConverter<>() {
-            @Override
-            public String toString(Person person) {
-                return person == null ? "" : PersonFormat.listEntry(person);
-            }
-
-            @Override
-            public Person fromString(String text) {
-                return null;
-            }
-        }));
+        list.setCellFactory(v -> new PersonCell(status));
         list.setPrefSize(380, 420);
 
         Button all = new Button(Texts.get("personSelection.all"));
-        all.setOnAction(e -> visible.forEach(p -> checked.get(p).set(true)));
+        all.setOnAction(e -> tick(visible, true));
         Button none = new Button(Texts.get("personSelection.none"));
-        none.setOnAction(e -> visible.forEach(p -> checked.get(p).set(false)));
+        none.setOnAction(e -> tick(visible, false));
         HBox buttons = new HBox(8, all, none);
         buttons.setAlignment(Pos.CENTER_LEFT);
 
@@ -121,12 +131,55 @@ public class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selectio
         getDialogPane().getButtonTypes().addAll(apply, Dialogs.cancelButton());
 
         if (summary != null) {
-            list.setPrefSize(480, 420);
+            list.setPrefSize(520, 420);
             buttons.getChildren().add(relativesButton(list));
             content.getChildren().add(summaryLabel(summary, (Button) getDialogPane().lookupButton(apply)));
         }
 
         setResultConverter(button -> button == apply ? selection() : null);
+    }
+
+    private void tick(Collection<Person> persons, boolean on) {
+        persons.stream().filter(checked::containsKey).forEach(p -> checked.get(p).set(on));
+    }
+
+    /** Name with check box; for an import also whether the person is already here. */
+    private final class PersonCell extends CheckBoxListCell<Person> {
+
+        PersonCell(Function<Person, ImportComparison.Status> status) {
+            super(person -> checked.getOrDefault(person, NEVER));
+            setConverter(new StringConverter<>() {
+                @Override
+                public String toString(Person person) {
+                    return person == null ? "" : PersonFormat.listEntry(person)
+                            + (status == null ? "" : suffix(status.apply(person)));
+                }
+
+                @Override
+                public Person fromString(String text) {
+                    return null;
+                }
+            });
+        }
+
+        @Override
+        public void updateItem(Person person, boolean empty) {
+            super.updateItem(person, empty);
+            boolean isFixed = !empty && fixed.contains(person);
+            pseudoClassStateChanged(FIXED, isFixed);
+            if (getGraphic() != null) {
+                getGraphic().setDisable(isFixed);
+            }
+        }
+    }
+
+    private static String suffix(ImportComparison.Status status) {
+        return switch (status) {
+            case NEW -> "";
+            case PRESENT -> " " + Texts.get("importChronicle.status.present");
+            case PARTIAL -> " " + Texts.get("importChronicle.status.partial");
+            case CONFLICT -> " " + Texts.get("importChronicle.status.conflict");
+        };
     }
 
     private Selection selection() {
@@ -157,7 +210,7 @@ public class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selectio
             if (checked.values().stream().allMatch(BooleanProperty::get)) {
                 checked.values().forEach(c -> c.set(false));
             }
-            group.apply(list.getSelectionModel().getSelectedItem()).forEach(p -> checked.get(p).set(true));
+            tick(group.apply(list.getSelectionModel().getSelectedItem()), true);
         });
         return item;
     }
@@ -166,12 +219,12 @@ public class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selectio
     private Label summaryLabel(Function<Selection, String> summary, Button apply) {
         Label label = Styles.label("", Styles.SECONDARY);
         label.setWrapText(true);
-        label.setMaxWidth(480);
-        label.setMinHeight(60);
+        label.setMaxWidth(520);
+        label.setMinHeight(110);
         label.setAlignment(Pos.TOP_LEFT);
         Runnable update = () -> {
             Selection now = selection();
-            apply.setDisable(now.ids() != null && now.ids().isEmpty());
+            apply.setDisable(checked.isEmpty() || now.ids() != null && now.ids().isEmpty());
             label.setText(summary.apply(now));
         };
         // "All" changes many check boxes at once: count only once afterwards

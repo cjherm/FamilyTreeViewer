@@ -5,6 +5,7 @@ import cjherm.familytreeviewer.model.ChroniclePreferences;
 import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.Family;
 import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.ImportComparison;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaStorage;
 import cjherm.familytreeviewer.model.MediaTag;
@@ -24,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -65,8 +67,12 @@ class ImportChronicleTest {
     private static FamilyTree.Imported importInto(ChronicleDocument doc, Path source, Set<String> persons)
             throws Exception {
         try (ChronicleDocument.ImportFile file = doc.readImport(source)) {
-            ChronicleDocument.Import content = doc.prepareImport(file, file.select(persons), () -> false);
-            return doc.getTree().importChronicle(content.name(), content.records(), content.data(), content.targets());
+            ImportComparison same = file.compare(doc.getTree());
+            // both have the sample family: here all of them count as different persons
+            Set<String> all = same.other().getPersons().stream().map(Person::getId).collect(Collectors.toSet());
+            ChronicleDocument.Import content = doc.prepareImport(file,
+                    same.withNewPersons(all).select(persons, Set.of()), () -> false);
+            return doc.getTree().importChronicle(content.name(), content.selection(), content.targets());
         }
     }
 

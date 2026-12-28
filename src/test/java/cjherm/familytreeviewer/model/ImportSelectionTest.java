@@ -90,7 +90,7 @@ class ImportSelectionTest {
         List<GedcomNode> records = records();
         ChronicleData data = new ChronicleData();
         ImportSelection all = ImportSelection.of(records, data, null);
-        assertSame(records, all.records());
+        assertEquals(records.subList(1, records.size() - 1), all.records(), "all but the header and trailer");
         assertSame(data, all.data());
         assertEquals(5, all.persons());
         assertEquals(2, all.families());

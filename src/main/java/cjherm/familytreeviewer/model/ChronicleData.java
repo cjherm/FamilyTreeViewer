@@ -130,7 +130,7 @@ public final class ChronicleData {
     }
 
     /** Copy of the current state (for undo). */
-    ChronicleData copy() {
+    public ChronicleData copy() {
         ChronicleData copy = new ChronicleData();
         copy.restoreFrom(this);
         return copy;

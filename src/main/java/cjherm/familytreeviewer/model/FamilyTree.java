@@ -10,8 +10,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +21,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Persons and families of a GEDCOM file, linked to each other. Every change is one undo step; persons and families
@@ -740,40 +743,36 @@ public final class FamilyTree {
 
     // --- Importing another chronicle -------------------------------------------------
 
-    /** Records of a GEDCOM file that belong to the file, not to the family tree: never imported. */
-    private static final Set<String> FILE_RECORDS = Set.of("HEAD", "TRLR", "SUBM", "SUBN");
     /** Identifier prefix by record type, for identifiers that do not look like {@code @I12@}. */
     private static final Map<String, String> PREFIXES = Map.of(
             "INDI", "I", "FAM", "F", "NOTE", "N", "SOUR", "S", "REPO", "R", "OBJE", "O");
 
+    /** Details of a name or place that are part of its value: worthless once it is replaced by a different one. */
+    private static final Set<String> VALUE_PARTS = Set.of("GIVN", "SURN", "SPFX", "NSFX", "MAP");
+
     /**
      * What an import added.
      *
-     * @param first the first imported person, or {@code null}
+     * @param persons number of new persons
+     * @param merged  number of persons who were already here and got more data
+     * @param first   the first new person, otherwise the first who got more data, or {@code null}
      */
-    public record Imported(int persons, int families, int media, Person first) {
+    public record Imported(int persons, int merged, int families, int media, Person first) {
     }
 
     /**
-     * Adds the records of another chronicle (or GEDCOM file) as one undo step. Every record gets a new identifier,
-     * so nothing here is changed or linked to the imported persons; the header (and with it the other file's Chronicle
-     * Preferences and ID) is left out, so this chronicle's preferences apply. Media tags and portraits follow the
-     * persons; a medium whose file this chronicle already has gets the tags added.
+     * Imports from another chronicle (or GEDCOM file) as one undo step: adds its new persons and families, each with a
+     * new identifier, and gives the persons already here the data worked out by {@link ImportComparison#select}. The
+     * other file's header (and with it its Chronicle Preferences and ID) is left out, so this chronicle's preferences
+     * apply. Media tags and portraits follow the persons; a medium whose file this chronicle already has gets the
+     * missing tags added. Own tags and portraits stay.
      *
-     * @param name    the imported file's name without extension (for the undo tooltip)
-     * @param source  the other file's records (left unchanged)
-     * @param data    the other file's media and portraits
-     * @param targets for each medium of {@code data} (by its file), the medium as it is to be stored here (file,
-     *                title, size, fingerprint; tags are ignored); media without a target are left out
+     * @param name      the imported file's name without extension (for the undo tooltip)
+     * @param selection what to import; compared with this chronicle as it is now
+     * @param targets   for each medium (by its file there), the medium as it is to be stored here (file, title, size,
+     *                  fingerprint; tags are ignored); media without a target are left out
      */
-    public Imported importChronicle(String name, List<GedcomNode> source, ChronicleData data,
-                                    Map<String, MediaItem> targets) {
-        List<GedcomNode> imported = new ArrayList<>();
-        for (GedcomNode record : source) {
-            if (!FILE_RECORDS.contains(record.getTag())) {
-                imported.add(record);
-            }
-        }
+    public Imported importChronicle(String name, ImportSelection selection, Map<String, MediaItem> targets) {
         Map<String, Long> highest = new HashMap<>();
         for (GedcomNode record : records) {
             Matcher m = record.getXref() == null ? null : XREF_NUMBER.matcher(record.getXref());
@@ -781,25 +780,143 @@ public final class FamilyTree {
                 highest.merge(m.group(1), Long.parseLong(m.group(2)), Math::max);
             }
         }
-        Map<String, String> ids = new HashMap<>();
-        for (GedcomNode record : imported) {
+        Map<String, String> ids = new HashMap<>(selection.existing());
+        for (GedcomNode record : selection.records()) {
             if (record.getXref() != null && !ids.containsKey(record.getXref())) {
                 Matcher m = XREF_NUMBER.matcher(record.getXref());
                 String prefix = m.matches() ? m.group(1) : PREFIXES.getOrDefault(record.getTag(), "X");
                 ids.put(record.getXref(), "@" + prefix + highest.merge(prefix, 1L, Long::sum) + "@");
             }
         }
+        Set<Person> old = new HashSet<>(persons.values());
+        Set<Person> childless = old.stream().filter(p -> p.getChildren().isEmpty()).collect(Collectors.toSet());
+        Set<Person> alone = old.stream().filter(p -> p.getSiblings().isEmpty()).collect(Collectors.toSet());
+
         Edit step = new Edit();
         step.touchRecords();
         step.touchData();
         List<GedcomNode> renumbered = new ArrayList<>();
-        for (GedcomNode record : imported) {
+        for (GedcomNode record : selection.records()) {
             GedcomNode node = renumber(record, ids);
             insertRecord(node);
             renumbered.add(node);
         }
+        selection.changes().forEach(change -> apply(step, change, ids));
+        // last: an event left without date and place disappears, unless something else was added to it
+        for (ImportSelection.Change change : selection.changes()) {
+            if (change instanceof ImportSelection.SetValue set) {
+                enter(set);
+            }
+        }
         build();
+        // "no children" and "no siblings" are no longer true for persons who just got some
+        for (Person person : persons.values()) {
+            boolean isNew = !old.contains(person);
+            if (person.hasNoChildrenFlag() && (isNew ? person.getChildren().stream().anyMatch(old::contains)
+                    : childless.contains(person) && !person.getChildren().isEmpty())) {
+                removeFlag(step, person.getNode(), "NCHI");
+            }
+            if (person.hasNoSiblingsFlag() && (isNew ? person.getSiblings().stream().anyMatch(old::contains)
+                    : alone.contains(person) && !person.getSiblings().isEmpty())) {
+                removeFlag(step, person.getNode(), Person.NO_SIBLINGS_TAG);
+            }
+        }
+        List<Person> touched = step.touchedPersons();
+        reload(touched);
+        int media = importMedia(selection.data(), targets, ids, old);
 
+        List<Person> added = renumbered.stream()
+                .filter(r -> r.getTag().equals("INDI") && r.getXref() != null)
+                .map(r -> persons.get(r.getXref()))
+                .toList();
+        List<Person> merged = persons.values().stream().filter(p -> selection.mergedIds().contains(p.getId())).toList();
+        Person first = !added.isEmpty() ? added.get(0) : !merged.isEmpty() ? merged.get(0) : null;
+        Set<Person> affected = new LinkedHashSet<>(added);
+        affected.addAll(touched);
+        step.record(new EditDescription.ImportChronicle(name, added.size()), first, merged.contains(first) ? first : null,
+                List.copyOf(affected));
+        return new Imported(added.size(), merged.size(), selection.families(), media, first);
+    }
+
+    private static void apply(Edit step, ImportSelection.Change change, Map<String, String> ids) {
+        step.touch(change.root());
+        if (change instanceof ImportSelection.Add add) {
+            add.parent().addChild(renumber(add.line(), ids));
+        } else if (change instanceof ImportSelection.Replace replace) {
+            GedcomNode target = replace.target();
+            GedcomNode line = renumber(replace.line(), ids);
+            target.setValue(line.getValue());
+            for (GedcomNode detail : List.copyOf(target.getChildren())) {
+                if (line.child(detail.getTag()).isPresent()
+                        || replace.otherValue() && VALUE_PARTS.contains(detail.getTag())) {
+                    target.removeChild(detail);
+                }
+            }
+            line.getChildren().forEach(target::addChild);
+        } else if (change instanceof ImportSelection.Link link) {
+            String id = ids.get(link.otherId());
+            GedcomNode root = link.root();
+            if (root.children(link.tag()).stream().anyMatch(n -> n.getValue().equals(id))) {
+                return;
+            }
+            if (link.tag().equals("HUSB") || link.tag().equals("WIFE")) {
+                insertSpouseLine(root, link.tag(), id);
+            } else {
+                root.addChild(link.tag(), id);
+            }
+        } else if (change instanceof ImportSelection.Unlink unlink) {
+            unlink.root().children(unlink.tag()).stream().filter(n -> n.getValue().equals(unlink.ownId())).toList()
+                    .forEach(unlink.root()::removeChild);
+        }
+    }
+
+    /** Puts the value entered by the user in place; the record was already touched. */
+    private void enter(ImportSelection.SetValue set) {
+        GedcomNode root = set.root();
+        GedcomNode target = set.target();
+        String value = set.value() == null ? "" : set.value().trim();
+        GedcomNode name = root.child("NAME").orElse(null);
+        if (target.getTag().equals("NAME") && target != name) {
+            PersonWriter.writeBirthName(root, name, persons.get(root.getXref()).getGivenName(), value);
+            return;
+        }
+        if (value.isEmpty() && target != name) {
+            removeLine(root, target);
+            return;
+        }
+        target.setValue(value);
+        VALUE_PARTS.forEach(tag -> target.children(tag).forEach(target::removeChild));
+        if (target == name) {
+            int slash = value.indexOf('/');
+            target.setChildValue("GIVN", slash < 0 ? value : value.substring(0, slash));
+            target.setChildValue("SURN", slash < 0 ? "" : value.substring(slash + 1).replace("/", ""));
+        }
+    }
+
+    /** Events that say something even without date and place (deceased, married, divorced). */
+    private static final Set<String> MEANINGFUL_WHEN_EMPTY = Set.of("DEAT", "MARR", "DIV");
+
+    /** Removes a line somewhere below {@code parent}, and the event it was in if that is empty then. */
+    private static boolean removeLine(GedcomNode parent, GedcomNode line) {
+        for (GedcomNode child : List.copyOf(parent.getChildren())) {
+            if (child == line) {
+                parent.removeChild(child);
+                return true;
+            }
+            if (removeLine(child, line)) {
+                if (child.getChildren().isEmpty() && child.getValue().isBlank()
+                        && !MEANINGFUL_WHEN_EMPTY.contains(child.getTag())) {
+                    parent.removeChild(child);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Adds the media with their tags and portraits; @return their number. */
+    private int importMedia(ChronicleData data, Map<String, MediaItem> targets, Map<String, String> ids,
+                            Set<Person> old) {
         int media = 0;
         Map<String, MediaItem> added = new LinkedHashMap<>();
         for (MediaItem item : data.getMediaItems()) {
@@ -813,9 +930,9 @@ public final class FamilyTree {
                 stored = new MediaItem(target.file(), item.title(), List.of(), target.size(), target.fingerprint());
             }
             for (MediaTag tag : item.tags()) {
-                String person = ids.get(tag.personId());
-                if (person != null && persons.containsKey(person)) {
-                    stored = stored.withTag(new MediaTag(person, tag.x(), tag.y()));
+                Person person = persons.get(ids.get(tag.personId()));
+                if (person != null && !(old.contains(person) && stored.shows(person.getId()))) {
+                    stored = stored.withTag(new MediaTag(person.getId(), tag.x(), tag.y()));
                 }
             }
             added.put(target.file(), stored);
@@ -829,22 +946,14 @@ public final class FamilyTree {
             }
         }
         for (Portrait portrait : data.getPortraits()) {
-            String person = ids.get(portrait.personId());
+            Person person = persons.get(ids.get(portrait.personId()));
             MediaItem target = targets.get(portrait.file());
-            if (person != null && persons.containsKey(person) && target != null) {
-                chronicleData.setPortrait(new Portrait(person, target.file(), portrait.x(), portrait.y(),
+            if (person != null && target != null && chronicleData.getPortrait(person.getId()) == null) {
+                chronicleData.setPortrait(new Portrait(person.getId(), target.file(), portrait.x(), portrait.y(),
                         portrait.size()));
             }
         }
-
-        List<Person> importedPersons = renumbered.stream()
-                .filter(r -> r.getTag().equals("INDI") && r.getXref() != null)
-                .map(r -> persons.get(r.getXref()))
-                .toList();
-        long families = renumbered.stream().filter(r -> r.getTag().equals("FAM")).count();
-        Person first = importedPersons.isEmpty() ? null : importedPersons.get(0);
-        step.record(new EditDescription.ImportChronicle(name, importedPersons.size()), first, importedPersons);
-        return new Imported(importedPersons.size(), (int) families, media, first);
+        return media;
     }
 
     /** {@code node} with its identifier and every pointer to an imported record replaced by the new identifier. */

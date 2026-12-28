@@ -112,15 +112,17 @@ sources). jpackage puts it into the folder `sample` next to the .exe; "Sample ch
 to the other chronicles and opens the copy (`chronicle.SampleChronicle`). An existing copy is opened as it is.
 
 **Importing a chronicle.** "Import chronicle" adds the content of another chronicle (any version) or GEDCOM file
-to the open one, completely or only chosen persons. `ChronicleDocument.readImport` reads it, the user chooses the
-persons (`ui.person.PersonSelectionDialog.forImport`), and `model.ImportSelection` works out what belongs to them:
-families, the notes and sources they point to, and the media they are tagged on; pointers to records left out are
-removed. `ChronicleDocument.prepareImport` then puts only these media in place following the open chronicle's media
-setting (embedded media of old files are always copied; a file the chronicle already has, by
-fingerprint, is reused; a missing one is linked to where it should be). `FamilyTree.importChronicle` then adds the
-records as one undo step: every record gets a new identifier, the header (with the other file's ID and Chronicle
-Preferences) is left out, and media tags and portraits follow the persons. Persons are not merged with existing
-ones.
+to the open one, completely or only chosen persons. `ChronicleDocument.readImport` reads it, and
+`model.ImportComparison` compares it with the open chronicle: `ImportMatcher` finds the persons who are already here
+(same name, and a fitting date of birth or a common relative; in doubt a person counts as new), and each person is new,
+present, partly present or in conflict. The user chooses the persons (`ui.person.PersonSelectionDialog.forImport`) and
+decides about contradictions (`ui.person.ImportConflictDialog`; the own value is the default). `ImportComparison.select`
+then works out an `ImportSelection`: the new records with their families, notes, sources and media, and the changes of
+records already here. Pointers to records left out are removed. `ChronicleDocument.prepareImport` puts only the needed
+media in place following the open chronicle's media setting (a file already here, recognised by size and fingerprint, is
+reused; a missing one is linked to where it should be). `FamilyTree.importChronicle` applies everything as one undo step
+with new identifiers for the new records. The other file's header is left out, so the open chronicle's preferences
+apply.
 
 ## Texts and languages
 

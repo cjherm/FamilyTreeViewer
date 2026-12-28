@@ -1323,6 +1323,10 @@
 .paper-window .list-cell:filled:hover {
     -fx-background-color: -ww-paper-sunk;
 }
+/* already in the chronicle: cannot be chosen for the import */
+.paper-window .list-cell:fixed {
+    -fx-text-fill: -ww-muted;
+}
 .paper-window .list-cell:filled:selected {
     -fx-background-color: -ww-leather;
     -fx-text-fill: -ww-on-leather;

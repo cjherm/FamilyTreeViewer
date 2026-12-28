@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.gedcom.GedcomParser;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.ImportComparison;
 import cjherm.familytreeviewer.model.ImportSelection;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaStorage;
@@ -465,14 +466,9 @@ public final class ChronicleDocument implements AutoCloseable {
             return file.getFileName().toString().replaceFirst("\\.[^.]*$", "");
         }
 
-        /** Its persons and families, only for looking at them. */
-        public FamilyTree tree() {
-            return FamilyTree.of(records);
-        }
-
-        /** What belongs to the chosen persons ({@code null}: everything). */
-        public ImportSelection select(Set<String> persons) {
-            return ImportSelection.of(records, data, persons);
+        /** Its persons and families compared with those of {@code tree}, to choose what to import. */
+        public ImportComparison compare(FamilyTree tree) {
+            return ImportComparison.of(tree, records, data);
         }
 
         @Override
@@ -487,7 +483,7 @@ public final class ChronicleDocument implements AutoCloseable {
      * @param name    the file name without extension
      * @param targets for each medium (by its file in the other chronicle), the medium as it is to be stored here
      */
-    public record Import(String name, List<GedcomNode> records, ChronicleData data, Map<String, MediaItem> targets) {
+    public record Import(String name, ImportSelection selection, Map<String, MediaItem> targets) {
     }
 
     /**
@@ -520,6 +516,9 @@ public final class ChronicleDocument implements AutoCloseable {
                 }
                 data = content.data();
                 version = content.version();
+                if (version < 5) {
+                    data = withFingerprints(data, tmp);
+                }
             } else {
                 records = new GedcomParser().parse(absolute);
                 data = new ChronicleData();
@@ -536,6 +535,24 @@ public final class ChronicleDocument implements AutoCloseable {
         }
     }
 
+    /** Media embedded in an old chronicle have no fingerprints yet; with them the same files here are recognised. */
+    private static ChronicleData withFingerprints(ChronicleData data, Path unpacked) throws IOException {
+        ChronicleData result = data.copy();
+        for (MediaItem item : data.getMediaItems()) {
+            Path medium;
+            try {
+                medium = MediaFiles.isAbsolute(item.file()) ? Path.of(item.file()) : inside(unpacked, item.file());
+            } catch (IllegalArgumentException e) { // a key that is no path: left out later
+                continue;
+            }
+            if (item.fingerprint() == null && Files.isRegularFile(medium)) {
+                MediaFiles.Info info = MediaFiles.info(medium);
+                result.replaceMediaItem(item.withFile(item.file(), info.size(), info.fingerprint()));
+            }
+        }
+        return result;
+    }
+
     /**
      * Puts the media of an import in place following this chronicle's {@link FamilyTree#getMediaStorage() media
      * setting}: copied ones wait in the working directory like added media; linked ones keep their file where it is
@@ -543,7 +560,7 @@ public final class ChronicleDocument implements AutoCloseable {
      * chronicle already has (same size and fingerprint) becomes that medium; one whose file is missing is linked to
      * where it should be, so it can be looked for later.
      *
-     * @param selection what is imported (see {@link ImportFile#select})
+     * @param selection what is imported (see {@link ImportComparison#select})
      * @return what to add to the tree, or {@code null} if {@code cancelled} said so
      */
     public Import prepareImport(ImportFile source, ImportSelection selection, BooleanSupplier cancelled)
@@ -569,13 +586,19 @@ public final class ChronicleDocument implements AutoCloseable {
                 known.add(target);
             }
         }
-        return new Import(source.name(), selection.records(), selection.data(), targets);
+        return new Import(source.name(), selection, targets);
     }
 
     /** Where an imported medium is kept here (see {@link #prepareImport}), or {@code null} if it is left out. */
     private MediaItem importedMedium(MediaItem item, Path file, boolean embedded, MediaStorage storage,
                                      List<MediaItem> known) throws IOException {
         if (!Files.isRegularFile(file)) {
+            for (MediaItem existing : known) {
+                if (item.fingerprint() != null && item.fingerprint().equals(existing.fingerprint())
+                        && Objects.equals(item.size(), existing.size())) {
+                    return existing;
+                }
+            }
             return embedded ? null : item.withFile(file.toAbsolutePath().normalize().toString(), item.size(),
                     item.fingerprint());
         }

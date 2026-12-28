@@ -2,75 +2,148 @@ package cjherm.familytreeviewer.model;
 
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Deque;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 
 /**
- * The part of another chronicle that belongs to the persons chosen for an import. Nothing in the result points to a
- * record that is left out.
+ * What an import adds and changes for the chosen persons, worked out by {@link ImportComparison#select}. Nothing in it
+ * points to a record that is left out.
  * <ul>
- *   <li>A family comes along with two chosen members, or with one chosen partner if it has data of its own (e.g. the
- *       marriage); the members not chosen are missing in it.</li>
+ *   <li>A family comes along with two members who are chosen or already here, or with one chosen partner if it has data
+ *       of its own (e.g. the marriage); the other members are missing in it.</li>
  *   <li>Notes, sources and other shared records come along if something chosen points to them.</li>
- *   <li>A medium comes along if a chosen person is tagged on it or has the portrait from it; tags and portraits of the
- *       other persons are left out.</li>
+ *   <li>A medium comes along if a chosen person is tagged on it or has the portrait from it.</li>
  * </ul>
- *
- * @param records  the records to import
- * @param data     the media and portraits to import
- * @param persons  number of persons
- * @param families number of families
- * @param lostLinks pairs of a chosen person and a partner, parent or child that is not chosen
  */
-public record ImportSelection(List<GedcomNode> records, ChronicleData data, int persons, int families, int lostLinks) {
+public final class ImportSelection {
 
-    private static final Set<String> PARTNER_TAGS = Set.of("HUSB", "WIFE");
-    /** What does not count as a family's own data: its members and what programs note about the record. */
-    private static final Set<String> NO_OWN_DATA = Set.of("HUSB", "WIFE", "CHIL", "NCHI", "CHAN", "RIN", "REFN", "_UID");
+    /** A change of a record that is already here. */
+    interface Change {
+        /** The record that changes (kept for undo before). */
+        GedcomNode root();
+    }
+
+    /** Adds a line of the other chronicle below {@code parent}. */
+    record Add(GedcomNode root, GedcomNode parent, GedcomNode line) implements Change {
+    }
 
     /**
-     * @param records the other chronicle's records (left unchanged)
-     * @param data    its media and portraits (left unchanged)
-     * @param chosen  identifiers of the chosen persons, or {@code null} for everything
+     * Replaces the value of a line by the one of the other chronicle. Own details below it stay, except those that
+     * belong to a contradicting value (see {@code otherValue}).
+     *
+     * @param otherValue whether the values contradict, so that e.g. the coordinates of the old place are wrong
      */
-    public static ImportSelection of(List<GedcomNode> records, ChronicleData data, Set<String> chosen) {
-        if (chosen == null) {
-            return new ImportSelection(records, data, count(records, "INDI"), count(records, "FAM"), 0);
-        }
-        Map<String, GedcomNode> byId = new HashMap<>();
-        records.stream().filter(r -> r.getXref() != null).forEach(r -> byId.putIfAbsent(r.getXref(), r));
+    record Replace(GedcomNode root, GedcomNode target, GedcomNode line, boolean otherValue) implements Change {
+    }
 
-        Set<GedcomNode> kept = new HashSet<>();
-        Set<Set<String>> lost = new HashSet<>();
-        for (GedcomNode record : records) {
-            if (record.getTag().equals("INDI") && record.getXref() != null && chosen.contains(record.getXref())) {
-                kept.add(record);
-            } else if (record.getTag().equals("FAM")) {
-                if (belongs(record, chosen)) {
-                    kept.add(record);
-                }
-                collectLost(record, chosen, byId, lost);
-            }
-        }
-        keepReferenced(kept, byId);
+    /** Adds a pointer to a record of the other chronicle (its identifier there). */
+    record Link(GedcomNode root, String tag, String otherId) implements Change {
+    }
 
-        List<GedcomNode> result = new ArrayList<>();
-        for (GedcomNode record : records) {
-            if (kept.contains(record)) {
-                result.add(withoutDangling(record, byId, kept));
-            }
-        }
-        return new ImportSelection(result, mediaOf(data, chosen), count(result, "INDI"), count(result, "FAM"),
-                lost.size());
+    /** Removes the pointers to a record that is already here. */
+    record Unlink(GedcomNode root, String tag, String ownId) implements Change {
+    }
+
+    /**
+     * Gives a line here a value the user entered.
+     *
+     * @param value in GEDCOM format (a name as {@code Given /Surname/}, a birth name only the surname);
+     *              {@code null} leaves it empty
+     */
+    record SetValue(GedcomNode root, GedcomNode target, String value) implements Change {
+    }
+
+    private final List<GedcomNode> records;
+    private final ChronicleData data;
+    private final Map<String, String> existing;
+    private final List<Change> changes;
+    private final Set<String> merged;
+    private final int persons;
+    private final int families;
+    private final int lostLinks;
+    private final int chosen;
+    private final boolean linked;
+
+    /**
+     * @param merged identifiers of the persons already here who get more data
+     * @param chosen number of chosen persons
+     * @param linked whether some of the other chronicle's persons are already here
+     */
+    ImportSelection(List<GedcomNode> records, ChronicleData data, Map<String, String> existing, List<Change> changes,
+                    Set<String> merged, int lostLinks, int chosen, boolean linked) {
+        this.records = records;
+        this.data = data;
+        this.existing = existing;
+        this.changes = changes;
+        this.merged = merged;
+        this.persons = count(records, "INDI");
+        this.families = count(records, "FAM");
+        this.lostLinks = lostLinks;
+        this.chosen = chosen;
+        this.linked = linked;
+    }
+
+    private static int count(List<GedcomNode> records, String tag) {
+        return (int) records.stream().filter(r -> r.getTag().equals(tag)).count();
+    }
+
+    /** What belongs to the chosen persons ({@code null}: everything), without a look at what is already here. */
+    static ImportSelection of(List<GedcomNode> records, ChronicleData data, Set<String> chosen) {
+        return ImportComparison.of(FamilyTree.of(List.of()), records, data).select(chosen, Set.of());
+    }
+
+    /** The records to add, with the identifiers of the other chronicle. */
+    public List<GedcomNode> records() {
+        return records;
+    }
+
+    /** The media and portraits to import, with the identifiers of the other chronicle. */
+    public ChronicleData data() {
+        return data;
+    }
+
+    /** Identifiers of the other chronicle → identifiers of the records already here that stand for them. */
+    Map<String, String> existing() {
+        return existing;
+    }
+
+    List<Change> changes() {
+        return changes;
+    }
+
+    /** Whether nothing would be added or changed, e.g. if the own value stays in all contradictions. */
+    public boolean isEmpty() {
+        return records.isEmpty() && changes.isEmpty() && data.getMediaItems().isEmpty();
+    }
+
+    /** Number of chosen persons: new ones, and those already here for whom there is more or something contradicts. */
+    public int chosen() {
+        return chosen;
+    }
+
+    /** Whether some persons of the other chronicle are already here, so that the new ones are linked with them. */
+    public boolean linked() {
+        return linked;
+    }
+
+    /** Number of new persons. */
+    public int persons() {
+        return persons;
+    }
+
+    /** Number of persons already here who get more data. */
+    public int merged() {
+        return merged.size();
+    }
+
+    Set<String> mergedIds() {
+        return merged;
+    }
+
+    /** Number of new families. */
+    public int families() {
+        return families;
     }
 
     /** Number of media files. */
@@ -78,84 +151,8 @@ public record ImportSelection(List<GedcomNode> records, ChronicleData data, int 
         return data.getMediaItems().size();
     }
 
-    private static int count(List<GedcomNode> records, String tag) {
-        return (int) records.stream().filter(r -> r.getTag().equals(tag)).count();
-    }
-
-    private static boolean belongs(GedcomNode family, Set<String> chosen) {
-        List<String> partners = partners(family).stream().filter(chosen::contains).toList();
-        Set<String> members = new HashSet<>(partners);
-        children(family).stream().filter(chosen::contains).forEach(members::add);
-        return members.size() >= 2 || !partners.isEmpty()
-                && family.getChildren().stream().anyMatch(c -> !NO_OWN_DATA.contains(c.getTag()));
-    }
-
-    /** Adds the pairs partner–partner and parent–child of which only one person is chosen. */
-    private static void collectLost(GedcomNode family, Set<String> chosen, Map<String, GedcomNode> byId,
-                                    Set<Set<String>> lost) {
-        List<String> partners = partners(family).stream().filter(byId::containsKey).toList();
-        Collection<String> others = new LinkedHashSet<>(partners);
-        children(family).stream().filter(byId::containsKey).forEach(others::add);
-        for (String partner : partners) {
-            for (String other : others) {
-                if (chosen.contains(partner) != chosen.contains(other)) {
-                    lost.add(Set.of(partner, other));
-                }
-            }
-        }
-    }
-
-    private static List<String> partners(GedcomNode family) {
-        return family.getChildren().stream().filter(c -> PARTNER_TAGS.contains(c.getTag()))
-                .map(ImportSelection::pointer).filter(Objects::nonNull).toList();
-    }
-
-    private static List<String> children(GedcomNode family) {
-        return family.children("CHIL").stream().map(ImportSelection::pointer).filter(Objects::nonNull).toList();
-    }
-
-    /** Adds the notes, sources etc. that the kept records point to, also through each other. */
-    private static void keepReferenced(Set<GedcomNode> kept, Map<String, GedcomNode> byId) {
-        Deque<GedcomNode> open = new ArrayDeque<>(kept);
-        while (!open.isEmpty()) {
-            GedcomNode node = open.remove();
-            GedcomNode target = pointer(node) == null ? null : byId.get(pointer(node));
-            if (target != null && !target.getTag().equals("INDI") && !target.getTag().equals("FAM")
-                    && kept.add(target)) {
-                open.add(target);
-            }
-            open.addAll(node.getChildren());
-        }
-    }
-
-    /** A copy without the lines that point to a record left out (with everything below them). */
-    private static GedcomNode withoutDangling(GedcomNode node, Map<String, GedcomNode> byId, Set<GedcomNode> kept) {
-        GedcomNode copy = new GedcomNode(node.getLevel(), node.getXref(), node.getTag(), node.getValue());
-        for (GedcomNode child : node.getChildren()) {
-            GedcomNode target = pointer(child) == null ? null : byId.get(pointer(child));
-            if (target == null || kept.contains(target)) {
-                copy.addChild(withoutDangling(child, byId, kept));
-            }
-        }
-        return copy;
-    }
-
-    /** The value if it looks like an identifier ({@code @I3@}), otherwise {@code null}. */
-    private static String pointer(GedcomNode node) {
-        String value = node.getValue() == null ? "" : node.getValue().trim();
-        return value.length() > 2 && value.startsWith("@") && value.endsWith("@") ? value : null;
-    }
-
-    private static ChronicleData mediaOf(ChronicleData data, Set<String> chosen) {
-        ChronicleData result = new ChronicleData();
-        List<Portrait> portraits = data.getPortraits().stream().filter(p -> chosen.contains(p.personId())).toList();
-        for (MediaItem item : data.getMediaItems()) {
-            List<MediaTag> tags = item.tags().stream().filter(t -> chosen.contains(t.personId())).toList();
-            if (!tags.isEmpty() || portraits.stream().anyMatch(p -> p.file().equals(item.file()))) {
-                result.addMediaItem(new MediaItem(item.file(), item.title(), tags, item.size(), item.fingerprint()));
-            }
-        }
-        portraits.forEach(result::setPortrait);
-        return result;
+    /** Pairs of a chosen person and a partner, parent or child who is neither chosen nor already here. */
+    public int lostLinks() {
+        return lostLinks;
     }
 }

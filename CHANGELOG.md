@@ -7,6 +7,11 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Recognised persons who are already in the chronicle when importing.
+  - Persons with the same or fewer data are grey and stay unchanged; for others only the missing data is added.
+  - New persons are linked with their relatives who are already here, and families with the same partners are not doubled.
+  - Where data contradict, a window asks per person what is right: this chronicle, the import, an own entry or none; or that they are different persons.
+  - "Cancel" in that window leads back to the choice of persons; undo takes the whole import back.
 - Offered to choose the persons when importing a chronicle.
   - After reading the file, a window lists its persons with check boxes and a search field; everybody is chosen at first.
   - "Choose relatives" ticks the ancestors, the descendants with their partners or the whole branch of a person.

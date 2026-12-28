@@ -22,12 +22,12 @@ public final class GedcomDate {
     }
 
     /** Day and month without year in GEDCOM style, e.g. {@code 29 JUN} (for name days). */
-    static String formatDayMonth(MonthDay day) {
+    public static String formatDayMonth(MonthDay day) {
         return day.getDayOfMonth() + " " + MONTHS.get(day.getMonthValue() - 1);
     }
 
     /** Reads {@code 29 JUN}; {@code null} if the text is not a valid day. */
-    static MonthDay parseDayMonth(String text) {
+    public static MonthDay parseDayMonth(String text) {
         if (text == null) {
             return null;
         }
