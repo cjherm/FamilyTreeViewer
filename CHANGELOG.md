@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+## 0.5.0 – 2026-12-28
+
 - Showed what happened on this day when opening a chronicle.
   - Birthdays, death days, weddings, engagements, baptisms, first communions, confirmations and name days, with portraits; a click shows the person.
   - Once a day per chronicle and only if there is something; any time via "Chronicle", "On this day".
