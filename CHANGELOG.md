@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Zoomed the family tree with the mouse wheel.
+  - Turning the wheel zooms without Ctrl; the spot under the mouse pointer stays in place.
+  - The tree is moved by dragging it or with the scroll bars; Shift+wheel still scrolls sideways.
 - Added a sample chronicle.
   - New button "Sample chronicle" in the start window: opens a copy of a made-up family under Documents\FamilyTreeViewer, so the original stays as it is.
   - 53 persons in 18 families with photos, tagged persons and portraits, a second marriage, twins, imprecise dates and Polish name days.

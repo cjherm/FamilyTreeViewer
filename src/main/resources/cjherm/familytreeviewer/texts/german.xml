@@ -738,10 +738,10 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="tree.cardTooltip">{0}\nKlicken, um diese Person in die Mitte zu stellen</text>
     <text key="tree.showInMain">Im Personenfenster zeigen</text>
     <text key="tree.showInMainTooltip">Die Person in der Mitte im Hauptfenster anzeigen</text>
-    <text key="tree.zoomOut">Verkleinern (Strg+Minus, Strg+Mausrad)</text>
+    <text key="tree.zoomOut">Verkleinern (Strg+Minus, Mausrad)</text>
     <text key="tree.auto">Auto</text>
     <text key="tree.autoTooltip">Automatisch zoomen: Eltern und Kinder ganz sichtbar, Großeltern und Enkel angeschnitten</text>
-    <text key="tree.zoomIn">Vergrößern (Strg+Plus, Strg+Mausrad)</text>
+    <text key="tree.zoomIn">Vergrößern (Strg+Plus, Mausrad)</text>
     <text key="tree.fit">Einpassen</text>
     <text key="tree.fitTooltip">Den ganzen Stammbaum ins Fenster einpassen</text>
     <text key="tree.generations">Generationen</text>

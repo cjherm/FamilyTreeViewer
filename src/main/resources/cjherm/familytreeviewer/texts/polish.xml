@@ -760,10 +760,10 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="tree.cardTooltip">{0}\nKliknij, aby umieścić tę osobę w środku</text>
     <text key="tree.showInMain">Pokaż w widoku osoby</text>
     <text key="tree.showInMainTooltip">Pokaż osobę ze środka w oknie głównym</text>
-    <text key="tree.zoomOut">Pomniejsz (Ctrl+Minus, Ctrl+kółko myszy)</text>
+    <text key="tree.zoomOut">Pomniejsz (Ctrl+Minus, kółko myszy)</text>
     <text key="tree.auto">Auto</text>
     <text key="tree.autoTooltip">Powiększanie automatyczne: rodzice i dzieci w całości, dziadkowie i wnuki częściowo</text>
-    <text key="tree.zoomIn">Powiększ (Ctrl+Plus, Ctrl+kółko myszy)</text>
+    <text key="tree.zoomIn">Powiększ (Ctrl+Plus, kółko myszy)</text>
     <text key="tree.fit">Dopasuj</text>
     <text key="tree.fitTooltip">Dopasuj całe drzewo do okna</text>
     <text key="tree.generations">Pokolenia</text>

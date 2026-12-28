@@ -71,8 +71,8 @@ import static cjherm.familytreeviewer.ui.tree.FamilyTreeLayout.ROW_GAP;
  * another person puts them in the centre.
  * <p>
  * The tree may be larger than the window; after every rebuild it scrolls so that the person
- * in the centre is visible. −/+ (or Ctrl+mouse wheel) zooms. After a click on a card the old tree slides until the
- * clicked card is in the middle, then it fades into the new tree (user's wish: nothing jumps).
+ * in the centre is visible. −/+ or the mouse wheel zooms, dragging moves the tree. After a click on a card the old
+ * tree slides until the clicked card is in the middle, then it fades into the new tree (user's wish: nothing jumps).
  * <p>
  * "Family tree" page of the main window: follows the selected person, a click selects the person.
  */
@@ -90,6 +90,8 @@ public class FamilyTreeView extends BorderPane {
     private static final Duration SWAP = Duration.millis(200);
 
     private static final double[] ZOOM_LEVELS = {0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0};
+    /** Wheel movement for one zoom step (a notch of a mouse wheel is 40). */
+    private static final double WHEEL_STEP = 30;
     private static final double MIN_ZOOM = ZOOM_LEVELS[0];
     private static final double MAX_ZOOM = ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
 
@@ -116,6 +118,8 @@ public class FamilyTreeView extends BorderPane {
     private final Button showInMain = new Button(Texts.get("tree.showInMain"));
     private final Label zoomLabel = new Label();
     private double zoom;
+    /** Wheel movement since the last zoom step; touchpads send many small ones. */
+    private double wheelSum;
     /** Ancestor and descendant generations shown (see {@link FamilyTreeLayout#of(Person, int, int)}). */
     private int up = FamilyTreeLayout.DEFAULT_UP;
     private int down = FamilyTreeLayout.DEFAULT_DOWN;
@@ -212,8 +216,13 @@ public class FamilyTreeView extends BorderPane {
         scroll.setPannable(true);
         Styles.style(scroll, "family-tree");
         scroll.addEventFilter(ScrollEvent.SCROLL, e -> {
-            if (e.isControlDown() && e.getDeltaY() != 0) {
-                zoomStep(e.getDeltaY() > 0 ? 1 : -1);
+            // Shift+wheel has only a deltaX and scrolls sideways as usual
+            if (e.getDeltaY() != 0) {
+                wheelSum += e.getDeltaY();
+                if (Math.abs(wheelSum) >= WHEEL_STEP) {
+                    zoomAt(nextZoom(wheelSum > 0 ? 1 : -1), e.getSceneX(), e.getSceneY());
+                    wheelSum = 0;
+                }
                 e.consume();
             }
         });
@@ -485,6 +494,10 @@ public class FamilyTreeView extends BorderPane {
 
     /** Next zoom level up ({@code 1}) or down ({@code -1}). */
     private void zoomStep(int direction) {
+        manualZoom(nextZoom(direction));
+    }
+
+    private double nextZoom(int direction) {
         double next = zoom;
         if (direction > 0) {
             for (double level : ZOOM_LEVELS) {
@@ -501,7 +514,29 @@ public class FamilyTreeView extends BorderPane {
                 }
             }
         }
-        manualZoom(next);
+        return next;
+    }
+
+    /**
+     * Zooms by hand around a point of the scene (the mouse pointer): what lies there stays there, as far as the edges
+     * of the tree allow.
+     */
+    private void zoomAt(double value, double sceneX, double sceneY) {
+        autoZoom = false;
+        Node viewport = scroll.lookup(".viewport");
+        if (value == zoom || viewport == null) {
+            return;
+        }
+        Point2D onTree = canvas.sceneToLocal(sceneX, sceneY);
+        applyZoom(value);
+        scroll.applyCss();
+        scroll.layout();
+        Point2D target = holder.sceneToLocal(canvas.localToScene(onTree));
+        Point2D pointer = viewport.sceneToLocal(sceneX, sceneY);
+        Bounds visible = scroll.getViewportBounds();
+        scroll.setHvalue(scrollValue(target.getX(), pointer.getX(), holder.getWidth(), visible.getWidth()));
+        scroll.setVvalue(scrollValue(target.getY(), pointer.getY(), holder.getHeight(), visible.getHeight()));
+        updateFades();
     }
 
     /** Zoomed by hand: automatic zoom off until the next person. */
@@ -560,11 +595,15 @@ public class FamilyTreeView extends BorderPane {
     }
 
     private void setZoom(double value) {
+        applyZoom(value);
+        scrollToCenter();
+    }
+
+    private void applyZoom(double value) {
         zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
         scale.setX(zoom);
         scale.setY(zoom);
         updateZoomLabel();
-        scrollToCenter();
     }
 
     private void updateZoomLabel() {
@@ -586,16 +625,17 @@ public class FamilyTreeView extends BorderPane {
         Bounds card = holder.sceneToLocal(content.localToScene(new BoundingBox(
                 focusMinX, focusMinY, focusMaxX - focusMinX, focusMaxY - focusMinY)));
         Bounds viewport = scroll.getViewportBounds();
-        scroll.setHvalue(scrollValue(card.getCenterX(), holder.getWidth(), viewport.getWidth()));
-        scroll.setVvalue(scrollValue(card.getCenterY(), holder.getHeight(), viewport.getHeight()));
+        scroll.setHvalue(scrollValue(card.getCenterX(), viewport.getWidth() / 2, holder.getWidth(), viewport.getWidth()));
+        scroll.setVvalue(scrollValue(card.getCenterY(), viewport.getHeight() / 2, holder.getHeight(), viewport.getHeight()));
         updateFades();
     }
 
-    private static double scrollValue(double target, double content, double viewport) {
+    /** Scroll position that shows the spot {@code target} of the content at {@code offset} in the visible area. */
+    private static double scrollValue(double target, double offset, double content, double viewport) {
         if (content <= viewport) {
             return 0;
         }
-        return Math.max(0, Math.min(1, (target - viewport / 2) / (content - viewport)));
+        return Math.max(0, Math.min(1, (target - offset) / (content - viewport)));
     }
 
     // --- Layout ----------------------------------------------------------------

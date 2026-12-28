@@ -740,10 +740,10 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="tree.cardTooltip">{0}\nClick to put this person in the centre</text>
     <text key="tree.showInMain">Show in person view</text>
     <text key="tree.showInMainTooltip">Show the person in the centre in the main window</text>
-    <text key="tree.zoomOut">Zoom out (Ctrl+Minus, Ctrl+mouse wheel)</text>
+    <text key="tree.zoomOut">Zoom out (Ctrl+Minus, mouse wheel)</text>
     <text key="tree.auto">Auto</text>
     <text key="tree.autoTooltip">Zoom automatically: parents and children fully visible, grandparents and grandchildren cut off</text>
-    <text key="tree.zoomIn">Zoom in (Ctrl+Plus, Ctrl+mouse wheel)</text>
+    <text key="tree.zoomIn">Zoom in (Ctrl+Plus, mouse wheel)</text>
     <text key="tree.fit">Fit</text>
     <text key="tree.fitTooltip">Fit the whole family tree into the window</text>
     <text key="tree.generations">Generations</text>
