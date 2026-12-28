@@ -224,6 +224,11 @@
     <text key="personSelection.searchPrompt">Suchen…</text>
     <text key="personSelection.all">Alle</text>
     <text key="personSelection.none">Keine</text>
+    <text key="personSelection.relatives">Verwandte auswählen</text>
+    <text key="personSelection.relativesTooltip">Eine Person in der Liste anklicken, dann deren Verwandte auswählen</text>
+    <text key="personSelection.relatives.ancestors">Vorfahren</text>
+    <text key="personSelection.relatives.descendants">Nachkommen mit Partnern</text>
+    <text key="personSelection.relatives.branch">Ganzer Zweig: Vorfahren, deren Nachkommen und alle Partner</text>
 
     <!-- Portrait crop -->
     <text key="portraitCrop.title">Porträt zuschneiden</text>
@@ -487,6 +492,10 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="importChronicle.title">Chronik importieren</text>
     <text key="importChronicle.chooseTitle">Chronik oder GEDCOM-Datei, die importiert wird</text>
     <text key="importChronicle.reading">{0} wird gelesen…</text>
+    <text key="importChronicle.choosePersons">Welche Personen sollen importiert werden?</text>
+    <text key="importChronicle.selected">{0} von {1} Personen, {2}, {3}</text>
+    <text key="importChronicle.import">Importieren</text>
+    <text key="importChronicle.copying">Medien werden kopiert…</text>
     <text key="importChronicle.failed">Die Datei konnte nicht importiert werden</text>
     <text key="importChronicle.noPersons">Die Datei enthält keine Personen.</text>
     <text key="importChronicle.itself">Diese Chronik ist bereits geöffnet</text>
@@ -499,6 +508,8 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="importChronicle.families.other">{0} Familien</text>
     <text key="importChronicle.media.one">1 Mediendatei</text>
     <text key="importChronicle.media.other">{0} Mediendateien</text>
+    <text key="importChronicle.lostLinks.one">1 Verbindung zu einer nicht ausgewählten Person entfällt.</text>
+    <text key="importChronicle.lostLinks.other">{0} Verbindungen zu nicht ausgewählten Personen entfallen.</text>
     <text key="undo.importChronicle">Import von „{0}“</text>
     <text key="menu.exportGedcom">Als GEDCOM exportieren</text>
     <text key="menu.exportPdf">Als PDF exportieren</text>

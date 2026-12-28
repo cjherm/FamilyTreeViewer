@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.gedcom.GedcomParser;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.ImportSelection;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaStorage;
 import cjherm.familytreeviewer.model.MediaType;
@@ -441,7 +442,47 @@ public final class ChronicleDocument implements AutoCloseable {
     // --- Importing another chronicle ------------------------------------------
 
     /**
-     * Another chronicle or GEDCOM file read for {@link FamilyTree#importChronicle}.
+     * Another chronicle or GEDCOM file, read by {@link #readImport} for choosing what to import. Close it afterwards:
+     * it may hold the unpacked media of an old chronicle.
+     */
+    public static final class ImportFile implements AutoCloseable {
+        private final Path file;
+        private final Path unpacked;
+        private final List<GedcomNode> records;
+        private final ChronicleData data;
+        private final int version;
+
+        private ImportFile(Path file, Path unpacked, List<GedcomNode> records, ChronicleData data, int version) {
+            this.file = file;
+            this.unpacked = unpacked;
+            this.records = records;
+            this.data = data;
+            this.version = version;
+        }
+
+        /** The file name without extension. */
+        public String name() {
+            return file.getFileName().toString().replaceFirst("\\.[^.]*$", "");
+        }
+
+        /** Its persons and families, only for looking at them. */
+        public FamilyTree tree() {
+            return FamilyTree.of(records);
+        }
+
+        /** What belongs to the chosen persons ({@code null}: everything). */
+        public ImportSelection select(Set<String> persons) {
+            return ImportSelection.of(records, data, persons);
+        }
+
+        @Override
+        public void close() {
+            Autosave.deleteRecursively(unpacked);
+        }
+    }
+
+    /**
+     * What {@link FamilyTree#importChronicle} adds to this chronicle.
      *
      * @param name    the file name without extension
      * @param targets for each medium (by its file in the other chronicle), the medium as it is to be stored here
@@ -450,21 +491,16 @@ public final class ChronicleDocument implements AutoCloseable {
     }
 
     /**
-     * Reads a chronicle (any format version) or GEDCOM file to import it into this one, and puts its media in place
-     * following this chronicle's {@link FamilyTree#getMediaStorage() media setting}: copied ones wait in the working
-     * directory like added media; linked ones keep their file where it is (media that were embedded in an old
-     * chronicle file have no such place and are copied). A medium whose file this chronicle already has (same size and
-     * fingerprint) becomes that medium; one whose file is missing is linked to where it should be, so it can be looked
-     * for later. The other file is only read.
+     * Reads a chronicle (any format version) or GEDCOM file to import from it; nothing is added yet (see
+     * {@link #prepareImport}). The other file is only read.
      *
-     * @return the file's content, or {@code null} if {@code cancelled} said so
      * @throws ProblemException {@link Problem#IMPORT_NO_PERSONS} if the file contains no persons
      */
-    public Import readImport(Path source, BooleanSupplier cancelled) throws IOException, GedcomParseException {
+    public ImportFile readImport(Path source) throws IOException, GedcomParseException {
         Path absolute = source.toAbsolutePath().normalize();
-        String name = absolute.getFileName().toString().replaceFirst("\\.[^.]*$", "");
         boolean chronicle = ChronicleArchive.isArchive(absolute);
         Path tmp = Files.createTempDirectory(autosave.dir(), "import-");
+        boolean read = false;
         try {
             List<GedcomNode> records;
             ChronicleData data;
@@ -491,34 +527,52 @@ public final class ChronicleDocument implements AutoCloseable {
             if (records.stream().noneMatch(r -> r.getTag().equals("INDI"))) {
                 throw new ProblemException(Problem.IMPORT_NO_PERSONS);
             }
-            MediaStorage storage = tree.getMediaStorage();
-            List<MediaItem> known = new ArrayList<>(getData().getMediaItems());
-            Map<String, MediaItem> targets = new HashMap<>();
-            for (MediaItem item : data.getMediaItems()) {
-                if (cancelled.getAsBoolean()) {
-                    return null;
-                }
-                boolean embedded = version < 5 && !MediaFiles.isAbsolute(item.file());
-                Path file;
-                try {
-                    file = MediaFiles.isAbsolute(item.file()) ? Path.of(item.file())
-                            : inside(embedded ? tmp : absolute.getParent(), item.file());
-                } catch (IllegalArgumentException e) { // also InvalidPathException: a key that is no path
-                    continue;
-                }
-                MediaItem target = importedMedium(item, file, embedded, storage, known);
-                if (target != null) {
-                    targets.put(item.file(), target);
-                    known.add(target);
-                }
-            }
-            return new Import(name, records, data, targets);
+            read = true;
+            return new ImportFile(absolute, tmp, records, data, version);
         } finally {
-            Autosave.deleteRecursively(tmp);
+            if (!read) {
+                Autosave.deleteRecursively(tmp);
+            }
         }
     }
 
-    /** Where an imported medium is kept here (see {@link #readImport}), or {@code null} if it is left out. */
+    /**
+     * Puts the media of an import in place following this chronicle's {@link FamilyTree#getMediaStorage() media
+     * setting}: copied ones wait in the working directory like added media; linked ones keep their file where it is
+     * (media that were embedded in an old chronicle file have no such place and are copied). A medium whose file this
+     * chronicle already has (same size and fingerprint) becomes that medium; one whose file is missing is linked to
+     * where it should be, so it can be looked for later.
+     *
+     * @param selection what is imported (see {@link ImportFile#select})
+     * @return what to add to the tree, or {@code null} if {@code cancelled} said so
+     */
+    public Import prepareImport(ImportFile source, ImportSelection selection, BooleanSupplier cancelled)
+            throws IOException {
+        MediaStorage storage = tree.getMediaStorage();
+        List<MediaItem> known = new ArrayList<>(getData().getMediaItems());
+        Map<String, MediaItem> targets = new HashMap<>();
+        for (MediaItem item : selection.data().getMediaItems()) {
+            if (cancelled.getAsBoolean()) {
+                return null;
+            }
+            boolean embedded = source.version < 5 && !MediaFiles.isAbsolute(item.file());
+            Path medium;
+            try {
+                medium = MediaFiles.isAbsolute(item.file()) ? Path.of(item.file())
+                        : inside(embedded ? source.unpacked : source.file.getParent(), item.file());
+            } catch (IllegalArgumentException e) { // also InvalidPathException: a key that is no path
+                continue;
+            }
+            MediaItem target = importedMedium(item, medium, embedded, storage, known);
+            if (target != null) {
+                targets.put(item.file(), target);
+                known.add(target);
+            }
+        }
+        return new Import(source.name(), selection.records(), selection.data(), targets);
+    }
+
+    /** Where an imported medium is kept here (see {@link #prepareImport}), or {@code null} if it is left out. */
     private MediaItem importedMedium(MediaItem item, Path file, boolean embedded, MediaStorage storage,
                                      List<MediaItem> known) throws IOException {
         if (!Files.isRegularFile(file)) {

@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Offered to choose the persons when importing a chronicle.
+  - After reading the file, a window lists its persons with check boxes and a search field; everybody is chosen at first.
+  - "Choose relatives" ticks the ancestors, the descendants with their partners or the whole branch of a person.
+  - Only the families, notes, sources and media of the chosen persons come along; the window says how much that is and how many links are left out.
 - Zoomed the family tree with the mouse wheel.
   - Turning the wheel zooms without Ctrl; the spot under the mouse pointer stays in place.
   - The tree is moved by dragging it or with the scroll bars; Shift+wheel still scrolls sideways.

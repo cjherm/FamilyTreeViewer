@@ -91,14 +91,19 @@ public final class PersonListPane extends VBox {
         this.onSelect = onSelect;
     }
 
-    /** Reloads the persons (sorted by surname, given name, year of birth). */
-    public void reload() {
+    /** All persons of a tree, sorted by surname, given name and year of birth. */
+    public static List<Person> sorted(FamilyTree tree) {
         Collator collator = Collator.getInstance(Locale.GERMAN);
-        persons.setAll(tree.getPersons().stream()
+        return tree.getPersons().stream()
                 .sorted(Comparator.comparing(Person::getSurname, collator)
                         .thenComparing(Person::getGivenName, collator)
                         .thenComparing(p -> p.getBirthYear() == null ? "" : p.getBirthYear()))
-                .toList());
+                .toList();
+    }
+
+    /** Reloads the persons (sorted by surname, given name, year of birth). */
+    public void reload() {
+        persons.setAll(sorted(tree));
         list.refresh();
         // an empty chronicle says so in the middle of the list; a search without results stays empty
         list.setPlaceholder(tree.getPersons().isEmpty() ? Styles.emptyChronicle(Texts.get("emptyChronicle.text")) : null);

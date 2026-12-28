@@ -226,6 +226,11 @@
     <text key="personSelection.searchPrompt">Search…</text>
     <text key="personSelection.all">All</text>
     <text key="personSelection.none">None</text>
+    <text key="personSelection.relatives">Choose relatives</text>
+    <text key="personSelection.relativesTooltip">Click a person in the list, then choose relatives of that person</text>
+    <text key="personSelection.relatives.ancestors">Ancestors</text>
+    <text key="personSelection.relatives.descendants">Descendants with partners</text>
+    <text key="personSelection.relatives.branch">Whole branch: ancestors, their descendants and all partners</text>
 
     <!-- Portrait crop -->
     <text key="portraitCrop.title">Crop portrait</text>
@@ -489,6 +494,10 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="importChronicle.title">Import chronicle</text>
     <text key="importChronicle.chooseTitle">Chronicle or GEDCOM file to import</text>
     <text key="importChronicle.reading">Reading {0}…</text>
+    <text key="importChronicle.choosePersons">Which persons should be imported?</text>
+    <text key="importChronicle.selected">{0} of {1} persons, {2}, {3}</text>
+    <text key="importChronicle.import">Import</text>
+    <text key="importChronicle.copying">Copying media…</text>
     <text key="importChronicle.failed">The file could not be imported</text>
     <text key="importChronicle.noPersons">The file contains no persons.</text>
     <text key="importChronicle.itself">This chronicle is already open</text>
@@ -501,6 +510,8 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="importChronicle.families.other">{0} families</text>
     <text key="importChronicle.media.one">1 media file</text>
     <text key="importChronicle.media.other">{0} media files</text>
+    <text key="importChronicle.lostLinks.one">1 link to a person who is not chosen is left out.</text>
+    <text key="importChronicle.lostLinks.other">{0} links to persons who are not chosen are left out.</text>
     <text key="undo.importChronicle">Import of "{0}"</text>
     <text key="menu.exportGedcom">Export as GEDCOM</text>
     <text key="menu.exportPdf">Export as PDF</text>

@@ -3,21 +3,27 @@ package cjherm.familytreeviewer.ui.main;
 import cjherm.familytreeviewer.chronicle.ChronicleDocument;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.ImportSelection;
+import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.ProgressDialog;
+import cjherm.familytreeviewer.ui.person.PersonListPane;
+import cjherm.familytreeviewer.ui.person.PersonSelectionDialog;
+import cjherm.familytreeviewer.update.Updater;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Window;
 
 /**
- * "Import chronicle": adds the persons, families and media of another chronicle or GEDCOM file to the open one, as
- * one undo step, with the open chronicle's preferences.
+ * "Import chronicle": adds the chosen persons of another chronicle or GEDCOM file, with their families and media, to
+ * the open one, as one undo step, with the open chronicle's preferences.
  */
 final class ImportFlow {
 
@@ -40,11 +46,14 @@ final class ImportFlow {
                     Texts.get("importChronicle.itself"), Texts.get("importChronicle.itselfText"), ButtonType.OK);
             return Optional.empty();
         }
+        ImportSelection selection;
         ChronicleDocument.Import content;
-        try {
-            content = ProgressDialog.run(owner, Texts.get("importChronicle.title"),
-                    Texts.get("importChronicle.reading", source.getFileName()),
-                    progress -> document.readImport(source, progress::cancelled));
+        try (ChronicleDocument.ImportFile file = ProgressDialog.run(owner, Texts.get("importChronicle.title"),
+                Texts.get("importChronicle.reading", source.getFileName()), progress -> read(document, source, progress))) {
+            selection = file == null ? null : choose(owner, file);
+            content = selection == null ? null : ProgressDialog.run(owner, Texts.get("importChronicle.title"),
+                    Texts.get("importChronicle.copying"),
+                    progress -> document.prepareImport(file, selection, progress::cancelled));
         } catch (Exception e) {
             Log.warn("file", "Import of a chronicle failed", e);
             Dialogs.error(owner, e, "importChronicle.title", "importChronicle.failed");
@@ -58,15 +67,42 @@ final class ImportFlow {
                 content.data(), content.targets());
         Log.info("file", "Imported " + imported.persons() + " persons, " + imported.families() + " families, "
                 + imported.media() + " media (" + (content.data().isEmpty() ? "no chronicle data" : "chronicle")
-                + ", media " + document.getTree().getMediaStorage() + ")");
+                + ", media " + document.getTree().getMediaStorage() + "), links left out: " + selection.lostLinks());
         Dialogs.ask(owner, Alert.AlertType.INFORMATION, Texts.get("importChronicle.title"),
                 Texts.get("importChronicle.done", content.name()),
                 ChronicleNameDialog.message(Texts.get("importChronicle.doneText",
                         Texts.count("importChronicle.persons", imported.persons()),
                         Texts.count("importChronicle.families", imported.families()),
-                        Texts.count("importChronicle.media", imported.media()))),
+                        Texts.count("importChronicle.media", imported.media())) + lostLinks(selection)),
                 ButtonType.OK);
         return Optional.of(imported);
+    }
+
+    private static ChronicleDocument.ImportFile read(ChronicleDocument document, Path source,
+                                                     Updater.Progress progress) throws Exception {
+        ChronicleDocument.ImportFile file = document.readImport(source);
+        if (progress.cancelled()) {
+            file.close();
+            return null;
+        }
+        return file;
+    }
+
+    /** Asks which persons to import; {@code null} if cancelled. */
+    private static ImportSelection choose(Window owner, ChronicleDocument.ImportFile file) {
+        List<Person> persons = PersonListPane.sorted(file.tree());
+        return PersonSelectionDialog.forImport(owner, persons, chosen -> {
+            ImportSelection selection = file.select(chosen.ids());
+            return Texts.get("importChronicle.selected", selection.persons(), persons.size(),
+                    Texts.count("importChronicle.families", selection.families()),
+                    Texts.count("importChronicle.media", selection.media())) + lostLinks(selection);
+        }).showAndWait().map(chosen -> file.select(chosen.ids())).orElse(null);
+    }
+
+    /** Hint at the links to persons who are not imported, or nothing. */
+    private static String lostLinks(ImportSelection selection) {
+        return selection.lostLinks() == 0 ? ""
+                : "\n\n" + Texts.count("importChronicle.lostLinks", selection.lostLinks());
     }
 
     private static boolean sameFile(Path a, Path b) {

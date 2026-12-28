@@ -234,6 +234,11 @@
     <text key="personSelection.searchPrompt">Szukaj…</text>
     <text key="personSelection.all">Wszystkie</text>
     <text key="personSelection.none">Żadne</text>
+    <text key="personSelection.relatives">Wybierz krewnych</text>
+    <text key="personSelection.relativesTooltip">Kliknij osobę na liście, a potem wybierz jej krewnych</text>
+    <text key="personSelection.relatives.ancestors">Przodkowie</text>
+    <text key="personSelection.relatives.descendants">Potomkowie z partnerami</text>
+    <text key="personSelection.relatives.branch">Cała gałąź: przodkowie, ich potomkowie i wszyscy partnerzy</text>
 
     <!-- Portrait crop -->
     <text key="portraitCrop.title">Kadrowanie portretu</text>
@@ -500,6 +505,10 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="importChronicle.title">Import kroniki</text>
     <text key="importChronicle.chooseTitle">Kronika lub plik GEDCOM do zaimportowania</text>
     <text key="importChronicle.reading">Wczytywanie {0}…</text>
+    <text key="importChronicle.choosePersons">Które osoby mają zostać zaimportowane?</text>
+    <text key="importChronicle.selected">Osoby: {0} z {1}, {2}, {3}</text>
+    <text key="importChronicle.import">Importuj</text>
+    <text key="importChronicle.copying">Kopiowanie multimediów…</text>
     <text key="importChronicle.failed">Nie można zaimportować pliku</text>
     <text key="importChronicle.noPersons">Plik nie zawiera żadnych osób.</text>
     <text key="importChronicle.itself">Ta kronika jest już otwarta</text>
@@ -515,6 +524,9 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="importChronicle.media.one">1 plik multimedialny</text>
     <text key="importChronicle.media.few">{0} pliki multimedialne</text>
     <text key="importChronicle.media.other">{0} plików multimedialnych</text>
+    <text key="importChronicle.lostLinks.one">1 powiązanie z niewybraną osobą zostanie pominięte.</text>
+    <text key="importChronicle.lostLinks.few">{0} powiązania z niewybranymi osobami zostaną pominięte.</text>
+    <text key="importChronicle.lostLinks.other">{0} powiązań z niewybranymi osobami zostanie pominiętych.</text>
     <text key="undo.importChronicle">Import „{0}”</text>
     <text key="menu.exportGedcom">Eksportuj jako GEDCOM</text>
     <text key="menu.exportPdf">Eksportuj jako PDF</text>

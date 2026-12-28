@@ -59,8 +59,15 @@ class ImportChronicleTest {
     }
 
     private static FamilyTree.Imported importInto(ChronicleDocument doc, Path source) throws Exception {
-        ChronicleDocument.Import content = doc.readImport(source, () -> false);
-        return doc.getTree().importChronicle(content.name(), content.records(), content.data(), content.targets());
+        return importInto(doc, source, null);
+    }
+
+    private static FamilyTree.Imported importInto(ChronicleDocument doc, Path source, Set<String> persons)
+            throws Exception {
+        try (ChronicleDocument.ImportFile file = doc.readImport(source)) {
+            ChronicleDocument.Import content = doc.prepareImport(file, file.select(persons), () -> false);
+            return doc.getTree().importChronicle(content.name(), content.records(), content.data(), content.targets());
+        }
     }
 
     /** A second chronicle "Andere" with a photo of Heinrich (@I1@), also his portrait. */
@@ -210,11 +217,31 @@ class ImportChronicleTest {
     }
 
     @Test
+    void onlyChosenPersonsAndTheirMediaAreImported() throws Exception {
+        Path other = otherWithPhoto(file("Heinrich.jpg", 1, 2000));
+        try (ChronicleDocument doc = chronicle("Familie")) {
+            int persons = doc.getTree().getPersons().size();
+            FamilyTree.Imported imported = importInto(doc, other, Set.of("@I3@", "@I4@"));
+            assertEquals(2, imported.persons());
+            assertEquals(1, imported.families());
+            assertEquals(0, imported.media());
+            assertEquals(persons + 2, doc.getTree().getPersons().size());
+            assertEquals(List.of(), imported.first().getParentFamilies());
+            assertEquals(1, imported.first().getSpouseFamilies().size());
+            assertTrue(Files.notExists(doc.getWorkingDirectory().resolve("Media")), "nothing copied for the others");
+            doc.getTree().undo();
+            assertEquals(persons, doc.getTree().getPersons().size());
+
+            assertEquals(1, importInto(doc, other, Set.of("@I1@")).media());
+        }
+    }
+
+    @Test
     void aFileWithoutPersonsIsRefused() throws Exception {
         Path empty = dir.resolve("leer.ged");
         Files.writeString(empty, "0 HEAD\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n0 TRLR\n");
         try (ChronicleDocument doc = chronicle("Familie")) {
-            ProblemException e = assertThrows(ProblemException.class, () -> doc.readImport(empty, () -> false));
+            ProblemException e = assertThrows(ProblemException.class, () -> doc.readImport(empty));
             assertEquals(Problem.IMPORT_NO_PERSONS, e.problem());
             assertEquals(List.of(), doc.getData().getMediaItems());
         }

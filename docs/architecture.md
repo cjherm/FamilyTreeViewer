@@ -112,8 +112,11 @@ sources). jpackage puts it into the folder `sample` next to the .exe; "Sample ch
 to the other chronicles and opens the copy (`chronicle.SampleChronicle`). An existing copy is opened as it is.
 
 **Importing a chronicle.** "Import chronicle" adds the content of another chronicle (any version) or GEDCOM file
-to the open one. `ChronicleDocument.readImport` reads it and puts its media in place following the open
-chronicle's media setting (embedded media of old files are always copied; a file the chronicle already has, by
+to the open one, completely or only chosen persons. `ChronicleDocument.readImport` reads it, the user chooses the
+persons (`ui.person.PersonSelectionDialog.forImport`), and `model.ImportSelection` works out what belongs to them:
+families, the notes and sources they point to, and the media they are tagged on; pointers to records left out are
+removed. `ChronicleDocument.prepareImport` then puts only these media in place following the open chronicle's media
+setting (embedded media of old files are always copied; a file the chronicle already has, by
 fingerprint, is reused; a missing one is linked to where it should be). `FamilyTree.importChronicle` then adds the
 records as one undo step: every record gets a new identifier, the header (with the other file's ID and Chronicle
 Preferences) is left out, and media tags and portraits follow the persons. Persons are not merged with existing

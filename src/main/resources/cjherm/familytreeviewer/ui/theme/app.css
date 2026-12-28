@@ -1231,6 +1231,10 @@
     -fx-padding: 6 14 6 14;
     -fx-text-fill: -ww-text;
 }
+/* as high as a button: its label and arrow have a padding of their own */
+.paper-window .menu-button {
+    -fx-padding: 2 5 2 5;
+}
 .paper-window .button:hover,
 .paper-window .toggle-button:hover,
 .paper-window .menu-button:hover {
