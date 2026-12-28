@@ -19,7 +19,7 @@ final class ChronicleMenu {
     record Actions(Runnable newFile, Runnable open, Runnable save, Runnable saveAs, Runnable importChronicle,
                    Runnable restoreBackup, BooleanSupplier hasBackups, Runnable export,
                    Runnable exportPdf, BooleanSupplier hasPersons,
-                   Runnable addMedia, Runnable chroniclePreferences, Runnable settings, Runnable about,
+                   Runnable addMedia, Runnable onThisDay, Runnable chroniclePreferences, Runnable settings, Runnable about,
                    Runnable exit) {
     }
 
@@ -31,10 +31,12 @@ final class ChronicleMenu {
         saveItem = item("save.save", Shortcuts.of(KeyCode.S), actions.save());
         MenuItem restoreItem = item("menu.restoreBackup", null, actions.restoreBackup());
         MenuItem pdfItem = item("menu.exportPdf", null, actions.exportPdf());
+        MenuItem onThisDayItem = item("menu.onThisDay", null, actions.onThisDay());
         // only while the chronicle has backups or persons; checked whenever the menu opens
         button.setOnShowing(e -> {
             restoreItem.setDisable(!actions.hasBackups().getAsBoolean());
             pdfItem.setDisable(!actions.hasPersons().getAsBoolean());
+            onThisDayItem.setDisable(!actions.hasPersons().getAsBoolean());
         });
 
         button.setFocusTraversable(false);
@@ -49,6 +51,7 @@ final class ChronicleMenu {
                 pdfItem,
                 new SeparatorMenuItem(),
                 item("media.add", null, actions.addMedia()),
+                onThisDayItem,
                 new SeparatorMenuItem(),
                 item("menu.chroniclePreferences", null, actions.chroniclePreferences()),
                 item("menu.settings", null, actions.settings()),

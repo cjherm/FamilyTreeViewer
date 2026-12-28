@@ -377,6 +377,35 @@
     <text key="pdf.open">PDF öffnen</text>
 
     <!-- Calendar -->
+    <text key="onThisDay.title">An diesem Tag</text>
+    <text key="onThisDay.header">Heute, {0}</text>
+    <text key="onThisDay.nothing">In dieser Chronik ist an diesem Tag nichts passiert.</text>
+    <text key="onThisDay.onOpening">Beim Öffnen einer Chronik zeigen</text>
+    <text key="onThisDay.showPerson">{0} anzeigen</text>
+    <text key="onThisDay.couple">{0} und {1}</text>
+    <text key="onThisDay.birthday.one">{1} wird heute 1 Jahr alt</text>
+    <text key="onThisDay.birthday.other">{1} wird heute {0} Jahre alt</text>
+    <text key="onThisDay.nameDay">{0} hat heute Namenstag</text>
+    <text key="onThisDay.born.one">Heute vor 1 Jahr wurde {1} geboren</text>
+    <text key="onThisDay.born.other">Heute vor {0} Jahren wurde {1} geboren</text>
+    <text key="onThisDay.marriage.one">Heute vor 1 Jahr heirateten {1}</text>
+    <text key="onThisDay.marriage.other">Heute vor {0} Jahren heirateten {1}</text>
+    <text key="onThisDay.marriageOne.one">Heute vor 1 Jahr heiratete {1}</text>
+    <text key="onThisDay.marriageOne.other">Heute vor {0} Jahren heiratete {1}</text>
+    <text key="onThisDay.engagement.one">Heute vor 1 Jahr verlobten sich {1}</text>
+    <text key="onThisDay.engagement.other">Heute vor {0} Jahren verlobten sich {1}</text>
+    <text key="onThisDay.engagementOne.one">Heute vor 1 Jahr verlobte sich {1}</text>
+    <text key="onThisDay.engagementOne.other">Heute vor {0} Jahren verlobte sich {1}</text>
+    <text key="onThisDay.baptism.one">Heute vor 1 Jahr wurde {1} getauft</text>
+    <text key="onThisDay.baptism.other">Heute vor {0} Jahren wurde {1} getauft</text>
+    <text key="onThisDay.firstCommunion.one">Heute vor 1 Jahr feierte {1} Erstkommunion</text>
+    <text key="onThisDay.firstCommunion.other">Heute vor {0} Jahren feierte {1} Erstkommunion</text>
+    <text key="onThisDay.confirmation.one">Heute vor 1 Jahr wurde {1} konfirmiert</text>
+    <text key="onThisDay.confirmation.other">Heute vor {0} Jahren wurde {1} konfirmiert</text>
+    <text key="onThisDay.death.one">Heute vor 1 Jahr starb {1}</text>
+    <text key="onThisDay.death.other">Heute vor {0} Jahren starb {1}</text>
+    <text key="onThisDay.birthdayDeceased.one">{1} wäre heute 1 Jahr alt geworden</text>
+    <text key="onThisDay.birthdayDeceased.other">{1} wäre heute {0} Jahre alt geworden</text>
     <text key="calendar.weekdays">Mo,Di,Mi,Do,Fr,Sa,So</text>
     <text key="calendar.birthdays">Geburtstage</text>
     <text key="calendar.deathDays">Todestage</text>
@@ -430,6 +459,8 @@
     <text key="settings.addCalendar">Hinzufügen</text>
     <text key="settings.general">Allgemein</text>
     <text key="settings.autoOpenHint">Ist der Haken gesetzt, wird das Hauptmenü beim Start übersprungen.\nHaken entfernen, um es wieder anzuzeigen.</text>
+    <text key="settings.onThisDay">„An diesem Tag“ beim Öffnen einer Chronik zeigen</text>
+    <text key="settings.onThisDayHint">Was an diesem Tag in früheren Jahren geschah; höchstens einmal täglich pro Chronik und nur, wenn es etwas gibt.</text>
     <text key="settings.language">Sprache:</text>
     <text key="settings.languageHint">Eine andere Sprache wird beim nächsten Start der App übernommen.</text>
     <text key="settings.languageTitle">Sprache</text>
@@ -476,6 +507,7 @@
     <text key="menu.new">Neu</text>
     <text key="menu.open">Öffnen</text>
     <text key="menu.saveAs">Speichern unter…</text>
+    <text key="menu.onThisDay">An diesem Tag</text>
     <text key="menu.importChronicle">Chronik importieren</text>
     <text key="menu.restoreBackup">Sicherung wiederherstellen</text>
     <text key="backup.title">Sicherungen</text>

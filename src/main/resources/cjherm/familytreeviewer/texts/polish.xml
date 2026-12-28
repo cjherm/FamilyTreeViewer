@@ -387,6 +387,36 @@
     <text key="pdf.open">Otwórz PDF</text>
 
     <!-- Calendar -->
+    <text key="onThisDay.title">Tego dnia</text>
+    <text key="onThisDay.header">Dzisiaj, {0}</text>
+    <text key="onThisDay.nothing">W tej kronice nic nie wydarzyło się tego dnia.</text>
+    <text key="onThisDay.onOpening">Pokazuj przy otwieraniu kroniki</text>
+    <text key="onThisDay.showPerson">Pokaż: {0}</text>
+    <text key="onThisDay.couple">{0} i {1}</text>
+    <text key="onThisDay.birthday.one">{1} kończy dziś 1 rok</text>
+    <text key="onThisDay.birthday.few">{1} kończy dziś {0} lata</text>
+    <text key="onThisDay.birthday.other">{1} kończy dziś {0} lat</text>
+    <text key="onThisDay.nameDay">{0} obchodzi dziś imieniny</text>
+    <text key="onThisDay.born.one">{1}: dziś 1. rocznica urodzin</text>
+    <text key="onThisDay.born.other">{1}: dziś {0}. rocznica urodzin</text>
+    <text key="onThisDay.marriage.one">{1}: dziś 1. rocznica ślubu</text>
+    <text key="onThisDay.marriage.other">{1}: dziś {0}. rocznica ślubu</text>
+    <text key="onThisDay.marriageOne.one">{1}: dziś 1. rocznica ślubu</text>
+    <text key="onThisDay.marriageOne.other">{1}: dziś {0}. rocznica ślubu</text>
+    <text key="onThisDay.engagement.one">{1}: dziś 1. rocznica zaręczyn</text>
+    <text key="onThisDay.engagement.other">{1}: dziś {0}. rocznica zaręczyn</text>
+    <text key="onThisDay.engagementOne.one">{1}: dziś 1. rocznica zaręczyn</text>
+    <text key="onThisDay.engagementOne.other">{1}: dziś {0}. rocznica zaręczyn</text>
+    <text key="onThisDay.baptism.one">{1}: dziś 1. rocznica chrztu</text>
+    <text key="onThisDay.baptism.other">{1}: dziś {0}. rocznica chrztu</text>
+    <text key="onThisDay.firstCommunion.one">{1}: dziś 1. rocznica pierwszej komunii</text>
+    <text key="onThisDay.firstCommunion.other">{1}: dziś {0}. rocznica pierwszej komunii</text>
+    <text key="onThisDay.confirmation.one">{1}: dziś 1. rocznica bierzmowania</text>
+    <text key="onThisDay.confirmation.other">{1}: dziś {0}. rocznica bierzmowania</text>
+    <text key="onThisDay.death.one">{1}: dziś 1. rocznica śmierci</text>
+    <text key="onThisDay.death.other">{1}: dziś {0}. rocznica śmierci</text>
+    <text key="onThisDay.birthdayDeceased.one">{1}: dziś 1. rocznica urodzin</text>
+    <text key="onThisDay.birthdayDeceased.other">{1}: dziś {0}. rocznica urodzin</text>
     <text key="calendar.weekdays">Pn,Wt,Śr,Cz,Pt,So,Nd</text>
     <text key="calendar.birthdays">Urodziny</text>
     <text key="calendar.deathDays">Rocznice śmierci</text>
@@ -442,6 +472,8 @@
     <text key="settings.addCalendar">Dodaj</text>
     <text key="settings.general">Ogólne</text>
     <text key="settings.autoOpenHint">Gdy pole jest zaznaczone, menu główne jest pomijane przy uruchomieniu.\nOdznacz je, aby ponownie wyświetlać menu główne.</text>
+    <text key="settings.onThisDay">Pokazuj „Tego dnia” przy otwieraniu kroniki</text>
+    <text key="settings.onThisDayHint">Co wydarzyło się tego dnia w poprzednich latach; najwyżej raz dziennie dla każdej kroniki i tylko wtedy, gdy coś jest.</text>
     <text key="settings.language">Język:</text>
     <text key="settings.languageHint">Inny język zostanie zastosowany przy następnym uruchomieniu aplikacji.</text>
     <text key="settings.languageTitle">Język</text>
@@ -489,6 +521,7 @@
     <text key="menu.new">Nowa</text>
     <text key="menu.open">Otwórz</text>
     <text key="menu.saveAs">Zapisz jako…</text>
+    <text key="menu.onThisDay">Tego dnia</text>
     <text key="menu.importChronicle">Importuj kronikę</text>
     <text key="menu.restoreBackup">Przywróć kopię zapasową</text>
     <text key="backup.title">Kopie zapasowe</text>

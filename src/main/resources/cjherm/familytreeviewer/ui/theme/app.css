@@ -1323,6 +1323,27 @@
 .paper-window .list-cell:filled:hover {
     -fx-background-color: -ww-paper-sunk;
 }
+/* "On this day": one card per entry; round anniversaries stand out */
+.on-this-day {
+    -fx-cursor: hand;
+    -fx-padding: 8 12 8 8;
+    -fx-background-color: -ww-rule, -ww-paper-card;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 6, 5;
+}
+.on-this-day:hover {
+    -fx-background-color: -ww-brass-dark, #FBF6EA;
+}
+.on-this-day.round {
+    -fx-background-color: -ww-brass-dark, -ww-paper-card;
+    -fx-background-insets: 0, 2;
+}
+.on-this-day-text {
+    -fx-font-size: 15px;
+}
+.on-this-day.round .on-this-day-text {
+    -fx-font-weight: bold;
+}
 /* already in the chronicle: cannot be chosen for the import */
 .paper-window .list-cell:fixed {
     -fx-text-fill: -ww-muted;

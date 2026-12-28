@@ -7,6 +7,11 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Showed what happened on this day when opening a chronicle.
+  - Birthdays, death days, weddings, engagements, baptisms, first communions, confirmations and name days, with portraits; a click shows the person.
+  - Once a day per chronicle and only if there is something; any time via "Chronicle", "On this day".
+  - Round anniversaries (25, 50, 75, … years) come first and stand out.
+  - Can be switched off in the window and in the settings.
 - Recognised persons who are already in the chronicle when importing.
   - Persons with the same or fewer data are grey and stay unchanged; for others only the missing data is added.
   - New persons are linked with their relatives who are already here, and families with the same partners are not doubled.

@@ -90,6 +90,7 @@ public class MainWindow {
     private final BookPages pages;
     private final ChronicleMenu menu;
     private final EditFlow editFlow;
+    private final OnThisDayWindow onThisDay;
     private final UndoButtons undoButtons = new UndoButtons(this::undo, this::redo);
 
     /**
@@ -132,11 +133,12 @@ public class MainWindow {
             }
         });
         personView.setHasPersons(() -> !tree.getPersons().isEmpty());
+        this.onThisDay = new OnThisDayWindow(stage, tree, file.getChronicleId(), images, personList::select);
         this.menu = new ChronicleMenu(new ChronicleMenu.Actions(this::newFile, this::openFile, saver::save, saver::saveAs,
                 this::importChronicle, this::restoreBackup,
                 () -> file.getFormat() == ChronicleDocument.Format.CHRONICLE && Backups.exist(file.getFile()),
                 () -> GedcomExportDialog.show(stage, file), this::exportPdf,
-                () -> !tree.getPersons().isEmpty(), images::addMedia,
+                () -> !tree.getPersons().isEmpty(), images::addMedia, onThisDay::show,
                 this::openChroniclePreferences, this::openSettings, () -> AboutDialog.show(stage), this::exit));
     }
 
@@ -197,6 +199,8 @@ public class MainWindow {
         }
         if (file.getConvertedMedia() > 0) {
             Platform.runLater(this::showConvertedMedia);
+        } else if (draft.isEmpty()) {
+            Platform.runLater(onThisDay::showOnOpening); // otherwise at the next opening
         }
         autoUpdateCheck.accept(stage, this::installUpdate);
     }

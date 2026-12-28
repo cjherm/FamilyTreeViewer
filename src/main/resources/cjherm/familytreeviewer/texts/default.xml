@@ -379,6 +379,35 @@
     <text key="pdf.open">Open PDF</text>
 
     <!-- Calendar -->
+    <text key="onThisDay.title">On this day</text>
+    <text key="onThisDay.header">Today, {0}</text>
+    <text key="onThisDay.nothing">Nothing in this chronicle happened on this day.</text>
+    <text key="onThisDay.onOpening">Show when opening a chronicle</text>
+    <text key="onThisDay.showPerson">Show {0}</text>
+    <text key="onThisDay.couple">{0} and {1}</text>
+    <text key="onThisDay.birthday.one">{1} turns 1 today</text>
+    <text key="onThisDay.birthday.other">{1} turns {0} today</text>
+    <text key="onThisDay.nameDay">{0} has their name day today</text>
+    <text key="onThisDay.born.one">1 year ago today, {1} was born</text>
+    <text key="onThisDay.born.other">{0} years ago today, {1} was born</text>
+    <text key="onThisDay.marriage.one">1 year ago today, {1} got married</text>
+    <text key="onThisDay.marriage.other">{0} years ago today, {1} got married</text>
+    <text key="onThisDay.marriageOne.one">1 year ago today, {1} got married</text>
+    <text key="onThisDay.marriageOne.other">{0} years ago today, {1} got married</text>
+    <text key="onThisDay.engagement.one">1 year ago today, {1} got engaged</text>
+    <text key="onThisDay.engagement.other">{0} years ago today, {1} got engaged</text>
+    <text key="onThisDay.engagementOne.one">1 year ago today, {1} got engaged</text>
+    <text key="onThisDay.engagementOne.other">{0} years ago today, {1} got engaged</text>
+    <text key="onThisDay.baptism.one">1 year ago today, {1} was baptised</text>
+    <text key="onThisDay.baptism.other">{0} years ago today, {1} was baptised</text>
+    <text key="onThisDay.firstCommunion.one">1 year ago today, {1} received first communion</text>
+    <text key="onThisDay.firstCommunion.other">{0} years ago today, {1} received first communion</text>
+    <text key="onThisDay.confirmation.one">1 year ago today, {1} was confirmed</text>
+    <text key="onThisDay.confirmation.other">{0} years ago today, {1} was confirmed</text>
+    <text key="onThisDay.death.one">1 year ago today, {1} died</text>
+    <text key="onThisDay.death.other">{0} years ago today, {1} died</text>
+    <text key="onThisDay.birthdayDeceased.one">{1} would have turned 1 today</text>
+    <text key="onThisDay.birthdayDeceased.other">{1} would have turned {0} today</text>
     <text key="calendar.weekdays">Mon,Tue,Wed,Thu,Fri,Sat,Sun</text>
     <text key="calendar.birthdays">Birthdays</text>
     <text key="calendar.deathDays">Death days</text>
@@ -432,6 +461,8 @@
     <text key="settings.addCalendar">Add</text>
     <text key="settings.general">General</text>
     <text key="settings.autoOpenHint">When checked, the main menu is skipped at start.\nUncheck it to show the main menu again.</text>
+    <text key="settings.onThisDay">Show "On this day" when opening a chronicle</text>
+    <text key="settings.onThisDayHint">What happened on this day in earlier years; at most once a day per chronicle, and only if there is something.</text>
     <text key="settings.language">Language:</text>
     <text key="settings.languageHint">Another language takes effect at the next start of the app.</text>
     <text key="settings.languageTitle">Language</text>
@@ -478,6 +509,7 @@
     <text key="menu.new">New</text>
     <text key="menu.open">Open</text>
     <text key="menu.saveAs">Save as…</text>
+    <text key="menu.onThisDay">On this day</text>
     <text key="menu.importChronicle">Import chronicle</text>
     <text key="menu.restoreBackup">Restore backup</text>
     <text key="backup.title">Backups</text>

@@ -43,6 +43,7 @@ public final class AppSettings {
     private static final String ONLINE_ALLOWED = "onlineAllowed";
     private static final String ONLINE_MAP = "onlineMap";
     private static final String PLACE_SEARCH = "placeSearch";
+    private static final String ON_THIS_DAY = "onThisDay";
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
     /**
      * Child node: last selected person per chronicle (key = the chronicle's ID, which for a file without one is the
@@ -53,6 +54,9 @@ public final class AppSettings {
     private static final String LAST_PAGES = "lastPages";
     /** Child node: the persons chosen for the calendar per chronicle, their IDs separated by "," (since 2026-12-21). */
     private static final String CALENDAR_PERSONS = "calendarPersons";
+
+    /** Child node: the day "On this day" was last shown by itself per chronicle, e.g. "2026-12-28" (since 2026-12-28). */
+    private static final String ON_THIS_DAY_SHOWN = "onThisDayShown";
 
     /** Allowed range for the number of undo steps. */
     public static final int MIN_UNDO_STEPS_SETTING = 1;
@@ -172,6 +176,24 @@ public final class AppSettings {
         PREFS.putBoolean(OPEN_LAST_FILE_ON_STARTUP, value);
     }
 
+    /** Show "On this day" after opening a chronicle, once a day (default: yes). */
+    public static boolean isOnThisDay() {
+        return PREFS.getBoolean(ON_THIS_DAY, true);
+    }
+
+    public static void setOnThisDay(boolean value) {
+        PREFS.putBoolean(ON_THIS_DAY, value);
+    }
+
+    /** The day (ISO format) "On this day" was last shown by itself for this chronicle, or {@code null}. */
+    public static String getOnThisDayShown(String chronicleId) {
+        return PREFS.node(ON_THIS_DAY_SHOWN).get(key(chronicleId), null);
+    }
+
+    public static void setOnThisDayShown(String chronicleId, String day) {
+        PREFS.node(ON_THIS_DAY_SHOWN).put(key(chronicleId), day);
+    }
+
     /** Maximum number of undo steps (default: {@link EditHistory#MAX_UNDO_STEPS}). */
     public static int getMaxUndoSteps() {
         int value = PREFS.getInt(MAX_UNDO_STEPS, EditHistory.MAX_UNDO_STEPS);
@@ -218,7 +240,7 @@ public final class AppSettings {
 
     /** The settings in one line for the log (no file names or other personal data). */
     public static String summary() {
-        return "language=" + getLanguage() + ", openLastFile=" + isOpenLastFileOnStartup() + ", maxUndo=" + getMaxUndoSteps()
+        return "language=" + getLanguage() + ", openLastFile=" + isOpenLastFileOnStartup() + ", onThisDay=" + isOnThisDay() + ", maxUndo=" + getMaxUndoSteps()
                 + ", nameDayDefaults=" + getChroniclePreferenceDefaults()
                 + ", fileAssociation=" + isFileAssociationEnabled()
                 + ", online=" + isOnlineAllowed() + " (map=" + isOnlineMap() + ", placeSearch=" + isPlaceSearch()
