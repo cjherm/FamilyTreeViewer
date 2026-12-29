@@ -67,6 +67,7 @@
     <text key="undo.imageTitle">Change image title</text>
     <text key="undo.linkWithMedia">Link "{0}" with {1}</text>
     <text key="undo.removeLink">Remove link "{0}"</text>
+    <text key="undo.turnImage">Rotate image</text>
     <text key="undo.mediaTitle">Change title</text>
 
     <!-- GEDCOM export (file contents) -->
@@ -895,6 +896,8 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="imageWindow.removeHeader">Remove the image from the chronicle?</text>
     <text key="imageWindow.removeText">The image, all its tags and the portraits taken from it are removed from the chronicle. This can be undone with "Undo".</text>
     <text key="imageWindow.whoIsThis">Who is this?</text>
+    <text key="imageWindow.turnLeft">Rotate 90° to the left</text>
+    <text key="imageWindow.turnRight">Rotate 90° to the right</text>
     <text key="imageWindow.titlePrompt">Title of the image</text>
     <text key="imageWindow.linkWithoutSpot">Link person without a spot</text>
     <text key="imageWindow.linkPerson">Link person</text>

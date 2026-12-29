@@ -30,6 +30,19 @@ public record MediaTag(String personId, Double x, Double y) {
         return x != null;
     }
 
+    /** The same spot after turning the image by 90° clockwise, {@code turns} times (negative: counterclockwise). */
+    public MediaTag turned(int turns) {
+        if (!isPositioned()) {
+            return this;
+        }
+        return switch (Math.floorMod(turns, 4)) {
+            case 1 -> new MediaTag(personId, 1 - y, x);
+            case 2 -> new MediaTag(personId, 1 - x, 1 - y);
+            case 3 -> new MediaTag(personId, y, 1 - x);
+            default -> this;
+        };
+    }
+
     private static double clamp(double value) {
         return Math.max(0, Math.min(1, value));
     }

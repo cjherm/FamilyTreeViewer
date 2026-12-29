@@ -198,7 +198,8 @@ public final class PdfExportDialog {
         MediaItem photo = portrait == null ? null : file.getData().getMediaItem(portrait.file());
         Path path = photo == null ? null : file.resolveMedia(photo);
         return new Job(sheet.name(), "person " + person.getId(),
-                () -> PersonPdf.create(sheet, path == null ? null : PortraitPicture.load(path, portrait), today));
+                () -> PersonPdf.create(sheet, path == null ? null
+                        : PortraitPicture.load(path, photo.quarterTurns(), portrait), today));
     }
 
     private static Job calendarJob(ChronicleDocument file, List<Person> persons, CalendarFilter filter,

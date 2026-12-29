@@ -927,12 +927,15 @@ public final class FamilyTree {
             MediaItem stored = added.containsKey(target.file()) ? added.get(target.file())
                     : chronicleData.getMediaItem(target.file());
             if (stored == null) {
-                stored = new MediaItem(target.file(), item.title(), List.of(), target.size(), target.fingerprint());
+                stored = new MediaItem(target.file(), item.title(), List.of(), target.size(), target.fingerprint(),
+                        item.quarterTurns());
             }
             for (MediaTag tag : item.tags()) {
                 Person person = persons.get(ids.get(tag.personId()));
                 if (person != null && !(old.contains(person) && stored.shows(person.getId()))) {
-                    stored = stored.withTag(new MediaTag(person.getId(), tag.x(), tag.y()));
+                    // the same photo may be turned differently here
+                    stored = stored.withTag(new MediaTag(person.getId(), tag.x(), tag.y())
+                            .turned(stored.quarterTurns() - item.quarterTurns()));
                 }
             }
             added.put(target.file(), stored);
@@ -949,8 +952,10 @@ public final class FamilyTree {
             Person person = persons.get(ids.get(portrait.personId()));
             MediaItem target = targets.get(portrait.file());
             if (person != null && target != null && chronicleData.getPortrait(person.getId()) == null) {
+                int turns = chronicleData.getMediaItem(target.file()).quarterTurns()
+                        - data.getMediaItem(portrait.file()).quarterTurns();
                 chronicleData.setPortrait(new Portrait(person.getId(), target.file(), portrait.x(), portrait.y(),
-                        portrait.size()));
+                        portrait.size()).turned(turns));
             }
         }
         return media;

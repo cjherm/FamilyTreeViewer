@@ -112,6 +112,11 @@ public final class MediaActions implements PersonView.MediaSupport {
         jump(openMedia(owner, images, index));
     }
 
+    @Override
+    public void addMedia(Person person) {
+        jump(addMedia(owner, MediaTag.withoutPosition(person.getId())));
+    }
+
     // --- Portrait -----------------------------------------------------------------------
 
     @Override
@@ -525,7 +530,18 @@ public final class MediaActions implements PersonView.MediaSupport {
 
     /** @return person to jump to, or {@code null} */
     private Person addMedia(Window window) {
-        List<MediaItem> imported = importFiles(window, ChronicleFileChooser.showMediaDialog(window), false);
+        return addMedia(window, null);
+    }
+
+    /**
+     * Lets the user choose files, adds them in one undo step and opens the first one.
+     *
+     * @param tag tag every new medium gets, or {@code null}
+     * @return person to jump to, or {@code null}
+     */
+    private Person addMedia(Window window, MediaTag tag) {
+        List<MediaItem> imported = importFiles(window, ChronicleFileChooser.showMediaDialog(window), false).stream()
+                .map(i -> tag == null ? i : i.withTag(tag)).toList();
         if (imported.isEmpty()) {
             return null;
         }

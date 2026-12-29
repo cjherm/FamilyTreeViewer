@@ -25,6 +25,17 @@ public final class Pictures {
                 : ImageUrl.of(file, maxSide);
     }
 
+    /**
+     * Like {@link #url(Path, int)} for an image shown turned; a turned image is always read by Windows.
+     *
+     * @param quarterTurns how often to turn it by 90° clockwise (0..3)
+     */
+    public static String url(Path file, int maxSide, int quarterTurns) {
+        // JavaFX ignores the orientation stored in a JPG, so the turned image must do the same
+        return quarterTurns == 0 ? url(file, maxSide)
+                : ImageUrl.of(file, maxSide, quarterTurns, !MediaType.isShownByJavaFx(file.getFileName().toString()));
+    }
+
     /** Runs {@code action} when the image cannot be loaded, now or later (on the FX thread). */
     public static void onError(Image image, Runnable action) {
         if (image.isError()) {

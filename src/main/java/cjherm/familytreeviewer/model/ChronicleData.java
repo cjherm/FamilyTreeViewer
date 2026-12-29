@@ -67,6 +67,22 @@ public final class ChronicleData {
         throw new IllegalArgumentException("Media file not found: " + item.file());
     }
 
+    /**
+     * Turns an image by 90° clockwise, {@code turns} times (negative: counterclockwise), with its tags and the
+     * portraits taken from it.
+     *
+     * @param width  width of the image as shown before
+     * @param height height of the image as shown before
+     */
+    public void turnImage(String file, int turns, double width, double height) {
+        MediaItem item = getMediaItem(file);
+        if (item == null || !item.isImage()) {
+            throw new IllegalArgumentException("Image not found: " + file);
+        }
+        replaceMediaItem(item.turned(turns));
+        portraits.replaceAll((person, p) -> p.file().equals(file) ? p.turned(turns, width, height) : p);
+    }
+
     /** Removes the media file and all portraits that show a crop of it. */
     public void removeMediaItem(String file) {
         media.removeIf(i -> i.file().equals(file));

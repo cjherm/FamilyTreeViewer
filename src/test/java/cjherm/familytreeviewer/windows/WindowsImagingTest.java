@@ -63,6 +63,19 @@ class WindowsImagingTest {
     }
 
     @Test
+    void addressGivesTheImageTurned() throws Exception {
+        try (InputStream in = new URL(ImageUrl.of(tiff(), 1000, 1, false)).openStream()) {
+            BufferedImage image = ImageIO.read(in);
+            assertEquals(20, image.getWidth());
+            assertEquals(40, image.getHeight());
+            assertEquals(RED, image.getRGB(10, 2), "clockwise: the left side is on top");
+            assertEquals(BLUE, image.getRGB(10, 37));
+        }
+        assertEquals(BLUE, WindowsImaging.read(tiff(), 1000, 3, true).getRGB(10, 2));
+        assertEquals(BLUE, WindowsImaging.read(tiff(), 1000, 2, true).getRGB(2, 10));
+    }
+
+    @Test
     void unreadableFilesFail() throws IOException {
         Path broken = dir.resolve("kaputt.webp");
         Files.write(broken, new byte[]{1, 2, 3});

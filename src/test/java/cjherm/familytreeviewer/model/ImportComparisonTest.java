@@ -483,6 +483,25 @@ class ImportComparisonTest {
     }
 
     @Test
+    void tagsFromAPhotoTurnedDifferentlyAreConverted() throws Exception {
+        FamilyTree own = tree(FAMILY);
+        own.editMedia(EditDescription.Media.added(1), d ->
+                d.addMediaItem(new MediaItem("own.jpg", "Own", List.of(), 5L, "same", 1)));
+        ChronicleData data = new ChronicleData();
+        data.addMediaItem(new MediaItem("copy.jpg", "Copy", List.of(new MediaTag("@I1@", 0.2, 0.1)), 5L, "same"));
+        data.addMediaItem(new MediaItem("new.jpg", "New", List.of(new MediaTag("@I1@", 0.2, 0.1)), 6L, "other", 3));
+        ImportSelection selection = ImportComparison.of(own, records(FAMILY), data).select(null, Set.of());
+        own.importChronicle("Other", selection, selection.data().getMediaItems().stream().collect(Collectors.toMap(
+                MediaItem::file, i -> i.file().equals("copy.jpg") ? own.getChronicleData().getMediaItem("own.jpg") : i)));
+        MediaItem same = own.getChronicleData().getMediaItem("own.jpg");
+        assertEquals(1, same.quarterTurns());
+        assertEquals(new MediaTag("@I1@", 0.9, 0.2), same.tags().get(0));
+        MediaItem added = own.getChronicleData().getMediaItem("new.jpg");
+        assertEquals(3, added.quarterTurns());
+        assertEquals(new MediaTag("@I1@", 0.2, 0.1), added.tags().get(0));
+    }
+
+    @Test
     void theSampleFamilyIsCompletelyRecognised() throws Exception {
         FamilyTree own = FamilyTree.load(TestData.SAMPLE);
         ImportComparison same = ImportComparison.of(own, new GedcomParser().parse(TestData.SAMPLE), new ChronicleData());

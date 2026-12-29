@@ -66,6 +66,16 @@ public final class WindowsImaging {
      * @throws IOException if Windows has no decoder for the format or the file cannot be read
      */
     public static BufferedImage read(Path file, int maxSide) throws IOException {
+        return read(file, maxSide, 0, true);
+    }
+
+    /**
+     * Like {@link #read(Path, int)}, then turned.
+     *
+     * @param quarterTurns how often to turn the image by 90° clockwise (0..3)
+     * @param upright      whether to follow the orientation stored in the file first
+     */
+    static BufferedImage read(Path file, int maxSide, int quarterTurns, boolean upright) throws IOException {
         if (!Files.isRegularFile(file)) {
             throw new IOException("Image file not found");
         }
@@ -76,7 +86,7 @@ public final class WindowsImaging {
             // S_OK/S_FALSE: must be balanced; an error means the thread already uses COM in another mode (FX thread)
             boolean initialized = Ole32.INSTANCE.CoInitializeEx(null, 0) >= 0;
             try {
-                return readWithCom(file, maxSide);
+                return turned(readWithCom(file, maxSide, upright), quarterTurns);
             } finally {
                 if (initialized) {
                     Ole32.INSTANCE.CoUninitialize();
@@ -103,7 +113,7 @@ public final class WindowsImaging {
         }
     }
 
-    private static BufferedImage readWithCom(Path file, int maxSide) throws IOException {
+    private static BufferedImage readWithCom(Path file, int maxSide, boolean upright) throws IOException {
         Deque<Pointer> objects = new ArrayDeque<>();
         try {
             PointerByReference out = new PointerByReference();
@@ -115,7 +125,7 @@ public final class WindowsImaging {
             Pointer decoder = keep(objects, out);
             call(decoder, DECODER_FRAME, "frame", 0, out);
             Pointer frame = keep(objects, out);
-            int orientation = orientation(frame);
+            int orientation = upright ? orientation(frame) : 1;
 
             IntByReference w = new IntByReference();
             IntByReference h = new IntByReference();
@@ -171,6 +181,22 @@ public final class WindowsImaging {
         } finally {
             invoke(metadata, RELEASE);
         }
+    }
+
+    /** The image turned by 90° clockwise, {@code quarterTurns} times (0..3). */
+    static BufferedImage turned(BufferedImage image, int quarterTurns) {
+        int orientation = switch (quarterTurns) { // the EXIF orientation that asks for this turn
+            case 1 -> 6;
+            case 2 -> 3;
+            case 3 -> 8;
+            default -> 1;
+        };
+        if (orientation == 1) {
+            return image;
+        }
+        int width = image.getWidth();
+        int height = image.getHeight();
+        return upright(image.getRGB(0, 0, width, height, null, 0, width), width, height, orientation);
     }
 
     /** Turns and mirrors the pixels (ARGB) as the EXIF orientation says and puts them on white. */

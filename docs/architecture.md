@@ -73,6 +73,10 @@ A `.chronik` is a ZIP archive (detected by its `PK` bytes, not by the extension)
 Reading accepts all versions; saving always writes version 5. The element names (`<chronik>`, `<image>`,
 `<media>`, `<tag>`, `<portrait>`, `<stammbaum>`, `<node>`) are stored in users' files and never change.
 
+An image shown turned has the optional attribute `turns="1"` to `"3"` (times 90° clockwise); its file is never changed.
+In `ChronicleData` the spots of tags and portraits belong to the image as shown (turned), in the XML to the image as
+it is in its file, so program versions without `turns` still find them. `ChronicleXml` converts.
+
 `chronicle.ChronicleDocument` is an open chronicle (or an imported `.ged`, which is saved as a new
 `.chronik`). New chronicles get a name and their own folder, `Documents\FamilyTreeViewer\<Name>\<Name>.chronik`
 (`ChronicleName`, the documents folder from `windows.KnownFolders`); the media folder lies next to the file. It works in a **working copy** (`Autosave`) in

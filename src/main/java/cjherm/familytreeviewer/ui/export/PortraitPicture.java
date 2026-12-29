@@ -23,13 +23,17 @@ final class PortraitPicture {
     private PortraitPicture() {
     }
 
-    /** @return the picture, or {@code null} if the photo is missing or cannot be read (then without a portrait) */
-    static BufferedImage load(Path photo, Portrait portrait) {
+    /**
+     * @param quarterTurns how often the photo is shown turned by 90° clockwise
+     * @return the picture, or {@code null} if the photo is missing or cannot be read (then without a portrait)
+     */
+    static BufferedImage load(Path photo, int quarterTurns, Portrait portrait) {
         if (!Files.isRegularFile(photo)) {
             Log.warn("file", "PDF without portrait: the photo is missing");
             return null;
         }
-        Image image = new Image(Pictures.url(photo, (int) SOURCE_SIZE), SOURCE_SIZE, SOURCE_SIZE, true, true);
+        Image image = new Image(Pictures.url(photo, (int) SOURCE_SIZE, quarterTurns), SOURCE_SIZE, SOURCE_SIZE, true,
+                true);
         if (image.isError() || image.getWidth() <= 0) {
             Log.warn("file", "PDF without portrait: the photo cannot be read");
             return null;

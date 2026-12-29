@@ -54,6 +54,34 @@ public record Portrait(String personId, String file, double x, double y, double 
                 height / maxHeight(imageWidth, imageHeight));
     }
 
+    /**
+     * The crop around the same spot after turning the image by 90° clockwise, {@code turns} times (negative:
+     * counterclockwise). The relative size stays, see {@link #turned(int, double, double)}.
+     */
+    public Portrait turned(int turns) {
+        return switch (Math.floorMod(turns, 4)) {
+            case 1 -> new Portrait(personId, file, 1 - y, x, size);
+            case 2 -> new Portrait(personId, file, 1 - x, 1 - y, size);
+            case 3 -> new Portrait(personId, file, y, 1 - x, size);
+            default -> this;
+        };
+    }
+
+    /**
+     * Like {@link #turned(int)}, but the crop keeps its height in pixels (as far as it fits).
+     *
+     * @param imageWidth  width of the image before turning
+     * @param imageHeight height of the image before turning
+     */
+    public Portrait turned(int turns, double imageWidth, double imageHeight) {
+        Portrait turned = turned(turns);
+        if (Math.floorMod(turns, 2) == 0) {
+            return turned;
+        }
+        double newSize = size * maxHeight(imageWidth, imageHeight) / maxHeight(imageHeight, imageWidth);
+        return new Portrait(personId, file, turned.x, turned.y, newSize);
+    }
+
     private static double clamp(double value, double min, double max) {
         return Double.isFinite(value) ? Math.max(min, Math.min(max, value)) : min;
     }

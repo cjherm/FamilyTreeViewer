@@ -14,6 +14,8 @@ public sealed interface EditDescription {
         REMOVE,
         /** The title of a medium changed. */
         TITLE,
+        /** An image turned by 90°. */
+        TURN,
         /** A person tagged on a spot of an image. */
         TAG,
         /** A person linked with a medium without a spot. */

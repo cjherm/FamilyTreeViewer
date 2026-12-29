@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 
 /**
  * Loads images of the chronicle; thumbnails are cached. Image files never change (unique
- * names), so the cache never needs clearing.
+ * names), so the cache never needs clearing; an image shown turned is a picture of its own.
  */
 final class ImageCache {
 
@@ -33,7 +33,7 @@ final class ImageCache {
 
     /** Thumbnail with the given height; loaded in the background. */
     Image thumbnail(MediaItem image, double height) {
-        return thumbnails.computeIfAbsent(image.file() + "@" + height,
+        return thumbnails.computeIfAbsent(key(image) + "@" + height,
                 key -> new Image(url(image, THUMBNAIL_SOURCE_SIZE), 0, height, true, true, true));
     }
 
@@ -42,7 +42,7 @@ final class ImageCache {
      * background). High enough that small crops stay sharp too.
      */
     Image portraitSource(MediaItem image) {
-        return portraitSources.computeIfAbsent(image.file(),
+        return portraitSources.computeIfAbsent(key(image),
                 key -> new Image(url(image, (int) PORTRAIT_SOURCE_SIZE), PORTRAIT_SOURCE_SIZE, PORTRAIT_SOURCE_SIZE, true, true, true));
     }
 
@@ -57,7 +57,11 @@ final class ImageCache {
     /** Forgets the pictures of a medium, e.g. after its missing file was found again. */
     void forget(String file) {
         thumbnails.keySet().removeIf(key -> key.startsWith(file + "@"));
-        portraitSources.remove(file);
+        portraitSources.keySet().removeIf(key -> key.startsWith(file + "@"));
+    }
+
+    private static String key(MediaItem image) {
+        return image.file() + "@" + image.quarterTurns();
     }
 
     /** Image in full size (not cached), completely loaded. */
@@ -65,9 +69,10 @@ final class ImageCache {
         return new Image(url(image, Pictures.LARGE));
     }
 
-    /** Like {@link #full}, but images read by Windows load in the background: camera RAW may take seconds. */
+    /** Like {@link #full}, but images read by Windows (also turned ones) load in the background: camera RAW may take seconds. */
     Image fullForViewing(MediaItem image) {
-        return new Image(url(image, Pictures.LARGE), !MediaType.isShownByJavaFx(image.file()));
+        return new Image(url(image, Pictures.LARGE),
+                image.quarterTurns() != 0 || !MediaType.isShownByJavaFx(image.file()));
     }
 
     /** Opens the image with the Windows default program. */
@@ -76,6 +81,6 @@ final class ImageCache {
     }
 
     private String url(MediaItem image, int maxSide) {
-        return Pictures.url(document.resolveMedia(image), maxSide);
+        return Pictures.url(document.resolveMedia(image), maxSide, image.quarterTurns());
     }
 }

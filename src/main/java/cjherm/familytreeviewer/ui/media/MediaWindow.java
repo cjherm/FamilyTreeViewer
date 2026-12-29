@@ -233,6 +233,15 @@ abstract class MediaWindow {
         refresh();
     }
 
+    /** Turns the current image ({@link MediaList#turnCurrent}) and shows it again. */
+    protected final void turnCurrent(int turns, double width, double height) {
+        commitTitle();
+        if (media.turnCurrent(turns, width, height)) {
+            onChanged.run();
+        }
+        loadCurrent();
+    }
+
     /** Takes over a changed title (one undo step). */
     protected final void commitTitle() {
         String title = titleField.getText().trim();

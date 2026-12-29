@@ -76,6 +76,19 @@ final class MediaList {
     }
 
     /**
+     * Turns the shown image by 90° clockwise, {@code turns} times (negative: counterclockwise), in one undo step.
+     *
+     * @param width  width of the image as shown before
+     * @param height height of the image as shown before
+     * @return {@code true} if the chronicle changed
+     */
+    boolean turnCurrent(int turns, double width, double height) {
+        MediaItem item = current();
+        return tree.editMedia(EditDescription.Media.of(EditDescription.MediaChange.TURN, item.type()),
+                d -> d.turnImage(item.file(), turns, width, height));
+    }
+
+    /**
      * Removes the shown medium from the chronicle in one undo step and from the list; afterwards the next one is
      * shown (or the previous one, if it was the last).
      *

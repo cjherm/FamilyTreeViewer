@@ -7,6 +7,11 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added media from the person page and turned photos by 90°.
+  - The "+" menu of the person page offers "Add media"; the files are linked with the person and open for tagging.
+  - Two buttons above a photo in the image window turn it to the left or right; tags and portraits turn along, and each turn can be undone.
+  - The photo's file is never changed: the chronicle only remembers the turn.
+
 ## 0.5.0 – 2026-12-28
 
 - Showed what happened on this day when opening a chronicle.

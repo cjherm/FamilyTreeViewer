@@ -69,6 +69,39 @@ class PortraitTest {
     }
 
     @Test
+    void turningAnImageTakesTagsAndPortraitsAlong() throws IOException {
+        ChronicleData data = dataWithImage();
+        data.setPortrait(new Portrait("@I1@", "media/a.jpg", 0.4, 0.3, 0.5));
+        ChronicleData before = data.copy();
+
+        data.turnImage("media/a.jpg", 1, 900, 450);
+        MediaItem image = data.getMediaItem("media/a.jpg");
+        assertEquals(1, image.quarterTurns());
+        assertEquals(0.7, image.tags().get(0).x(), 1e-9);
+        assertEquals(0.4, image.tags().get(0).y(), 1e-9);
+        // 450 × 900 now: the crop keeps its height of 225 pixels around the same spot (315, 360)
+        assertArrayEquals(new double[] {227.5, 247.5, 175, 225},
+                data.getPortrait("@I1@").pixelRect(450, 900), 1e-9);
+
+        String xml = xml(data);
+        assertTrue(xml.contains("turns=\"1\""));
+        assertTrue(xml.contains("x=\"0.4000\" y=\"0.3000\""), "in the file the spots belong to the image not turned");
+        MediaItem read = read(xml).getMediaItem("media/a.jpg");
+        assertEquals(1, read.quarterTurns());
+        assertEquals(0.7, read.tags().get(0).x(), 1e-4);
+        assertEquals(0.4, read.tags().get(0).y(), 1e-4);
+        Portrait portrait = read(xml).getPortrait("@I1@");
+        assertEquals(0.7, portrait.x(), 1e-4);
+        assertEquals(0.4, portrait.y(), 1e-4);
+
+        data.turnImage("media/a.jpg", -1, 450, 900);
+        assertEquals(0, data.getMediaItem("media/a.jpg").quarterTurns());
+        assertArrayEquals(before.getPortrait("@I1@").pixelRect(900, 450),
+                data.getPortrait("@I1@").pixelRect(900, 450), 1e-9);
+        assertFalse(xml(data).contains("turns"));
+    }
+
+    @Test
     void portraitRequiresExistingImageAndIsRemovedWithIt() {
         ChronicleData data = dataWithImage();
         assertThrows(IllegalArgumentException.class,

@@ -68,6 +68,7 @@
     <text key="undo.imageTitle">Zmiana tytułu zdjęcia</text>
     <text key="undo.linkWithMedia">Powiązanie „{0}” z: {1}</text>
     <text key="undo.removeLink">Usunięcie powiązania „{0}”</text>
+    <text key="undo.turnImage">Obrócenie zdjęcia</text>
     <text key="undo.mediaTitle">Zmiana tytułu</text>
 
     <!-- GEDCOM export (file contents) -->
@@ -921,6 +922,8 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="imageWindow.removeHeader">Usunąć zdjęcie z kroniki?</text>
     <text key="imageWindow.removeText">Zdjęcie, wszystkie jego oznaczenia i wycięte z niego portrety zostaną usunięte z kroniki. Można to cofnąć przez „Cofnij”.</text>
     <text key="imageWindow.whoIsThis">Kto jest na zdjęciu?</text>
+    <text key="imageWindow.turnLeft">Obróć o 90° w lewo</text>
+    <text key="imageWindow.turnRight">Obróć o 90° w prawo</text>
     <text key="imageWindow.titlePrompt">Tytuł zdjęcia</text>
     <text key="imageWindow.linkWithoutSpot">Powiąż osobę bez miejsca</text>
     <text key="imageWindow.linkPerson">Powiąż osobę</text>

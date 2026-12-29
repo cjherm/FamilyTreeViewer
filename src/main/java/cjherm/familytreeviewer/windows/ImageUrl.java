@@ -15,7 +15,7 @@ import java.net.spi.URLStreamHandlerProvider;
 import java.nio.file.Path;
 
 /**
- * Addresses {@code ftvimage:<longest side>:<file address>} for images read by {@link WindowsImaging}: opening one
+ * Addresses {@code ftvimage:<longest side>:<quarter turns>:<upright>:<file address>} for images read by {@link WindowsImaging}: opening one
  * gives the image as BMP. So JavaFX loads these formats like any other image, in the background and with its own
  * error handling. Java finds this class through {@code META-INF/services}.
  */
@@ -25,7 +25,17 @@ public final class ImageUrl extends URLStreamHandlerProvider {
 
     /** The address of the image, scaled down so that no side is longer than {@code maxSide}. */
     public static String of(Path file, int maxSide) {
-        return PROTOCOL + ":" + maxSide + ":" + file.toUri();
+        return of(file, maxSide, 0, true);
+    }
+
+    /**
+     * The address of the image, scaled down so that no side is longer than {@code maxSide} and turned.
+     *
+     * @param quarterTurns how often to turn it by 90° clockwise (0..3)
+     * @param upright      whether to follow the orientation stored in the file first (JavaFX ignores it)
+     */
+    public static String of(Path file, int maxSide, int quarterTurns, boolean upright) {
+        return PROTOCOL + ":" + maxSide + ":" + quarterTurns + ":" + upright + ":" + file.toUri();
     }
 
     @Override
@@ -51,10 +61,11 @@ public final class ImageUrl extends URLStreamHandlerProvider {
 
         @Override
         public InputStream getInputStream() throws IOException {
-            String[] parts = url.toExternalForm().split(":", 3);
+            String[] parts = url.toExternalForm().split(":", 5);
             BufferedImage image;
             try {
-                image = WindowsImaging.read(Path.of(URI.create(parts[2])), Integer.parseInt(parts[1]));
+                image = WindowsImaging.read(Path.of(URI.create(parts[4])), Integer.parseInt(parts[1]),
+                        Integer.parseInt(parts[2]), Boolean.parseBoolean(parts[3]));
             } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
                 throw new IOException("Not an image address", e);
             }

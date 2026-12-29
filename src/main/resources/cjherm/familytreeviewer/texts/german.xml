@@ -66,6 +66,7 @@
     <text key="undo.imageTitle">Bildtitel ändern</text>
     <text key="undo.linkWithMedia">„{0}“ mit {1} verknüpfen</text>
     <text key="undo.removeLink">Verknüpfung „{0}“ entfernen</text>
+    <text key="undo.turnImage">Bild drehen</text>
     <text key="undo.mediaTitle">Titel ändern</text>
 
     <!-- GEDCOM export (file contents) -->
@@ -893,6 +894,8 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="imageWindow.removeHeader">Bild aus der Chronik entfernen?</text>
     <text key="imageWindow.removeText">Das Bild, alle seine Markierungen und die Porträts daraus werden aus der Chronik entfernt. Das lässt sich mit „Rückgängig“ wiederherstellen.</text>
     <text key="imageWindow.whoIsThis">Wer ist hier zu sehen?</text>
+    <text key="imageWindow.turnLeft">Um 90° nach links drehen</text>
+    <text key="imageWindow.turnRight">Um 90° nach rechts drehen</text>
     <text key="imageWindow.titlePrompt">Titel des Bildes</text>
     <text key="imageWindow.linkWithoutSpot">Person ohne Stelle verknüpfen</text>
     <text key="imageWindow.linkPerson">Person verknüpfen</text>

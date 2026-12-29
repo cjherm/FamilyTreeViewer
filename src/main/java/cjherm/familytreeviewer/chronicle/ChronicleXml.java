@@ -61,6 +61,10 @@ import java.util.Locale;
  *   </portraits>
  * </chronik>
  * }</pre>
+ * An image shown turned has {@code turns="1"} to {@code "3"} (times 90° clockwise, since program version 0.6.0). The
+ * spots of tags and portraits in the file always belong to the image as it is in its file, not turned: programs that
+ * do not know {@code turns} still find them.
+ * <p>
  * The family tree is stored as a mirror of the GEDCOM lines, so that data the program itself
  * does not evaluate is kept as well. A medium's {@code file} is relative to the chronicle's folder, or absolute for a
  * file left where it was; up to version 4 it was {@code media/<uuid>.<ext>} inside the chronicle file. Up to format version 3 it was stored as
@@ -136,8 +140,9 @@ public final class ChronicleXml {
             }
             String title = image.getAttribute("title");
             String fingerprint = image.getAttribute("fingerprint");
-            data.addMediaItem(new MediaItem(file, title.isEmpty() ? null : title, tags,
-                    parseSize(image.getAttribute("size")), fingerprint.isBlank() ? null : fingerprint));
+            MediaItem item = new MediaItem(file, title.isEmpty() ? null : title, tags,
+                    parseSize(image.getAttribute("size")), fingerprint.isBlank() ? null : fingerprint);
+            data.addMediaItem(item.isImage() ? item.turned(parseTurns(image.getAttribute("turns"))) : item);
         }
         for (Element portrait : elements(root, "portraits", "portrait")) {
             String person = portrait.getAttribute("person");
@@ -148,7 +153,7 @@ public final class ChronicleXml {
             // Incomplete entries and portraits of missing images are skipped.
             MediaItem source = data.getMediaItem(file);
             if (!person.isBlank() && source != null && source.isImage() && x != null && y != null && size != null) {
-                data.setPortrait(new Portrait(person, file, x, y, size));
+                data.setPortrait(new Portrait(person, file, x, y, size).turned(source.quarterTurns()));
             }
         }
         return new Content(records, data, version);
@@ -200,7 +205,10 @@ public final class ChronicleXml {
                 if (image.fingerprint() != null) {
                     element.setAttribute("fingerprint", image.fingerprint());
                 }
-                for (MediaTag tag : image.tags()) {
+                if (image.quarterTurns() != 0) {
+                    element.setAttribute("turns", String.valueOf(image.quarterTurns()));
+                }
+                for (MediaTag tag : image.turned(-image.quarterTurns()).tags()) {
                     Element t = doc.createElement("tag");
                     t.setAttribute("person", tag.personId());
                     if (tag.isPositioned() && image.isImage()) {
@@ -214,7 +222,8 @@ public final class ChronicleXml {
             if (!data.getPortraits().isEmpty()) {
                 Element portraits = doc.createElement("portraits");
                 root.appendChild(portraits);
-                for (Portrait portrait : data.getPortraits()) {
+                for (Portrait shown : data.getPortraits()) {
+                    Portrait portrait = shown.turned(-data.getMediaItem(shown.file()).quarterTurns());
                     Element p = doc.createElement("portrait");
                     p.setAttribute("person", portrait.personId());
                     p.setAttribute("image", portrait.file());
@@ -311,6 +320,10 @@ public final class ChronicleXml {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    private static int parseTurns(String value) {
+        return value.matches("[1-3]") ? Integer.parseInt(value) : 0;
     }
 
     private static Double parseCoordinate(String value) {

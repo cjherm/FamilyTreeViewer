@@ -15,7 +15,9 @@ import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
@@ -58,6 +60,9 @@ public class PersonView extends BorderPane {
 
         /** Sets a crop of the image as the person's portrait (with the crop dialog). */
         void usePortrait(Person person, MediaItem image);
+
+        /** Lets the user choose media files, adds them linked with the person and opens them for tagging. */
+        void addMedia(Person person);
     }
 
     private final VBox content = new VBox(18);
@@ -113,14 +118,29 @@ public class PersonView extends BorderPane {
         Styles.style(addButton, "primary-button");
         addButton.setTooltip(new Tooltip(Texts.get("personView.add")));
         addButton.setAccessibleText(Texts.get("personView.add"));
-        // father and mother only while missing: built when opened; "Add other person …" below a separator
-        addButton.setOnShowing(e -> addButton.getItems().setAll(RelativeActions.addItemsWithOther(person, relatives)));
+        addButton.setOnShowing(e -> addButton.getItems().setAll(addItems()));
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         setTop(navBar(spacer, addButton, editButton, deleteButton));
 
         showEmpty();
+    }
+
+    /**
+     * Built when the menu opens: father and mother only while missing, "Add other person" below a separator, then
+     * "Add media" (not without a person).
+     */
+    private List<MenuItem> addItems() {
+        List<MenuItem> items = RelativeActions.addItemsWithOther(person, relatives);
+        if (person != null) {
+            Person shown = person;
+            MenuItem addMedia = new MenuItem(Texts.get("media.add"));
+            addMedia.setOnAction(e -> images.addMedia(shown));
+            items.add(new SeparatorMenuItem());
+            items.add(addMedia);
+        }
+        return items;
     }
 
     /** Shows the current person again (e.g. after changes to images). */

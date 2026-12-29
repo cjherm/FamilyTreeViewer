@@ -15,11 +15,20 @@ import java.util.List;
  * @param tags        tags, at most one per person
  * @param size        file size in bytes, or {@code null} if not known (to find a missing file again)
  * @param fingerprint checksum of the file's start and end ({@code MediaFiles}), or {@code null} if not known
+ * @param quarterTurns how often the image is shown turned by 90° clockwise (0..3); the file itself is never changed.
+ *                    Spots of tags and portraits are relative to the image as it is shown, so turned
  */
-public record MediaItem(String file, String title, List<MediaTag> tags, Long size, String fingerprint) {
+public record MediaItem(String file, String title, List<MediaTag> tags, Long size, String fingerprint,
+                        int quarterTurns) {
 
     public MediaItem {
         tags = List.copyOf(tags);
+        quarterTurns = Math.floorMod(quarterTurns, 4);
+    }
+
+    /** A medium shown as it is in the file. */
+    public MediaItem(String file, String title, List<MediaTag> tags, Long size, String fingerprint) {
+        this(file, title, tags, size, fingerprint, 0);
     }
 
     /** A medium whose size and fingerprint are not known. */
@@ -29,7 +38,7 @@ public record MediaItem(String file, String title, List<MediaTag> tags, Long siz
 
     /** The same medium at another place (e.g. its folder in the chronicle) with the file's size and fingerprint. */
     public MediaItem withFile(String newFile, Long newSize, String newFingerprint) {
-        return new MediaItem(newFile, title, tags, newSize, newFingerprint);
+        return new MediaItem(newFile, title, tags, newSize, newFingerprint, quarterTurns);
     }
 
     /** Type of the file (determined from the extension); {@code IMAGE} also for unknown extensions. */
@@ -49,7 +58,13 @@ public record MediaItem(String file, String title, List<MediaTag> tags, Long siz
 
     public MediaItem withTitle(String newTitle) {
         return new MediaItem(file, newTitle == null || newTitle.isBlank() ? null : newTitle.trim(), tags, size,
-                fingerprint);
+                fingerprint, quarterTurns);
+    }
+
+    /** The image turned further by 90° clockwise, {@code turns} times (negative: counterclockwise), with its tags. */
+    public MediaItem turned(int turns) {
+        return new MediaItem(file, title, tags.stream().map(t -> t.turned(turns)).toList(), size, fingerprint,
+                quarterTurns + turns);
     }
 
     /** Adds the tag; an existing tag of the same person is replaced. */
@@ -61,7 +76,7 @@ public record MediaItem(String file, String title, List<MediaTag> tags, Long siz
             }
         }
         result.add(tag);
-        return new MediaItem(file, title, result, size, fingerprint);
+        return new MediaItem(file, title, result, size, fingerprint, quarterTurns);
     }
 
     /** Replaces a tag (e.g. another person or a new position). */
@@ -72,6 +87,6 @@ public record MediaItem(String file, String title, List<MediaTag> tags, Long siz
     public MediaItem withoutTag(MediaTag tag) {
         List<MediaTag> result = new ArrayList<>(tags);
         result.remove(tag);
-        return new MediaItem(file, title, result, size, fingerprint);
+        return new MediaItem(file, title, result, size, fingerprint, quarterTurns);
     }
 }

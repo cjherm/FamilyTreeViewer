@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.media;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
@@ -7,10 +8,12 @@ import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
 import javafx.application.Platform;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -19,10 +22,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -40,6 +45,7 @@ import java.util.function.Supplier;
  *   <li>Click on a tag: choose another person, use as portrait, remove or jump to the
  *       person.</li>
  * </ul>
+ * The buttons at the top left turn the image by 90° (only how it is shown, the file stays as it is).
  * Every change is an undo step of its own. With several images you can page through them.
  */
 class ImageTagWindow extends MediaWindow {
@@ -54,6 +60,21 @@ class ImageTagWindow extends MediaWindow {
     /** Space between the picture and the edge of the stage; its passe-partout (CSS) lies in it. */
     private static final double STAGE_MARGIN = 34;
 
+    /** Strip above the picture with the buttons that turn it. */
+    private static final double TURN_BAR_HEIGHT = 40;
+
+    /** Turn symbols (Material Icons "rotate_left" and "rotate_right", Apache License 2.0), 24 × 24. */
+    private static final String TURN_LEFT = "M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 "
+            + "1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47z"
+            + "m1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32z"
+            + "M13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 "
+            + "7-7.93s-3.05-7.44-7-7.93z";
+    private static final String TURN_RIGHT = "M15.55 5.55L11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02"
+            + "c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89"
+            + "l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44"
+            + "c-.75.54-1.59.89-2.46 1.03zm3.89-2.42l1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02"
+            + "c-.14.87-.48 1.72-1.02 2.48z";
+
     private final ImageCache cache;
     private final PortraitChooser portraitChooser;
 
@@ -64,7 +85,12 @@ class ImageTagWindow extends MediaWindow {
     /** Instead of an image that cannot be shown: why, and a button for the default program. */
     private final VBox unreadable;
 
+    private final HBox turnBar;
+
     private Image image;
+    /** Size of the shown image as last known, 0 until it is loaded; lets the user turn on while a turn still loads. */
+    private double imageWidth;
+    private double imageHeight;
 
     /**
      * @param images    the images to page through
@@ -98,7 +124,14 @@ class ImageTagWindow extends MediaWindow {
         external.setOnAction(e -> cache.openExternally(current()));
         unreadable = new VBox(12, errorLabel, external);
         unreadable.setAlignment(Pos.CENTER);
-        imageArea.getChildren().addAll(canvas, unreadable);
+        turnBar = new HBox(6, turnButton(TURN_LEFT, "imageWindow.turnLeft", -1),
+                turnButton(TURN_RIGHT, "imageWindow.turnRight", 1));
+        turnBar.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
+        // at a fixed place, so the buttons stay under the mouse while the picture changes its shape
+        StackPane.setAlignment(turnBar, Pos.TOP_LEFT);
+        StackPane.setMargin(turnBar, new Insets(10, 0, 0, STAGE_MARGIN - 10));
+        StackPane.setMargin(canvas, new Insets(TURN_BAR_HEIGHT, 0, 0, 0));
+        imageArea.getChildren().addAll(canvas, unreadable, turnBar);
         Styles.style(imageArea, "media-area");
         imageArea.setMinSize(300, 200);
         imageArea.widthProperty().addListener((obs, o, n) -> relayout());
@@ -115,9 +148,34 @@ class ImageTagWindow extends MediaWindow {
                 addWithoutPosition, Texts.get("imageWindow.hint")));
         root.setBottom(bottomBar(removeButton));
         stage.setScene(new Scene(root, 1100, 720));
+        stage.setOnShown(e -> imageArea.requestFocus()); // not a turn button: the space bar would turn the image
         stage.setOnHiding(e -> commitTitle());
 
         loadCurrent();
+    }
+
+    private Button turnButton(String symbol, String key, int turns) {
+        Button button = new Button();
+        button.setGraphic(BookParts.icon(symbol));
+        button.setTooltip(new Tooltip(Texts.get(key)));
+        button.setAccessibleText(Texts.get(key));
+        button.setOnAction(e -> turn(turns));
+        return button;
+    }
+
+    /** Turns the image by 90° clockwise ({@code 1}) or counterclockwise ({@code -1}). */
+    private void turn(int turns) {
+        double width = imageWidth;
+        double height = imageHeight;
+        if (width <= 0 || height <= 0) {
+            return; // still loading for the first time
+        }
+        Log.info("media", "Image turned " + (turns > 0 ? "right" : "left"));
+        turnCurrent(turns, width, height);
+        if (imageWidth <= 0) { // the turned image is still loading
+            imageWidth = height;
+            imageHeight = width;
+        }
     }
 
     // --- Display ---------------------------------------------------------------
@@ -130,9 +188,14 @@ class ImageTagWindow extends MediaWindow {
         imageView.setImage(image);
         canvas.setVisible(false); // no spots of the image before until this one is there
         unreadable.setVisible(false);
+        turnBar.setVisible(true);
+        imageWidth = 0;
+        imageHeight = 0;
         // only if the user has not paged on in the meantime
         Pictures.onLoaded(loading, () -> {
             if (image == loading) {
+                imageWidth = loading.getWidth();
+                imageHeight = loading.getHeight();
                 canvas.setVisible(true);
                 relayout();
             }
@@ -142,6 +205,7 @@ class ImageTagWindow extends MediaWindow {
                 errorLabel.setText(Texts.get(MediaType.isShownByJavaFx(current.file()) ? "imageWindow.damaged"
                         : "imageWindow.noDecoder", GalleryView.fileType(current)));
                 unreadable.setVisible(true);
+                turnBar.setVisible(false);
             }
         });
         showFrame(Texts.get("imageWindow.position", media.index() + 1, media.size()));
@@ -168,7 +232,7 @@ class ImageTagWindow extends MediaWindow {
         }
         // room around the picture for its passe-partout and some paper of the stage
         double availableWidth = imageArea.getWidth() - 2 * STAGE_MARGIN;
-        double availableHeight = imageArea.getHeight() - 2 * STAGE_MARGIN;
+        double availableHeight = imageArea.getHeight() - 2 * STAGE_MARGIN - TURN_BAR_HEIGHT;
         if (availableWidth <= 0 || availableHeight <= 0) {
             return;
         }
