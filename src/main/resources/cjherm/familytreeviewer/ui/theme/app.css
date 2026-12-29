@@ -151,6 +151,12 @@
     -fx-border-color: transparent -ww-rule transparent transparent;
     -fx-border-width: 0 1 0 0;
 }
+/* strip with the symbols above the picture */
+.media-top-bar {
+    -fx-background-color: -ww-paper-sunk;
+    -fx-border-color: transparent -ww-rule transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
 .media-photo {
     /* the picture fills the pane: the passe-partout is a border drawn outside it */
     -fx-border-color: -ww-paper-card;

@@ -24,6 +24,8 @@ public final class BookParts {
 
     /** "+" symbol (24 × 24 view box), e.g. for the add buttons. */
     public static final String PLUS = "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z";
+    /** Waste bin symbol (Material Icons "delete", Apache License 2.0), 24 × 24. */
+    public static final String TRASH = "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z";
     /** Small diamond in the middle of the ornamental line, 10 × 10. */
     private static final String DIAMOND = "M0 5 L5 0 L10 5 L5 10 Z";
     /** Space between the long lines and the diamond with its short strokes. */

@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.Pictures;
 import javafx.scene.image.Image;
 
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -73,6 +74,11 @@ final class ImageCache {
     Image fullForViewing(MediaItem image) {
         return new Image(url(image, Pictures.LARGE),
                 image.quarterTurns() != 0 || !MediaType.isShownByJavaFx(image.file()));
+    }
+
+    /** Where the image's file is. */
+    Path file(MediaItem image) {
+        return document.resolveMedia(image);
     }
 
     /** Opens the image with the Windows default program. */

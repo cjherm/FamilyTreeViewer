@@ -115,6 +115,20 @@ public final class EditHistory {
         return change;
     }
 
+    /**
+     * Undoes everything after {@code state}, an identifier from {@link #currentState()}. The steps can be redone,
+     * unless some of them were already discarded because there were too many.
+     */
+    void undoTo(long state) {
+        while (canUndo() && currentState() > state) {
+            undo();
+        }
+        if (currentState() != state) {
+            baseState = state;
+            redoStack.clear();
+        }
+    }
+
     Change redo() {
         Change change = redoStack.pop();
         change.nodes().forEach(n -> n.node().restoreFrom(n.after()));

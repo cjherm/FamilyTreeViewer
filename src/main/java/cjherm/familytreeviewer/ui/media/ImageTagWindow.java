@@ -13,7 +13,6 @@ import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
 import javafx.application.Platform;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
@@ -27,7 +26,6 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -45,7 +43,7 @@ import java.util.function.Supplier;
  *   <li>Click on a tag: choose another person, use as portrait, remove or jump to the
  *       person.</li>
  * </ul>
- * The buttons at the top left turn the image by 90° (only how it is shown, the file stays as it is).
+ * The buttons above the image turn the image by 90° (only how it is shown, the file stays as it is).
  * Every change is an undo step of its own. With several images you can page through them.
  */
 class ImageTagWindow extends MediaWindow {
@@ -59,9 +57,6 @@ class ImageTagWindow extends MediaWindow {
     private static final double MAX_UPSCALE = 3;
     /** Space between the picture and the edge of the stage; its passe-partout (CSS) lies in it. */
     private static final double STAGE_MARGIN = 34;
-
-    /** Strip above the picture with the buttons that turn it. */
-    private static final double TURN_BAR_HEIGHT = 40;
 
     /** Turn symbols (Material Icons "rotate_left" and "rotate_right", Apache License 2.0), 24 × 24. */
     private static final String TURN_LEFT = "M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 "
@@ -85,7 +80,12 @@ class ImageTagWindow extends MediaWindow {
     /** Instead of an image that cannot be shown: why, and a button for the default program. */
     private final VBox unreadable;
 
-    private final HBox turnBar;
+    private final Button turnLeft = turnButton(TURN_LEFT, "imageWindow.turnLeft", -1);
+    private final Button turnRight = turnButton(TURN_RIGHT, "imageWindow.turnRight", 1);
+    /** "One moment please", in the middle while an image loads in the background. */
+    private final Label loadingNotice = Styles.label(Texts.get("imageWindow.loading"), "toast");
+    /** While a turned image loads, the picture as it was before stays on the screen. */
+    private boolean turning;
 
     private Image image;
     /** Size of the shown image as last known, 0 until it is loaded; lets the user turn on while a turn still loads. */
@@ -124,14 +124,8 @@ class ImageTagWindow extends MediaWindow {
         external.setOnAction(e -> cache.openExternally(current()));
         unreadable = new VBox(12, errorLabel, external);
         unreadable.setAlignment(Pos.CENTER);
-        turnBar = new HBox(6, turnButton(TURN_LEFT, "imageWindow.turnLeft", -1),
-                turnButton(TURN_RIGHT, "imageWindow.turnRight", 1));
-        turnBar.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
-        // at a fixed place, so the buttons stay under the mouse while the picture changes its shape
-        StackPane.setAlignment(turnBar, Pos.TOP_LEFT);
-        StackPane.setMargin(turnBar, new Insets(10, 0, 0, STAGE_MARGIN - 10));
-        StackPane.setMargin(canvas, new Insets(TURN_BAR_HEIGHT, 0, 0, 0));
-        imageArea.getChildren().addAll(canvas, unreadable, turnBar);
+        loadingNotice.setMouseTransparent(true);
+        imageArea.getChildren().addAll(canvas, unreadable, loadingNotice);
         Styles.style(imageArea, "media-area");
         imageArea.setMinSize(300, 200);
         imageArea.widthProperty().addListener((obs, o, n) -> relayout());
@@ -143,12 +137,13 @@ class ImageTagWindow extends MediaWindow {
         removeButton.setOnAction(e -> removeCurrent(Texts.get("imageWindow.remove"),
                 Texts.get("imageWindow.removeHeader"), Texts.get("imageWindow.removeText"), () -> { }));
 
-        BorderPane root = new BorderPane(imageArea);
+        BorderPane center = new BorderPane(imageArea);
+        center.setTop(topBar(removeButton, turnLeft, turnRight));
+        BorderPane root = new BorderPane(center);
         root.setRight(sidePanel(Texts.get("imageWindow.titlePrompt"), Texts.get("imageWindow.persons"),
                 addWithoutPosition, Texts.get("imageWindow.hint")));
-        root.setBottom(bottomBar(removeButton));
+        root.setBottom(bottomBar());
         stage.setScene(new Scene(root, 1100, 720));
-        stage.setOnShown(e -> imageArea.requestFocus()); // not a turn button: the space bar would turn the image
         stage.setOnHiding(e -> commitTitle());
 
         loadCurrent();
@@ -171,7 +166,9 @@ class ImageTagWindow extends MediaWindow {
             return; // still loading for the first time
         }
         Log.info("media", "Image turned " + (turns > 0 ? "right" : "left"));
+        turning = true;
         turnCurrent(turns, width, height);
+        turning = false;
         if (imageWidth <= 0) { // the turned image is still loading
             imageWidth = height;
             imageHeight = width;
@@ -185,10 +182,13 @@ class ImageTagWindow extends MediaWindow {
         MediaItem current = current();
         Image loading = cache.fullForViewing(current);
         image = loading;
-        imageView.setImage(image);
-        canvas.setVisible(false); // no spots of the image before until this one is there
+        // no spots of the image before until this one is there; a turned image replaces the picture at once
+        canvas.setVisible(turning && canvas.isVisible());
+        canvas.setMouseTransparent(true);
+        loadingNotice.setVisible(true);
         unreadable.setVisible(false);
-        turnBar.setVisible(true);
+        showTurnButtons(true);
+        showFileInfo(FileInfo.text(current, cache.file(current), 0, 0));
         imageWidth = 0;
         imageHeight = 0;
         // only if the user has not paged on in the meantime
@@ -196,7 +196,14 @@ class ImageTagWindow extends MediaWindow {
             if (image == loading) {
                 imageWidth = loading.getWidth();
                 imageHeight = loading.getHeight();
+                imageView.setImage(loading);
+                loadingNotice.setVisible(false);
+                canvas.setMouseTransparent(false);
                 canvas.setVisible(true);
+                // an image Windows made smaller does not tell its real size
+                boolean real = Math.max(imageWidth, imageHeight) < Pictures.LARGE;
+                showFileInfo(FileInfo.text(current, cache.file(current), real ? (int) imageWidth : 0,
+                        real ? (int) imageHeight : 0));
                 relayout();
             }
         });
@@ -205,12 +212,19 @@ class ImageTagWindow extends MediaWindow {
                 errorLabel.setText(Texts.get(MediaType.isShownByJavaFx(current.file()) ? "imageWindow.damaged"
                         : "imageWindow.noDecoder", GalleryView.fileType(current)));
                 unreadable.setVisible(true);
-                turnBar.setVisible(false);
+                loadingNotice.setVisible(false);
+                canvas.setVisible(false);
+                showTurnButtons(false);
             }
         });
         showFrame(Texts.get("imageWindow.position", media.index() + 1, media.size()));
         refresh();
         Platform.runLater(this::relayout);
+    }
+
+    private void showTurnButtons(boolean visible) {
+        turnLeft.setVisible(visible);
+        turnRight.setVisible(visible);
     }
 
     @Override
@@ -232,7 +246,7 @@ class ImageTagWindow extends MediaWindow {
         }
         // room around the picture for its passe-partout and some paper of the stage
         double availableWidth = imageArea.getWidth() - 2 * STAGE_MARGIN;
-        double availableHeight = imageArea.getHeight() - 2 * STAGE_MARGIN - TURN_BAR_HEIGHT;
+        double availableHeight = imageArea.getHeight() - 2 * STAGE_MARGIN;
         if (availableWidth <= 0 || availableHeight <= 0) {
             return;
         }
@@ -270,6 +284,7 @@ class ImageTagWindow extends MediaWindow {
         portrait.setOnAction(e -> {
             commitTitle();
             portraitChooser.choose(stage, tag.personId(), current());
+            updateApply();
         });
         MenuItem remove = new MenuItem(Texts.get("imageWindow.removeTag"));
         remove.setOnAction(e -> removeTag(tag));

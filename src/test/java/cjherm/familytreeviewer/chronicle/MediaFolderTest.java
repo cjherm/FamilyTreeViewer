@@ -63,6 +63,19 @@ class MediaFolderTest {
     }
 
     @Test
+    void aFileAlreadyHereIsFoundUnderAnotherName() throws Exception {
+        try (ChronicleDocument doc = open()) {
+            MediaItem photo = doc.importMedia(file("Oma.jpg", 1, 300_000));
+            Path renamed = file("IMG_0001.jpg", 1, 300_000);
+            assertTrue(doc.findSame(renamed, List.of()).isEmpty());
+            assertEquals(photo, doc.findSame(renamed, List.of(photo)).orElseThrow(), "chosen together");
+            add(doc.getTree(), photo.withTitle("Grandma"));
+            assertEquals("Grandma", doc.findSame(renamed, List.of()).orElseThrow().title());
+            assertTrue(doc.findSame(file("Opa.jpg", 2, 300_000), List.of()).isEmpty(), "same size only");
+        }
+    }
+
+    @Test
     void copiedMediaGoIntoTheMediaFolderWhenSaving() throws Exception {
         Path source = file("Oma.JPG", 1, 1000);
         try (ChronicleDocument doc = open()) {

@@ -119,6 +119,10 @@
     <text key="media.unsupportedFormats">Diese Formate kann FamilyTreeViewer nicht aufnehmen. Möglich sind z. B. Fotos als JPG oder PNG, Musik als MP3 und Videos als MP4.</text>
     <text key="media.addFailed.other">{0} Dateien konnten nicht hinzugefügt werden.</text>
     <text key="media.addFailed.one">1 Datei konnte nicht hinzugefügt werden.</text>
+    <text key="media.alreadyHere.one">1 Datei ist schon in der Chronik.</text>
+    <text key="media.alreadyHere.other">{0} Dateien sind schon in der Chronik.</text>
+    <text key="media.alreadyHereAs">{0}, hier als „{1}“</text>
+    <text key="media.alreadyHereText">Nichts wird doppelt hinzugefügt: Verwendet wird, was schon da ist.</text>
     <text key="media.addTitle">Medien hinzufügen</text>
 
     <!-- Media types -->
@@ -896,6 +900,9 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="imageWindow.whoIsThis">Wer ist hier zu sehen?</text>
     <text key="imageWindow.turnLeft">Um 90° nach links drehen</text>
     <text key="imageWindow.turnRight">Um 90° nach rechts drehen</text>
+    <text key="imageWindow.loading">Einen Moment bitte</text>
+    <text key="media.pixels">{0} × {1} Pixel</text>
+    <text key="media.cancelTooltip">Nimmt alle Änderungen seit dem Öffnen des Fensters oder seit „Übernehmen“ zurück und schließt das Fenster</text>
     <text key="imageWindow.titlePrompt">Titel des Bildes</text>
     <text key="imageWindow.linkWithoutSpot">Person ohne Stelle verknüpfen</text>
     <text key="imageWindow.linkPerson">Person verknüpfen</text>

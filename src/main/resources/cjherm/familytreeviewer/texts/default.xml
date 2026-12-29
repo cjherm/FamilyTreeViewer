@@ -120,6 +120,10 @@
     <text key="media.unsupportedFormats">FamilyTreeViewer cannot take these formats. Possible are, for example, photos as JPG or PNG, music as MP3 and videos as MP4.</text>
     <text key="media.addFailed.other">{0} files could not be added.</text>
     <text key="media.addFailed.one">1 file could not be added.</text>
+    <text key="media.alreadyHere.one">1 file is already in the chronicle.</text>
+    <text key="media.alreadyHere.other">{0} files are already in the chronicle.</text>
+    <text key="media.alreadyHereAs">{0}, here as "{1}"</text>
+    <text key="media.alreadyHereText">Nothing is added twice: what is already here is used instead.</text>
     <text key="media.addTitle">Add media</text>
 
     <!-- Media types -->
@@ -898,6 +902,9 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="imageWindow.whoIsThis">Who is this?</text>
     <text key="imageWindow.turnLeft">Rotate 90° to the left</text>
     <text key="imageWindow.turnRight">Rotate 90° to the right</text>
+    <text key="imageWindow.loading">One moment please</text>
+    <text key="media.pixels">{0} × {1} pixels</text>
+    <text key="media.cancelTooltip">Takes back all changes since opening the window or since "Apply", and closes the window</text>
     <text key="imageWindow.titlePrompt">Title of the image</text>
     <text key="imageWindow.linkWithoutSpot">Link person without a spot</text>
     <text key="imageWindow.linkPerson">Link person</text>

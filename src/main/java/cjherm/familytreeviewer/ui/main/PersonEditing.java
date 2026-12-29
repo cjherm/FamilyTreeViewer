@@ -87,13 +87,13 @@ final class PersonEditing {
     }
 
     /**
-     * The media part of the edit: adds the new media files, then applies the portrait change.
+     * The media part of the edit: adds the new media files (links those already here), then applies the portrait change.
      *
      * @param portraitEdit the portrait change, or {@code null} if the portrait stays
      * @return {@code null} if nothing changes
      */
     static Consumer<ChronicleData> mediaEdit(List<MediaItem> newMedia, Consumer<ChronicleData> portraitEdit) {
-        Consumer<ChronicleData> edit = newMedia.isEmpty() ? null : d -> newMedia.forEach(d::addMediaItem);
+        Consumer<ChronicleData> edit = newMedia.isEmpty() ? null : d -> newMedia.forEach(d::addOrLink);
         if (portraitEdit != null) {
             edit = edit == null ? portraitEdit : edit.andThen(portraitEdit);
         }

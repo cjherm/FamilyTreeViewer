@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.media;
 
+import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.FamilyTree;
@@ -7,6 +8,7 @@ import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.MediaTiles;
 import cjherm.familytreeviewer.ui.common.Styles;
@@ -19,6 +21,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -41,8 +44,9 @@ import java.util.function.Supplier;
 /**
  * The frame shared by {@link ImageTagWindow} and {@link MediaPlayerWindow}: a modal window that pages through
  * media ({@link MediaList}), with the title field and the list of linked persons on the right, and
- * "previous / position / next … remove, close" at the bottom. Every change is an undo step of its own; closing the
- * window or paging keeps a changed title. "Jump to a person" closes the window and {@link #showAndWait()} returns
+ * a strip with symbols above the medium ({@link #topBar}) and "previous / position / next … apply, close, cancel" at
+ * the bottom. Every change is an undo step of its own; closing the window or paging keeps a changed title. "Cancel"
+ * takes back everything since the window was opened or "Apply" was clicked. "Jump to a person" closes the window and {@link #showAndWait()} returns
  * that person.
  * <p>
  * Subclasses build the centre, then call {@link #loadCurrent()} at the end of their constructor.
@@ -60,6 +64,10 @@ abstract class MediaWindow {
     private final Label positionLabel = new Label();
     private final Button previousButton = new Button(Texts.get("media.previous"));
     private final Button nextButton = new Button(Texts.get("media.next"));
+    private final Button applyButton = new Button(Texts.get("common.apply"));
+    private final Label fileInfo = Styles.hint("");
+    /** What "Cancel" goes back to. */
+    private FamilyTree.MediaCheckpoint checkpoint;
     private Person jumpTarget;
 
     /**
@@ -74,6 +82,9 @@ abstract class MediaWindow {
         this.persons = persons;
         this.onChanged = onChanged;
         this.media = new MediaList(tree, items, index);
+        this.checkpoint = tree.mediaCheckpoint();
+        // no button: the space bar would click it
+        stage.setOnShown(e -> stage.getScene().getRoot().requestFocus());
         stage.initOwner(owner);
         stage.initModality(Modality.WINDOW_MODAL);
     }
@@ -122,6 +133,37 @@ abstract class MediaWindow {
         positionLabel.setText(positionText);
         previousButton.setDisable(!media.hasPrevious());
         nextButton.setDisable(!media.hasNext());
+        updateApply();
+    }
+
+    /** Sets the line about the file ({@link FileInfo}). */
+    protected final void showFileInfo(String text) {
+        fileInfo.setText(text);
+    }
+
+    /** "Apply" is only available when there is something that "Cancel" would take back. */
+    protected final void updateApply() {
+        applyButton.setDisable(!tree.isChangedSince(checkpoint) && !media.titleDiffers(titleField.getText()));
+    }
+
+    /**
+     * The strip above the medium: {@code actions} on the left, the waste bin on the right.
+     *
+     * @param removeButton shown as a waste bin; its text becomes the tooltip
+     */
+    protected static Node topBar(Button removeButton, Node... actions) {
+        removeButton.setGraphic(BookParts.icon(BookParts.TRASH));
+        removeButton.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        Tooltip tooltip = new Tooltip();
+        tooltip.textProperty().bind(removeButton.textProperty());
+        removeButton.setTooltip(tooltip);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox bar = new HBox(6, actions);
+        bar.getChildren().addAll(spacer, removeButton);
+        bar.setAlignment(Pos.CENTER_LEFT);
+        bar.setPadding(new Insets(10, 24, 0, 24));
+        return Styles.style(bar, "media-top-bar");
     }
 
     /**
@@ -131,6 +173,7 @@ abstract class MediaWindow {
     protected final Node sidePanel(String titlePrompt, String personsHeading, Button addButton, String hint) {
         titleField.setPromptText(titlePrompt);
         titleField.setOnAction(e -> commitTitle());
+        titleField.textProperty().addListener((obs, old, text) -> updateApply());
         titleField.focusedProperty().addListener((obs, was, focused) -> {
             if (!focused) {
                 commitTitle();
@@ -143,7 +186,7 @@ abstract class MediaWindow {
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         VBox panel = new VBox(10,
-                Styles.label(Texts.get("media.titleLabel"), Styles.SECONDARY), titleField,
+                Styles.label(Texts.get("media.titleLabel"), Styles.SECONDARY), titleField, fileInfo,
                 new Separator(),
                 Styles.label(personsHeading, "dialog-section"), scroll, addButton,
                 new Separator(), Styles.hint(hint));
@@ -206,23 +249,42 @@ abstract class MediaWindow {
         }
     }
 
-    /** The bar at the bottom: paging on the left, then {@code actions} and "Close" on the right. */
-    protected final Node bottomBar(Node... actions) {
+    /** The bar at the bottom: paging on the left; "Apply", "Close" and "Cancel" on the right. */
+    protected final Node bottomBar() {
         previousButton.setOnAction(e -> show(media.index() - 1));
         nextButton.setOnAction(e -> show(media.index() + 1));
         Button closeButton = new Button(Texts.get("common.close"));
         closeButton.setCancelButton(true);
         closeButton.setOnAction(e -> stage.close());
+        applyButton.setOnAction(e -> {
+            commitTitle();
+            checkpoint = tree.mediaCheckpoint();
+            updateApply();
+        });
+        Button cancelButton = new Button(Texts.get("common.cancel"));
+        cancelButton.setTooltip(new Tooltip(Texts.get("media.cancelTooltip")));
+        cancelButton.setOnAction(e -> cancel());
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox bar = new HBox(8, previousButton, positionLabel, nextButton, spacer);
-        bar.getChildren().addAll(actions);
-        bar.getChildren().add(closeButton);
+        HBox bar = new HBox(8, previousButton, positionLabel, nextButton, spacer, applyButton, closeButton,
+                cancelButton);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 14, 10, 14));
         Styles.style(bar, "media-bar");
         return bar;
+    }
+
+    /** Takes back everything since the window was opened or "Apply" was clicked, and closes the window. */
+    private void cancel() {
+        boolean reverted = tree.revertMedia(checkpoint);
+        MediaItem current = current();
+        titleField.setText(current == null || current.title() == null ? "" : current.title()); // closing keeps the title
+        stage.close();
+        if (reverted) {
+            Log.info("media", "Changes in the media window taken back");
+            onChanged.run();
+        }
     }
 
     /** Replaces the current medium by {@code updated} as one undo step and updates the window. */
@@ -231,15 +293,16 @@ abstract class MediaWindow {
             onChanged.run();
         }
         refresh();
+        updateApply();
     }
 
     /** Turns the current image ({@link MediaList#turnCurrent}) and shows it again. */
     protected final void turnCurrent(int turns, double width, double height) {
         commitTitle();
         if (media.turnCurrent(turns, width, height)) {
+            loadCurrent(); // first, so the image is already loading while the main window is updated
             onChanged.run();
         }
-        loadCurrent();
     }
 
     /** Takes over a changed title (one undo step). */

@@ -228,6 +228,41 @@ public final class FamilyTree {
         return true;
     }
 
+    /** The media, tags and portraits at one moment, to come back to ({@link #revertMedia}). */
+    public static final class MediaCheckpoint {
+        private final long state;
+        private final ChronicleData data;
+
+        private MediaCheckpoint(long state, ChronicleData data) {
+            this.state = state;
+            this.data = data;
+        }
+    }
+
+    public MediaCheckpoint mediaCheckpoint() {
+        return new MediaCheckpoint(history.currentState(), chronicleData.copy());
+    }
+
+    /** Whether anything was changed since the checkpoint. */
+    public boolean isChangedSince(MediaCheckpoint checkpoint) {
+        return history.currentState() != checkpoint.state;
+    }
+
+    /**
+     * Takes back all steps since the checkpoint; they can be redone. Only if nothing but media was changed since
+     * then ({@link #editMedia}).
+     *
+     * @return {@code false} if nothing was changed
+     */
+    public boolean revertMedia(MediaCheckpoint checkpoint) {
+        if (!isChangedSince(checkpoint)) {
+            return false;
+        }
+        history.undoTo(checkpoint.state);
+        chronicleData.restoreFrom(checkpoint.data);
+        return true;
+    }
+
     private void reload(List<Person> affected) {
         affected.forEach(p -> p.load(resolveNotes(p.getNode())));
         relink();

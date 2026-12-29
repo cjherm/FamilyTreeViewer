@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -30,6 +31,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
  * An open chronicle (ZIP archive with {@code chronik.xml}) or an imported GEDCOM file
@@ -267,6 +269,19 @@ public final class ChronicleDocument implements AutoCloseable {
     }
 
     // --- Media -------------------------------------------------------------
+
+    /**
+     * The medium of the chronicle or of {@code more} with the same content as the file (size and fingerprint, whatever
+     * its name), so it need not be added a second time.
+     *
+     * @param more media imported but not yet in the chronicle
+     */
+    public Optional<MediaItem> findSame(Path source, Collection<MediaItem> more) throws IOException {
+        MediaFiles.Info info = MediaFiles.info(source);
+        return Stream.concat(getData().getMediaItems().stream(), more.stream())
+                .filter(i -> info.fingerprint().equals(i.fingerprint()) && Objects.equals(i.size(), info.size()))
+                .findFirst();
+    }
 
     /** Like {@link #importMedia(Path, MediaStorage)}, but for images only (e.g. for portraits). */
     public MediaItem importImage(Path source, MediaStorage storage) throws IOException {

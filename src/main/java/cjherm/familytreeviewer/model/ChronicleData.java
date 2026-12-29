@@ -56,6 +56,24 @@ public final class ChronicleData {
         media.add(item);
     }
 
+    /**
+     * Adds the media file, or, if it is already here, only the tags of persons not yet on it; their tags and the
+     * title here stay.
+     */
+    public void addOrLink(MediaItem item) {
+        MediaItem here = getMediaItem(item.file());
+        if (here == null) {
+            media.add(item);
+            return;
+        }
+        for (MediaTag tag : item.tags()) {
+            if (!here.shows(tag.personId())) {
+                here = here.withTag(tag);
+            }
+        }
+        replaceMediaItem(here);
+    }
+
     /** Replaces the media file with the same path. */
     public void replaceMediaItem(MediaItem item) {
         for (int i = 0; i < media.size(); i++) {

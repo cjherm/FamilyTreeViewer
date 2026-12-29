@@ -123,6 +123,11 @@
     <text key="media.addFailed.other">Nie udało się dodać {0} plików.</text>
     <text key="media.addFailed.few">Nie udało się dodać {0} plików.</text>
     <text key="media.addFailed.one">Nie udało się dodać 1 pliku.</text>
+    <text key="media.alreadyHere.one">1 plik jest już w kronice.</text>
+    <text key="media.alreadyHere.few">{0} pliki są już w kronice.</text>
+    <text key="media.alreadyHere.other">{0} plików jest już w kronice.</text>
+    <text key="media.alreadyHereAs">{0}, tutaj jako „{1}”</text>
+    <text key="media.alreadyHereText">Nic nie zostanie dodane podwójnie: użyte zostanie to, co już jest w kronice.</text>
     <text key="media.addTitle">Dodawanie multimediów</text>
 
     <!-- Media types -->
@@ -924,6 +929,9 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="imageWindow.whoIsThis">Kto jest na zdjęciu?</text>
     <text key="imageWindow.turnLeft">Obróć o 90° w lewo</text>
     <text key="imageWindow.turnRight">Obróć o 90° w prawo</text>
+    <text key="imageWindow.loading">Proszę chwilę zaczekać</text>
+    <text key="media.pixels">{0} × {1} pikseli</text>
+    <text key="media.cancelTooltip">Cofa wszystkie zmiany od otwarcia okna lub od „Zastosuj” i zamyka okno</text>
     <text key="imageWindow.titlePrompt">Tytuł zdjęcia</text>
     <text key="imageWindow.linkWithoutSpot">Powiąż osobę bez miejsca</text>
     <text key="imageWindow.linkPerson">Powiąż osobę</text>

@@ -61,7 +61,7 @@ class ImageTaggingTest {
     void imagesOfPersonIncludesTagsWithAndWithoutPosition() {
         ChronicleData data = new ChronicleData();
         data.addMediaItem(new MediaItem("media/a.jpg", null, List.of(new MediaTag("@I1@", 0.1, 0.1))));
-        data.addMediaItem(new MediaItem("media/b.jpg", null, List.of(MediaTag.withoutPosition("@I1@"))));
+        data.addOrLink(new MediaItem("media/b.jpg", null, List.of(MediaTag.withoutPosition("@I1@"))));
         data.addMediaItem(new MediaItem("media/c.jpg", null, List.of(new MediaTag("@I2@", 0.1, 0.1))));
 
         assertEquals(List.of("media/a.jpg", "media/b.jpg"),
@@ -203,5 +203,16 @@ class ImageTaggingTest {
             assertThrows(IllegalArgumentException.class,
                     () -> doc.resolveMedia(new MediaItem("../../geheim.png", null, List.of())));
         }
+    }
+
+    @Test
+    void addingAMediumAlreadyHereOnlyLinksNewPersons() {
+        ChronicleData data = new ChronicleData();
+        MediaTag spot = new MediaTag("@I1@", 0.1, 0.2);
+        data.addMediaItem(new MediaItem("media/a.jpg", "Title", List.of(spot)));
+        data.addOrLink(new MediaItem("media/a.jpg", "Other",
+                List.of(MediaTag.withoutPosition("@I1@"), MediaTag.withoutPosition("@I2@"))));
+        assertEquals(List.of(new MediaItem("media/a.jpg", "Title", List.of(spot, MediaTag.withoutPosition("@I2@")))),
+                data.getMediaItems());
     }
 }

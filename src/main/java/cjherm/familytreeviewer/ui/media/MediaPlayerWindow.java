@@ -90,11 +90,12 @@ class MediaPlayerWindow extends MediaWindow {
         });
 
         BorderPane center = new BorderPane(mediaArea);
+        center.setTop(topBar(removeButton, external));
         center.setBottom(controlBar());
         BorderPane root = new BorderPane(center);
         root.setRight(sidePanel(Texts.get("media.titleLabel"), Texts.get("player.whoAppears"), add,
                 Texts.get("player.hint")));
-        root.setBottom(bottomBar(external, removeButton));
+        root.setBottom(bottomBar());
         stage.setScene(new Scene(root, 1100, 720));
         stage.setOnHiding(e -> {
             commitTitle();
@@ -140,6 +141,7 @@ class MediaPlayerWindow extends MediaWindow {
         MediaItem current = current();
         showFrame(Texts.get("player.position", typeName(), media.index() + 1, media.size()));
         removeButton.setText(Texts.get("player.removeButton", typeName()));
+        showFileInfo(FileInfo.text(current, document.resolveMedia(current), 0, 0));
         refresh();
 
         if (!MediaType.isPlayableInApp(current.file())) {

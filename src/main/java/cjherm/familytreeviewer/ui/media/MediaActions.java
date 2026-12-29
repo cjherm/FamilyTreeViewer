@@ -54,6 +54,7 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Media of an open file (images, audio, video): add, view or play, tag or link persons,
@@ -68,6 +69,8 @@ public final class MediaActions implements PersonView.MediaSupport {
     private static final double UNTAGGED_PORTRAIT_SIZE = 0.8;
     /** Width of messages with a path (like the chronicle messages). */
     private static final double MESSAGE_WIDTH = 640;
+    /** Most files named in the message about files that are already here. */
+    private static final int MAX_KNOWN_SHOWN = 10;
 
     private final Window owner;
     private final ChronicleDocument file;
@@ -235,7 +238,7 @@ public final class MediaActions implements PersonView.MediaSupport {
     public static Consumer<ChronicleData> portraitEdit(Person person, PersonEditDialog.PortraitChange change) {
         return d -> {
             if (change.newImage() != null) {
-                d.addMediaItem(change.newImage());
+                d.addOrLink(change.newImage()); // the same photo may already be here
             }
             if (change.portrait() == null) {
                 d.removePortrait(person.getId());
@@ -518,11 +521,12 @@ public final class MediaActions implements PersonView.MediaSupport {
      * This does not add the media yet (that happens together with the person edit, see
      * {@link FamilyTree#updatePerson}).
      *
-     * @return the new media; files that could not be copied are left out (they were shown to the user)
+     * @return the new media, and those of the chronicle with the same content as a file; add them with
+     *         {@link ChronicleData#addOrLink}. Files that could not be copied are left out (they were shown to the user)
      */
     public List<MediaItem> importFor(Person person, List<File> files) {
         return importFiles(owner, files, false).stream()
-                .map(i -> i.withTag(MediaTag.withoutPosition(person.getId())))
+                .map(i -> linked(i, MediaTag.withoutPosition(person.getId())))
                 .toList();
     }
 
@@ -540,14 +544,46 @@ public final class MediaActions implements PersonView.MediaSupport {
      * @return person to jump to, or {@code null}
      */
     private Person addMedia(Window window, MediaTag tag) {
-        List<MediaItem> imported = importFiles(window, ChronicleFileChooser.showMediaDialog(window), false).stream()
-                .map(i -> tag == null ? i : i.withTag(tag)).toList();
+        return addFiles(window, ChronicleFileChooser.showMediaDialog(window), tag);
+    }
+
+    /** {@link #addMedia(Window, MediaTag)} after the files are chosen; also opens those that were already here. */
+    Person addFiles(Window window, List<File> files, MediaTag tag) {
+        List<MediaItem> imported = importFiles(window, files, false).stream()
+                .map(i -> tag == null ? i : linked(i, tag)).toList();
         if (imported.isEmpty()) {
             return null;
         }
-        tree.editMedia(EditDescription.Media.added(imported.size()), d -> imported.forEach(d::addMediaItem));
+        int added = (int) imported.stream()
+                .filter(i -> tree.getChronicleData().getMediaItem(i.file()) == null).count();
+        EditDescription.Media description = added > 0 || tag == null ? EditDescription.Media.added(added)
+                : EditDescription.Media.ofPerson(MediaChange.LINK, tag.personId(), tree.getPerson(tag.personId()),
+                        imported.get(0).type());
+        tree.editMedia(description, d -> imported.forEach(d::addOrLink));
         onChanged.run();
-        return openMedia(window, imported, 0);
+        return openAll(window, imported);
+    }
+
+    /** The medium with the tag, unless the person already has one (perhaps with a spot). */
+    private static MediaItem linked(MediaItem item, MediaTag tag) {
+        return item.shows(tag.personId()) ? item : item.withTag(tag);
+    }
+
+    /**
+     * Opens all of the media: first the images and, when that window is closed, audio and video in theirs. Jumping to
+     * a person leaves out the second window.
+     *
+     * @return person to jump to, or {@code null}
+     */
+    private Person openAll(Window window, List<MediaItem> media) {
+        for (boolean images : new boolean[] {true, false}) {
+            List<MediaItem> group = media.stream().filter(m -> m.isImage() == images).toList();
+            Person target = group.isEmpty() ? null : openMedia(window, group, 0);
+            if (target != null) {
+                return target;
+            }
+        }
+        return null;
     }
 
     /**
@@ -569,16 +605,24 @@ public final class MediaActions implements PersonView.MediaSupport {
     }
 
     /**
-     * Copies the files into the chronicle. Files that fail are skipped and reported together in one message.
+     * Copies the files into the chronicle. Files that fail are skipped and reported together in one message. A file
+     * whose content is already in the chronicle is not copied again: the medium here is used instead, and a message
+     * says so (not for portraits, where it makes no difference).
      *
      * @param imagesOnly allow images only (e.g. for portraits)
-     * @return the new media (without tags)
+     * @return the new media (without tags) and the media already here, each once
      */
     private List<MediaItem> importFiles(Window window, List<File> files, boolean imagesOnly) {
         List<MediaItem> imported = new ArrayList<>();
+        Map<File, MediaItem> known = new LinkedHashMap<>();
         Map<File, IOException> failed = new LinkedHashMap<>();
         for (File f : files) {
             try {
+                MediaItem same = file.findSame(f.toPath(), imported).orElse(null);
+                if (same != null && useKnown(same, f)) {
+                    known.put(f, same);
+                    continue;
+                }
                 MediaStorage storage = tree.getMediaStorage();
                 MediaItem media = imagesOnly ? file.importImage(f.toPath(), storage)
                         : file.importMedia(f.toPath(), storage);
@@ -594,7 +638,42 @@ public final class MediaActions implements PersonView.MediaSupport {
         if (!failed.isEmpty()) {
             showImportFailures(window, failed, imported.size());
         }
-        return imported;
+        if (!known.isEmpty()) {
+            Log.info("media", known.size() + " files were already in the chronicle");
+            if (!imagesOnly) {
+                showKnown(window, known);
+            }
+        }
+        return Stream.concat(imported.stream(), known.values().stream()).distinct().toList();
+    }
+
+    /**
+     * Whether a medium already here can stand in for the file. If its own file in the media folder is missing, it gets
+     * this one; a missing file that was left where it was cannot be replaced here, so the file is added as a new one.
+     */
+    private boolean useKnown(MediaItem same, File source) throws IOException {
+        if (!file.isMissing(same)) {
+            return true;
+        }
+        if (MediaFiles.isAbsolute(same.file())) {
+            return false;
+        }
+        file.restoreMedia(same, source.toPath());
+        cache.forget(same.file());
+        missing = missing.stream().filter(key -> !key.equals(same.file())).collect(Collectors.toSet());
+        Log.info("media", "Missing " + same.type() + " found again when adding it");
+        return true;
+    }
+
+    /** Says which of the chosen files were not added because they are already here. */
+    private static void showKnown(Window window, Map<File, MediaItem> known) {
+        String names = known.entrySet().stream().limit(MAX_KNOWN_SHOWN)
+                .map(e -> "• " + Texts.get("media.alreadyHereAs", e.getKey().getName(), MediaTiles.title(e.getValue())))
+                .collect(Collectors.joining("\n"));
+        Dialogs.ask(window, Alert.AlertType.INFORMATION, Texts.get("media.addTitle"),
+                Texts.count("media.alreadyHere", known.size()),
+                names + (known.size() > MAX_KNOWN_SHOWN ? "\n…" : "") + "\n\n" + Texts.get("media.alreadyHereText"),
+                ButtonType.OK);
     }
 
     /** One message for all files that could not be added (instead of one window per file). */

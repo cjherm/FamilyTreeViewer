@@ -7,6 +7,13 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Reworked the media window and recognised files already in the chronicle.
+  - While a turned photo loads, the picture before stays and "One moment please" is shown; it no longer disappears.
+  - The media window shows the file type, the size in pixels and the file size below the title.
+  - "Remove" is a waste bin above the picture; "Open with default program" moved there too.
+  - New buttons "Apply" and "Cancel": "Cancel" takes back everything since the window was opened or since "Apply".
+  - A file that is already in the chronicle is not added a second time, even under another name; the medium here is used and linked with the person.
+  - Fixed that adding images together with audio or video opened only one of the two windows.
 - Added media from the person page and turned photos by 90°.
   - The "+" menu of the person page offers "Add media"; the files are linked with the person and open for tagging.
   - Two buttons above a photo in the image window turn it to the left or right; tags and portraits turn along, and each turn can be undone.
