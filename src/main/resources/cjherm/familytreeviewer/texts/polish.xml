@@ -854,19 +854,6 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="tree.zoomIn">Powiększ (Ctrl+Plus, kółko myszy)</text>
     <text key="tree.fit">Dopasuj</text>
     <text key="tree.fitTooltip">Dopasuj całe drzewo do okna</text>
-    <text key="tree.generations">Pokolenia</text>
-    <text key="tree.generationsTooltip">Ile pokoleń przodków i potomków jest pokazywanych</text>
-    <text key="tree.generations.up">Przodkowie</text>
-    <text key="tree.generations.up.1">Rodzice</text>
-    <text key="tree.generations.up.2">Do dziadków</text>
-    <text key="tree.generations.up.3">Do pradziadków</text>
-    <text key="tree.generations.up.4">Do prapradziadków</text>
-    <text key="tree.generations.up.5">Do praprapradziadków</text>
-    <text key="tree.generations.down">Potomkowie</text>
-    <text key="tree.generations.down.1">Dzieci</text>
-    <text key="tree.generations.down.2">Do wnuków</text>
-    <text key="tree.generations.down.3">Do prawnuków</text>
-    <text key="tree.generations.down.4">Do praprawnuków</text>
     <text key="tree.zoomLabelTooltip">Dwukrotne kliknięcie: 100 % (Ctrl+0)</text>
 
     <!-- Relationships in the family tree -->

@@ -827,19 +827,6 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="tree.zoomIn">Zoom in (Ctrl+Plus, mouse wheel)</text>
     <text key="tree.fit">Fit</text>
     <text key="tree.fitTooltip">Fit the whole family tree into the window</text>
-    <text key="tree.generations">Generations</text>
-    <text key="tree.generationsTooltip">How many generations of ancestors and descendants are shown</text>
-    <text key="tree.generations.up">Ancestors</text>
-    <text key="tree.generations.up.1">Parents</text>
-    <text key="tree.generations.up.2">Up to grandparents</text>
-    <text key="tree.generations.up.3">Up to great-grandparents</text>
-    <text key="tree.generations.up.4">Up to 2nd great-grandparents</text>
-    <text key="tree.generations.up.5">Up to 3rd great-grandparents</text>
-    <text key="tree.generations.down">Descendants</text>
-    <text key="tree.generations.down.1">Children</text>
-    <text key="tree.generations.down.2">Down to grandchildren</text>
-    <text key="tree.generations.down.3">Down to great-grandchildren</text>
-    <text key="tree.generations.down.4">Down to 2nd great-grandchildren</text>
     <text key="tree.zoomLabelTooltip">Double-click: 100 % (Ctrl+0)</text>
 
     <!-- Relationships in the family tree -->

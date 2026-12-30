@@ -11,10 +11,9 @@ import java.util.List;
 /**
  * Where the cards and lines of the family tree page go (no JavaFX, so it can be tested). x = 0 is the
  * centre of the person in the middle, y = 0 the top of the highest row. Rows from top to bottom:
- * the ancestors (by default grandparents, then parents), the person with partners and the next older/younger
- * sibling, children per partnership, and the descendants below each child (by default grandchildren). How many
- * generations up and down is chosen on the page (user's wish 2026-12-21): up to {@link #MAX_UP} and
- * {@link #MAX_DOWN}.
+ * the ancestors (the parents lowest), the person with partners and the next older/younger
+ * sibling, children per partnership, and the descendants below each child. The page
+ * always shows as many generations as possible (user's wish 2026-12-30): {@link #MAX_UP} up and {@link #MAX_DOWN} down.
  * <p>
  * Every recorded person in the ancestor rows below the top one shows two parents (user's wish): the person in the
  * middle always has a father and a mother slot, each recorded ancestor two slots above. A missing one is a dashed
@@ -37,11 +36,9 @@ final class FamilyTreeLayout {
     static final double ROW_GAP = 60;
     /** Length of the dashed extension for hidden siblings. */
     static final double MORE_STUB = 30;
-    /** Ancestor generations shown by default (parents and grandparents) and at most (up to 3rd great-grandparents). */
-    static final int DEFAULT_UP = 2;
+    /** Ancestor generations shown at most (up to the 3rd great-grandparents). */
     static final int MAX_UP = 5;
-    /** Descendant generations shown by default (children and grandchildren) and at most (up to great-great-...). */
-    static final int DEFAULT_DOWN = 2;
+    /** Descendant generations shown at most (down to the 2nd great-grandchildren). */
     static final int MAX_DOWN = 4;
 
     /** Relationship of a card to the person in the middle. */
@@ -123,9 +120,9 @@ final class FamilyTreeLayout {
         this.down = Math.max(1, Math.min(MAX_DOWN, down));
     }
 
-    /** The default view: parents and grandparents, children and grandchildren. */
+    /** The view of the page: all generations up to {@link #MAX_UP} and {@link #MAX_DOWN}. */
     static FamilyTreeLayout of(Person person) {
-        return of(person, DEFAULT_UP, DEFAULT_DOWN);
+        return of(person, MAX_UP, MAX_DOWN);
     }
 
     /**

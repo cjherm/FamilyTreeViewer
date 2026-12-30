@@ -29,12 +29,9 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
-import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.RadioMenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -57,7 +54,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import static cjherm.familytreeviewer.ui.tree.FamilyTreeLayout.CARD_HEIGHT;
@@ -65,9 +61,9 @@ import static cjherm.familytreeviewer.ui.tree.FamilyTreeLayout.CARD_WIDTH;
 import static cjherm.familytreeviewer.ui.tree.FamilyTreeLayout.ROW_GAP;
 
 /**
- * Family tree view: a person in the centre, their partners next to them, parents and
- * grandparents above, the next older sibling on the left and the next younger on the right,
- * the children (per partnership) and grandchildren below, all connected by lines. Clicking
+ * Family tree view: a person in the centre, their partners next to them, all shown generations
+ * of ancestors above, the next older sibling on the left and the next younger on the right,
+ * the children (per partnership) and their descendants below, all connected by lines. Clicking
  * another person puts them in the centre.
  * <p>
  * The tree may be larger than the window; after every rebuild it scrolls so that the person
@@ -93,7 +89,14 @@ public class FamilyTreeView extends BorderPane {
     /** Wheel movement for one zoom step (a notch of a mouse wheel is 40). */
     private static final double WHEEL_STEP = 30;
     private static final double MIN_ZOOM = ZOOM_LEVELS[0];
+    /** "Fit" may go below {@link #MIN_ZOOM}, so that even a very wide tree is visible as a whole. */
+    private static final double MIN_FIT_ZOOM = 0.05;
     private static final double MAX_ZOOM = ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
+
+    /** How the zoom is chosen: person, parents and children visible, the whole tree visible, or by the user. */
+    private enum ZoomMode {
+        AUTO, FIT, MANUAL
+    }
 
     private final FamilyTree tree;
     private final MediaActions images;
@@ -117,15 +120,11 @@ public class FamilyTreeView extends BorderPane {
 
     private final Button showInMain = new Button(Texts.get("tree.showInMain"));
     private final Label zoomLabel = new Label();
+    private final Button auto = new Button(Texts.get("tree.auto"));
+    private final Button fit = new Button(Texts.get("tree.fit"));
     private double zoom;
     /** Wheel movement since the last zoom step; touchpads send many small ones. */
     private double wheelSum;
-    /** Ancestor and descendant generations shown (see {@link FamilyTreeLayout#of(Person, int, int)}). */
-    private int up = FamilyTreeLayout.DEFAULT_UP;
-    private int down = FamilyTreeLayout.DEFAULT_DOWN;
-    private final ToggleGroup upChoice = new ToggleGroup();
-    private final ToggleGroup downChoice = new ToggleGroup();
-    private BiConsumer<Integer, Integer> onGenerationsChanged = (u, d) -> { };
 
     /** ID of the person in the centre, or {@code null}. */
     private String centerId;
@@ -139,9 +138,15 @@ public class FamilyTreeView extends BorderPane {
     private double focusMaxX;
     private double focusMinY;
     private double focusMaxY;
-    /** Choose the zoom automatically; off as soon as the user zooms by hand, on again for the next person. */
-    private boolean autoZoom = true;
-    private boolean autoFitPending;
+    /**
+     * Auto and Fit stay on for the next persons and when the window size changes; zooming by hand switches them off,
+     * the next person switches back to Auto.
+     */
+    private ZoomMode zoomMode = ZoomMode.AUTO;
+    private boolean zoomPending;
+    /** Scroll position set by {@link #centerNow()}; elsewhere the user has moved the tree. */
+    private double centeredH;
+    private double centeredV;
     /** The glide running after a click, or {@code null}. */
     private Animation glide;
     private double minX;
@@ -173,18 +178,13 @@ public class FamilyTreeView extends BorderPane {
         Button zoomOut = new Button("−");
         zoomOut.setTooltip(new Tooltip(Texts.get("tree.zoomOut")));
         zoomOut.setOnAction(e -> zoomStep(-1));
-        Button auto = new Button(Texts.get("tree.auto"));
         auto.setTooltip(new Tooltip(Texts.get("tree.autoTooltip")));
-        auto.setOnAction(e -> {
-            autoZoom = true;
-            autoFit();
-        });
+        auto.setOnAction(e -> chooseZoomMode(ZoomMode.AUTO));
         Button zoomIn = new Button("+");
         zoomIn.setTooltip(new Tooltip(Texts.get("tree.zoomIn")));
         zoomIn.setOnAction(e -> zoomStep(1));
-        Button fit = new Button(Texts.get("tree.fit"));
         fit.setTooltip(new Tooltip(Texts.get("tree.fitTooltip")));
-        fit.setOnAction(e -> fitToWindow());
+        fit.setOnAction(e -> chooseZoomMode(ZoomMode.FIT));
         zoomLabel.setMinWidth(48);
         zoomLabel.setAlignment(Pos.CENTER);
         Tooltip.install(zoomLabel, new Tooltip(Texts.get("tree.zoomLabelTooltip")));
@@ -198,7 +198,7 @@ public class FamilyTreeView extends BorderPane {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox zoomBar = Styles.style(new HBox(4, zoomOut, zoomLabel, zoomIn, auto, fit), "zoom-bar");
         zoomBar.setAlignment(Pos.CENTER);
-        HBox header = new HBox(8, BookParts.pageTitle(Texts.get("page.tree")), spacer, generationsButton(), zoomBar);
+        HBox header = new HBox(8, BookParts.pageTitle(Texts.get("page.tree")), spacer, zoomBar);
         if (!embedded) {
             header.getChildren().add(showInMain);
             HBox.setMargin(showInMain, new Insets(0, 0, 0, 16));
@@ -235,22 +235,20 @@ public class FamilyTreeView extends BorderPane {
         fadeLayer.getChildren().addAll(fades);
         fadeLayer.setMouseTransparent(true);
         fadeLayer.setPickOnBounds(false);
-        scroll.hvalueProperty().addListener(o -> updateFades());
-        scroll.vvalueProperty().addListener(o -> updateFades());
+        scroll.hvalueProperty().addListener(o -> {
+            updateFades();
+            updateZoomButtons();
+        });
+        scroll.vvalueProperty().addListener(o -> {
+            updateFades();
+            updateZoomButtons();
+        });
         scroll.viewportBoundsProperty().addListener(o -> updateFades());
         holder.widthProperty().addListener(o -> updateFades());
         holder.heightProperty().addListener(o -> updateFades());
         // window size changed: fit again (not for scroll bars, otherwise an endless loop)
-        scroll.widthProperty().addListener(o -> {
-            if (autoZoom) {
-                autoFit();
-            }
-        });
-        scroll.heightProperty().addListener(o -> {
-            if (autoZoom) {
-                autoFit();
-            }
-        });
+        scroll.widthProperty().addListener(o -> zoomLater());
+        scroll.heightProperty().addListener(o -> zoomLater());
 
         setTop(top);
         setCenter(new StackPane(scroll, fadeLayer));
@@ -268,71 +266,7 @@ public class FamilyTreeView extends BorderPane {
             }
         });
         updateZoomLabel();
-    }
-
-    /**
-     * "Generations": how many generations of ancestors (parents … 3rd great-grandparents) and descendants
-     * (children … 2nd great-grandchildren) are shown.
-     */
-    private MenuButton generationsButton() {
-        Menu ancestors = new Menu(Texts.get("tree.generations.up"));
-        for (int i = 1; i <= FamilyTreeLayout.MAX_UP; i++) {
-            ancestors.getItems().add(generationItem("tree.generations.up." + i, i, upChoice, i == up));
-        }
-        Menu descendants = new Menu(Texts.get("tree.generations.down"));
-        for (int i = 1; i <= FamilyTreeLayout.MAX_DOWN; i++) {
-            descendants.getItems().add(generationItem("tree.generations.down." + i, i, downChoice, i == down));
-        }
-        MenuButton button = new MenuButton(Texts.get("tree.generations"), null, ancestors, descendants);
-        button.setTooltip(new Tooltip(Texts.get("tree.generationsTooltip")));
-        button.setFocusTraversable(false);
-        upChoice.selectedToggleProperty().addListener((o, old, now) -> generationsChosen());
-        downChoice.selectedToggleProperty().addListener((o, old, now) -> generationsChosen());
-        return button;
-    }
-
-    private static RadioMenuItem generationItem(String key, int count, ToggleGroup group, boolean selected) {
-        RadioMenuItem item = new RadioMenuItem(Texts.get(key));
-        item.setUserData(count);
-        item.setToggleGroup(group);
-        item.setSelected(selected);
-        return item;
-    }
-
-    private void generationsChosen() {
-        int newUp = upChoice.getSelectedToggle() == null ? up : (int) upChoice.getSelectedToggle().getUserData();
-        int newDown = downChoice.getSelectedToggle() == null ? down
-                : (int) downChoice.getSelectedToggle().getUserData();
-        if (newUp == up && newDown == down) {
-            return;
-        }
-        up = newUp;
-        down = newDown;
-        Log.info("ui", "Family tree generations: " + up + " up, " + down + " down");
-        onGenerationsChanged.accept(up, down);
-        autoZoom = true;
-        render();
-    }
-
-    /**
-     * Shows {@code up} ancestor and {@code down} descendant generations (clamped to the allowed range), e.g. the ones
-     * remembered; call it before showing a person (it does not rebuild or report a change).
-     */
-    public void setGenerations(int up, int down) {
-        this.up = Math.max(1, Math.min(FamilyTreeLayout.MAX_UP, up));
-        this.down = Math.max(1, Math.min(FamilyTreeLayout.MAX_DOWN, down));
-        selectGeneration(upChoice, this.up);
-        selectGeneration(downChoice, this.down);
-    }
-
-    private static void selectGeneration(ToggleGroup group, int count) {
-        group.getToggles().stream().filter(t -> (int) t.getUserData() == count).findFirst()
-                .ifPresent(t -> t.setSelected(true));
-    }
-
-    /** Called when the user chooses other generations (ancestors, descendants), e.g. to remember them. */
-    public void setOnGenerationsChanged(BiConsumer<Integer, Integer> onGenerationsChanged) {
-        this.onGenerationsChanged = onGenerationsChanged;
+        updateZoomButtons();
     }
 
     /** Called after every rebuild with the person in the centre (or {@code null}). */
@@ -367,7 +301,9 @@ public class FamilyTreeView extends BorderPane {
             return;
         }
         centerId = person.getId();
-        autoZoom = true;
+        if (zoomMode == ZoomMode.MANUAL) {
+            zoomMode = ZoomMode.AUTO;
+        }
         render();
     }
 
@@ -403,9 +339,7 @@ public class FamilyTreeView extends BorderPane {
             return;
         }
         // final zoom and scroll position now instead of later, so the target is known
-        if (autoZoom) {
-            fitNow();
-        }
+        zoomNow();
         centerNow();
         Point2D slide = centerCard.localToScene(0, 0).subtract(clicked).multiply(1 / zoom);
         List<Node> fresh = new ArrayList<>(content.getChildren());
@@ -522,11 +456,11 @@ public class FamilyTreeView extends BorderPane {
      * of the tree allow.
      */
     private void zoomAt(double value, double sceneX, double sceneY) {
-        autoZoom = false;
         Node viewport = scroll.lookup(".viewport");
         if (value == zoom || viewport == null) {
             return;
         }
+        zoomMode = ZoomMode.MANUAL;
         Point2D onTree = canvas.sceneToLocal(sceneX, sceneY);
         applyZoom(value);
         scroll.applyCss();
@@ -539,10 +473,57 @@ public class FamilyTreeView extends BorderPane {
         updateFades();
     }
 
-    /** Zoomed by hand: automatic zoom off until the next person. */
+    /** Zoomed by hand: Auto and Fit off until the next person. */
     private void manualZoom(double value) {
-        autoZoom = false;
+        if (value != zoom) {
+            zoomMode = ZoomMode.MANUAL;
+        }
         setZoom(value);
+        updateZoomButtons();
+    }
+
+    /** Click on "Auto" or "Fit". */
+    private void chooseZoomMode(ZoomMode mode) {
+        zoomMode = mode;
+        scroll.requestFocus(); // the button is disabled now; the shortcuts need the focus on this page
+        zoomLater();
+    }
+
+    /**
+     * "Auto" and "Fit" are greyed out while they are on, because a click would change nothing. After the user has
+     * moved the tree a click would centre it again, so the button is available again.
+     */
+    private void updateZoomButtons() {
+        boolean moved = Math.abs(scroll.getHvalue() - centeredH) > 0.001
+                || Math.abs(scroll.getVvalue() - centeredV) > 0.001;
+        auto.setDisable(zoomMode == ZoomMode.AUTO && !moved);
+        fit.setDisable(zoomMode == ZoomMode.FIT && !moved);
+    }
+
+    /** Applies "Auto" or "Fit" after the current layout pass; does nothing while zoomed by hand. */
+    private void zoomLater() {
+        if (zoomPending || zoomMode == ZoomMode.MANUAL) {
+            return;
+        }
+        zoomPending = true;
+        Platform.runLater(() -> {
+            zoomPending = false;
+            zoomNow();
+        });
+    }
+
+    /** {@link #zoomLater()} at once. */
+    private void zoomNow() {
+        if (zoomMode == ZoomMode.MANUAL || centerCard == null || getScene() == null) {
+            return;
+        }
+        scroll.applyCss();
+        scroll.layout();
+        if (zoomMode == ZoomMode.AUTO) {
+            zoomToFamily();
+        } else {
+            zoomToWholeTree();
+        }
     }
 
     /**
@@ -550,24 +531,7 @@ public class FamilyTreeView extends BorderPane {
      * at the edge) with about half a row of space above and below: grandparents and
      * grandchildren are then only cut off. At most 100 %.
      */
-    private void autoFit() {
-        if (autoFitPending) {
-            return;
-        }
-        autoFitPending = true;
-        Platform.runLater(() -> {
-            autoFitPending = false;
-            fitNow();
-        });
-    }
-
-    /** {@link #autoFit()} at once. */
-    private void fitNow() {
-        if (centerCard == null || getScene() == null) {
-            return;
-        }
-        scroll.applyCss();
-        scroll.layout();
+    private void zoomToFamily() {
         Bounds viewport = scroll.getViewportBounds();
         if (viewport.getWidth() <= 0 || viewport.getHeight() <= 0) {
             return;
@@ -580,18 +544,19 @@ public class FamilyTreeView extends BorderPane {
         // the fades at the top and bottom lie over the cut-off grandparents and grandchildren
         double byHeight = viewport.getHeight() / (height + 2 * (ROW_GAP + CARD_HEIGHT / 2));
         double byFocusHeight = (viewport.getHeight() - 2 * fadeY) / height;
-        setZoom(Math.min(1.0, Math.min(byWidth, Math.min(byHeight, byFocusHeight))));
+        setZoom(Math.max(MIN_ZOOM, Math.min(1.0, Math.min(byWidth, Math.min(byHeight, byFocusHeight)))));
     }
 
     /** Zooms so that the whole tree fits into the window (at most 100 %). */
-    private void fitToWindow() {
-        Bounds viewport = scroll.getViewportBounds();
-        double width = canvas.getPrefWidth();
-        double height = canvas.getPrefHeight();
+    private void zoomToWholeTree() {
+        // not the viewport: it is smaller while scroll bars are shown, and they disappear now
+        Insets insets = scroll.getInsets();
+        double width = scroll.getWidth() - insets.getLeft() - insets.getRight() - 2;
+        double height = scroll.getHeight() - insets.getTop() - insets.getBottom() - 2;
         if (width <= 0 || height <= 0) {
             return;
         }
-        manualZoom(Math.min(1.0, Math.min(viewport.getWidth() / width, viewport.getHeight() / height)));
+        setZoom(Math.min(1.0, Math.min(width / canvas.getPrefWidth(), height / canvas.getPrefHeight())));
     }
 
     private void setZoom(double value) {
@@ -600,7 +565,7 @@ public class FamilyTreeView extends BorderPane {
     }
 
     private void applyZoom(double value) {
-        zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, value));
+        zoom = Math.max(MIN_FIT_ZOOM, Math.min(MAX_ZOOM, value));
         scale.setX(zoom);
         scale.setY(zoom);
         updateZoomLabel();
@@ -625,9 +590,12 @@ public class FamilyTreeView extends BorderPane {
         Bounds card = holder.sceneToLocal(content.localToScene(new BoundingBox(
                 focusMinX, focusMinY, focusMaxX - focusMinX, focusMaxY - focusMinY)));
         Bounds viewport = scroll.getViewportBounds();
-        scroll.setHvalue(scrollValue(card.getCenterX(), viewport.getWidth() / 2, holder.getWidth(), viewport.getWidth()));
-        scroll.setVvalue(scrollValue(card.getCenterY(), viewport.getHeight() / 2, holder.getHeight(), viewport.getHeight()));
+        centeredH = scrollValue(card.getCenterX(), viewport.getWidth() / 2, holder.getWidth(), viewport.getWidth());
+        centeredV = scrollValue(card.getCenterY(), viewport.getHeight() / 2, holder.getHeight(), viewport.getHeight());
+        scroll.setHvalue(centeredH);
+        scroll.setVvalue(centeredV);
         updateFades();
+        updateZoomButtons();
     }
 
     /** Scroll position that shows the spot {@code target} of the content at {@code offset} in the visible area. */
@@ -669,7 +637,7 @@ public class FamilyTreeView extends BorderPane {
             finishLayout();
             return;
         }
-        FamilyTreeLayout layout = FamilyTreeLayout.of(person, up, down);
+        FamilyTreeLayout layout = FamilyTreeLayout.of(person);
         // lines behind the cards (each line used to be inserted at the front, hence the reverse order)
         List<FamilyTreeLayout.Connector> lines = new ArrayList<>(layout.lines());
         Collections.reverse(lines);
@@ -712,8 +680,8 @@ public class FamilyTreeView extends BorderPane {
         canvas.setMinSize(width, height);
         canvas.setPrefSize(width, height);
         canvas.setMaxSize(width, height);
-        if (autoZoom && centerCard != null) {
-            autoFit();
+        if (zoomMode != ZoomMode.MANUAL && centerCard != null) {
+            zoomLater();
         } else {
             scrollToCenter();
         }

@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Always showed all generations in the family tree.
+  - The menu "Generations" is gone: the page always shows ancestors up to the 3rd great-grandparents and descendants down to the 2nd great-grandchildren.
+  - "Auto" and "Fit" are greyed out while they are on; after moving the tree they can be clicked again to centre it.
+  - "Fit" stays on for the next persons and when the window size changes, and shows very wide trees as a whole too.
 - Reworked the media window and recognised files already in the chronicle.
   - While a turned photo loads, the picture before stays and "One moment please" is shown; it no longer disappears.
   - The media window shows the file type, the size in pixels and the file size below the title.
