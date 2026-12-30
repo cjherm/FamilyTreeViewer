@@ -707,11 +707,11 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="personView.edit">Edit</text>
     <text key="personAdd.father">Add father</text>
     <text key="personAdd.mother">Add mother</text>
-    <text key="personAdd.partner">Add partner</text>
+    <text key="personAdd.partner">Add (ex-)partner</text>
     <text key="personAdd.child">Add child</text>
     <text key="personAdd.sibling">Add sibling</text>
     <text key="personAdd.other">Add other person</text>
-    <text key="familyEdit.addPartner">Add partner</text>
+    <text key="familyEdit.addPartner">Add (ex-)partner</text>
     <text key="familyEdit.addChild">Add child</text>
     <text key="familyEdit.addSibling">Add sibling</text>
     <text key="familyEdit.unlink">Remove link (the person stays in the chronicle)</text>

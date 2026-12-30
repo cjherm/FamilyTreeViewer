@@ -732,11 +732,11 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="personView.edit">Edytuj</text>
     <text key="personAdd.father">Dodaj ojca</text>
     <text key="personAdd.mother">Dodaj matkę</text>
-    <text key="personAdd.partner">Dodaj partnera</text>
+    <text key="personAdd.partner">Dodaj (byłego) partnera</text>
     <text key="personAdd.child">Dodaj dziecko</text>
     <text key="personAdd.sibling">Dodaj rodzeństwo</text>
     <text key="personAdd.other">Dodaj inną osobę</text>
-    <text key="familyEdit.addPartner">Dodaj partnera</text>
+    <text key="familyEdit.addPartner">Dodaj (byłego) partnera</text>
     <text key="familyEdit.addChild">Dodaj dziecko</text>
     <text key="familyEdit.addSibling">Dodaj rodzeństwo</text>
     <text key="familyEdit.unlink">Usuń powiązanie (osoba pozostaje w kronice)</text>

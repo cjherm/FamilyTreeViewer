@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Named the menu item for adding a partner "Add (ex-)partner".
+  - Also in the edit dialog; former partners are recorded there with "divorced".
 - Simplified the menu of a tag and the buttons of the media window.
   - A click on a tag offers only "Edit" (choose another person) and "Remove".
   - The buttons at the bottom right are "Apply", "Apply & Close" and "Cancel".
