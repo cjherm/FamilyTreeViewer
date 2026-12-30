@@ -25,6 +25,9 @@ public final class AppSettings {
     private static final String LAST_FILE = "lastFile";
     private static final String LAST_IMAGE_DIRECTORY = "lastImageDirectory";
     private static final String OPEN_LAST_FILE_ON_STARTUP = "openLastFileOnStartup";
+    /** The bookmark: file of the chronicle and ID of the person shown at start (since 2026-12-30). */
+    private static final String BOOKMARK_FILE = "bookmarkFile";
+    private static final String BOOKMARK_PERSON = "bookmarkPerson";
     private static final String MAX_UNDO_STEPS = "maxUndoSteps";
     private static final String MAX_LOG_FILES = "maxLogFiles";
     private static final String DETAILED_LOGGING = "detailedLogging";
@@ -174,8 +177,36 @@ public final class AppSettings {
         return PREFS.getBoolean(OPEN_LAST_FILE_ON_STARTUP, false);
     }
 
+    /** Switching it off also removes the bookmark, because it only works at start. */
     public static void setOpenLastFileOnStartup(boolean value) {
         PREFS.putBoolean(OPEN_LAST_FILE_ON_STARTUP, value);
+        if (!value) {
+            PREFS.remove(BOOKMARK_FILE);
+            PREFS.remove(BOOKMARK_PERSON);
+        }
+    }
+
+    /** The ribbon in the book: this person of this chronicle is shown when the program starts. */
+    public record Bookmark(File file, String personId) {
+    }
+
+    /** The bookmark (there is only one for all chronicles), or {@code null}; its file may no longer exist. */
+    public static Bookmark getBookmark() {
+        String file = PREFS.get(BOOKMARK_FILE, null);
+        String person = PREFS.get(BOOKMARK_PERSON, null);
+        return file == null || person == null ? null : new Bookmark(new File(file), person);
+    }
+
+    /**
+     * Sets the bookmark, replacing an earlier one, and switches on opening at start; {@code null} removes it and
+     * switches that off.
+     */
+    public static void setBookmark(Bookmark bookmark) {
+        setOpenLastFileOnStartup(bookmark != null);
+        if (bookmark != null) {
+            PREFS.put(BOOKMARK_FILE, bookmark.file().getAbsolutePath());
+            PREFS.put(BOOKMARK_PERSON, bookmark.personId());
+        }
     }
 
     /** Show "On this day" after opening a chronicle, once a day (default: yes). */
@@ -227,7 +258,8 @@ public final class AppSettings {
 
     /** The settings in one line for the log (no file names or other personal data). */
     public static String summary() {
-        return "language=" + getLanguage() + ", openLastFile=" + isOpenLastFileOnStartup() + ", onThisDay=" + isOnThisDay() + ", maxUndo=" + getMaxUndoSteps()
+        return "language=" + getLanguage() + ", openLastFile=" + isOpenLastFileOnStartup() + ", bookmark=" + (getBookmark() != null)
+                + ", onThisDay=" + isOnThisDay() + ", maxUndo=" + getMaxUndoSteps()
                 + ", nameDayDefaults=" + getChroniclePreferenceDefaults()
                 + ", fileAssociation=" + isFileAssociationEnabled()
                 + ", online=" + isOnlineAllowed() + " (map=" + isOnlineMap() + ", placeSearch=" + isPlaceSearch()

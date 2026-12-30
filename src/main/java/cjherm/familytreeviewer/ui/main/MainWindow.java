@@ -12,6 +12,7 @@ import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Shortcuts;
 import cjherm.familytreeviewer.ui.common.Theme;
+import cjherm.familytreeviewer.ui.common.Toast;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.export.GedcomExportDialog;
 import cjherm.familytreeviewer.ui.export.PdfExportDialog;
@@ -91,6 +92,10 @@ public class MainWindow {
     private final ChronicleMenu menu;
     private final EditFlow editFlow;
     private final OnThisDayWindow onThisDay;
+    /** The open book with the ribbon; created in {@link #show(String)}. */
+    private PagesPane pagesPane;
+    /** The chronicle's file as of the last save, to notice when it gets another one. */
+    private Path knownFile;
     private final UndoButtons undoButtons = new UndoButtons(this::undo, this::redo);
 
     /**
@@ -109,7 +114,8 @@ public class MainWindow {
         this.onOpenFile = onOpenFile;
         this.onNewFile = onNewFile;
         this.autoUpdateCheck = autoUpdateCheck;
-        this.saver = new DocumentSaver(stage, file, this::updateTitle);
+        this.saver = new DocumentSaver(stage, file, this::afterSave);
+        this.knownFile = file.getFile();
 
         this.personList = new PersonListPane(tree);
         this.images = new MediaActions(stage, file, personList::getPersons, this::afterMediaChange,
@@ -126,6 +132,7 @@ public class MainWindow {
             personView.show(person);
             treeView.show(person);
             pages.personShown(person);
+            updateRibbon();
             if (person != null) {
                 AppSettings.setLastPerson(file.getChronicleId(), person.getId());
             }
@@ -141,13 +148,23 @@ public class MainWindow {
     }
 
     public void show() {
+        show(null);
+    }
+
+    /** @param bookmarkedId ID of the bookmarked person to show, or {@code null} for the one last selected */
+    public void show(String bookmarkedId) {
         tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
         PersonSearchField search = new PersonSearchField(personList::getPersons, personList::select);
         HBox toolbar = new HBox(10, menu.button(), search.withIcon(), undoButtons.undo, undoButtons.redo);
         toolbar.setAlignment(Pos.CENTER);
         Styles.style(toolbar, "toolbar"); // leather strip above the desk
-        PagesPane pagesPane = pages.create();
+        pagesPane = pages.create();
+        pagesPane.setOnRibbonClicked(this::toggleBookmark);
         restorePages();
+        boolean bookmarked = bookmarkedId != null && tree.getPerson(bookmarkedId) != null;
+        if (bookmarked) {
+            pages.openPersonPage();
+        }
         VBox.setVgrow(pagesPane, Priority.ALWAYS);
         BorderPane root = new BorderPane(new VBox(toolbar, pagesPane));
         Styles.style(root, Theme.BOOK_WINDOW); // the open book; every other window is a sheet of its paper
@@ -178,7 +195,7 @@ public class MainWindow {
         stage.setMinHeight(stage.getHeight() - stage.getScene().getHeight()
                 + Math.max(MIN_CONTENT_HEIGHT, root.minHeight(-1)));
         Person start = StartPerson.choose(tree,
-                AppSettings.getLastPerson(file.getChronicleId()),
+                bookmarked ? bookmarkedId : AppSettings.getLastPerson(file.getChronicleId()),
                 ThreadLocalRandom.current()::nextInt);
         if (start != null) {
             personList.select(start);
@@ -217,6 +234,63 @@ public class MainWindow {
         pages.setOnPagesChanged((left, right) -> {
             AppSettings.setLastPages(file.getChronicleId(), left.name() + "," + right.name());
         });
+    }
+
+    // --- Bookmark ------------------------------------------------------------------
+
+    /** Whether the bookmark lies at this person of this chronicle. */
+    private boolean isBookmarked(Person person) {
+        AppSettings.Bookmark bookmark = AppSettings.getBookmark();
+        return person != null && isBookmarkIn(bookmark, file.getFile()) && bookmark.personId().equals(person.getId());
+    }
+
+    private static boolean isBookmarkIn(AppSettings.Bookmark bookmark, Path chronicle) {
+        return bookmark != null && chronicle != null && bookmark.file().toPath().equals(chronicle.toAbsolutePath());
+    }
+
+    /**
+     * The ribbon only shows at the bookmarked person, like a ribbon between the pages of a book; the bookmarks
+     * with their first name show next to the pages that are not their person page.
+     */
+    private void updateRibbon() {
+        if (pagesPane != null) {
+            Person person = personList.getSelected();
+            pagesPane.setRibbon(person != null, isBookmarked(person));
+            AppSettings.Bookmark bookmark = AppSettings.getBookmark();
+            pages.setBookmarkedPerson(isBookmarkIn(bookmark, file.getFile())
+                    ? tree.getPerson(bookmark.personId()) : null);
+        }
+    }
+
+    /** Click on the ribbon: bookmarks the selected person (moving the bookmark there) or removes the bookmark. */
+    private void toggleBookmark() {
+        Person person = personList.getSelected();
+        if (person == null) {
+            return;
+        }
+        if (isBookmarked(person)) {
+            AppSettings.setBookmark(null);
+            Log.info("ui", "Bookmark removed");
+        } else if (file.getFile() == null) {
+            Toast.show(stage, Texts.get("main.bookmarkUnsaved")); // nothing to open at the next start yet
+        } else {
+            AppSettings.setBookmark(new AppSettings.Bookmark(file.getFile().toFile(), person.getId()));
+            Log.info("ui", "Bookmark set: " + person.getId());
+        }
+        updateRibbon();
+    }
+
+    /** After saving: the bookmark goes along when the chronicle has got another file ("Save as"). */
+    private void afterSave() {
+        Path now = file.getFile();
+        AppSettings.Bookmark bookmark = AppSettings.getBookmark();
+        if (now != null && !now.equals(knownFile) && isBookmarkIn(bookmark, knownFile)) {
+            AppSettings.setBookmark(new AppSettings.Bookmark(now.toFile(), bookmark.personId()));
+            Log.info("ui", "Bookmark moved to the new file");
+        }
+        knownFile = now;
+        updateTitle();
+        updateRibbon();
     }
 
     // --- Menu actions ------------------------------------------------------------
@@ -391,6 +465,7 @@ public class MainWindow {
             pages.refresh();
             updateTitle();
             pages.updateMapBookmarks();
+            updateRibbon(); // "Open … automatically" switched off removes the bookmark
         }
         if (dialog.restartRequested()) {
             restart();
@@ -455,6 +530,7 @@ public class MainWindow {
         }
         pages.refresh();
         updateTitle();
+        updateRibbon();
     }
 
     /** After changes to media: write the working copy, update the display. */

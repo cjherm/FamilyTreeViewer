@@ -1,7 +1,11 @@
 package cjherm.familytreeviewer.ui.main;
 
 import cjherm.familytreeviewer.ui.common.Styles;
+import javafx.css.PseudoClass;
+import javafx.geometry.Point2D;
 import javafx.scene.Node;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Polygon;
@@ -13,7 +17,8 @@ import javafx.scene.shape.Rectangle;
  * with the window but never get smaller than {@link #MIN_PAGE_WIDTH}, so nothing gets squeezed. Bookmarks sit
  * outside the cover on both sides and decide what each page shows.
  * <p>
- * Cover, seam, corners and ribbon are only decoration: they ignore the mouse.
+ * Cover, seam and corners are only decoration: they ignore the mouse. The ribbon is the bookmark (user's wish
+ * 2026-12-30): invisible until it is set; near the mouse only its outline shows, dashed if a click removes it.
  */
 final class PagesPane extends Region {
 
@@ -40,6 +45,10 @@ final class PagesPane extends Region {
     private static final double RIBBON_RIGHT = 44;
     /** Depth of the notch at the lower end of the ribbon. */
     private static final double RIBBON_NOTCH = 16;
+    /** The outline of the ribbon appears when the mouse is at most this far away. */
+    private static final double RIBBON_NEAR = 16;
+    private static final PseudoClass SET = PseudoClass.getPseudoClass("set");
+    private static final PseudoClass NEAR = PseudoClass.getPseudoClass("near");
 
     private final Region left;
     private final Region right;
@@ -50,8 +59,13 @@ final class PagesPane extends Region {
     private final Polygon[] corners = {
             corner(0, 0, CORNER, 0, 0, CORNER, false), corner(0, 0, CORNER, 0, CORNER, CORNER, false),
             corner(0, 0, CORNER, CORNER, 0, CORNER, true), corner(CORNER, 0, CORNER, CORNER, 0, CORNER, true)};
-    private final Polygon ribbon = decoration(new Polygon(0, 0, RIBBON_WIDTH, 0, RIBBON_WIDTH, RIBBON_HEIGHT,
+    private final Polygon ribbon = Styles.style(new Polygon(0, 0, RIBBON_WIDTH, 0, RIBBON_WIDTH, RIBBON_HEIGHT,
             RIBBON_WIDTH / 2, RIBBON_HEIGHT - RIBBON_NOTCH, 0, RIBBON_HEIGHT), "book-ribbon");
+    private boolean ribbonAvailable;
+    private boolean ribbonNear;
+    /** After a click the result is shown (ribbon or nothing) instead of the outline, until the mouse has left. */
+    private boolean ribbonClicked;
+    private Runnable onRibbonClicked = () -> { };
 
     /**
      * @param leftBookmarks  bookmarks left of the book
@@ -65,8 +79,54 @@ final class PagesPane extends Region {
         // bookmarks behind the cover, so it covers their glued edge
         getChildren().addAll(leftBookmarks, rightBookmarks, cover, stitch, left, right);
         getChildren().addAll(corners);
+        ribbon.setManaged(false);
+        ribbon.setOnMouseClicked(e -> {
+            if (e.getButton() == MouseButton.PRIMARY && ribbonAvailable && !ribbonClicked) {
+                ribbonClicked = true;
+                onRibbonClicked.run();
+                updateRibbon();
+            }
+        });
+        // a filter instead of a larger node around the ribbon, which would catch clicks meant for the page
+        addEventFilter(MouseEvent.MOUSE_MOVED, e -> mouseNearRibbon(isNearRibbon(e.getSceneX(), e.getSceneY())));
+        addEventHandler(MouseEvent.MOUSE_EXITED, e -> mouseNearRibbon(false));
         getChildren().add(ribbon);
         Styles.style(this, "pages");
+        updateRibbon();
+    }
+
+    /**
+     * @param available whether there is a person to bookmark; otherwise the ribbon does not react
+     * @param set       whether the bookmark lies here: the ribbon is visible
+     */
+    void setRibbon(boolean available, boolean set) {
+        ribbonAvailable = available;
+        ribbon.pseudoClassStateChanged(SET, set);
+        updateRibbon();
+    }
+
+    /** Called when the ribbon is clicked: set or remove the bookmark. */
+    void setOnRibbonClicked(Runnable onRibbonClicked) {
+        this.onRibbonClicked = onRibbonClicked;
+    }
+
+    private boolean isNearRibbon(double sceneX, double sceneY) {
+        Point2D mouse = ribbon.sceneToLocal(sceneX, sceneY);
+        return mouse.getX() >= -RIBBON_NEAR && mouse.getX() <= RIBBON_WIDTH + RIBBON_NEAR
+                && mouse.getY() >= -RIBBON_NEAR && mouse.getY() <= RIBBON_HEIGHT + RIBBON_NEAR;
+    }
+
+    private void mouseNearRibbon(boolean near) {
+        if (near != ribbonNear) {
+            ribbonNear = near;
+            ribbonClicked = false;
+            updateRibbon();
+        }
+    }
+
+    private void updateRibbon() {
+        ribbon.setMouseTransparent(!ribbonAvailable);
+        ribbon.pseudoClassStateChanged(NEAR, ribbonAvailable && ribbonNear && !ribbonClicked);
     }
 
     private static <T extends Node> T decoration(T node, String styleClass) {

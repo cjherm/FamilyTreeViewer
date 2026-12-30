@@ -7,6 +7,12 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Turned the ribbon of the book into a bookmark for the start.
+  - The ribbon is invisible until the mouse comes near: then its outline appears, and a click bookmarks the person shown. It is burgundy now.
+  - The program then starts with this person and their chronicle; "Open the last chronicle automatically" is ticked along with it.
+  - Below the page bookmarks, a bookmark with the person's first name jumps to them; it appears next to each page that is not their own page already.
+  - At a set bookmark the outline is dashed and a click removes it; unticking the setting removes it too.
+  - There is one bookmark for all chronicles; it shows only at the bookmarked person.
 - Always showed all generations in the family tree.
   - The menu "Generations" is gone: the page always shows ancestors up to the 3rd great-grandparents and descendants down to the 2nd great-grandchildren.
   - "Auto" and "Fit" are greyed out while they are on; after moving the tree they can be clicked again to centre it.

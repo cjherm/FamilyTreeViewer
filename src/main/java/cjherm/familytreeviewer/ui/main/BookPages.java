@@ -11,12 +11,14 @@ import cjherm.familytreeviewer.ui.calendar.CalendarFilter;
 import cjherm.familytreeviewer.ui.calendar.CalendarView;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.common.Toast;
+import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.map.MapPane;
 import cjherm.familytreeviewer.ui.media.GalleryView;
 import cjherm.familytreeviewer.ui.media.MediaActions;
 import cjherm.familytreeviewer.ui.person.PersonListPane;
 import cjherm.familytreeviewer.ui.person.PersonView;
 import cjherm.familytreeviewer.ui.tree.FamilyTreeView;
+import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -42,12 +44,15 @@ final class BookPages {
     private static final class Side {
         private final StackPane holder = new StackPane();
         private final Map<Page, ToggleButton> bookmarks = new EnumMap<>(Page.class);
+        /** Below the page bookmarks: first name of the bookmarked person. */
+        private final ToggleButton personBookmark;
         private final boolean left;
         private Page page;
 
         Side(boolean left, Page page) {
             this.left = left;
             this.page = page;
+            this.personBookmark = new BookmarkButton("", left);
         }
     }
 
@@ -72,6 +77,9 @@ final class BookPages {
     /** Person list of the "List" page (own instance besides the one in the person view). */
     private PersonListPane listPage;
     private boolean syncingListPage;
+    /** Longest first name on its bookmark, so it stays within the height of the book. */
+    private static final int MAX_NAME = 20;
+    private Person bookmarkedPerson;
     private BiConsumer<Page, Page> onPagesChanged = (left, right) -> { };
 
     /**
@@ -91,6 +99,56 @@ final class BookPages {
         this.afterChange = afterChange;
         leftSide.holder.getChildren().setAll(treeView);
         rightSide.holder.getChildren().setAll(personView);
+        createPersonBookmark(leftSide);
+        createPersonBookmark(rightSide);
+        updatePersonBookmarks();
+    }
+
+    private void createPersonBookmark(Side side) {
+        ToggleButton button = side.personBookmark;
+        Styles.style(button, "bookmark");
+        Styles.style(button, "bookmark-ribbon");
+        button.setFocusTraversable(false);
+        button.setMaxWidth(Double.MAX_VALUE);
+        VBox.setMargin(button, new Insets(10, 0, 0, 0)); // set apart from the pages
+        button.setOnAction(e -> {
+            button.setSelected(false); // it is no page that stays open
+            Log.info("ui", "Jump to the bookmarked person");
+            if (side.page != Page.PERSON) {
+                showPage(side, Page.PERSON);
+            }
+            personList.select(bookmarkedPerson);
+        });
+    }
+
+    /**
+     * The bookmarks with the person's first name (a click shows them on that page); {@code null} hides them. Call it
+     * again after another person was selected.
+     */
+    void setBookmarkedPerson(Person person) {
+        bookmarkedPerson = person;
+        if (person != null) {
+            String name = PersonFormat.firstName(person);
+            String text = name.length() > MAX_NAME ? name.substring(0, MAX_NAME - 1) + "…" : name;
+            leftSide.personBookmark.setText(text);
+            rightSide.personBookmark.setText(text);
+        }
+        updatePersonBookmarks();
+    }
+
+    /**
+     * Only next to a page that is not the person's own page already (user's wish 2026-12-30); the family tree with
+     * them in the centre does not count.
+     */
+    private void updatePersonBookmarks() {
+        Person selected = personList.getSelected();
+        boolean isSelected = bookmarkedPerson != null && selected != null
+                && selected.getId().equals(bookmarkedPerson.getId());
+        for (Side side : List.of(leftSide, rightSide)) {
+            boolean visible = bookmarkedPerson != null && !(isSelected && side.page == Page.PERSON);
+            side.personBookmark.setVisible(visible);
+            side.personBookmark.setManaged(visible);
+        }
     }
 
     /** The two pages with their bookmarks. */
@@ -135,6 +193,7 @@ final class BookPages {
             box.getChildren().add(button);
         }
         side.bookmarks.get(side.page).setSelected(true);
+        box.getChildren().add(side.personBookmark);
         return box;
     }
 
@@ -153,6 +212,13 @@ final class BookPages {
         }
         if (right != Page.MAP || mapAvailable()) {
             showPage(rightSide, right);
+        }
+    }
+
+    /** Makes sure the person page is open; it takes the right page, unless the family tree is there. */
+    void openPersonPage() {
+        if (!isOpen(Page.PERSON)) {
+            showPage(rightSide.page == Page.TREE ? leftSide : rightSide, Page.PERSON);
         }
     }
 
@@ -250,6 +316,7 @@ final class BookPages {
             side.holder.getChildren().setAll(content(newPage));
         }
         side.bookmarks.get(newPage).setSelected(true);
+        updatePersonBookmarks();
         onPagesChanged.accept(leftSide.page, rightSide.page);
     }
 

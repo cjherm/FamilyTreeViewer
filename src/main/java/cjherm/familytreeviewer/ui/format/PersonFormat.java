@@ -25,6 +25,12 @@ public final class PersonFormat {
         return name.isEmpty() ? Texts.get("person.noName") : name;
     }
 
+    /** The first given name ("Anna" for "Anna Maria"); the full name if there is none. */
+    public static String firstName(Person person) {
+        String given = person.getGivenName().trim();
+        return given.isEmpty() ? fullName(person) : given.split("\\s+")[0];
+    }
+
     /**
      * Age as text (English examples): living e.g. "76 years", "74–75 years", "about 75 years", "at least 75 years";
      * deceased "Died at the age of 75 years" (or "died …" in the middle of a sentence).

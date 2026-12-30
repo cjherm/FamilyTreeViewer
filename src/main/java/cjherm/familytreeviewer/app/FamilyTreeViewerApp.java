@@ -74,13 +74,26 @@ public class FamilyTreeViewerApp extends Application {
         if (restoreNewChronicle()) {
             return;
         }
-        File lastFile = AppSettings.getLastFile();
-        if (AppSettings.isOpenLastFileOnStartup() && lastFile != null && openFile(lastFile, null)) {
+        if (AppSettings.isOpenLastFileOnStartup() && openAtStart()) {
             return;
         }
         Log.info("ui", "Start window shown");
         new StartWindow(stage, this::openFile, this::newFile,
                 SampleChronicle.original().isPresent() ? this::openSample : null).show();
+    }
+
+    /** Opens the bookmarked person, or the last chronicle if there is no bookmark or its file is gone. */
+    private boolean openAtStart() {
+        AppSettings.Bookmark bookmark = AppSettings.getBookmark();
+        if (bookmark != null && bookmark.file().isFile()) {
+            Log.info("app", "Opening the bookmark");
+            return openFile(bookmark.file(), null, bookmark.personId());
+        }
+        if (bookmark != null) {
+            Log.warn("app", "The bookmarked chronicle no longer exists: " + Log.path(bookmark.file().toPath()));
+        }
+        File lastFile = AppSettings.getLastFile();
+        return lastFile != null && openFile(lastFile, null);
     }
 
     @Override
@@ -118,6 +131,11 @@ public class FamilyTreeViewerApp extends Application {
     }
 
     private boolean openFile(File gedFile, Stage owner) {
+        return openFile(gedFile, owner, null);
+    }
+
+    /** @param personId the bookmarked person to show, or {@code null} for the one last selected */
+    private boolean openFile(File gedFile, Stage owner, String personId) {
         ChronicleDocument file;
         long started = System.nanoTime();
         Log.info("file", "Opening " + Log.path(gedFile.toPath()) + " (" + gedFile.length() / 1024 + " KB)");
@@ -138,13 +156,14 @@ public class FamilyTreeViewerApp extends Application {
             file = ChronicleDocument.open(gedFile.toPath(), restore);
         } catch (IOException | GedcomParseException e) {
             // a damaged chronicle: offer one of its backups, then open it again
-            return BackupFlow.offerAfterOpenFailure(owner, gedFile.toPath(), e) && openFile(gedFile, owner);
+            return BackupFlow.offerAfterOpenFailure(owner, gedFile.toPath(), e)
+                    && openFile(gedFile, owner, personId);
         }
         AppSettings.setLastFile(gedFile);
         Log.info("file", "Opened " + gedFile.getName() + " (" + file.getFormat() + "): "
                 + file.getTree().getPersons().size() + " persons, " + file.getTree().getFamilies().size()
                 + " families, " + file.getData().getMediaItems().size() + " media, " + Log.millisSince(started) + " ms");
-        new MainWindow(new Stage(), file, this::openFile, this::newFile, this::checkForUpdateOnce).show();
+        new MainWindow(new Stage(), file, this::openFile, this::newFile, this::checkForUpdateOnce).show(personId);
         return true;
     }
 

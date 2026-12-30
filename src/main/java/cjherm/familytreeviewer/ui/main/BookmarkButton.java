@@ -35,6 +35,7 @@ final class BookmarkButton extends ToggleButton {
         setContentDisplay(ContentDisplay.GRAPHIC_ONLY); // the text stays for screen readers
         textFillProperty().addListener(o -> redraw());
         fontProperty().addListener(o -> redraw());
+        textProperty().addListener(o -> redraw());
         sceneProperty().addListener((obs, old, scene) -> {
             if (scene != null) {
                 scene.windowProperty().addListener((o, oldWindow, window) -> watchScale(window));

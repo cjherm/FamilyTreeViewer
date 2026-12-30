@@ -285,7 +285,7 @@
     <text key="start.sampleTooltip">Zmyślona rodzina do wypróbowania programu.\nOtwierana jest kopia, więc nic nie można zepsuć.</text>
     <text key="start.settings">Ustawienia</text>
     <text key="start.exit">Zakończ</text>
-    <text key="start.autoOpenTooltip">Przy następnym uruchomieniu menu główne zostanie pominięte.\nAby je ponownie wyświetlić: Kronika → Ustawienia</text>
+    <text key="start.autoOpenTooltip">Przy następnym uruchomieniu menu główne zostanie pominięte.\nAby je ponownie wyświetlić: Kronika → Ustawienia\nJeśli w książce jest zakładka, pokazywana jest jej osoba. Odznaczenie pola usuwa też zakładkę.</text>
 
     <!-- File dialogs -->
     <text key="fileChooser.chronikAndGedcom">Kronika i GEDCOM (*.chronik, *.ged)</text>
@@ -477,7 +477,7 @@
     <text key="settings.fileAssociation">Otwieraj pliki „.chronik” i „.ged” w FamilyTreeViewer</text>
     <text key="settings.addCalendar">Dodaj</text>
     <text key="settings.general">Ogólne</text>
-    <text key="settings.autoOpenHint">Gdy pole jest zaznaczone, menu główne jest pomijane przy uruchomieniu.\nOdznacz je, aby ponownie wyświetlać menu główne.</text>
+    <text key="settings.autoOpenHint">Gdy pole jest zaznaczone, menu główne jest pomijane przy uruchomieniu.\nOdznacz je, aby ponownie wyświetlać menu główne.\nJeśli w książce jest zakładka, pokazywana jest jej osoba. Odznaczenie pola usuwa też zakładkę.</text>
     <text key="settings.onThisDay">Pokazuj „Tego dnia” przy otwieraniu kroniki</text>
     <text key="settings.onThisDayHint">Co wydarzyło się tego dnia w poprzednich latach; najwyżej raz dziennie dla każdej kroniki i tylko wtedy, gdy coś jest.</text>
     <text key="settings.language">Język:</text>
@@ -656,6 +656,7 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="main.undo">Cofnij ({0})</text>
     <text key="main.undoWhat">Cofnij: {0} ({1})</text>
     <text key="main.redo">Ponów ({0})</text>
+    <text key="main.bookmarkUnsaved">Najpierw zapisz kronikę, potem można włożyć zakładkę</text>
     <text key="main.redoWhat">Ponów: {0} ({1})</text>
 
     <!-- Events -->

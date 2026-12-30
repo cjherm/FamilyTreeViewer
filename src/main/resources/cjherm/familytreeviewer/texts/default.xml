@@ -276,7 +276,7 @@
     <text key="start.sampleTooltip">A made-up family for trying everything out.\nA copy is opened, so nothing can go wrong.</text>
     <text key="start.settings">Settings</text>
     <text key="start.exit">Exit</text>
-    <text key="start.autoOpenTooltip">The main menu is skipped at the next start.\nTo show it again: Chronicle → Settings</text>
+    <text key="start.autoOpenTooltip">The main menu is skipped at the next start.\nTo show it again: Chronicle → Settings\nWith a bookmark in the book, its person is shown. Unchecking it removes the bookmark.</text>
 
     <!-- File dialogs -->
     <text key="fileChooser.chronikAndGedcom">Chronicle and GEDCOM (*.chronik, *.ged)</text>
@@ -465,7 +465,7 @@
     <text key="settings.fileAssociation">Open ".chronik" and ".ged" files with FamilyTreeViewer</text>
     <text key="settings.addCalendar">Add</text>
     <text key="settings.general">General</text>
-    <text key="settings.autoOpenHint">When checked, the main menu is skipped at start.\nUncheck it to show the main menu again.</text>
+    <text key="settings.autoOpenHint">When checked, the main menu is skipped at start.\nUncheck it to show the main menu again.\nWith a bookmark in the book, its person is shown. Unchecking it removes the bookmark.</text>
     <text key="settings.onThisDay">Show "On this day" when opening a chronicle</text>
     <text key="settings.onThisDayHint">What happened on this day in earlier years; at most once a day per chronicle, and only if there is something.</text>
     <text key="settings.language">Language:</text>
@@ -635,6 +635,7 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="main.undo">Undo ({0})</text>
     <text key="main.undoWhat">Undo: {0} ({1})</text>
     <text key="main.redo">Redo ({0})</text>
+    <text key="main.bookmarkUnsaved">Save the chronicle first, then the bookmark can be set</text>
     <text key="main.redoWhat">Redo: {0} ({1})</text>
 
     <!-- Events -->

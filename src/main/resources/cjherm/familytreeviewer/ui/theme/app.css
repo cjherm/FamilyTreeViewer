@@ -364,9 +364,25 @@
     -fx-fill: -ww-brass-corner-low;
 }
 
+/* The bookmark: invisible (but clickable), set = burgundy, mouse near = only the outline, dashed when it is set */
 .book-ribbon {
+    -fx-fill: transparent;
+    -fx-stroke: transparent;
+    -fx-stroke-type: inside;
+    -fx-stroke-width: 1.5;
+}
+.book-ribbon:set {
     -fx-fill: -ww-ribbon;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0, 1, 2);
+}
+.book-ribbon:near {
+    -fx-fill: transparent;
+    -fx-stroke: -ww-ribbon;
+    -fx-effect: null;
+    -fx-cursor: hand;
+}
+.book-ribbon:set:near {
+    -fx-stroke-dash-array: 5 4;
 }
 
 /* --- Bookmarks: one colour per page, the open one in brass ----------------- */
@@ -378,6 +394,7 @@
 .bookmark-tree { -ww-tab: -ww-tab-tree; }
 .bookmark-calendar { -ww-tab: -ww-tab-calendar; }
 .bookmark-map { -ww-tab: -ww-tab-map; }
+.bookmark-ribbon { -ww-tab: -ww-ribbon; } /* the bookmarked person */
 
 .book-window .bookmark {
     -fx-background-color: -ww-tab;

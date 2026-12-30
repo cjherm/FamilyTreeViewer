@@ -274,7 +274,7 @@
     <text key="start.sampleTooltip">Eine erfundene Familie zum Ausprobieren.\nGeöffnet wird eine Kopie, es kann also nichts kaputtgehen.</text>
     <text key="start.settings">Einstellungen</text>
     <text key="start.exit">Beenden</text>
-    <text key="start.autoOpenTooltip">Beim nächsten Programmstart wird das Hauptmenü übersprungen.\nWieder anzeigen: Chronik → Einstellungen</text>
+    <text key="start.autoOpenTooltip">Beim nächsten Programmstart wird das Hauptmenü übersprungen.\nWieder anzeigen: Chronik → Einstellungen\nLiegt ein Lesezeichen im Buch, wird dessen Person gezeigt. Haken entfernen löscht auch das Lesezeichen.</text>
 
     <!-- File dialogs -->
     <text key="fileChooser.chronikAndGedcom">Chronik und GEDCOM (*.chronik, *.ged)</text>
@@ -463,7 +463,7 @@
     <text key="settings.fileAssociation">„.chronik“- und „.ged“-Dateien mit FamilyTreeViewer verknüpfen</text>
     <text key="settings.addCalendar">Hinzufügen</text>
     <text key="settings.general">Allgemein</text>
-    <text key="settings.autoOpenHint">Ist der Haken gesetzt, wird das Hauptmenü beim Start übersprungen.\nHaken entfernen, um es wieder anzuzeigen.</text>
+    <text key="settings.autoOpenHint">Ist der Haken gesetzt, wird das Hauptmenü beim Start übersprungen.\nHaken entfernen, um es wieder anzuzeigen.\nLiegt ein Lesezeichen im Buch, wird dessen Person gezeigt. Haken entfernen löscht auch das Lesezeichen.</text>
     <text key="settings.onThisDay">„An diesem Tag“ beim Öffnen einer Chronik zeigen</text>
     <text key="settings.onThisDayHint">Was an diesem Tag in früheren Jahren geschah; höchstens einmal täglich pro Chronik und nur, wenn es etwas gibt.</text>
     <text key="settings.language">Sprache:</text>
@@ -633,6 +633,7 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="main.undo">Rückgängig ({0})</text>
     <text key="main.undoWhat">Rückgängig: {0} ({1})</text>
     <text key="main.redo">Wiederholen ({0})</text>
+    <text key="main.bookmarkUnsaved">Zuerst die Chronik speichern, dann lässt sich das Lesezeichen setzen</text>
     <text key="main.redoWhat">Wiederholen: {0} ({1})</text>
 
     <!-- Events -->
