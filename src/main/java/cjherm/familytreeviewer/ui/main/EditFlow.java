@@ -260,7 +260,7 @@ final class EditFlow implements RelativeActions {
             offerToEdit(links.created());
             List<MediaItem> newPictures = newPictures(newImages, result.get());
             if (!newPictures.isEmpty()) {
-                images.open(newPictures, 0);
+                images.openAdded(newPictures, person);
             }
         } finally {
             if (!committed) {
@@ -338,7 +338,7 @@ final class EditFlow implements RelativeActions {
         offerToEdit(result.links().created());
         List<MediaItem> newPictures = newPictures(newImages, result);
         if (!newPictures.isEmpty()) {
-            images.open(newPictures, 0); // tag the person's spot on the new images
+            images.openAdded(newPictures, person); // tag the person's spot on the new images
         }
     }
 

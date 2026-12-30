@@ -45,6 +45,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -113,6 +114,11 @@ public final class MediaActions implements PersonView.MediaSupport {
     @Override
     public void open(List<MediaItem> images, int index) {
         jump(openMedia(owner, images, index));
+    }
+
+    /** Opens media just added to a person: they are the first choice when tagging. */
+    public void openAdded(List<MediaItem> added, Person person) {
+        jump(openMedia(owner, added, 0, person.getId()));
     }
 
     @Override
@@ -561,7 +567,7 @@ public final class MediaActions implements PersonView.MediaSupport {
                         imported.get(0).type());
         tree.editMedia(description, d -> imported.forEach(d::addOrLink));
         onChanged.run();
-        return openAll(window, imported);
+        return openAll(window, imported, tag == null ? null : tag.personId());
     }
 
     /** The medium with the tag, unless the person already has one (perhaps with a spot). */
@@ -573,12 +579,13 @@ public final class MediaActions implements PersonView.MediaSupport {
      * Opens all of the media: first the images and, when that window is closed, audio and video in theirs. Jumping to
      * a person leaves out the second window.
      *
+     * @param firstId ID of the person the media were added to, or {@code null}
      * @return person to jump to, or {@code null}
      */
-    private Person openAll(Window window, List<MediaItem> media) {
+    private Person openAll(Window window, List<MediaItem> media, String firstId) {
         for (boolean images : new boolean[] {true, false}) {
             List<MediaItem> group = media.stream().filter(m -> m.isImage() == images).toList();
-            Person target = group.isEmpty() ? null : openMedia(window, group, 0);
+            Person target = group.isEmpty() ? null : openMedia(window, group, 0, firstId);
             if (target != null) {
                 return target;
             }
@@ -586,22 +593,33 @@ public final class MediaActions implements PersonView.MediaSupport {
         return null;
     }
 
+    private Person openMedia(Window window, List<MediaItem> media, int index) {
+        return openMedia(window, media, index, null);
+    }
+
     /**
      * Opens a medium and waits until the window is closed: images in the image window
      * (viewing and tagging), audio and video in the player window. Paging goes through the
      * media of the same group (images or audio/video) from the list.
      *
+     * @param firstId ID of the person at the top of the choice list when tagging, or {@code null}
      * @return person to jump to, or {@code null}
      */
-    private Person openMedia(Window window, List<MediaItem> media, int index) {
+    private Person openMedia(Window window, List<MediaItem> media, int index, String firstId) {
+        Supplier<List<Person>> choices = () -> withFirst(persons.get(), firstId);
         MediaItem chosen = media.get(index);
         List<MediaItem> group = media.stream().filter(m -> m.isImage() == chosen.isImage()).toList();
         int start = group.indexOf(chosen);
         if (chosen.isImage()) {
-            return new ImageTagWindow(window, tree, cache, group, start, persons, onChanged, this::choosePortrait)
+            return new ImageTagWindow(window, tree, cache, group, start, choices, onChanged, this::choosePortrait)
                     .showAndWait();
         }
-        return new MediaPlayerWindow(window, tree, file, group, start, persons, onChanged).showAndWait();
+        return new MediaPlayerWindow(window, tree, file, group, start, choices, onChanged).showAndWait();
+    }
+
+    /** The persons in their order, but the one with this ID (if there is one) at the top. */
+    static List<Person> withFirst(List<Person> persons, String firstId) {
+        return persons.stream().sorted(Comparator.comparing(p -> !p.getId().equals(firstId))).toList();
     }
 
     /**

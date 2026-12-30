@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Put the person media are added to at the top of the list when tagging.
+  - For "Add media" on the person page and media added while editing a person, both for photos and for audio and video.
 - Fixed that the family tree was often not centred after a click on a person.
   - The cards sliding out made the drawing area larger for a moment, which shifted the scroll position.
 - Turned the ribbon of the book into a bookmark for the start.
