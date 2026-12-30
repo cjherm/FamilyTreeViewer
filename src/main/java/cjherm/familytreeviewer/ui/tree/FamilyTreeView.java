@@ -110,6 +110,11 @@ public class FamilyTreeView extends BorderPane {
     private final Group content = new Group();
     private final Pane canvas = new Pane(content);
     private final Scale scale = new Scale(1, 1, 0, 0);
+    /**
+     * Exactly as large as the zoomed tree. Not a Group: that would grow with the old cards sliding out of the tree
+     * (see {@link #glide}), and the scroll position would shift.
+     */
+    private final Pane zoomed = new Pane(canvas);
     private final StackPane holder;
     /** "No persons yet", centred while the chronicle is empty. */
     private final Label emptyNotice = Styles.emptyChronicle(Texts.get("emptyChronicle.text"));
@@ -209,7 +214,7 @@ public class FamilyTreeView extends BorderPane {
 
         canvas.getTransforms().add(scale);
         emptyNotice.setVisible(false);
-        holder = new StackPane(new Group(canvas), emptyNotice); // centres the tree when the window is larger
+        holder = new StackPane(zoomed, emptyNotice); // centres the tree when the window is larger
         scroll = new ScrollPane(holder);
         scroll.setFitToWidth(true);
         scroll.setFitToHeight(true);
@@ -568,7 +573,16 @@ public class FamilyTreeView extends BorderPane {
         zoom = Math.max(MIN_FIT_ZOOM, Math.min(MAX_ZOOM, value));
         scale.setX(zoom);
         scale.setY(zoom);
+        resizeZoomed();
         updateZoomLabel();
+    }
+
+    private void resizeZoomed() {
+        double width = canvas.getPrefWidth() * zoom;
+        double height = canvas.getPrefHeight() * zoom;
+        zoomed.setMinSize(width, height);
+        zoomed.setPrefSize(width, height);
+        zoomed.setMaxSize(width, height);
     }
 
     private void updateZoomLabel() {
@@ -680,6 +694,7 @@ public class FamilyTreeView extends BorderPane {
         canvas.setMinSize(width, height);
         canvas.setPrefSize(width, height);
         canvas.setMaxSize(width, height);
+        resizeZoomed();
         if (zoomMode != ZoomMode.MANUAL && centerCard != null) {
             zoomLater();
         } else {

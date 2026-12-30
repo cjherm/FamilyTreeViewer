@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Fixed that the family tree was often not centred after a click on a person.
+  - The cards sliding out made the drawing area larger for a moment, which shifted the scroll position.
 - Turned the ribbon of the book into a bookmark for the start.
   - The ribbon is invisible until the mouse comes near: then its outline appears, and a click bookmarks the person shown. It is burgundy now.
   - The program then starts with this person and their chronicle; "Open the last chronicle automatically" is ticked along with it.
