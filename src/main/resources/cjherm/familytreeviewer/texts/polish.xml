@@ -907,10 +907,9 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <!-- Image window -->
     <text key="imageWindow.damaged">Nie można wyświetlić zdjęcia. Plik może być uszkodzony.</text>
     <text key="imageWindow.noDecoder">System Windows nie może wyświetlić tego obrazu {0}. Być może brakuje odpowiedniego rozszerzenia obrazów ze sklepu Microsoft Store albo plik jest uszkodzony.\nOsoby można mimo to powiązać bez wskazania miejsca.</text>
-    <text key="imageWindow.hint">Kliknij w zdjęcie, aby powiązać miejsce (np. twarz) z osobą. Oznaczenia można przesuwać myszą; kliknięcie oznaczenia otwiera więcej opcji.</text>
+    <text key="imageWindow.hint">Kliknij w zdjęcie, aby powiązać miejsce (np. twarz) z osobą. Oznaczenia można przesuwać myszą; kliknięcie oznaczenia pozwala je edytować lub usunąć.</text>
     <text key="imageWindow.title">Zdjęcie – {0}</text>
     <text key="imageWindow.position">Zdjęcie {0} z {1}</text>
-    <text key="imageWindow.jumpTo">Przejdź do „{0}”</text>
     <text key="imageWindow.remove">Usuń zdjęcie</text>
     <text key="imageWindow.removeHeader">Usunąć zdjęcie z kroniki?</text>
     <text key="imageWindow.removeText">Zdjęcie, wszystkie jego oznaczenia i wycięte z niego portrety zostaną usunięte z kroniki. Można to cofnąć przez „Cofnij”.</text>
@@ -919,13 +918,14 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="imageWindow.turnRight">Obróć o 90° w prawo</text>
     <text key="imageWindow.loading">Proszę chwilę zaczekać</text>
     <text key="media.pixels">{0} × {1} pikseli</text>
+    <text key="media.applyAndClose">Zastosuj i zamknij</text>
     <text key="media.cancelTooltip">Cofa wszystkie zmiany od otwarcia okna lub od „Zastosuj” i zamyka okno</text>
     <text key="imageWindow.titlePrompt">Tytuł zdjęcia</text>
     <text key="imageWindow.linkWithoutSpot">Powiąż osobę bez miejsca</text>
     <text key="imageWindow.linkPerson">Powiąż osobę</text>
     <text key="imageWindow.persons">Osoby na tym zdjęciu</text>
     <text key="imageWindow.removeButton">Usuń zdjęcie</text>
-    <text key="imageWindow.otherPerson">Wybierz inną osobę</text>
+    <text key="imageWindow.editTag">Edytuj</text>
     <text key="imageWindow.removeTag">Usuń oznaczenie</text>
     <text key="imageWindow.noneTagged">Nie oznaczono jeszcze żadnej osoby.</text>
     <text key="imageWindow.withoutSpot">bez oznaczonego miejsca</text>

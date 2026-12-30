@@ -40,19 +40,12 @@ import java.util.function.Supplier;
  * <ul>
  *   <li>Click into the image: choose a person for this spot.</li>
  *   <li>Drag a tag: move the spot.</li>
- *   <li>Click on a tag: choose another person, use as portrait, remove or jump to the
- *       person.</li>
+ *   <li>Click on a tag: choose another person or remove it.</li>
  * </ul>
  * The buttons above the image turn the image by 90° (only how it is shown, the file stays as it is).
  * Every change is an undo step of its own. With several images you can page through them.
  */
 class ImageTagWindow extends MediaWindow {
-
-    /** Sets a crop of the image as the person's portrait (with the crop dialog). */
-    @FunctionalInterface
-    interface PortraitChooser {
-        void choose(Window owner, String personId, MediaItem image);
-    }
 
     private static final double MAX_UPSCALE = 3;
     /** Space between the picture and the edge of the stage; its passe-partout (CSS) lies in it. */
@@ -71,7 +64,6 @@ class ImageTagWindow extends MediaWindow {
             + "c-.14.87-.48 1.72-1.02 2.48z";
 
     private final ImageCache cache;
-    private final PortraitChooser portraitChooser;
 
     private final StackPane imageArea = new StackPane();
     private final Pane canvas = new Pane();
@@ -97,13 +89,11 @@ class ImageTagWindow extends MediaWindow {
      * @param index     the image shown first
      * @param persons   persons for the choice list (sorted)
      * @param onChanged called after every change
-     * @param portraitChooser for "Use as portrait …" in a tag's menu
      */
     ImageTagWindow(Window owner, FamilyTree tree, ImageCache cache, List<MediaItem> images, int index,
-                   Supplier<List<Person>> persons, Runnable onChanged, PortraitChooser portraitChooser) {
+                   Supplier<List<Person>> persons, Runnable onChanged) {
         super(owner, tree, images, index, persons, onChanged);
         this.cache = cache;
-        this.portraitChooser = portraitChooser;
 
         canvas.getChildren().add(imageView);
         canvas.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -271,27 +261,17 @@ class ImageTagWindow extends MediaWindow {
         }
     }
 
-    /** Menu of a tag: choose another person, use as portrait, remove, jump to the person. */
+    /** Menu of a tag: "Edit" (choose another person) and "Remove" (only these two, user's wish 2026-12-30). */
     private ContextMenu tagMenu(MediaTag tag) {
-        MenuItem change = new MenuItem(Texts.get("imageWindow.otherPerson"));
-        change.setOnAction(e -> {
+        MenuItem edit = new MenuItem(Texts.get("imageWindow.editTag"));
+        edit.setOnAction(e -> {
             var bounds = imageView.localToScreen(tag.x() * imageView.getFitWidth(), tag.y() * imageView.getFitHeight());
             PersonPicker.show(imageView, bounds.getX(), bounds.getY(), Texts.get("imageWindow.whoIsThis"), persons.get(),
                     p -> setTag(new MediaTag(p.getId(), tag.x(), tag.y()), tag));
         });
-        MenuItem portrait = new MenuItem(Texts.get("portrait.use"));
-        portrait.setDisable(tree.getPerson(tag.personId()) == null);
-        portrait.setOnAction(e -> {
-            commitTitle();
-            portraitChooser.choose(stage, tag.personId(), current());
-            updateApply();
-        });
-        MenuItem remove = new MenuItem(Texts.get("imageWindow.removeTag"));
+        MenuItem remove = new MenuItem(Texts.get("common.remove"));
         remove.setOnAction(e -> removeTag(tag));
-        MenuItem jump = new MenuItem(Texts.get("imageWindow.jumpTo", personName(tag.personId())));
-        jump.setDisable(tree.getPerson(tag.personId()) == null);
-        jump.setOnAction(e -> jumpTo(tree.getPerson(tag.personId())));
-        return new ContextMenu(change, portrait, remove, jump);
+        return new ContextMenu(edit, remove);
     }
 
     // --- Changes -------------------------------------------------------------

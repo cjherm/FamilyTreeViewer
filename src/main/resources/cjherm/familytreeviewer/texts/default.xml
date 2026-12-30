@@ -880,10 +880,9 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <!-- Image window -->
     <text key="imageWindow.damaged">The image cannot be shown. The file may be damaged.</text>
     <text key="imageWindow.noDecoder">Windows cannot show this {0} image. The matching image extension from the Microsoft Store may be missing, or the file may be damaged.\nPersons can still be linked without a spot.</text>
-    <text key="imageWindow.hint">Click into the image to link a spot (e.g. a face) with a person. Tags can be moved with the mouse; clicking one opens more options.</text>
+    <text key="imageWindow.hint">Click into the image to link a spot (e.g. a face) with a person. Tags can be moved with the mouse; click one to edit or remove it.</text>
     <text key="imageWindow.title">Image – {0}</text>
     <text key="imageWindow.position">Image {0} of {1}</text>
-    <text key="imageWindow.jumpTo">Go to "{0}"</text>
     <text key="imageWindow.remove">Remove image</text>
     <text key="imageWindow.removeHeader">Remove the image from the chronicle?</text>
     <text key="imageWindow.removeText">The image, all its tags and the portraits taken from it are removed from the chronicle. This can be undone with "Undo".</text>
@@ -892,13 +891,14 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="imageWindow.turnRight">Rotate 90° to the right</text>
     <text key="imageWindow.loading">One moment please</text>
     <text key="media.pixels">{0} × {1} pixels</text>
+    <text key="media.applyAndClose">Apply &amp; Close</text>
     <text key="media.cancelTooltip">Takes back all changes since opening the window or since "Apply", and closes the window</text>
     <text key="imageWindow.titlePrompt">Title of the image</text>
     <text key="imageWindow.linkWithoutSpot">Link person without a spot</text>
     <text key="imageWindow.linkPerson">Link person</text>
     <text key="imageWindow.persons">Persons in this image</text>
     <text key="imageWindow.removeButton">Remove image</text>
-    <text key="imageWindow.otherPerson">Choose another person</text>
+    <text key="imageWindow.editTag">Edit</text>
     <text key="imageWindow.removeTag">Remove tag</text>
     <text key="imageWindow.noneTagged">No person tagged yet.</text>
     <text key="imageWindow.withoutSpot">without a tagged spot</text>

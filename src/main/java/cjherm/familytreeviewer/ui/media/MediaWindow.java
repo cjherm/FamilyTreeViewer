@@ -44,7 +44,7 @@ import java.util.function.Supplier;
 /**
  * The frame shared by {@link ImageTagWindow} and {@link MediaPlayerWindow}: a modal window that pages through
  * media ({@link MediaList}), with the title field and the list of linked persons on the right, and
- * a strip with symbols above the medium ({@link #topBar}) and "previous / position / next … apply, close, cancel" at
+ * a strip with symbols above the medium ({@link #topBar}) and "previous / position / next … apply, apply & close, cancel" at
  * the bottom. Every change is an undo step of its own; closing the window or paging keeps a changed title. "Cancel"
  * takes back everything since the window was opened or "Apply" was clicked. "Jump to a person" closes the window and {@link #showAndWait()} returns
  * that person.
@@ -249,13 +249,13 @@ abstract class MediaWindow {
         }
     }
 
-    /** The bar at the bottom: paging on the left; "Apply", "Close" and "Cancel" on the right. */
+    /** The bar at the bottom: paging on the left; "Apply", "Apply & Close" and "Cancel" on the right. */
     protected final Node bottomBar() {
         previousButton.setOnAction(e -> show(media.index() - 1));
         nextButton.setOnAction(e -> show(media.index() + 1));
-        Button closeButton = new Button(Texts.get("common.close"));
-        closeButton.setCancelButton(true);
-        closeButton.setOnAction(e -> stage.close());
+        Button closeButton = new Button(Texts.get("media.applyAndClose"));
+        closeButton.setCancelButton(true); // Esc keeps the changes, like closing the window
+        closeButton.setOnAction(e -> stage.close()); // every change is applied already, closing keeps the title
         applyButton.setOnAction(e -> {
             commitTitle();
             checkpoint = tree.mediaCheckpoint();

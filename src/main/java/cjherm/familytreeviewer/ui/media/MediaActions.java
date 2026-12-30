@@ -611,8 +611,7 @@ public final class MediaActions implements PersonView.MediaSupport {
         List<MediaItem> group = media.stream().filter(m -> m.isImage() == chosen.isImage()).toList();
         int start = group.indexOf(chosen);
         if (chosen.isImage()) {
-            return new ImageTagWindow(window, tree, cache, group, start, choices, onChanged, this::choosePortrait)
-                    .showAndWait();
+            return new ImageTagWindow(window, tree, cache, group, start, choices, onChanged).showAndWait();
         }
         return new MediaPlayerWindow(window, tree, file, group, start, choices, onChanged).showAndWait();
     }

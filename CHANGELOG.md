@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Simplified the menu of a tag and the buttons of the media window.
+  - A click on a tag offers only "Edit" (choose another person) and "Remove".
+  - The buttons at the bottom right are "Apply", "Apply & Close" and "Cancel".
 - Put the person media are added to at the top of the list when tagging.
   - For "Add media" on the person page and media added while editing a person, both for photos and for audio and video.
 - Fixed that the family tree was often not centred after a click on a person.

@@ -878,10 +878,9 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <!-- Image window -->
     <text key="imageWindow.damaged">Das Bild lässt sich nicht anzeigen. Die Datei ist vielleicht beschädigt.</text>
     <text key="imageWindow.noDecoder">Windows kann dieses {0}-Bild nicht anzeigen. Vielleicht fehlt die passende Bilderweiterung aus dem Microsoft Store, oder die Datei ist beschädigt.\nPersonen lassen sich trotzdem ohne Stelle verknüpfen.</text>
-    <text key="imageWindow.hint">Ins Bild klicken, um eine Stelle (z. B. ein Gesicht) mit einer Person zu verknüpfen. Markierungen lassen sich mit der Maus verschieben; ein Klick darauf öffnet weitere Möglichkeiten.</text>
+    <text key="imageWindow.hint">Ins Bild klicken, um eine Stelle (z. B. ein Gesicht) mit einer Person zu verknüpfen. Markierungen lassen sich mit der Maus verschieben; mit einem Klick darauf lassen sie sich bearbeiten oder entfernen.</text>
     <text key="imageWindow.title">Bild – {0}</text>
     <text key="imageWindow.position">Bild {0} von {1}</text>
-    <text key="imageWindow.jumpTo">Zu „{0}“ springen</text>
     <text key="imageWindow.remove">Bild entfernen</text>
     <text key="imageWindow.removeHeader">Bild aus der Chronik entfernen?</text>
     <text key="imageWindow.removeText">Das Bild, alle seine Markierungen und die Porträts daraus werden aus der Chronik entfernt. Das lässt sich mit „Rückgängig“ wiederherstellen.</text>
@@ -890,13 +889,14 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="imageWindow.turnRight">Um 90° nach rechts drehen</text>
     <text key="imageWindow.loading">Einen Moment bitte</text>
     <text key="media.pixels">{0} × {1} Pixel</text>
+    <text key="media.applyAndClose">Übernehmen &amp; schließen</text>
     <text key="media.cancelTooltip">Nimmt alle Änderungen seit dem Öffnen des Fensters oder seit „Übernehmen“ zurück und schließt das Fenster</text>
     <text key="imageWindow.titlePrompt">Titel des Bildes</text>
     <text key="imageWindow.linkWithoutSpot">Person ohne Stelle verknüpfen</text>
     <text key="imageWindow.linkPerson">Person verknüpfen</text>
     <text key="imageWindow.persons">Personen auf diesem Bild</text>
     <text key="imageWindow.removeButton">Bild entfernen</text>
-    <text key="imageWindow.otherPerson">Andere Person wählen</text>
+    <text key="imageWindow.editTag">Bearbeiten</text>
     <text key="imageWindow.removeTag">Markierung entfernen</text>
     <text key="imageWindow.noneTagged">Noch keine Person markiert.</text>
     <text key="imageWindow.withoutSpot">ohne markierte Stelle</text>
