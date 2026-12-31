@@ -41,7 +41,7 @@ import java.util.function.UnaryOperator;
  *       is kept.</li>
  *   <li>Optionally, the media are copied into a folder next to the file and linked to the
  *       persons via {@code OBJE} (portrait image first, many programs take the first one as
- *       the main image). GEDCOM has no tagged spots or portrait crops. Images many programs
+ *       the main image), with title, date, place and description. GEDCOM has no tagged spots or portrait crops. Images many programs
  *       cannot open (WebP, AVIF, JPEG XL, camera RAW) are exported as JPG.</li>
  * </ul>
  */
@@ -74,8 +74,10 @@ public final class GedcomExport {
      *                          e.g. {@code familie} → {@code familie_Medien}
      * @param unknownSubmitter  name of the submitter record created when there is none
      * @param mediumName        file name for media without a usable title
+     * @param mediaNote         date, place and description of a medium as one text, {@code null} without any
      */
-    public record Words(UnaryOperator<String> mediaFolder, String unknownSubmitter, String mediumName) {
+    public record Words(UnaryOperator<String> mediaFolder, String unknownSubmitter, String mediumName,
+                        Function<MediaItem, String> mediaNote) {
     }
 
     private GedcomExport() {
@@ -100,7 +102,7 @@ public final class GedcomExport {
         stopIfInterrupted();
         List<GedcomNode> prepared = prepare(records, absolute.getFileName().toString(), LocalDate.now(), words.unknownSubmitter());
         if (!mediaPaths.isEmpty()) {
-            addMediaLinks(prepared, data, mediaPaths);
+            addMediaLinks(prepared, data, mediaPaths, words.mediaNote());
         }
 
         Path temp = absolute.resolveSibling(absolute.getFileName() + ".saving");
@@ -263,7 +265,8 @@ public final class GedcomExport {
     }
 
     /** Appends one {@code OBJE} per linked medium to every person (portrait image first). */
-    private static void addMediaLinks(List<GedcomNode> records, ChronicleData data, Map<String, String> paths) {
+    private static void addMediaLinks(List<GedcomNode> records, ChronicleData data, Map<String, String> paths,
+                                      Function<MediaItem, String> mediaNote) {
         for (GedcomNode record : records) {
             if (!record.getTag().equals("INDI") || record.getXref() == null) {
                 continue;
@@ -288,6 +291,10 @@ public final class GedcomExport {
                 file.addChild("FORM", form(path));
                 if (image.title() != null && !image.title().isBlank()) {
                     obje.addChild("TITL", image.title());
+                }
+                String note = mediaNote.apply(image);
+                if (note != null) {
+                    obje.addChild("NOTE", note);
                 }
             }
         }

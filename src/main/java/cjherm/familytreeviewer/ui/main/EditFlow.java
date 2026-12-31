@@ -11,6 +11,7 @@ import cjherm.familytreeviewer.model.FamilyLinks;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
+import cjherm.familytreeviewer.model.PlaceSuggestions;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.RelativeActions;
@@ -169,7 +170,8 @@ final class EditFlow implements RelativeActions {
     private PersonEditDialog dialog(Person person, int imageCount) {
         ChroniclePreferences preferences = ChroniclePreferencesFlow.of(tree);
         return new PersonEditDialog(stage, person, imageCount, images.portraitSupport(person),
-                preferences.nameDays() ? preferences.calendar() : null, tree.getPersons());
+                preferences.nameDays() ? preferences.calendar() : null, tree.getPersons(),
+                PlaceSuggestions.of(tree));
     }
 
     @Override

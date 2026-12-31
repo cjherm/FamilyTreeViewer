@@ -70,6 +70,7 @@
     <text key="undo.removeLink">Usunięcie powiązania „{0}”</text>
     <text key="undo.turnImage">Obrócenie zdjęcia</text>
     <text key="undo.mediaTitle">Zmiana tytułu</text>
+    <text key="undo.mediaDetails">Zmiana daty, miejsca lub opisu</text>
 
     <!-- GEDCOM export (file contents) -->
     <text key="export.mediaFolder">{0}_Multimedia</text>
@@ -932,6 +933,10 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="media.previous">◀ Poprzednie</text>
     <text key="media.next">Następne ▶</text>
     <text key="media.titleLabel">Tytuł</text>
+    <text key="media.datePrompt">np. 1946 lub ok. 1950</text>
+    <text key="media.placeLabel">Miejsce</text>
+    <text key="media.noteLabel">Opis</text>
+    <text key="media.notePrompt">Co przedstawia, skąd pochodzi</text>
     <text key="media.jumpToPerson">Przejdź do tej osoby</text>
 
     <!-- Media player -->

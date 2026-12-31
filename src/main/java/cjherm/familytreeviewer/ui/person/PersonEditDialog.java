@@ -10,6 +10,7 @@ import cjherm.familytreeviewer.model.PersonData;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.model.Sex;
+import cjherm.familytreeviewer.model.PlaceSuggestions;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.FormHistory;
@@ -126,10 +127,8 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     private final EventFields firstCommunion;
     private final EventFields confirmation;
     private final List<PartnershipFields> partnerships = new ArrayList<>();
-    private final ActivityList education = new ActivityList(List.of(Texts.get("personEdit.educationTypes").split(",")),
-            Texts.get("personEdit.educationType"), Texts.get("personEdit.institution"));
-    private final ActivityList occupations = new ActivityList(List.of(),
-            Texts.get("personEdit.jobTitle"), Texts.get("personEdit.employer"));
+    private final ActivityList education;
+    private final ActivityList occupations;
     /** {@code null} while name days are switched off in the settings. */
     private final NameDayField nameDay;
     /** Shown below the name day when "Apply" finds it invalid; hidden again as soon as it is changed. */
@@ -147,9 +146,14 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
      *                   (then the field is not shown and the stored name day stays)
      * @param allPersons all persons of the chronicle: their surnames are suggested for surname and birth surname,
      *                   the persons themselves for family members
+     * @param places     places to suggest
      */
     public PersonEditDialog(Window owner, Person person, int imageCount, PortraitSupport portraits,
-                            NameDays.Calendar nameDays, Collection<Person> allPersons) {
+                            NameDays.Calendar nameDays, Collection<Person> allPersons, PlaceSuggestions places) {
+        education = new ActivityList(List.of(Texts.get("personEdit.educationTypes").split(",")),
+                Texts.get("personEdit.educationType"), Texts.get("personEdit.institution"), places);
+        occupations = new ActivityList(List.of(),
+                Texts.get("personEdit.jobTitle"), Texts.get("personEdit.employer"), places);
         this.portraits = portraits;
         this.personId = person.getId();
         List<String> surnames = NameSuggestions.surnames(allPersons);
@@ -157,7 +161,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         birthSurname = SuggestionField.ofText(typed -> NameSuggestions.matching(surnames, typed));
         noChildren.setSelected(person.hasNoChildrenFlag());
         noSiblings.setSelected(person.hasNoSiblingsFlag());
-        family = new FamilyFields(person, allPersons, noChildren, noSiblings);
+        family = new FamilyFields(person, allPersons, noChildren, noSiblings, places);
         initOwner(owner);
         setTitle(Texts.get("personEdit.title"));
         setHeaderText(PersonFormat.fullName(person));
@@ -169,11 +173,11 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         surname.setText(data.surname());
         birthSurname.setText(nullToEmpty(data.birthSurname()));
         birthSurname.setPromptText(Texts.get("personEdit.birthNamePrompt"));
-        baptism = new EventFields(data.baptism());
-        firstCommunion = new EventFields(data.firstCommunion());
-        confirmation = new EventFields(data.confirmation());
+        baptism = new EventFields(data.baptism(), places);
+        firstCommunion = new EventFields(data.firstCommunion(), places);
+        confirmation = new EventFields(data.confirmation(), places);
         for (Family family : person.getSpouseFamilies()) {
-            partnerships.add(new PartnershipFields(family, family.getPartnerOf(person)));
+            partnerships.add(new PartnershipFields(family, family.getPartnerOf(person), places));
         }
 
         sex.getItems().setAll(Sex.values());
@@ -191,11 +195,11 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         sex.setValue(data.sex());
 
         birthDate.setText(GedcomDateFormatter.format(data.birthDate()));
-        birthPlace = new PlaceField(data.birthPlace());
+        birthPlace = new PlaceField(data.birthPlace(), places);
 
         deceased.setSelected(data.deceased());
         deathDate.setText(GedcomDateFormatter.format(data.deathDate()));
-        deathPlace = new PlaceField(data.deathPlace());
+        deathPlace = new PlaceField(data.deathPlace(), places);
         deathDate.disableProperty().bind(deceased.selectedProperty().not());
         deathPlace.disableProperty().bind(deceased.selectedProperty().not());
 

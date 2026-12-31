@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.chronicle;
 
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.model.ChronicleData;
+import cjherm.familytreeviewer.model.MediaDetails;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Portrait;
@@ -63,7 +64,8 @@ import java.util.Locale;
  * }</pre>
  * An image shown turned has {@code turns="1"} to {@code "3"} (times 90° clockwise, since program version 0.6.0). The
  * spots of tags and portraits in the file always belong to the image as it is in its file, not turned: programs that
- * do not know {@code turns} still find them.
+ * do not know {@code turns} still find them. Also since 0.6.0, a medium can have the attributes {@code date} (as in
+ * GEDCOM) and {@code place}, and a description in the element {@code <note>}.
  * <p>
  * The family tree is stored as a mirror of the GEDCOM lines, so that data the program itself
  * does not evaluate is kept as well. A medium's {@code file} is relative to the chronicle's folder, or absolute for a
@@ -141,7 +143,8 @@ public final class ChronicleXml {
             String title = image.getAttribute("title");
             String fingerprint = image.getAttribute("fingerprint");
             MediaItem item = new MediaItem(file, title.isEmpty() ? null : title, tags,
-                    parseSize(image.getAttribute("size")), fingerprint.isBlank() ? null : fingerprint);
+                    parseSize(image.getAttribute("size")), fingerprint.isBlank() ? null : fingerprint)
+                    .withDetails(readDetails(image));
             data.addMediaItem(item.isImage() ? item.turned(parseTurns(image.getAttribute("turns"))) : item);
         }
         for (Element portrait : elements(root, "portraits", "portrait")) {
@@ -208,6 +211,7 @@ public final class ChronicleXml {
                 if (image.quarterTurns() != 0) {
                     element.setAttribute("turns", String.valueOf(image.quarterTurns()));
                 }
+                writeDetails(doc, element, image.details());
                 for (MediaTag tag : image.turned(-image.quarterTurns()).tags()) {
                     Element t = doc.createElement("tag");
                     t.setAttribute("person", tag.personId());
@@ -241,6 +245,26 @@ public final class ChronicleXml {
             transformer.transform(new DOMSource(doc), new StreamResult(out));
         } catch (ParserConfigurationException | TransformerException e) {
             throw new ProblemException(Problem.CHRONICLE_WRITE_FAILED, e, e.getMessage());
+        }
+    }
+
+    private static MediaDetails readDetails(Element medium) {
+        List<Element> notes = children(medium, "note");
+        return new MediaDetails(medium.getAttribute("date"), medium.getAttribute("place"),
+                notes.isEmpty() ? null : notes.get(0).getTextContent());
+    }
+
+    private static void writeDetails(Document doc, Element medium, MediaDetails details) {
+        if (details.date() != null) {
+            medium.setAttribute("date", xmlSafe(details.date()));
+        }
+        if (details.place() != null) {
+            medium.setAttribute("place", xmlSafe(details.place()));
+        }
+        if (details.note() != null) {
+            Element note = doc.createElement("note");
+            note.setTextContent(xmlSafe(details.note()));
+            medium.appendChild(note);
         }
     }
 

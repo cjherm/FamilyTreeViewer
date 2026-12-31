@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui.person;
 
 import cjherm.familytreeviewer.model.Activity;
+import cjherm.familytreeviewer.model.PlaceSuggestions;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.PlaceField;
 import cjherm.familytreeviewer.ui.common.Styles;
@@ -30,11 +31,13 @@ final class ActivityList {
     private final List<String> suggestions;
     private final String namePrompt;
     private final String agencyPrompt;
+    private final PlaceSuggestions places;
     private final VBox box = new VBox(10);
     private final List<Entry> entries = new ArrayList<>();
 
     /** @param suggestions suggestions for the name (freely editable); empty = plain text field */
-    ActivityList(List<String> suggestions, String namePrompt, String agencyPrompt) {
+    ActivityList(List<String> suggestions, String namePrompt, String agencyPrompt, PlaceSuggestions places) {
+        this.places = places;
         this.suggestions = suggestions;
         this.namePrompt = namePrompt;
         this.agencyPrompt = agencyPrompt;
@@ -46,7 +49,7 @@ final class ActivityList {
     }
 
     private Entry addEntry(Activity activity) {
-        Entry entry = new Entry(activity, suggestions, namePrompt, agencyPrompt);
+        Entry entry = new Entry(activity, suggestions, namePrompt, agencyPrompt, places);
         entry.remove.setOnAction(e -> {
             entries.remove(entry);
             box.getChildren().remove(entry.box);
@@ -139,7 +142,8 @@ final class ActivityList {
         private final String originalDate;
         private final VBox box;
 
-        Entry(Activity activity, List<String> suggestions, String namePrompt, String agencyPrompt) {
+        Entry(Activity activity, List<String> suggestions, String namePrompt, String agencyPrompt,
+              PlaceSuggestions places) {
             Node nameNode;
             if (suggestions.isEmpty()) {
                 name = new TextField();
@@ -157,7 +161,7 @@ final class ActivityList {
             }
             agency.setPromptText(agencyPrompt);
             date.setPromptText(Texts.get("personEdit.period"));
-            place = new PlaceField(activity == null ? null : activity.place());
+            place = new PlaceField(activity == null ? null : activity.place(), places);
             remove.setTooltip(new Tooltip(Texts.get("personEdit.removeEntry")));
             originalDate = activity == null ? null : activity.date();
             if (activity != null) {

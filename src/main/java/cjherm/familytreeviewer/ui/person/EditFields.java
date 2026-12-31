@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.ui.person;
 
 import java.time.LocalDate;
 import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 import javafx.scene.layout.VBox;
 import javafx.scene.Node;
 import cjherm.familytreeviewer.texts.Texts;
@@ -10,8 +11,8 @@ import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
-/** Helpers shared by the parts of the person edit dialog. */
-final class EditFields {
+/** Helpers shared by the parts of the person edit dialog; the date field also by the media windows. */
+public final class EditFields {
 
     private EditFields() {
     }
@@ -25,7 +26,7 @@ final class EditFields {
      * Converts the input to GEDCOM format. If the field was not changed, the original value
      * is kept exactly (also for formats the display simplifies).
      */
-    static String date(TextField field, String originalDate) {
+    public static String date(TextField field, String originalDate) {
         if (field.getText().equals(GedcomDateFormatter.format(originalDate))) {
             return originalDate;
         }
@@ -42,13 +43,18 @@ final class EditFields {
      * unusual date from an imported file), a disabled field too.
      */
     static VBox dateCell(TextField field, String originalDate) {
+        return dateCell(field, () -> originalDate);
+    }
+
+    /** Like {@link #dateCell(TextField, String)} for a field that is used for several dates one after the other. */
+    public static VBox dateCell(TextField field, Supplier<String> originalDate) {
         Label hint = Styles.label("", Styles.CONFLICT_TEXT);
         hint.setWrapText(true);
         showHint(hint, false);
         Styles.style(field, "date-input");
         BooleanSupplier check = () -> {
             String problem = null;
-            if (!field.isDisabled() && !field.getText().equals(GedcomDateFormatter.format(originalDate))) {
+            if (!field.isDisabled() && !field.getText().equals(GedcomDateFormatter.format(originalDate.get()))) {
                 if (!GedcomDateFormatter.isValidInput(field.getText())) {
                     problem = "personEdit.invalidDate";
                 } else if (GedcomDateFormatter.isInFuture(field.getText(), LocalDate.now())) {
@@ -69,6 +75,11 @@ final class EditFields {
             }
         });
         return new VBox(2, field, hint);
+    }
+
+    /** Checks one date field and shows its hint if needed. @return {@code true} if it fits */
+    public static boolean checkDate(TextField field) {
+        return !(field.getProperties().get(DATE_CHECK) instanceof BooleanSupplier c) || c.getAsBoolean();
     }
 
     /** Checks every date field below {@code root}; focuses the first wrong one. @return {@code true} if all fit */

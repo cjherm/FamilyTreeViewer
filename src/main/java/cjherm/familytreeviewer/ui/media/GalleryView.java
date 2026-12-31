@@ -9,6 +9,7 @@ import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.MediaTiles;
 import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.format.MediaFormat;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -80,6 +81,7 @@ public class GalleryView extends BorderPane {
     private static final double BADGE_Y = 8;
     /** Warning symbol of a missing file, top right on the photo, just beside the photo corner. */
     private static final double WARNING_SIZE = 24;
+    private static final double TOOLTIP_WIDTH = 380;
     private final String all = Texts.get("gallery.all");
 
     private final FamilyTree tree;
@@ -228,6 +230,12 @@ public class GalleryView extends BorderPane {
         title.setMaxWidth(PHOTO_WIDTH);
         int count = image.tags().size();
         VBox tile = new VBox(photo, title);
+        String dateAndPlace = MediaFormat.dateAndPlace(image);
+        if (dateAndPlace != null) {
+            Label when = Styles.label(dateAndPlace, Styles.SECONDARY_SMALL);
+            when.setMaxWidth(PHOTO_WIDTH);
+            tile.getChildren().add(when);
+        }
         // without persons no hint: the tooltip says how to tag or link them
         if (count > 0) {
             Label tags = Styles.label(Texts.count("count.persons", count), Styles.SECONDARY_SMALL);
@@ -237,7 +245,12 @@ public class GalleryView extends BorderPane {
         VBox.setMargin(title, new Insets(10, 0, 0, 0));
         tile.setCursor(Cursor.HAND);
         Styles.style(tile, "media-card");
-        Tooltip.install(tile, new Tooltip(lost ? Texts.get("missingMedia.badgeTooltip") : tagNames(image)));
+        String details = MediaFormat.shortDetails(image);
+        Tooltip tooltip = new Tooltip(lost ? Texts.get("missingMedia.badgeTooltip")
+                : details == null ? tagNames(image) : details + "\n\n" + tagNames(image));
+        tooltip.setWrapText(true);
+        tooltip.setMaxWidth(TOOLTIP_WIDTH);
+        Tooltip.install(tile, tooltip);
         // a missing file cannot be shown: a click looks for it instead
         tile.setOnMouseClicked(e -> {
             if (lost) {

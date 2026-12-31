@@ -134,7 +134,7 @@ class ImageTagWindow extends MediaWindow {
                 addWithoutPosition, Texts.get("imageWindow.hint")));
         root.setBottom(bottomBar());
         stage.setScene(new Scene(root, 1100, 720));
-        stage.setOnHiding(e -> commitTitle());
+        stage.setOnHiding(e -> commitFields());
 
         loadCurrent();
     }

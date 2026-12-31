@@ -7,6 +7,11 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added date, place and description for media.
+  - They are below the title in the media window, for photos as well as for audio and video; dates as for persons, e.g. "about 1950".
+  - Places already in the chronicle are suggested with a click into the field and while typing, for persons too; the country of a known place is filled in.
+  - The media page shows date and place below the title; the tooltips there and on the person page show the description too.
+  - The GEDCOM export with media writes them as a note of the medium.
 - Named the menu item for adding a partner "Add (ex-)partner".
   - Also in the edit dialog; former partners are recorded there with "divorced".
 - Simplified the menu of a tag and the buttons of the media window.

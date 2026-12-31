@@ -98,7 +98,7 @@ class MediaPlayerWindow extends MediaWindow {
         root.setBottom(bottomBar());
         stage.setScene(new Scene(root, 1100, 720));
         stage.setOnHiding(e -> {
-            commitTitle();
+            commitFields();
             disposePlayer();
         });
 

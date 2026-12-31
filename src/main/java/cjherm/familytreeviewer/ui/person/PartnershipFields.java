@@ -3,6 +3,7 @@ package cjherm.familytreeviewer.ui.person;
 import cjherm.familytreeviewer.model.Family;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
+import cjherm.familytreeviewer.model.PlaceSuggestions;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
@@ -27,26 +28,26 @@ final class PartnershipFields {
     private final CheckBox divorced = new CheckBox(Texts.get("event.divorced"));
     private final EventFields divorce;
 
-    PartnershipFields(Family family, Person partner) {
+    PartnershipFields(Family family, Person partner, PlaceSuggestions places) {
         PersonData.Partnership data = PersonData.Partnership.of(family);
         familyId = family.getId();
         this.partner = partner;
         partnerName = partner == null ? null : PersonFormat.fullName(partner);
-        engagement = new EventFields(data.engagement());
-        marriage = new EventFields(data.marriage());
-        divorce = new EventFields(data.divorce());
+        engagement = new EventFields(data.engagement(), places);
+        marriage = new EventFields(data.marriage(), places);
+        divorce = new EventFields(data.divorce(), places);
         divorced.setSelected(data.divorced());
         bindDivorce();
     }
 
     /** Empty fields for a partner entered in the dialog. */
-    PartnershipFields() {
+    PartnershipFields(PlaceSuggestions places) {
         familyId = null;
         partner = null;
         partnerName = null;
-        engagement = new EventFields(null);
-        marriage = new EventFields(null);
-        divorce = new EventFields(null);
+        engagement = new EventFields(null, places);
+        marriage = new EventFields(null, places);
+        divorce = new EventFields(null, places);
         bindDivorce();
     }
 

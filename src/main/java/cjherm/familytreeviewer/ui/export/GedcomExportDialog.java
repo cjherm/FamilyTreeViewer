@@ -10,6 +10,7 @@ import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.ErrorText;
 import cjherm.familytreeviewer.ui.common.ProgressDialog;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.format.MediaFormat;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
@@ -140,6 +141,6 @@ public final class GedcomExportDialog {
     /** The words the export writes into the files, in the current language. */
     public static GedcomExport.Words words() {
         return new GedcomExport.Words(name -> Texts.get("export.mediaFolder", name),
-                Texts.get("export.unknownSubmitter"), Texts.get("export.mediumName"));
+                Texts.get("export.unknownSubmitter"), Texts.get("export.mediumName"), MediaFormat::details);
     }
 }

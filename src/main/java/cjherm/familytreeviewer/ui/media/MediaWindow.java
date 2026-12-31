@@ -4,15 +4,20 @@ import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.MediaDetails;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
+import cjherm.familytreeviewer.model.PlaceSuggestions;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.MediaTiles;
+import cjherm.familytreeviewer.ui.common.PlaceField;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.person.EditFields;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -26,6 +31,7 @@ import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
@@ -43,9 +49,9 @@ import java.util.function.Supplier;
 
 /**
  * The frame shared by {@link ImageTagWindow} and {@link MediaPlayerWindow}: a modal window that pages through
- * media ({@link MediaList}), with the title field and the list of linked persons on the right, and
+ * media ({@link MediaList}), with title, date, place, description and the list of linked persons on the right, and
  * a strip with symbols above the medium ({@link #topBar}) and "previous / position / next … apply, apply & close, cancel" at
- * the bottom. Every change is an undo step of its own; closing the window or paging keeps a changed title. "Cancel"
+ * the bottom. Every change is an undo step of its own; closing the window or paging keeps what was typed (with an invalid date the window stays open). "Cancel"
  * takes back everything since the window was opened or "Apply" was clicked. "Jump to a person" closes the window and {@link #showAndWait()} returns
  * that person.
  * <p>
@@ -60,6 +66,11 @@ abstract class MediaWindow {
 
     private final Runnable onChanged;
     private final TextField titleField = new TextField();
+    private final TextField dateField = new TextField();
+    /** Holds {@link #placeField}, which is a new one for every medium. */
+    private final VBox placeBox = new VBox();
+    private PlaceField placeField = new PlaceField(null, PlaceSuggestions.NONE);
+    private final TextArea noteArea = new TextArea();
     private final VBox personList = new VBox(6);
     private final Label positionLabel = new Label();
     private final Button previousButton = new Button(Texts.get("media.previous"));
@@ -87,6 +98,11 @@ abstract class MediaWindow {
         stage.setOnShown(e -> stage.getScene().getRoot().requestFocus());
         stage.initOwner(owner);
         stage.initModality(Modality.WINDOW_MODAL);
+        stage.setOnCloseRequest(e -> {
+            if (!commitFields()) {
+                e.consume();
+            }
+        });
     }
 
     /**
@@ -125,15 +141,38 @@ abstract class MediaWindow {
         return EditDescription.Media.ofPerson(change, personId, tree.getPerson(personId), current().type());
     }
 
-    /** Sets title, window title, position and paging buttons of the current medium; call from {@link #loadCurrent}. */
+    /** Sets title and details, window title, position and paging buttons of the current medium; call from {@link #loadCurrent}. */
     protected final void showFrame(String positionText) {
         MediaItem current = current();
-        titleField.setText(current.title() == null ? "" : current.title());
+        showFields(current);
         stage.setTitle(windowTitle(MediaTiles.title(current)));
         positionLabel.setText(positionText);
         previousButton.setDisable(!media.hasPrevious());
         nextButton.setDisable(!media.hasNext());
         updateApply();
+    }
+
+    private void showFields(MediaItem item) {
+        titleField.setText(item == null || item.title() == null ? "" : item.title());
+        MediaDetails details = item == null ? MediaDetails.NONE : item.details();
+        dateField.setText(GedcomDateFormatter.format(details.date()));
+        noteArea.setText(details.note() == null ? "" : details.note());
+        noteArea.setScrollTop(0);
+        placeField = new PlaceField(details.place(), PlaceSuggestions.of(tree));
+        placeField.onTyped(this::updateApply);
+        placeBox.getChildren().setAll(placeField);
+    }
+
+    /** Date, place and description as typed. */
+    private MediaDetails typedDetails() {
+        return new MediaDetails(EditFields.date(dateField, current().details().date()), placeField.getValue(),
+                noteArea.getText());
+    }
+
+    /** Whether something is typed that is not taken over yet. */
+    private boolean fieldsDiffer() {
+        return current() != null
+                && (media.titleDiffers(titleField.getText()) || !typedDetails().equals(current().details()));
     }
 
     /** Sets the line about the file ({@link FileInfo}). */
@@ -143,7 +182,7 @@ abstract class MediaWindow {
 
     /** "Apply" is only available when there is something that "Cancel" would take back. */
     protected final void updateApply() {
-        applyButton.setDisable(!tree.isChangedSince(checkpoint) && !media.titleDiffers(titleField.getText()));
+        applyButton.setDisable(!tree.isChangedSince(checkpoint) && !fieldsDiffer());
     }
 
     /**
@@ -167,18 +206,31 @@ abstract class MediaWindow {
     }
 
     /**
-     * The panel on the right: title, the list of persons ({@link #showPersons}), the button that adds one and a
+     * The panel on the right: title, date, place and description, the list of persons ({@link #showPersons}), the button that adds one and a
      * hint.
      */
     protected final Node sidePanel(String titlePrompt, String personsHeading, Button addButton, String hint) {
         titleField.setPromptText(titlePrompt);
-        titleField.setOnAction(e -> commitTitle());
+        titleField.setOnAction(e -> commitFields());
+        dateField.setOnAction(e -> commitFields());
         titleField.textProperty().addListener((obs, old, text) -> updateApply());
-        titleField.focusedProperty().addListener((obs, was, focused) -> {
-            if (!focused) {
-                commitTitle();
-            }
-        });
+        dateField.setPromptText(Texts.get("media.datePrompt"));
+        dateField.setTooltip(new Tooltip(Texts.get("personEdit.dateHint")));
+        dateField.textProperty().addListener((obs, old, text) -> updateApply());
+        VBox dateCell = EditFields.dateCell(dateField,
+                () -> current() == null ? null : current().details().date());
+        noteArea.setPromptText(Texts.get("media.notePrompt"));
+        noteArea.setWrapText(true);
+        noteArea.setPrefRowCount(3);
+        noteArea.setMinHeight(Region.USE_PREF_SIZE);
+        noteArea.textProperty().addListener((obs, old, text) -> updateApply());
+        for (Node field : List.of(titleField, dateField, placeBox, noteArea)) {
+            field.focusWithinProperty().addListener((obs, was, focused) -> {
+                if (!focused) {
+                    commitFields(); // with an invalid date only its hint appears
+                }
+            });
+        }
 
         ScrollPane scroll = new ScrollPane(personList);
         scroll.setFitToWidth(true);
@@ -187,12 +239,18 @@ abstract class MediaWindow {
 
         VBox panel = new VBox(10,
                 Styles.label(Texts.get("media.titleLabel"), Styles.SECONDARY), titleField, fileInfo,
+                field("personEdit.date", dateCell), field("media.placeLabel", placeBox),
+                field("media.noteLabel", noteArea),
                 new Separator(),
                 Styles.label(personsHeading, "dialog-section"), scroll, addButton,
                 new Separator(), Styles.hint(hint));
         panel.setPadding(new Insets(18, 20, 14, 20));
         panel.setPrefWidth(290);
         return panel;
+    }
+
+    private static VBox field(String labelKey, Node input) {
+        return new VBox(4, Styles.label(Texts.get(labelKey), Styles.SECONDARY), input);
     }
 
     /** A button that lets the user pick a person and calls {@code add} if the person is not linked yet. */
@@ -255,9 +313,15 @@ abstract class MediaWindow {
         nextButton.setOnAction(e -> show(media.index() + 1));
         Button closeButton = new Button(Texts.get("media.applyAndClose"));
         closeButton.setCancelButton(true); // Esc keeps the changes, like closing the window
-        closeButton.setOnAction(e -> stage.close()); // every change is applied already, closing keeps the title
+        closeButton.setOnAction(e -> {
+            if (commitFields()) { // every other change is applied already
+                stage.close();
+            }
+        });
         applyButton.setOnAction(e -> {
-            commitTitle();
+            if (!commitFields()) {
+                return;
+            }
             checkpoint = tree.mediaCheckpoint();
             updateApply();
         });
@@ -278,8 +342,7 @@ abstract class MediaWindow {
     /** Takes back everything since the window was opened or "Apply" was clicked, and closes the window. */
     private void cancel() {
         boolean reverted = tree.revertMedia(checkpoint);
-        MediaItem current = current();
-        titleField.setText(current == null || current.title() == null ? "" : current.title()); // closing keeps the title
+        showFields(current()); // closing takes over what is in the fields
         stage.close();
         if (reverted) {
             Log.info("media", "Changes in the media window taken back");
@@ -298,15 +361,33 @@ abstract class MediaWindow {
 
     /** Turns the current image ({@link MediaList#turnCurrent}) and shows it again. */
     protected final void turnCurrent(int turns, double width, double height) {
-        commitTitle();
+        if (!commitFields()) {
+            return;
+        }
         if (media.turnCurrent(turns, width, height)) {
             loadCurrent(); // first, so the image is already loading while the main window is updated
             onChanged.run();
         }
     }
 
-    /** Takes over a changed title (one undo step). */
-    protected final void commitTitle() {
+    /**
+     * Takes over what was typed: title and details, one undo step each.
+     *
+     * @return {@code false} if the date is not valid: its hint is shown and the details are not taken over
+     */
+    protected final boolean commitFields() {
+        commitTitle();
+        if (!fieldsDiffer()) {
+            return true;
+        }
+        if (!EditFields.checkDate(dateField)) {
+            return false;
+        }
+        apply(EditDescription.Media.of(MediaChange.DETAILS, current().type()), current().withDetails(typedDetails()));
+        return true;
+    }
+
+    private void commitTitle() {
         String title = titleField.getText().trim();
         if (media.titleDiffers(title)) {
             apply(EditDescription.Media.of(MediaChange.TITLE, current().type()), current().withTitle(title));
@@ -341,15 +422,16 @@ abstract class MediaWindow {
 
     /** Closes the window and lets {@link #showAndWait()} return the person (nothing if {@code null}). */
     protected final void jumpTo(Person person) {
-        if (person != null) {
-            commitTitle();
+        if (person != null && commitFields()) {
             jumpTarget = person;
             stage.close();
         }
     }
 
     private void show(int newIndex) {
-        commitTitle();
+        if (!commitFields()) {
+            return;
+        }
         media.moveTo(newIndex);
         loadCurrent();
     }

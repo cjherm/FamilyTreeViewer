@@ -963,7 +963,7 @@ public final class FamilyTree {
                     : chronicleData.getMediaItem(target.file());
             if (stored == null) {
                 stored = new MediaItem(target.file(), item.title(), List.of(), target.size(), target.fingerprint(),
-                        item.quarterTurns());
+                        item.quarterTurns(), item.details());
             }
             for (MediaTag tag : item.tags()) {
                 Person person = persons.get(ids.get(tag.personId()));

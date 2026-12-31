@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui.person;
 
 import cjherm.familytreeviewer.model.Event;
+import cjherm.familytreeviewer.model.PlaceSuggestions;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.PlaceField;
 import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
@@ -18,10 +19,10 @@ final class EventFields {
     private final String originalDate;
     private final VBox dateCell;
 
-    EventFields(Event event) {
+    EventFields(Event event, PlaceSuggestions places) {
         originalDate = event == null ? null : event.date();
         date.setText(GedcomDateFormatter.format(originalDate));
-        place = new PlaceField(event == null ? null : event.place());
+        place = new PlaceField(event == null ? null : event.place(), places);
         date.setPromptText(Texts.get("personEdit.date"));
         dateCell = EditFields.dateCell(date, originalDate);
     }

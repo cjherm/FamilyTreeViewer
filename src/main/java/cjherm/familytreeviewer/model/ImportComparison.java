@@ -610,7 +610,7 @@ public final class ImportComparison {
             if (wanted) {
                 result.addMediaItem(new MediaItem(item.file(), item.title(),
                         item.tags().stream().filter(t -> known.contains(t.personId())).toList(), item.size(),
-                        item.fingerprint(), item.quarterTurns()));
+                        item.fingerprint(), item.quarterTurns(), item.details()));
             }
         }
         portraits.stream().filter(p -> result.getMediaItem(p.file()) != null).forEach(result::setPortrait);

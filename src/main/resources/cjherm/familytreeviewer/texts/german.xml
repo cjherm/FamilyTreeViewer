@@ -68,6 +68,7 @@
     <text key="undo.removeLink">Verknüpfung „{0}“ entfernen</text>
     <text key="undo.turnImage">Bild drehen</text>
     <text key="undo.mediaTitle">Titel ändern</text>
+    <text key="undo.mediaDetails">Datum, Ort oder Beschreibung ändern</text>
 
     <!-- GEDCOM export (file contents) -->
     <text key="export.mediaFolder">{0}_Medien</text>
@@ -903,6 +904,10 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="media.previous">◀ Vorheriges</text>
     <text key="media.next">Nächstes ▶</text>
     <text key="media.titleLabel">Titel</text>
+    <text key="media.datePrompt">z. B. 1946 oder ca. 1950</text>
+    <text key="media.placeLabel">Ort</text>
+    <text key="media.noteLabel">Beschreibung</text>
+    <text key="media.notePrompt">Was zu sehen ist, woher es stammt</text>
     <text key="media.jumpToPerson">Zu dieser Person springen</text>
 
     <!-- Media player -->

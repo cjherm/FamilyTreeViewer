@@ -209,6 +209,11 @@ class ImageTaggingTest {
     void addingAMediumAlreadyHereOnlyLinksNewPersons() {
         ChronicleData data = new ChronicleData();
         MediaTag spot = new MediaTag("@I1@", 0.1, 0.2);
+        MediaDetails details = new MediaDetails("1946", " Ulm ", " ");
+        assertEquals(new MediaDetails("1946", "Ulm", null), details, "blank means not given");
+        MediaItem described = new MediaItem("media/x.jpg", null, List.of(spot)).withDetails(details);
+        assertEquals(details, described.withTitle("T").turned(1).withFile("y.jpg", 1L, "f").withoutTag(spot)
+                .withTag(spot).details(), "every other change keeps the details");
         data.addMediaItem(new MediaItem("media/a.jpg", "Title", List.of(spot)));
         data.addOrLink(new MediaItem("media/a.jpg", "Other",
                 List.of(MediaTag.withoutPosition("@I1@"), MediaTag.withoutPosition("@I2@"))));

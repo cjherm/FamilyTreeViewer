@@ -5,6 +5,7 @@ import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomParser;
 import cjherm.familytreeviewer.gedcom.GedcomWriter;
 import cjherm.familytreeviewer.model.EditDescription;
+import cjherm.familytreeviewer.model.MediaDetails;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
@@ -156,6 +157,8 @@ class GedcomExportTest {
                 d.addMediaItem(b);
                 d.addMediaItem(c);
                 d.setPortrait(new Portrait("@I1@", b.file(), 0.5, 0.5, 0.5));
+                d.replaceMediaItem(d.getMediaItem(b.file())
+                        .withDetails(new MediaDetails("12 JUN 1946", "Ulm, Germany", "First line\nSecond line")));
             });
             GedcomExport.Result result = doc.exportGedcom(target, true, WORDS);
             assertEquals(3, result.mediaFiles());
@@ -172,6 +175,8 @@ class GedcomExportTest {
         assertEquals("export_Medien/Porträt.png", first.getValue(), "portrait image first");
         assertEquals("png", first.childValue("FORM"));
         assertEquals("Porträt", objects.get(0).childValue("TITL"));
+        assertEquals("12.06.1946 · Ulm, Germany\nFirst line\nSecond line", objects.get(0).childValue("NOTE"));
+        assertTrue(objects.get(1).children("NOTE").isEmpty(), "no note without details");
     }
 
     /** Windows recognizes images by their content, so a TIFF named .webp stands for the formats that are converted. */

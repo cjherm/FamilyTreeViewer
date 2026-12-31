@@ -5,6 +5,7 @@ import cjherm.familytreeviewer.model.FamilyLinks;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
+import cjherm.familytreeviewer.model.PlaceSuggestions;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
@@ -49,6 +50,7 @@ import static cjherm.familytreeviewer.ui.person.EditFields.label;
  */
 final class FamilyFields {
 
+    private final PlaceSuggestions places;
     private static final int MAX_SUGGESTIONS = 8;
 
     private final Person person;
@@ -75,7 +77,8 @@ final class FamilyFields {
      *                   removes them (asking whether to delete each from the chronicle)
      * @param noSiblings the same for siblings
      */
-    FamilyFields(Person person, Collection<Person> allPersons, CheckBox noChildren, CheckBox noSiblings) {
+    FamilyFields(Person person, Collection<Person> allPersons, CheckBox noChildren, CheckBox noSiblings, PlaceSuggestions places) {
+        this.places = places;
         this.person = person;
         this.allPersons = allPersons;
         this.noChildren = noChildren;
@@ -442,7 +445,7 @@ final class FamilyFields {
             problem.setWrapText(true);
             row = new VBox(2, line, problem);
             if (relation == FamilyTree.Relation.PARTNER) {
-                newPartnership = new PartnershipFields();
+                newPartnership = new PartnershipFields(places);
                 GridPane dates = new GridPane();
                 dates.setHgap(12);
                 dates.setVgap(10);

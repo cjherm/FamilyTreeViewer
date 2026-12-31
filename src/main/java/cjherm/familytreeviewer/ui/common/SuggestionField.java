@@ -9,6 +9,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.stage.Popup;
 
 import java.util.List;
@@ -26,6 +27,7 @@ public class SuggestionField<T> extends TextField {
 
     private static final int VISIBLE_ROWS = 8;
     private static final double ROW_HEIGHT = 26;
+    private double minListWidth = 160;
 
     private final Function<String, List<T>> suggestionsFor;
     private final Function<T, String> fieldText;
@@ -82,6 +84,20 @@ public class SuggestionField<T> extends TextField {
         });
     }
 
+    /**
+     * Also opens the list with a click into the field, like a dropdown.
+     *
+     * @param listWidth least width of the list, for suggestions longer than the field
+     */
+    public void openOnClick(double listWidth) {
+        minListWidth = listWidth;
+        addEventHandler(MouseEvent.MOUSE_CLICKED, e -> {
+            if (e.getButton() == MouseButton.PRIMARY && !popup.isShowing()) {
+                update(getText());
+            }
+        });
+    }
+
     /** The suggestion taken over, or {@code null} while the text was typed (or changed after choosing). */
     public ReadOnlyObjectProperty<T> chosenProperty() {
         return chosen;
@@ -117,7 +133,7 @@ public class SuggestionField<T> extends TextField {
         list.getItems().setAll(suggestions);
         list.getSelectionModel().clearSelection();
         list.setPrefHeight(Math.min(VISIBLE_ROWS, suggestions.size()) * ROW_HEIGHT + 4);
-        list.setPrefWidth(Math.max(getWidth(), 160));
+        list.setPrefWidth(Math.max(getWidth(), minListWidth));
         if (!popup.isShowing() && getScene() != null) {
             Bounds bounds = localToScreen(getBoundsInLocal());
             popup.show(this, bounds.getMinX(), bounds.getMaxY());

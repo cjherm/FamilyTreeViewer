@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.MediaTiles;
 import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.format.MediaFormat;
 import cjherm.familytreeviewer.ui.person.PersonView;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -33,6 +34,7 @@ public final class MediaSection {
     private static final double THUMB_HEIGHT = 72;
     private static final double GAP = 8;
     private static final int MAX_ROWS = 3;
+    private static final double TOOLTIP_WIDTH = 380;
     /** Frame of the thumbnail (1 px border and 3 px padding from {@code .person-view .thumbnail-frame}, top and bottom). */
     private static final double FRAME_EXTRA = 8;
 
@@ -66,6 +68,18 @@ public final class MediaSection {
         return scroll;
     }
 
+    private static Tooltip tooltip(String text) {
+        Tooltip tooltip = new Tooltip(text);
+        tooltip.setWrapText(true);
+        tooltip.setMaxWidth(TOOLTIP_WIDTH);
+        return tooltip;
+    }
+
+    private static String titleAndDetails(MediaItem item) {
+        String details = MediaFormat.shortDetails(item);
+        return details == null ? MediaTiles.title(item) : MediaTiles.title(item) + "\n" + details;
+    }
+
     private StackPane thumbnail(Person person, List<MediaItem> list, int index) {
         MediaItem image = list.get(index);
         StackPane frame;
@@ -90,11 +104,11 @@ public final class MediaSection {
             }
         });
         if (!image.isImage()) {
-            Tooltip.install(frame, new Tooltip(Texts.get("media.playTooltip", MediaTiles.typeName(image.type()),
-                    MediaTiles.title(image))));
+            Tooltip.install(frame, tooltip(Texts.get("media.playTooltip", MediaTiles.typeName(image.type()),
+                    titleAndDetails(image))));
             return frame;
         }
-        Tooltip.install(frame, new Tooltip(Texts.get("media.imageTooltip", MediaTiles.title(image))));
+        Tooltip.install(frame, tooltip(Texts.get("media.imageTooltip", titleAndDetails(image))));
         MenuItem portrait = new MenuItem(Texts.get("portrait.use"));
         portrait.setOnAction(e -> images.usePortrait(person, image));
         ContextMenu menu = new ContextMenu(portrait);

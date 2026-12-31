@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomWriter;
 import cjherm.familytreeviewer.model.ChronicleData;
+import cjherm.familytreeviewer.model.MediaDetails;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
@@ -84,6 +85,23 @@ class ChronicleFormatTest {
         assertEquals(data, read.data());
         assertEquals(new GedcomWriter().format(records), new GedcomWriter().format(read.records()));
         assertTrue(out.toString(StandardCharsets.UTF_8).contains("<chronik version=\"5\">"));
+    }
+
+    @Test
+    void datePlaceAndDescriptionOfMediaRoundTrip() throws Exception {
+        ChronicleData data = new ChronicleData();
+        MediaDetails details = new MediaDetails("ABT 1946", "Ulm, Germany", "Line 1 <&> \"x\"\n\n  Line 3 ä");
+        data.addMediaItem(new MediaItem("a.jpg", "A", List.of(new MediaTag("@I1@", 0.25, 0.5)))
+                .turned(1).withDetails(details));
+        data.addMediaItem(new MediaItem("b.mp3", null, List.of()).withDetails(new MediaDetails(null, null, "\u0001Song")));
+        data.addMediaItem(new MediaItem("c.jpg", null, List.of()));
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ChronicleXml.write(null, data, out);
+        ChronicleData read = ChronicleXml.read(new ByteArrayInputStream(out.toByteArray())).data();
+
+        assertEquals(data.getMediaItem("a.jpg"), read.getMediaItem("a.jpg"));
+        assertEquals("Song", read.getMediaItem("b.mp3").details().note());
+        assertTrue(read.getMediaItem("c.jpg").details().isEmpty());
     }
 
     @Test
