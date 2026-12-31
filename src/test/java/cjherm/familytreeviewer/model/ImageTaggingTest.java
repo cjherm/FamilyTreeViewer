@@ -209,7 +209,7 @@ class ImageTaggingTest {
     void addingAMediumAlreadyHereOnlyLinksNewPersons() {
         ChronicleData data = new ChronicleData();
         MediaTag spot = new MediaTag("@I1@", 0.1, 0.2);
-        MediaItem film = new MediaItem("f.mp4", null, List.of()).withTime("@I1@", 5).withTime("@I2@", 7).withTime("@I1@", 2);
+        MediaItem film = new MediaItem("f.mp4", null, List.of()).withMoment("@I1@", new MediaMoment(5)).withMoment("@I2@", new MediaMoment(7)).withMoment("@I1@", new MediaMoment(2));
         assertEquals(List.of(2L, 5L), film.tags().get(0).times());
         assertTrue(film.withoutTime("@I2@", 7).shows("@I2@"), "without a moment still linked");
         MediaDetails details = new MediaDetails("1946", " Ulm ", " ");

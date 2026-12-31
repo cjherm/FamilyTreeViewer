@@ -91,11 +91,11 @@ public record MediaItem(String file, String title, List<MediaTag> tags, Long siz
     }
 
     /** Adds a moment at which the person appears; links the person if they are not linked yet. */
-    public MediaItem withTime(String personId, long time) {
+    public MediaItem withMoment(String personId, MediaMoment moment) {
         if (!shows(personId)) {
-            return withTag(MediaTag.withoutPosition(personId).withTime(time));
+            return withTag(MediaTag.withoutPosition(personId).withMoment(moment));
         }
-        return withTags(tags.stream().map(t -> t.personId().equals(personId) ? t.withTime(time) : t).toList());
+        return withTags(tags.stream().map(t -> t.personId().equals(personId) ? t.withMoment(moment) : t).toList());
     }
 
     /** Removes a moment; the person stays linked. */

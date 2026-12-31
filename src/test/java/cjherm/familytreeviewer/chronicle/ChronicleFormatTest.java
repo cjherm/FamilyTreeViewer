@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.gedcom.GedcomWriter;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.MediaDetails;
 import cjherm.familytreeviewer.model.MediaItem;
+import cjherm.familytreeviewer.model.MediaMoment;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.model.PersonData;
@@ -91,10 +92,12 @@ class ChronicleFormatTest {
     void momentsOfPersonsInRecordings() throws Exception {
         ChronicleData data = new ChronicleData();
         data.addMediaItem(new MediaItem("b.mp4", null, List.of(MediaTag.withoutPosition("@I2@")))
-                .withTime("@I1@", 83000).withTime("@I1@", 12345).withTime("@I2@", 0));
+                .turned(3).withMoment("@I1@", new MediaMoment(83000)).withMoment("@I1@", new MediaMoment(12345)).withMoment("@I2@", new MediaMoment(0, 0.25, 0.125)));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ChronicleXml.write(null, data, out);
         String xml = out.toString(StandardCharsets.UTF_8);
+        assertTrue(xml.contains("times=\"0@0.8750,0.2500\""), "the spot belongs to the film as it is in the file");
+        assertTrue(xml.contains("turns=\"3\""), "a video can be turned too");
         assertTrue(xml.contains("times=\"12.345 83\""), xml);
         assertEquals(data, ChronicleXml.read(new ByteArrayInputStream(out.toByteArray())).data());
 

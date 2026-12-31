@@ -1,7 +1,7 @@
 package cjherm.familytreeviewer.model;
 
+import java.util.Comparator;
 import java.util.List;
-import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 /**
@@ -11,9 +11,9 @@ import java.util.stream.Stream;
  * @param x        horizontal position relative to the image width (0 = left, 1 = right),
  *                 or {@code null} if no spot is marked
  * @param y        vertical position relative to the image height (0 = top, 1 = bottom), or {@code null}
- * @param times    moments at which the person appears in audio or video, in milliseconds from the start; sorted
+ * @param moments  moments at which the person appears in audio or video, sorted, each time once
  */
-public record MediaTag(String personId, Double x, Double y, List<Long> times) {
+public record MediaTag(String personId, Double x, Double y, List<MediaMoment> moments) {
 
     public MediaTag {
         if ((x == null) != (y == null)) {
@@ -23,7 +23,7 @@ public record MediaTag(String personId, Double x, Double y, List<Long> times) {
             x = clamp(x);
             y = clamp(y);
         }
-        times = times.stream().map(t -> Math.max(0, t)).distinct().sorted().toList();
+        moments = moments.stream().sorted(Comparator.comparingLong(MediaMoment::time)).toList();
     }
 
     /** Link without moments. */
@@ -31,12 +31,19 @@ public record MediaTag(String personId, Double x, Double y, List<Long> times) {
         this(personId, x, y, List.of());
     }
 
-    public MediaTag withTime(long time) {
-        return new MediaTag(personId, x, y, Stream.concat(times.stream(), LongStream.of(time).boxed()).toList());
+    /** The times of the moments in milliseconds. */
+    public List<Long> times() {
+        return moments.stream().map(MediaMoment::time).toList();
+    }
+
+    /** Adds a moment; one at the same time is replaced. */
+    public MediaTag withMoment(MediaMoment moment) {
+        return new MediaTag(personId, x, y,
+                Stream.concat(withoutTime(moment.time()).moments.stream(), Stream.of(moment)).toList());
     }
 
     public MediaTag withoutTime(long time) {
-        return new MediaTag(personId, x, y, times.stream().filter(t -> t != time).toList());
+        return new MediaTag(personId, x, y, moments.stream().filter(m -> m.time() != time).toList());
     }
 
     /** Link without a marked spot. */
@@ -51,6 +58,9 @@ public record MediaTag(String personId, Double x, Double y, List<Long> times) {
 
     /** The same spot after turning the image by 90° clockwise, {@code turns} times (negative: counterclockwise). */
     public MediaTag turned(int turns) {
+        if (!moments.isEmpty()) {
+            return new MediaTag(personId, x, y, moments.stream().map(m -> m.turned(turns)).toList());
+        }
         if (!isPositioned()) {
             return this;
         }

@@ -69,6 +69,7 @@
     <text key="undo.mediaTime">Stelle von „{0}“ festlegen</text>
     <text key="undo.removeMediaTime">Stelle von „{0}“ entfernen</text>
     <text key="undo.turnImage">Bild drehen</text>
+    <text key="undo.turnVideo">Video drehen</text>
     <text key="undo.mediaTitle">Titel ändern</text>
     <text key="undo.mediaDetails">Datum, Ort oder Beschreibung ändern</text>
 
@@ -914,7 +915,7 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
 
     <!-- Media player -->
     <text key="player.volume">Lautstärke</text>
-    <text key="player.hint">An einer Stelle anhalten und hinzufügen, wer dort vorkommt. Ein Klick auf einen Namen unter dem Zeitregler springt dorthin.</text>
+    <text key="player.hint">Im Video auf eine Person klicken, um sie zu markieren. Ein Klick auf einen Namen unter dem Zeitregler springt dorthin. Kreise lassen sich mit der Maus verschieben.</text>
     <text key="player.title">{0} – {1}</text>
     <text key="player.position">{0} {1} von {2}</text>
     <text key="player.removeButton">{0} entfernen</text>

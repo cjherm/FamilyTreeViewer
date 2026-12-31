@@ -70,6 +70,7 @@
     <text key="undo.mediaTime">Set time of "{0}"</text>
     <text key="undo.removeMediaTime">Remove time of "{0}"</text>
     <text key="undo.turnImage">Rotate image</text>
+    <text key="undo.turnVideo">Rotate video</text>
     <text key="undo.mediaTitle">Change title</text>
     <text key="undo.mediaDetails">Change date, place or description</text>
 
@@ -916,7 +917,7 @@ A backup can replace the file. The file that could not be opened is kept in the 
 
     <!-- Media player -->
     <text key="player.volume">Volume</text>
-    <text key="player.hint">Stop at a moment and add who appears there. A click on a name below the time slider goes to that moment.</text>
+    <text key="player.hint">Click on a person in the video to mark who it is. A click on a name below the time slider goes to that moment. Circles can be moved with the mouse.</text>
     <text key="player.title">{0} – {1}</text>
     <text key="player.position">{0} {1} of {2}</text>
     <text key="player.removeButton">Remove {0}</text>

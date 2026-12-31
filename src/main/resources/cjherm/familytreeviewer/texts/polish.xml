@@ -71,6 +71,7 @@
     <text key="undo.mediaTime">Ustawienie momentu: „{0}”</text>
     <text key="undo.removeMediaTime">Usunięcie momentu: „{0}”</text>
     <text key="undo.turnImage">Obrócenie zdjęcia</text>
+    <text key="undo.turnVideo">Obrócenie filmu</text>
     <text key="undo.mediaTitle">Zmiana tytułu</text>
     <text key="undo.mediaDetails">Zmiana daty, miejsca lub opisu</text>
 
@@ -943,7 +944,7 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
 
     <!-- Media player -->
     <text key="player.volume">Głośność</text>
-    <text key="player.hint">Zatrzymaj w wybranym momencie i dodaj, kto wtedy występuje. Kliknięcie imienia pod suwakiem czasu przenosi do tego momentu.</text>
+    <text key="player.hint">Kliknij osobę w filmie, aby ją oznaczyć. Kliknięcie imienia pod suwakiem czasu przenosi do tego momentu. Kółka można przesuwać myszą.</text>
     <text key="player.title">{0} – {1}</text>
     <text key="player.position">{0} {1} z {2}</text>
     <text key="player.removeButton">Usuń: {0}</text>

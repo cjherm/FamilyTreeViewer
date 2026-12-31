@@ -6,18 +6,23 @@ import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.FamilyTree;
 import cjherm.familytreeviewer.model.MediaItem;
+import cjherm.familytreeviewer.model.MediaMoment;
 import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.MediaTiles;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.person.PersonPicker;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
+import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -27,8 +32,11 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -55,13 +63,32 @@ import java.util.stream.Collectors;
  */
 class MediaPlayerWindow extends MediaWindow {
 
+    /** How long a marked spot is shown while the film plays on; a jump may end up slightly before the moment. */
+    private static final long SPOT_AFTER = 1500;
+    private static final long SPOT_BEFORE = 100;
+
     /** About four rows of names; beyond that the timeline scrolls. */
     private static final double TIMELINE_HEIGHT = 110;
+
+    /** Symbols of the play button (Material Icons "play_arrow" and "pause", Apache License 2.0), 24 × 24. */
+    private static final String PLAY = "M8 5v14l11-7z";
+    private static final String PAUSE = "M6 19h4V5H6v14zm8-14v14h4V5h-4z";
 
     private final ChronicleDocument document;
 
     private final StackPane mediaArea = new StackPane();
-    private final Button playButton = new Button("▶");
+    private final Button playButton = new Button();
+    private final Button turnLeft = turnButton(false, () -> turn(-1));
+    private final Button turnRight = turnButton(true, () -> turn(1));
+    /** Lies on the film, exactly as large: circles around the persons marked at the shown moment. */
+    private final Pane markers = new Pane();
+    /** What the markers show, to redraw them only when it changes (not while one is dragged). */
+    private List<Object> shownMarkers = List.of();
+    private Duration shownTime = Duration.ZERO;
+    /** The film on the screen, or {@code null}. */
+    private MediaView film;
+    private final Node playIcon = BookParts.icon(PLAY);
+    private final Node pauseIcon = BookParts.icon(PAUSE);
     private final Slider timeSlider = new Slider();
     private final Label timeLabel = new Label("0:00 / 0:00");
     private final Slider volumeSlider = new Slider(0, 1, 0.8);
@@ -69,10 +96,10 @@ class MediaPlayerWindow extends MediaWindow {
     private final Button removeButton = new Button();
 
     private final PersonTimeline timeline = new PersonTimeline(timeSlider, this::jumpToMark, this::markMenu);
-    /** The moment at which "Add person at …" was clicked. */
-    private long heldTime;
+    /** The moment (and spot) for which a person is being chosen. */
+    private MediaMoment held;
     private final Button addAtTime = pickButton("", Texts.get("player.whoAppears"), this::holdTime,
-            p -> apply(personEdit(MediaChange.TIME, p.getId()), current().withTime(p.getId(), heldTime)));
+            this::addAtHeldTime);
 
     private MediaPlayer player;
     private boolean updatingSlider;
@@ -107,7 +134,7 @@ class MediaPlayerWindow extends MediaWindow {
         });
 
         BorderPane center = new BorderPane(mediaArea);
-        center.setTop(topBar(removeButton, external));
+        center.setTop(topBar(removeButton, turnLeft, turnRight, external));
         ScrollPane timelineScroll = new ScrollPane(timeline);
         timelineScroll.setFitToWidth(true);
         timelineScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -137,7 +164,9 @@ class MediaPlayerWindow extends MediaWindow {
     // --- Layout ---------------------------------------------------------------
 
     private Node controlBar() {
-        playButton.setMinWidth(44);
+        Styles.style(playButton, "play-button");
+        playButton.setAccessibleText(Texts.get("player.playPause"));
+        playButton.setGraphic(playIcon);
         playButton.setTooltip(new Tooltip(Texts.get("player.playPause")));
         playButton.setOnAction(e -> togglePlay());
         timeSlider.setMin(0);
@@ -227,7 +256,7 @@ class MediaPlayerWindow extends MediaWindow {
         });
         player.currentTimeProperty().addListener((obs, old, time) -> updateTime());
         player.statusProperty().addListener((obs, old, status) -> {
-            playButton.setText(status == MediaPlayer.Status.PLAYING ? "❚❚" : "▶");
+            playButton.setGraphic(status == MediaPlayer.Status.PLAYING ? pauseIcon : playIcon);
             updateTime();
         });
         // Back to the start first, then pause: pausing at the very end doesn't change the status (the button kept
@@ -236,18 +265,60 @@ class MediaPlayerWindow extends MediaWindow {
             player.seek(Duration.ZERO);
             player.pause();
         });
+        markers.setPickOnBounds(false); // clicks beside the circles reach the film
         controls.setDisable(false);
         addAtTime.setDisable(false);
-        playButton.setText("▶");
+        playButton.setGraphic(playIcon);
 
         if (current.type() == MediaType.VIDEO) {
             MediaView view = new MediaView(player);
             view.setPreserveRatio(true);
-            view.fitWidthProperty().bind(mediaArea.widthProperty().subtract(20));
-            view.fitHeightProperty().bind(mediaArea.heightProperty().subtract(20));
-            mediaArea.getChildren().setAll(view);
+            view.setCursor(Cursor.CROSSHAIR);
+            // a click anywhere in the film stops it and asks who appears there (user's wish)
+            view.setOnMouseClicked(e -> {
+                if (e.getButton() == MouseButton.PRIMARY && e.isStillSincePress()) {
+                    holdTime();
+                    held = new MediaMoment(held.time(), e.getX() / view.getBoundsInLocal().getWidth(),
+                            e.getY() / view.getBoundsInLocal().getHeight()).turned(current().quarterTurns());
+                    PersonPicker.show(view, e.getScreenX(), e.getScreenY(), Texts.get("player.whoAppears"),
+                            persons.get(), this::addAtHeldTime);
+                }
+            });
+            film = view;
+            showTurned();
+            showTurnButtons(true);
+            Group turned = new Group(view); // as large as the turned film
+            turned.layoutBoundsProperty().addListener((obs, old, size) -> {
+                markers.setMaxSize(size.getWidth(), size.getHeight());
+                markers.setPrefSize(size.getWidth(), size.getHeight());
+                showMarkers();
+            });
+            mediaArea.getChildren().setAll(turned, markers);
         } else {
             mediaArea.getChildren().setAll(symbolView(current));
+        }
+    }
+
+    private void turn(int turns) {
+        Log.info("media", "Video turned " + (turns > 0 ? "right" : "left"));
+        turnCurrent(turns, 0, 0);
+    }
+
+    /** Turns the film on the screen; it keeps its position and goes on playing. */
+    @Override
+    protected void showTurned() {
+        int turns = current().quarterTurns();
+        boolean upright = turns % 2 == 0;
+        film.setRotate(90 * turns);
+        film.fitWidthProperty().bind((upright ? mediaArea.widthProperty() : mediaArea.heightProperty()).subtract(20));
+        film.fitHeightProperty().bind((upright ? mediaArea.heightProperty() : mediaArea.widthProperty()).subtract(20));
+        updateApply();
+    }
+
+    private void showTurnButtons(boolean visible) {
+        for (Button button : List.of(turnLeft, turnRight)) {
+            button.setVisible(visible);
+            button.setManaged(visible);
         }
     }
 
@@ -259,6 +330,7 @@ class MediaPlayerWindow extends MediaWindow {
                 tag -> tag.times().isEmpty() ? null : tag.times().stream()
                         .map(t -> PlayerTime.format(Duration.millis(t))).collect(Collectors.joining(" · ")));
         showTimeline();
+        showMarkers();
     }
 
     // --- Who appears when --------------------------------------------------------
@@ -293,7 +365,81 @@ class MediaPlayerWindow extends MediaWindow {
     /** Stops the medium and remembers where, so the choice of a person belongs to this moment. */
     private void holdTime() {
         pause();
-        heldTime = now();
+        held = new MediaMoment(now());
+    }
+
+    private void addAtHeldTime(Person person) {
+        apply(personEdit(MediaChange.TIME, person.getId()), current().withMoment(person.getId(), held));
+    }
+
+    /** The person's moment at another time; its spot stays. */
+    private MediaItem moved(PersonTimeline.Mark mark, long time) {
+        MediaMoment old = current().tags().stream().filter(t -> t.personId().equals(mark.personId()))
+                .flatMap(t -> t.moments().stream()).filter(m -> m.time() == mark.time()).findFirst()
+                .orElse(new MediaMoment(time));
+        return current().withoutTime(mark.personId(), mark.time())
+                .withMoment(mark.personId(), new MediaMoment(time, old.x(), old.y()));
+    }
+
+    /** Circles around the persons marked in the film at the shown time, like on photos. */
+    private void showMarkers() {
+        List<MediaTag> tags = film == null || current() == null ? List.of() : current().tags();
+        double width = markers.getMaxWidth();
+        double height = markers.getMaxHeight();
+        long now = Math.round(shownTime.toMillis());
+        List<Node> circles = new ArrayList<>();
+        List<Object> shown = new ArrayList<>(List.of(width, height));
+        List<Runnable> draw = new ArrayList<>();
+        for (MediaTag tag : tags) {
+            for (MediaMoment moment : tag.moments()) {
+                if (moment.isPositioned() && now >= moment.time() - SPOT_BEFORE && now <= moment.time() + SPOT_AFTER) {
+                    shown.add(tag.personId());
+                    shown.add(moment);
+                    draw.add(() -> circles.add(marker(tag.personId(), moment, width, height)));
+                }
+            }
+        }
+        if (!shown.equals(shownMarkers)) {
+            shownMarkers = shown;
+            draw.forEach(Runnable::run);
+            markers.getChildren().setAll(circles);
+        }
+    }
+
+    private TagMarker marker(String personId, MediaMoment moment, double width, double height) {
+        TagMarker marker = new TagMarker(new MediaTag(personId, moment.x(), moment.y()), personName(personId),
+                width, height,
+                to -> apply(personEdit(MediaChange.MOVE_TAG, personId),
+                        current().withMoment(personId, new MediaMoment(moment.time(), to.x(), to.y()))),
+                e -> spotMenu(personId, moment).show((Node) e.getSource(), e.getScreenX(), e.getScreenY()));
+        marker.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> pause());
+        return marker;
+    }
+
+    /** Menu of a circle, as on photos: "Edit" (choose another person) and "Remove". */
+    private ContextMenu spotMenu(String personId, MediaMoment moment) {
+        MenuItem edit = new MenuItem(Texts.get("imageWindow.editTag"));
+        edit.setOnAction(e -> {
+            var at = markers.localToScreen(moment.x() * markers.getWidth(), moment.y() * markers.getHeight());
+            PersonPicker.show(markers, at.getX(), at.getY(), Texts.get("player.whoAppears"), persons.get(),
+                    p -> apply(personEdit(MediaChange.CHANGE_TAG, p.getId()),
+                            changed(personId, moment, p.getId())));
+        });
+        MenuItem remove = new MenuItem(Texts.get("common.remove"));
+        remove.setOnAction(e -> apply(personEdit(MediaChange.REMOVE_TIME, personId),
+                current().withoutTime(personId, moment.time())));
+        return new ContextMenu(edit, remove);
+    }
+
+    /** The moment now shows another person; the wrong one is unlinked if this was their only moment. */
+    private MediaItem changed(String wrong, MediaMoment moment, String right) {
+        MediaItem item = current().withoutTime(wrong, moment.time());
+        for (MediaTag tag : item.tags()) {
+            if (tag.personId().equals(wrong) && tag.moments().isEmpty() && !wrong.equals(right)) {
+                item = item.withoutTag(tag);
+            }
+        }
+        return item.withMoment(right, moment);
     }
 
     private long now() {
@@ -318,7 +464,7 @@ class MediaPlayerWindow extends MediaWindow {
         long time = now();
         MenuItem move = new MenuItem(Texts.get("player.moveMark", PlayerTime.format(Duration.millis(time))));
         move.setOnAction(e -> apply(personEdit(MediaChange.TIME, mark.personId()),
-                current().withoutTime(mark.personId(), mark.time()).withTime(mark.personId(), time)));
+                moved(mark, time)));
         MenuItem remove = new MenuItem(Texts.get("common.remove"));
         remove.setOnAction(e -> apply(personEdit(MediaChange.REMOVE_TIME, mark.personId()),
                 current().withoutTime(mark.personId(), mark.time())));
@@ -370,6 +516,8 @@ class MediaPlayerWindow extends MediaWindow {
     }
 
     private void showTime(Duration now) {
+        shownTime = now;
+        showMarkers();
         timeLabel.setText(PlayerTime.display(now, player.getMedia().getDuration()));
         addAtTime.setText(Texts.get("player.addAtTime", PlayerTime.format(now)));
     }
@@ -403,6 +551,10 @@ class MediaPlayerWindow extends MediaWindow {
         addAtTime.setText(Texts.get("player.addAtTime", PlayerTime.format(Duration.ZERO)));
         addAtTime.setDisable(true);
         timeline.show(List.of(), 0);
+        film = null;
+        shownTime = Duration.ZERO;
+        showMarkers();
+        showTurnButtons(false);
         mediaArea.getChildren().clear();
     }
 

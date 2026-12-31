@@ -16,7 +16,7 @@ public sealed interface EditDescription {
         TITLE,
         /** The date, place or description of a medium changed. */
         DETAILS,
-        /** An image turned by 90°. */
+        /** An image or video turned by 90°. */
         TURN,
         /** A person tagged on a spot of an image. */
         TAG,

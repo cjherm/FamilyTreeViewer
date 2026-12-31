@@ -8,7 +8,6 @@ import cjherm.familytreeviewer.model.MediaTag;
 import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
-import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
@@ -21,7 +20,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
@@ -51,18 +49,6 @@ class ImageTagWindow extends MediaWindow {
     /** Space between the picture and the edge of the stage; its passe-partout (CSS) lies in it. */
     private static final double STAGE_MARGIN = 34;
 
-    /** Turn symbols (Material Icons "rotate_left" and "rotate_right", Apache License 2.0), 24 × 24. */
-    private static final String TURN_LEFT = "M7.11 8.53L5.7 7.11C4.8 8.27 4.24 9.61 4.07 11h2.02c.14-.87.49-1.72 "
-            + "1.02-2.47zM6.09 13H4.07c.17 1.39.72 2.73 1.62 3.89l1.41-1.42c-.52-.75-.87-1.59-1.01-2.47z"
-            + "m1.01 5.32c1.16.9 2.51 1.44 3.9 1.61V17.9c-.87-.15-1.71-.49-2.46-1.03L7.1 18.32z"
-            + "M13 4.07V1L8.45 5.55 13 10V6.09c2.84.48 5 2.94 5 5.91s-2.16 5.43-5 5.91v2.02c3.95-.49 7-3.85 "
-            + "7-7.93s-3.05-7.44-7-7.93z";
-    private static final String TURN_RIGHT = "M15.55 5.55L11 1v3.07C7.06 4.56 4 7.92 4 12s3.05 7.44 7 7.93v-2.02"
-            + "c-2.84-.48-5-2.94-5-5.91s2.16-5.43 5-5.91V10l4.55-4.45zM19.93 11c-.17-1.39-.72-2.73-1.62-3.89"
-            + "l-1.42 1.42c.54.75.88 1.6 1.02 2.47h2.02zM13 17.9v2.02c1.39-.17 2.74-.71 3.9-1.61l-1.44-1.44"
-            + "c-.75.54-1.59.89-2.46 1.03zm3.89-2.42l1.42 1.41c.9-1.16 1.45-2.5 1.62-3.89h-2.02"
-            + "c-.14.87-.48 1.72-1.02 2.48z";
-
     private final ImageCache cache;
 
     private final StackPane imageArea = new StackPane();
@@ -72,8 +58,8 @@ class ImageTagWindow extends MediaWindow {
     /** Instead of an image that cannot be shown: why, and a button for the default program. */
     private final VBox unreadable;
 
-    private final Button turnLeft = turnButton(TURN_LEFT, "imageWindow.turnLeft", -1);
-    private final Button turnRight = turnButton(TURN_RIGHT, "imageWindow.turnRight", 1);
+    private final Button turnLeft = turnButton(false, () -> turn(-1));
+    private final Button turnRight = turnButton(true, () -> turn(1));
     /** "One moment please", in the middle while an image loads in the background. */
     private final Label loadingNotice = Styles.label(Texts.get("imageWindow.loading"), "toast");
     /** While a turned image loads, the picture as it was before stays on the screen. */
@@ -137,15 +123,6 @@ class ImageTagWindow extends MediaWindow {
         stage.setOnHiding(e -> commitFields());
 
         loadCurrent();
-    }
-
-    private Button turnButton(String symbol, String key, int turns) {
-        Button button = new Button();
-        button.setGraphic(BookParts.icon(symbol));
-        button.setTooltip(new Tooltip(Texts.get(key)));
-        button.setAccessibleText(Texts.get(key));
-        button.setOnAction(e -> turn(turns));
-        return button;
     }
 
     /** Turns the image by 90° clockwise ({@code 1}) or counterclockwise ({@code -1}). */

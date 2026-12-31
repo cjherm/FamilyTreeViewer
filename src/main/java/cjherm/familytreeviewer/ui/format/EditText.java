@@ -53,7 +53,7 @@ public final class EditText {
             case REMOVE -> image ? Texts.get("imageWindow.remove") : Texts.get("player.remove", typeName(m.type()));
             case TITLE -> Texts.get(image ? "undo.imageTitle" : "undo.mediaTitle");
             case DETAILS -> Texts.get("undo.mediaDetails");
-            case TURN -> Texts.get("undo.turnImage");
+            case TURN -> Texts.get(image ? "undo.turnImage" : "undo.turnVideo");
             case TAG -> Texts.get("undo.tagOnImage", name);
             case LINK -> image ? Texts.get("undo.linkWithImage", name)
                     : Texts.get("undo.linkWithMedia", name, typeName(m.type()));

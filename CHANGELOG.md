@@ -7,6 +7,11 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Marked persons in the picture of a video and turned videos.
+  - A click into the video pauses it at once and opens the list of persons for this moment.
+  - The person gets a circle with the name at the clicked spot, as on photos; it is shown at that moment and for a second and a half while the video plays. It can be moved, changed and removed.
+  - Videos can be turned by 90°, like photos; the preview on the media page is turned too. The file is never changed.
+  - The play/pause button is round, in leather and brass.
 - Marked who appears when in videos and recordings.
   - "Add person at 0:42" pauses and links the person with this moment; a person can have several moments.
   - The first names are below the time slider, each with an arrow to their moment; a click goes there and stays paused.

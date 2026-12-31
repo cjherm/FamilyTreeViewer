@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.Pictures;
 import javafx.scene.image.Image;
+import javafx.scene.image.WritableImage;
 
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -52,7 +53,25 @@ final class ImageCache {
      * never if the video cannot be played.
      */
     void videoFrame(MediaItem video, double width, Consumer<Image> done) {
-        videoFrames.frame(video.file(), document.resolveMedia(video), width, done);
+        videoFrames.frame(video.file(), document.resolveMedia(video), width,
+                frame -> done.accept(turned(frame, video.quarterTurns())));
+    }
+
+    /** The picture turned by 90° clockwise, {@code turns} times (0..3). */
+    static Image turned(Image image, int turns) {
+        Image result = image;
+        for (int i = 0; i < turns; i++) {
+            int width = (int) result.getWidth();
+            int height = (int) result.getHeight();
+            WritableImage next = new WritableImage(height, width);
+            for (int y = 0; y < height; y++) {
+                for (int x = 0; x < width; x++) {
+                    next.getPixelWriter().setArgb(height - 1 - y, x, result.getPixelReader().getArgb(x, y));
+                }
+            }
+            result = next;
+        }
+        return result;
     }
 
     /** Forgets the pictures of a medium, e.g. after its missing file was found again. */

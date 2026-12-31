@@ -4,7 +4,9 @@ import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.model.ChronicleData;
 import cjherm.familytreeviewer.model.MediaDetails;
 import cjherm.familytreeviewer.model.MediaItem;
+import cjherm.familytreeviewer.model.MediaMoment;
 import cjherm.familytreeviewer.model.MediaTag;
+import cjherm.familytreeviewer.model.MediaType;
 import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.problem.Problem;
 import cjherm.familytreeviewer.problem.ProblemException;
@@ -36,6 +38,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -57,7 +61,7 @@ import java.util.stream.Collectors;
  *       <tag person="@I2@"/>                          <!-- linked, without a spot -->
  *     </image>
  *     <media file="C:\Videos\Fest.mp4" title="Goldene Hochzeit">   <!-- since version 3: audio/video -->
- *       <tag person="@I1@" times="12.5 83"/>          <!-- appears in it (never with a spot), at these seconds -->
+ *       <tag person="@I1@" times="12.5@0.4213,0.3102 83"/>   <!-- appears in it, at these seconds (and spots) -->
  *     </media>
  *   </images>
  *   <portraits>                                       <!-- since format version 2 -->
@@ -65,7 +69,7 @@ import java.util.stream.Collectors;
  *   </portraits>
  * </chronik>
  * }</pre>
- * An image shown turned has {@code turns="1"} to {@code "3"} (times 90° clockwise, since program version 0.6.0). The
+ * An image or video shown turned has {@code turns="1"} to {@code "3"} (times 90° clockwise, since program version 0.6.0). The
  * spots of tags and portraits in the file always belong to the image as it is in its file, not turned: programs that
  * do not know {@code turns} still find them. Also since 0.6.0, a medium can have the attributes {@code date} (as in
  * GEDCOM) and {@code place}, and a description in the element {@code <note>}; the tags of audio and video can have
@@ -91,6 +95,9 @@ public final class ChronicleXml {
             this(records, data, ChronicleData.FORMAT_VERSION);
         }
     }
+
+    private static final Pattern MOMENT =
+            Pattern.compile("(\\d{1,9}(?:\\.\\d{1,9})?)(?:@([01]\\.\\d{1,9}),([01]\\.\\d{1,9}))?");
 
     private ChronicleXml() {
     }
@@ -143,14 +150,14 @@ public final class ChronicleXml {
                 Double x = spot ? parseCoordinate(tag.getAttribute("x")) : null;
                 Double y = spot ? parseCoordinate(tag.getAttribute("y")) : null;
                 tags.add(x != null && y != null ? new MediaTag(person, x, y)
-                        : new MediaTag(person, null, null, spot ? List.of() : parseTimes(tag.getAttribute("times"))));
+                        : new MediaTag(person, null, null, spot ? List.of() : parseMoments(tag.getAttribute("times"))));
             }
             String title = image.getAttribute("title");
             String fingerprint = image.getAttribute("fingerprint");
             MediaItem item = new MediaItem(file, title.isEmpty() ? null : title, tags,
                     parseSize(image.getAttribute("size")), fingerprint.isBlank() ? null : fingerprint)
                     .withDetails(readDetails(image));
-            data.addMediaItem(item.isImage() ? item.turned(parseTurns(image.getAttribute("turns"))) : item);
+            data.addMediaItem(item.type() != MediaType.AUDIO ? item.turned(parseTurns(image.getAttribute("turns"))) : item);
         }
         for (Element portrait : elements(root, "portraits", "portrait")) {
             String person = portrait.getAttribute("person");
@@ -224,8 +231,8 @@ public final class ChronicleXml {
                         t.setAttribute("x", format(tag.x()));
                         t.setAttribute("y", format(tag.y()));
                     }
-                    if (!tag.times().isEmpty() && !image.isImage()) {
-                        t.setAttribute("times", tag.times().stream().map(ChronicleXml::seconds)
+                    if (!tag.moments().isEmpty() && !image.isImage()) {
+                        t.setAttribute("times", tag.moments().stream().map(ChronicleXml::moment)
                                 .collect(Collectors.joining(" ")));
                     }
                     element.appendChild(t);
@@ -355,15 +362,17 @@ public final class ChronicleXml {
         }
     }
 
-    /** Milliseconds as seconds, e.g. {@code 12.5}. */
-    private static String seconds(long millis) {
-        return BigDecimal.valueOf(millis, 3).stripTrailingZeros().toPlainString();
+    /** Seconds, with the spot if there is one: {@code 12.5} or {@code 12.5@0.4213,0.3102}. */
+    private static String moment(MediaMoment moment) {
+        String seconds = BigDecimal.valueOf(moment.time(), 3).stripTrailingZeros().toPlainString();
+        return moment.isPositioned() ? seconds + "@" + format(moment.x()) + "," + format(moment.y()) : seconds;
     }
 
-    /** Seconds separated by spaces → milliseconds; anything else is skipped. */
-    private static List<Long> parseTimes(String value) {
-        return Arrays.stream(value.trim().split("\\s+")).filter(t -> t.matches("\\d{1,9}(\\.\\d{1,9})?"))
-                .map(t -> new BigDecimal(t).movePointRight(3).longValue()).toList();
+    /** Moments separated by spaces (see {@link #moment}); anything else is skipped. */
+    private static List<MediaMoment> parseMoments(String value) {
+        return Arrays.stream(value.trim().split("\\s+")).map(MOMENT::matcher).filter(Matcher::matches)
+                .map(m -> new MediaMoment(new BigDecimal(m.group(1)).movePointRight(3).longValue(),
+                        parseCoordinate(m.group(2)), parseCoordinate(m.group(3)))).toList();
     }
 
     private static int parseTurns(String value) {

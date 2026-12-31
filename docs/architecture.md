@@ -74,8 +74,9 @@ Reading accepts all versions; saving always writes version 5. The element names 
 `<media>`, `<tag>`, `<portrait>`, `<stammbaum>`, `<node>`) are stored in users' files and never change.
 
 A medium can have the attributes `date` (as in GEDCOM) and `place` and a description in the element `<note>`;
-the `<tag>` of audio and video can have `times` (seconds separated by spaces) at which the person appears.
-An image shown turned has the optional attribute `turns="1"` to `"3"` (times 90° clockwise); its file is never changed.
+the `<tag>` of audio and video can have `times` (seconds separated by spaces, in films with the spot:
+`12.5@0.4213,0.3102`) at which the person appears.
+An image or video shown turned has the optional attribute `turns="1"` to `"3"` (times 90° clockwise); its file is never changed.
 In `ChronicleData` the spots of tags and portraits belong to the image as shown (turned), in the XML to the image as
 it is in its file, so program versions without `turns` still find them. `ChronicleXml` converts.
 

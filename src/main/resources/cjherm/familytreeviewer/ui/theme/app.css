@@ -170,6 +170,27 @@
     -fx-border-width: 1 0 0 0;
 }
 
+/* round play/pause button: leather with a brass rim */
+.paper-window .button.play-button {
+    -fx-background-color: -ww-brass-dark, -ww-brass, -ww-leather;
+    -fx-background-insets: 0, 1, 2;
+    -fx-background-radius: 22;
+    -fx-border-color: transparent;
+    -fx-min-width: 44px; -fx-pref-width: 44px; -fx-max-width: 44px;
+    -fx-min-height: 44px; -fx-pref-height: 44px; -fx-max-height: 44px;
+    -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, -ww-card-shadow, 5, 0, 0, 1);
+}
+.paper-window .button.play-button:hover {
+    -fx-background-color: -ww-brass-dark, -ww-brass, derive(-ww-leather, 25%);
+}
+.paper-window .button.play-button:armed {
+    -fx-background-color: -ww-brass-dark, -ww-brass, -ww-leather-dark;
+}
+.paper-window .button.play-button .edit-icon {
+    -fx-fill: -ww-on-leather;
+}
+
 /* who appears when, below the time slider (PersonTimeline) */
 .timeline-person {
     -fx-background-color: -ww-leather;
