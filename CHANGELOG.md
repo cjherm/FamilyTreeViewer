@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Updated the screenshots in the README.
+  - The main window with the text about the life and the new media window; the feature list mentions both.
+
 ## 0.6.0 – 2026-12-31
 
 - Added a short text about the life to the person page.

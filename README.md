@@ -26,7 +26,7 @@ from another genealogy program, or keep everything together in a FamilyTreeViewe
 with its photos, recordings and films in a folder next to it.
 
 <p align="center">
-  <img src="docs/images/family-tree.png" alt="The main window: an open book with the family tree on the left page and a person with portrait, life events, parents and siblings on the right page" width="900">
+  <img src="docs/images/family-tree.png" alt="The main window: an open book with the family tree on the left page and a person with portrait, a short text about the life and life events on the right page" width="900">
 </p>
 
 ## Features
@@ -36,8 +36,8 @@ with its photos, recordings and films in a folder next to it.
 | **Chronicles** | Each chronicle has a name and its own folder under `Documents\FamilyTreeViewer`; start with an empty one or import a `.ged`. |
 | **Sample chronicle** | A made-up family of 53 persons for trying everything out ("Sample chronicle" in the start window); you work on a copy. |
 | **Family tree** | Ancestors up to the 3rd great-grandparents, partners, siblings and descendants down to the 2nd great-grandchildren around one person; click to move on. |
-| **Person pages** | Life events, education, occupations, family, notes, portrait and current age. |
-| **Photos** | Mark on a photo who is in it; cut a passport-style portrait from any photo. |
+| **Person pages** | A short text about the life, made from the recorded data; life events, education, occupations, family, notes, portrait and current age. |
+| **Photos** | Mark on a photo who is in it; cut a passport-style portrait from any photo; turn it by 90°. |
 | **Audio and video** | Play recordings and films in the app and link the persons who appear in them. |
 | **Recordings and films** | Mark who appears when; the names below the time slider jump to their moment. |
 | **Media details** | Note down for every photo, recording and film when and where it was made, and a description. |
@@ -55,7 +55,7 @@ with its photos, recordings and films in a folder next to it.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/photo-tagging.jpg" alt="A family photo from 1914 with seven persons marked by name"></td>
+    <td width="50%"><img src="docs/images/photo-tagging.jpg" alt="A family photo from 1914 with seven persons marked by name, next to its date, place and description"></td>
     <td width="50%"><img src="docs/images/calendar-map.jpg" alt="Calendar page with birthdays and death days next to a map with the birthplaces of the family"></td>
   </tr>
   <tr>
