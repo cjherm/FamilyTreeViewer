@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+## 0.6.0 – 2026-12-31
+
 - Added a short text about the life to the person page.
   - Up to five flowing sentences made from the recorded data: birth, siblings, education, occupation, marriage, children and grandchildren; several wordings, a person keeps theirs.
   - Only happy facts: no death, no divorce. What is not recorded is left out.
