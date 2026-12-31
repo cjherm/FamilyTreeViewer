@@ -8,6 +8,7 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.RelativeActions;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.format.LifeText;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.person.MediaSection;
 import javafx.geometry.Pos;
@@ -82,6 +83,7 @@ public class PersonView extends BorderPane {
     private final LifeSections life;
     private final FamilySections family;
     private final BooleanSupplier nameDays;
+    private final BooleanSupplier lifeText;
     private Person person;
 
     /**
@@ -90,13 +92,15 @@ public class PersonView extends BorderPane {
      * @param relatives adding relatives ("+") and deleting the person
      * @param images    portrait on top and images for the media section
      * @param nameDays  whether name days are switched on in the settings (asked on every display)
+     * @param lifeText  whether the generated text about the life is shown (asked on every display)
      */
     private final RelativeActions relatives;
     private BooleanSupplier hasPersons = () -> true;
 
     public PersonView(Consumer<Person> navigator, Consumer<Person> onEdit, RelativeActions relatives,
-                      MediaSupport images, BooleanSupplier nameDays) {
+                      MediaSupport images, BooleanSupplier nameDays, BooleanSupplier lifeText) {
         this.nameDays = nameDays;
+        this.lifeText = lifeText;
         this.relatives = relatives;
         this.images = images;
         this.media = new MediaSection(images);
@@ -195,6 +199,13 @@ public class PersonView extends BorderPane {
         HBox header = new HBox(26, portrait, title);
         header.setAlignment(Pos.CENTER_LEFT);
         items.add(header);
+        String story = lifeText.getAsBoolean() ? LifeText.of(person) : "";
+        if (!story.isEmpty()) {
+            Label text = Styles.label(story, "life-text");
+            text.setWrapText(true);
+            text.setMinHeight(Region.USE_PREF_SIZE);
+            items.add(text);
+        }
 
         // which sections and rows are shown: see PersonRows
         boolean nameDays = this.nameDays.getAsBoolean();

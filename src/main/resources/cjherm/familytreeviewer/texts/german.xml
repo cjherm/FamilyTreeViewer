@@ -385,6 +385,49 @@
     <text key="pdf.creating">PDF wird erstellt…</text>
     <text key="pdf.open">PDF öffnen</text>
 
+    <!-- Short text about a person's life (person page). Every line (\n) is another wording, in any number.
+         [a|b|c] = for a man, a woman, unknown sex. Optional parts bring their own space: "Born{0}{1}".
+         story.at: "wording: first word of the institution, ...", * = any other,
+         {rest} = the name without its first word. -->
+    <text key="story.birth">Geboren{0}{1}{2}.\nKam{0}{1}{2} zur Welt.\nErblickte{0}{1}{2} das Licht der Welt.\nWurde{0}{1}{2} geboren.</text>
+    <text key="story.childOf.one">als Kind von {1}</text>
+    <text key="story.childOf.other">als Kind von {1}</text>
+    <text key="story.nthChildOf.one">als {2} Kind von {1}</text>
+    <text key="story.nthChildOf.other">als {2} Kind von {1}</text>
+    <text key="story.ordinals">erstes,zweites,drittes,viertes,fünftes,sechstes,siebtes,achtes,neuntes,zehntes</text>
+    <text key="story.numbers">ein,zwei,drei,vier,fünf,sechs,sieben,acht,neun,zehn,elf,zwölf</text>
+    <text key="story.seasons">im Frühling {0}\nim Sommer {0}\nim Herbst {0}\nim Winter {0}</text>
+    <text key="story.year">im Jahr {0}</text>
+    <text key="story.around">um {0}</text>
+    <text key="story.in">in {0}</text>
+    <text key="story.baptism">Getauft{0}{1}.\nEmpfing{0}{1} die Taufe.</text>
+    <text key="story.siblings">Eines von {0} Geschwistern, zusammen mit {1}.\nZusammen mit {1} eines von {0} Geschwistern.</text>
+    <text key="story.at">an der Technischen {rest}: technische\nan der Freien {rest}: freie\nan der {0}: universität,uni,hochschule,schule,akademie,tu,th,fh,eth,lmu,rwth,htl\nam {0}: gymnasium,institut,kolleg,college,technikum,konservatorium,lyzeum\n({0}): *</text>
+    <text key="story.subject">{0}</text>
+    <text key="story.study">Studierte{0}{1}.\nSchlug den akademischen Weg ein und studierte{0}{1}.\nEntschied sich für ein Studium und studierte{0}{1}.</text>
+    <text key="story.doctorate">Promovierte{0}{1}.\nKrönte das Studium mit einer Promotion{0}{1}.</text>
+    <text key="story.training">Machte eine Ausbildung{0}{1}.\nStartete mit einer Ausbildung{0}{1} ins Berufsleben.</text>
+    <!-- words that may follow "training" directly, others are put in brackets without them -->
+    <text key="story.trainedAs">zum,zur,als</text>
+    <text key="story.school">Drückte die Schulbank{0}.\nGing zur Schule{0}.\nVerbrachte die Schulzeit{0}.</text>
+    <text key="story.otherEducation">Zum Bildungsweg gehörte {0}{1}.\nAuf dem Bildungsweg stand {0}{1}.</text>
+    <text key="story.occupation">Von Beruf {0}{1}.\nIm Berufsleben {0}{1}.\nBeruflich als {0}{1} tätig.</text>
+    <text key="story.employer">bei {0}</text>
+    <text key="story.married">Heiratete{0}{1} {2}.\nGab{0}{1} {2} das Jawort.\nSchloss{0}{1} mit {2} den Bund der Ehe.\nSagte{0}{1} Ja zu {2}.</text>
+    <text key="story.marriedSeveral">Heiratete {0}.</text>
+    <text key="story.marriedWhen">{1} {0}</text>
+    <text key="story.partners">Gemeinsam durchs Leben mit {0}.\nHand in Hand mit {0}.</text>
+    <text key="story.children.one">{1} Kind</text>
+    <text key="story.children.other">{1} Kinder</text>
+    <text key="story.childrenWith">Bekam mit {2} {0}{1}.\nFreute sich mit {2} über {0}{1}.\nGründete mit {2} eine Familie und bekam {0}{1}.</text>
+    <text key="story.childrenOfCouple">Gemeinsam bekamen sie {0}{1}.\nZusammen freuten sie sich über {0}{1}.\nDie beiden bekamen {0}{1}.</text>
+    <text key="story.childrenOf">Bekam {0}{1}.\nFreute sich über {0}{1}.</text>
+    <text key="story.named.one">namens {1}</text>
+    <text key="story.named.other">namens {1}</text>
+    <text key="story.grandchildren.one">{1} Enkelkind</text>
+    <text key="story.grandchildren.other">{1} Enkelkinder</text>
+    <text key="story.grandchildrenOf">Die Familie wuchs um {0}{1}.\nDie nächste Generation brachte {0}{1}.</text>
+
     <!-- Calendar -->
     <text key="onThisDay.title">An diesem Tag</text>
     <text key="onThisDay.header">Heute, {0}</text>
@@ -470,6 +513,8 @@
     <text key="settings.autoOpenHint">Ist der Haken gesetzt, wird das Hauptmenü beim Start übersprungen.\nHaken entfernen, um es wieder anzuzeigen.\nLiegt ein Lesezeichen im Buch, wird dessen Person gezeigt. Haken entfernen löscht auch das Lesezeichen.</text>
     <text key="settings.onThisDay">„An diesem Tag“ beim Öffnen einer Chronik zeigen</text>
     <text key="settings.onThisDayHint">Was an diesem Tag in früheren Jahren geschah; höchstens einmal täglich pro Chronik und nur, wenn es etwas gibt.</text>
+    <text key="settings.lifeText">Kurzen Text über das Leben auf der Personenseite zeigen</text>
+    <text key="settings.lifeTextHint">Bis zu fünf Sätze aus den eingetragenen Daten, etwa zu Geburt, Beruf, Heirat und Kindern. Nichts davon geht ins Internet.</text>
     <text key="settings.language">Sprache:</text>
     <text key="settings.languageHint">Eine andere Sprache wird beim nächsten Start der App übernommen.</text>
     <text key="settings.languageTitle">Sprache</text>

@@ -781,6 +781,12 @@
     -fx-font-size: 20px;
     -fx-text-fill: -ww-subtitle;
 }
+/* the generated text about the life, below the name */
+.life-text {
+    -fx-font-family: "Cormorant Garamond Medium";
+    -fx-font-size: 20px;
+    -fx-text-fill: -ww-ink;
+}
 .person-section {
     -fx-border-color: -ww-rule-light transparent transparent transparent;
     -fx-border-width: 1 0 0 0;

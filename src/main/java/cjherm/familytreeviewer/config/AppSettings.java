@@ -47,6 +47,7 @@ public final class AppSettings {
     private static final String ONLINE_MAP = "onlineMap";
     private static final String PLACE_SEARCH = "placeSearch";
     private static final String ON_THIS_DAY = "onThisDay";
+    private static final String LIFE_TEXT = "lifeText";
     private static final String REGISTERED_EXECUTABLE = "registeredExecutable";
     /**
      * Child node: last selected person per chronicle (key = the chronicle's ID, which for a file without one is the
@@ -218,6 +219,15 @@ public final class AppSettings {
         PREFS.putBoolean(ON_THIS_DAY, value);
     }
 
+    /** Show the generated text about the person's life on the person page (default: yes). */
+    public static boolean isLifeText() {
+        return PREFS.getBoolean(LIFE_TEXT, true);
+    }
+
+    public static void setLifeText(boolean value) {
+        PREFS.putBoolean(LIFE_TEXT, value);
+    }
+
     /** The day (ISO format) "On this day" was last shown by itself for this chronicle, or {@code null}. */
     public static String getOnThisDayShown(String chronicleId) {
         return PREFS.node(ON_THIS_DAY_SHOWN).get(key(chronicleId), null);
@@ -259,7 +269,7 @@ public final class AppSettings {
     /** The settings in one line for the log (no file names or other personal data). */
     public static String summary() {
         return "language=" + getLanguage() + ", openLastFile=" + isOpenLastFileOnStartup() + ", bookmark=" + (getBookmark() != null)
-                + ", onThisDay=" + isOnThisDay() + ", maxUndo=" + getMaxUndoSteps()
+                + ", onThisDay=" + isOnThisDay() + ", lifeText=" + isLifeText() + ", maxUndo=" + getMaxUndoSteps()
                 + ", nameDayDefaults=" + getChroniclePreferenceDefaults()
                 + ", fileAssociation=" + isFileAssociationEnabled()
                 + ", online=" + isOnlineAllowed() + " (map=" + isOnlineMap() + ", placeSearch=" + isPlaceSearch()

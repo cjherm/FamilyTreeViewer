@@ -99,6 +99,19 @@ public final class PersonFormat {
         };
     }
 
+    /** One or two names: "Heinrich and Anna Müller", with different surnames "Heinrich Müller and Anna Schmidt". */
+    static String couple(List<Person> persons) {
+        Person first = persons.get(0);
+        if (persons.size() == 1) {
+            return fullName(first);
+        }
+        Person second = persons.get(1);
+        boolean sameSurname = !first.getSurname().isBlank() && first.getSurname().equals(second.getSurname())
+                && !first.getGivenName().isBlank() && !second.getGivenName().isBlank();
+        return Texts.get("onThisDay.couple", sameSurname ? first.getGivenName() : fullName(first),
+                fullName(second));
+    }
+
     /**
      * Birth name, years and age in one line, e.g. "née Müller, 1923–2008, died at the age of 84" or
      * "* 1976, 50 years old"; empty if nothing is known.

@@ -387,6 +387,49 @@
     <text key="pdf.creating">Creating the PDF…</text>
     <text key="pdf.open">Open PDF</text>
 
+    <!-- Short text about a person's life (person page). Every line (\n) is another wording, in any number.
+         [a|b|c] = for a man, a woman, unknown sex. Optional parts bring their own space: "Born{0}{1}".
+         story.at: "wording: first word of the institution, ...", * = any other,
+         {rest} = the name without its first word. -->
+    <text key="story.birth">Born{0}{1}{2}.\nCame into the world{0}{1}{2}.\nFirst saw the light of day{0}{1}{2}.\nThe journey began{0}{1}{2}.</text>
+    <text key="story.childOf.one">as a child of {1}</text>
+    <text key="story.childOf.other">as a child of {1}</text>
+    <text key="story.nthChildOf.one">as the {2} child of {1}</text>
+    <text key="story.nthChildOf.other">as the {2} child of {1}</text>
+    <text key="story.ordinals">first,second,third,fourth,fifth,sixth,seventh,eighth,ninth,tenth</text>
+    <text key="story.numbers">one,two,three,four,five,six,seven,eight,nine,ten,eleven,twelve</text>
+    <text key="story.seasons">in spring {0}\nin summer {0}\nin autumn {0}\nin winter {0}</text>
+    <text key="story.year">in {0}</text>
+    <text key="story.around">around {0}</text>
+    <text key="story.in">in {0}</text>
+    <text key="story.baptism">Baptised{0}{1}.\nReceived baptism{0}{1}.</text>
+    <text key="story.siblings">One of {0} siblings, together with {1}.\nTogether with {1} one of {0} siblings.</text>
+    <text key="story.at">at the {0}: university,academy,institute,conservatory\nat {0}: *</text>
+    <text key="story.subject">{0}</text>
+    <text key="story.study">Studied{0}{1}.\nChose the academic path and studied{0}{1}.\nWent on to study{0}{1}.</text>
+    <text key="story.doctorate">Earned a doctorate{0}{1}.\nCrowned the studies with a doctorate{0}{1}.</text>
+    <text key="story.training">Trained for a profession{0}{1}.\nStarted working life with an apprenticeship{0}{1}.</text>
+    <!-- words that may follow "training" directly, others are put in brackets without them -->
+    <text key="story.trainedAs">as</text>
+    <text key="story.school">Went to school{0}.\nSpent the school years{0}.</text>
+    <text key="story.otherEducation">Education included {0}{1}.\nThe path of learning led to {0}{1}.</text>
+    <text key="story.occupation">By profession {0}{1}.\nIn professional life {0}{1}.\nWorked in the profession of {0}{1}.</text>
+    <text key="story.employer">at {0}</text>
+    <text key="story.married">Married {2}{0}{1}.\nSaid “I do” to {2}{0}{1}.\nTied the knot with {2}{0}{1}.\nExchanged rings with {2}{0}{1}.</text>
+    <text key="story.marriedSeveral">Married {0}.</text>
+    <text key="story.marriedWhen">{0} {1}</text>
+    <text key="story.partners">Side by side with {0}.\nHand in hand through life with {0}.</text>
+    <text key="story.children.one">{1} child</text>
+    <text key="story.children.other">{1} children</text>
+    <text key="story.childrenWith">Together with {2} welcomed {0}{1}.\nStarted a family with {2} and welcomed {0}{1}.</text>
+    <text key="story.childrenOfCouple">Together they welcomed {0}{1}.\nThey became parents of {0}{1}.\nTheir happiness grew with {0}{1}.</text>
+    <text key="story.childrenOf">Welcomed {0}{1}.\nBecame [father|mother|a parent] of {0}{1}.</text>
+    <text key="story.named.one">named {1}</text>
+    <text key="story.named.other">named {1}</text>
+    <text key="story.grandchildren.one">{1} grandchild</text>
+    <text key="story.grandchildren.other">{1} grandchildren</text>
+    <text key="story.grandchildrenOf">The family grew by {0}{1}.\nThe next generation brought {0}{1}.</text>
+
     <!-- Calendar -->
     <text key="onThisDay.title">On this day</text>
     <text key="onThisDay.header">Today, {0}</text>
@@ -472,6 +515,8 @@
     <text key="settings.autoOpenHint">When checked, the main menu is skipped at start.\nUncheck it to show the main menu again.\nWith a bookmark in the book, its person is shown. Unchecking it removes the bookmark.</text>
     <text key="settings.onThisDay">Show "On this day" when opening a chronicle</text>
     <text key="settings.onThisDayHint">What happened on this day in earlier years; at most once a day per chronicle, and only if there is something.</text>
+    <text key="settings.lifeText">Show a short text about the life on the person page</text>
+    <text key="settings.lifeTextHint">Up to five sentences made from the recorded data, such as birth, occupation, marriage and children. Nothing goes online.</text>
     <text key="settings.language">Language:</text>
     <text key="settings.languageHint">Another language takes effect at the next start of the app.</text>
     <text key="settings.languageTitle">Language</text>

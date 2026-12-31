@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added a short text about the life to the person page.
+  - Up to five flowing sentences made from the recorded data: birth, siblings, education, occupation, marriage, children and grandchildren; several wordings, a person keeps theirs.
+  - Only happy facts: no death, no divorce. What is not recorded is left out.
+  - In English, German and Polish, made offline; can be switched off in the settings.
 - Marked persons in the picture of a video and turned videos.
   - A click into the video pauses it at once and opens the list of persons for this moment.
   - The person gets a circle with the name at the clicked spot, as on photos; it is shown at that moment and for a second and a half while the video plays. It can be moved, changed and removed.

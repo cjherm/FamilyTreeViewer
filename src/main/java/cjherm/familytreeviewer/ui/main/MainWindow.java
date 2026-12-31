@@ -122,7 +122,7 @@ public class MainWindow {
                 personList::select);
         this.editFlow = new EditFlow(stage, file, images, this::afterChange);
         this.personView = new PersonView(personList::select, editFlow::edit, editFlow, images,
-                () -> ChroniclePreferencesFlow.of(tree).nameDays());
+                () -> ChroniclePreferencesFlow.of(tree).nameDays(), AppSettings::isLifeText);
         this.treeView = new FamilyTreeView(tree, images, personList::select, editFlow, true);
         this.pages = new BookPages(stage, tree, images, personList, personView, treeView, () -> afterChange(null),
                 () -> ChroniclePreferencesFlow.of(tree).nameDays(), file.getChronicleId());

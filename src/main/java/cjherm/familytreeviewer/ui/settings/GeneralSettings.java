@@ -33,6 +33,7 @@ final class GeneralSettings implements SettingsSection {
 
     private final CheckBox openLastFile = new CheckBox(Texts.get("start.autoOpen"));
     private final CheckBox onThisDay = new CheckBox(Texts.get("settings.onThisDay"));
+    private final CheckBox lifeText = new CheckBox(Texts.get("settings.lifeText"));
     private final ComboBox<Texts.Language> language = new ComboBox<>();
     private final Supplier<Window> dialog;
     private final Window owner;
@@ -51,6 +52,7 @@ final class GeneralSettings implements SettingsSection {
     public void addTo(SettingsGrid grid) {
         openLastFile.setSelected(AppSettings.isOpenLastFileOnStartup());
         onThisDay.setSelected(AppSettings.isOnThisDay());
+        lifeText.setSelected(AppSettings.isLifeText());
         language.getItems().setAll(Texts.languages());
         language.setValue(language.getItems().stream()
                 .filter(l -> l.id().equals(AppSettings.getLanguage())).findFirst()
@@ -72,6 +74,8 @@ final class GeneralSettings implements SettingsSection {
         grid.hint(Texts.get("settings.autoOpenHint"));
         grid.wide(onThisDay);
         grid.hint(Texts.get("settings.onThisDayHint"));
+        grid.wide(lifeText);
+        grid.hint(Texts.get("settings.lifeTextHint"));
         grid.row(Texts.get("settings.language"), new HBox(8, language, addLanguage, removeLanguage));
         grid.hint(Texts.get("settings.languageHint"));
         grid.row(Texts.get("settings.version"), new Label(UpdateFlow.currentVersion()));
@@ -81,6 +85,7 @@ final class GeneralSettings implements SettingsSection {
     public void save() {
         AppSettings.setOpenLastFileOnStartup(openLastFile.isSelected());
         AppSettings.setOnThisDay(onThisDay.isSelected());
+        AppSettings.setLifeText(lifeText.isSelected());
         applyLanguage();
     }
 

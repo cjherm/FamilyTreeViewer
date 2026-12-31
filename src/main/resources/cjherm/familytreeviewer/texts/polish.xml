@@ -396,6 +396,49 @@
     <text key="pdf.creating">Tworzenie pliku PDF…</text>
     <text key="pdf.open">Otwórz PDF</text>
 
+    <!-- Short text about a person's life (person page). Every line (\n) is another wording, in any number.
+         [a|b|c] = for a man, a woman, unknown sex. Optional parts bring their own space: "Born{0}{1}".
+         story.at: "wording: first word of the institution, ...", * = any other,
+         {rest} = the name without its first word. -->
+    <text key="story.birth">[Urodzony|Urodzona|Narodziny]{0}{1}{2}.\n[Przyszedł|Przyszła|Przyjście] na świat{0}{1}{2}.\n[Ujrzał światło dzienne|Ujrzała światło dzienne|Początek życia]{0}{1}{2}.</text>
+    <text key="story.childOf.one">, dziecko, którego rodzic to {1}</text>
+    <text key="story.childOf.other">, dziecko pary {1}</text>
+    <text key="story.nthChildOf.one">, {2} dziecko, którego rodzic to {1}</text>
+    <text key="story.nthChildOf.other">, {2} dziecko pary {1}</text>
+    <text key="story.ordinals">pierwsze,drugie,trzecie,czwarte,piąte,szóste,siódme,ósme,dziewiąte,dziesiąte</text>
+    <text key="story.numbers">jedno,dwoje,troje,czworo,pięcioro,sześcioro,siedmioro,ośmioro,dziewięcioro,dziesięcioro</text>
+    <text key="story.seasons">wiosną {0}\nlatem {0}\njesienią {0}\nzimą {0}</text>
+    <text key="story.year">w {0} roku</text>
+    <text key="story.around">około {0} roku</text>
+    <text key="story.in">w miejscowości {0}</text>
+    <text key="story.baptism">[Ochrzczony|Ochrzczona|Chrzest]{0}{1}.\nChrzest{0}{1}.</text>
+    <text key="story.siblings">Rodzeństwo to {1}.\nNajbliższe rodzeństwo to {1}.</text>
+    <text key="story.at">({0}): *</text>
+    <text key="story.subject">na kierunku {0}</text>
+    <text key="story.study">Studia{0}{1}.\nDroga akademicka to studia{0}{1}.</text>
+    <text key="story.doctorate">Doktorat{0}{1}.\nUkoronowanie studiów to doktorat{0}{1}.</text>
+    <text key="story.training">Nauka zawodu{0}{1}.\nPoczątek drogi zawodowej to nauka zawodu{0}{1}.</text>
+    <!-- words that may follow "training" directly, others are put in brackets without them -->
+    <text key="story.trainedAs">na</text>
+    <text key="story.school">Lata szkolne{0}.\nSzkolna ławka{0}.</text>
+    <text key="story.otherEducation">Wykształcenie to {0}{1}.\nDroga edukacji to {0}{1}.</text>
+    <text key="story.occupation">Z zawodu {0}{1}.\nŻycie zawodowe jako {0}{1}.\nZawodowo {0}{1}.</text>
+    <text key="story.employer">({0})</text>
+    <text key="story.married">Druga połówka od ślubu{0}{1} to {2}.\nUkochana osoba od ślubu{0}{1} to {2}.\nMiłość przypieczętowana ślubem{0}{1} to {2}.</text>
+    <text key="story.marriedSeveral">Osoby poślubione to {0}.</text>
+    <text key="story.marriedWhen">{0} ({1})</text>
+    <text key="story.partners">Druga połówka to {0}.\nOsoba u boku to {0}.</text>
+    <text key="story.children.one">{1} dziecko</text>
+    <text key="story.children.other">{1} dzieci</text>
+    <text key="story.childrenWith">{2} to druga połówka w rodzinie, w której na świat przyszło {0}{1}.</text>
+    <text key="story.childrenOfCouple">Na świat przyszło {0}{1}.\nRodzina powiększyła się o {0}{1}.</text>
+    <text key="story.childrenOf">Na świat przyszło {0}{1}.\nRodzina powiększyła się o {0}{1}.</text>
+    <text key="story.named.one">o imieniu {1}</text>
+    <text key="story.named.other">o imionach {1}</text>
+    <text key="story.grandchildren.one">{1} wnuczę</text>
+    <text key="story.grandchildren.other">{1} wnucząt</text>
+    <text key="story.grandchildrenOf">Kolejne pokolenie to {0}{1}.\nDo rodziny dołączyło {0}{1}.</text>
+
     <!-- Calendar -->
     <text key="onThisDay.title">Tego dnia</text>
     <text key="onThisDay.header">Dzisiaj, {0}</text>
@@ -484,6 +527,8 @@
     <text key="settings.autoOpenHint">Gdy pole jest zaznaczone, menu główne jest pomijane przy uruchomieniu.\nOdznacz je, aby ponownie wyświetlać menu główne.\nJeśli w książce jest zakładka, pokazywana jest jej osoba. Odznaczenie pola usuwa też zakładkę.</text>
     <text key="settings.onThisDay">Pokazuj „Tego dnia” przy otwieraniu kroniki</text>
     <text key="settings.onThisDayHint">Co wydarzyło się tego dnia w poprzednich latach; najwyżej raz dziennie dla każdej kroniki i tylko wtedy, gdy coś jest.</text>
+    <text key="settings.lifeText">Pokazuj krótki tekst o życiu na stronie osoby</text>
+    <text key="settings.lifeTextHint">Do pięciu zdań z wpisanych danych, np. o narodzinach, zawodzie, ślubie i dzieciach. Nic nie trafia do internetu.</text>
     <text key="settings.language">Język:</text>
     <text key="settings.languageHint">Inny język zostanie zastosowany przy następnym uruchomieniu aplikacji.</text>
     <text key="settings.languageTitle">Język</text>
