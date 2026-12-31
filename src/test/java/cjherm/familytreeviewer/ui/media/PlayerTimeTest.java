@@ -3,11 +3,19 @@ package cjherm.familytreeviewer.ui.media;
 import javafx.util.Duration;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerTimeTest {
+
+    @Test
+    void namesThatWouldOverlapGoIntoTheNextRow() {
+        assertArrayEquals(new int[]{0, 1, 2, 0, 1}, PersonTimeline.rows(new double[]{0, 10, 20, 60, 70},
+                new double[]{50, 50, 50, 50, 50}));
+        assertArrayEquals(new int[]{0, 0}, PersonTimeline.rows(new double[]{0, 60}, new double[]{50, 50}));
+    }
 
     @Test
     void formatsMinutesAndHours() {

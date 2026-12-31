@@ -88,6 +88,22 @@ class ChronicleFormatTest {
     }
 
     @Test
+    void momentsOfPersonsInRecordings() throws Exception {
+        ChronicleData data = new ChronicleData();
+        data.addMediaItem(new MediaItem("b.mp4", null, List.of(MediaTag.withoutPosition("@I2@")))
+                .withTime("@I1@", 83000).withTime("@I1@", 12345).withTime("@I2@", 0));
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ChronicleXml.write(null, data, out);
+        String xml = out.toString(StandardCharsets.UTF_8);
+        assertTrue(xml.contains("times=\"12.345 83\""), xml);
+        assertEquals(data, ChronicleXml.read(new ByteArrayInputStream(out.toByteArray())).data());
+
+        String odd = xml.replace("12.345 83", "x -1 7.5  1e9");
+        assertEquals(List.of(7500L), ChronicleXml.read(new ByteArrayInputStream(odd.getBytes(StandardCharsets.UTF_8)))
+                .data().getMediaItem("b.mp4").tags().get(1).times());
+    }
+
+    @Test
     void datePlaceAndDescriptionOfMediaRoundTrip() throws Exception {
         ChronicleData data = new ChronicleData();
         MediaDetails details = new MediaDetails("ABT 1946", "Ulm, Germany", "Line 1 <&> \"x\"\n\n  Line 3 ä");

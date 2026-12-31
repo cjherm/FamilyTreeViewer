@@ -68,6 +68,8 @@
     <text key="undo.imageTitle">Zmiana tytułu zdjęcia</text>
     <text key="undo.linkWithMedia">Powiązanie „{0}” z: {1}</text>
     <text key="undo.removeLink">Usunięcie powiązania „{0}”</text>
+    <text key="undo.mediaTime">Ustawienie momentu: „{0}”</text>
+    <text key="undo.removeMediaTime">Usunięcie momentu: „{0}”</text>
     <text key="undo.turnImage">Obrócenie zdjęcia</text>
     <text key="undo.mediaTitle">Zmiana tytułu</text>
     <text key="undo.mediaDetails">Zmiana daty, miejsca lub opisu</text>
@@ -941,7 +943,7 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
 
     <!-- Media player -->
     <text key="player.volume">Głośność</text>
-    <text key="player.hint">Tutaj powiązuje się wszystkie osoby występujące w nagraniu – bez określania czasu.</text>
+    <text key="player.hint">Zatrzymaj w wybranym momencie i dodaj, kto wtedy występuje. Kliknięcie imienia pod suwakiem czasu przenosi do tego momentu.</text>
     <text key="player.title">{0} – {1}</text>
     <text key="player.position">{0} {1} z {2}</text>
     <text key="player.removeButton">Usuń: {0}</text>
@@ -950,7 +952,10 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="player.removeHeader">Usunąć z kroniki: {0}?</text>
     <text key="player.removeText">Plik i wszystkie powiązania z osobami zostaną usunięte z kroniki. Można to cofnąć przez „Cofnij”.</text>
     <text key="player.playPause">Odtwórz / Pauza</text>
-    <text key="player.addPerson">Dodaj osobę</text>
+    <text key="player.addPerson">Dodaj osobę bez momentu</text>
+    <text key="player.addAtTime">Dodaj osobę w {0}</text>
+    <text key="player.markTooltip">{0} w {1}\nKliknij, aby tam przejść · prawy przycisk, aby zmienić</text>
+    <text key="player.moveMark">Przesuń na {0} (bieżące miejsce)</text>
     <text key="player.whoAppears">Kto występuje?</text>
     <text key="player.openExternal">Otwórz w domyślnym programie</text>
     <text key="player.unsupportedFormat">Aplikacja nie potrafi sama odtworzyć tego formatu.</text>

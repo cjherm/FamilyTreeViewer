@@ -90,6 +90,23 @@ public record MediaItem(String file, String title, List<MediaTag> tags, Long siz
         return new MediaItem(file, title, result, size, fingerprint, quarterTurns, details);
     }
 
+    /** Adds a moment at which the person appears; links the person if they are not linked yet. */
+    public MediaItem withTime(String personId, long time) {
+        if (!shows(personId)) {
+            return withTag(MediaTag.withoutPosition(personId).withTime(time));
+        }
+        return withTags(tags.stream().map(t -> t.personId().equals(personId) ? t.withTime(time) : t).toList());
+    }
+
+    /** Removes a moment; the person stays linked. */
+    public MediaItem withoutTime(String personId, long time) {
+        return withTags(tags.stream().map(t -> t.personId().equals(personId) ? t.withoutTime(time) : t).toList());
+    }
+
+    private MediaItem withTags(List<MediaTag> newTags) {
+        return new MediaItem(file, title, newTags, size, fingerprint, quarterTurns, details);
+    }
+
     /** Replaces a tag (e.g. another person or a new position). */
     public MediaItem withTagReplaced(MediaTag oldTag, MediaTag newTag) {
         return withoutTag(oldTag).withTag(newTag);

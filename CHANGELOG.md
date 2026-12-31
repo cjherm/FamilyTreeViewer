@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Marked who appears when in videos and recordings.
+  - "Add person at 0:42" pauses and links the person with this moment; a person can have several moments.
+  - The first names are below the time slider, each with an arrow to their moment; a click goes there and stays paused.
+  - A right-click on a name moves it to the current position or removes it.
 - Added date, place and description for media.
   - They are below the title in the media window, for photos as well as for audio and video; dates as for persons, e.g. "about 1950".
   - Places already in the chronicle are suggested with a click into the field and while typing, for persons too; the country of a known place is filled in.

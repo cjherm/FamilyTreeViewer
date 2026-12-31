@@ -61,6 +61,8 @@ public final class EditText {
             case CHANGE_TAG -> Texts.get("undo.changeTag", name);
             case REMOVE_TAG -> Texts.get("undo.removeTag", name);
             case REMOVE_LINK -> Texts.get("undo.removeLink", name);
+            case TIME -> Texts.get("undo.mediaTime", name);
+            case REMOVE_TIME -> Texts.get("undo.removeMediaTime", name);
             case SET_PORTRAIT -> Texts.get("undo.setPortrait", name);
             case REMOVE_PORTRAIT -> Texts.get("undo.removePortrait", name);
         };

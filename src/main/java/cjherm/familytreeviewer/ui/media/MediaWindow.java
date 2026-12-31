@@ -209,7 +209,7 @@ abstract class MediaWindow {
      * The panel on the right: title, date, place and description, the list of persons ({@link #showPersons}), the button that adds one and a
      * hint.
      */
-    protected final Node sidePanel(String titlePrompt, String personsHeading, Button addButton, String hint) {
+    protected final Node sidePanel(String titlePrompt, String personsHeading, Node addButton, String hint) {
         titleField.setPromptText(titlePrompt);
         titleField.setOnAction(e -> commitFields());
         dateField.setOnAction(e -> commitFields());
@@ -237,13 +237,15 @@ abstract class MediaWindow {
         scroll.setStyle("-fx-background-color: transparent;");
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
+        Label hintLabel = Styles.hint(hint);
+        hintLabel.setMinHeight(Region.USE_PREF_SIZE); // the list of persons gives way
         VBox panel = new VBox(10,
                 Styles.label(Texts.get("media.titleLabel"), Styles.SECONDARY), titleField, fileInfo,
                 field("personEdit.date", dateCell), field("media.placeLabel", placeBox),
                 field("media.noteLabel", noteArea),
                 new Separator(),
                 Styles.label(personsHeading, "dialog-section"), scroll, addButton,
-                new Separator(), Styles.hint(hint));
+                new Separator(), hintLabel);
         panel.setPadding(new Insets(18, 20, 14, 20));
         panel.setPrefWidth(290);
         return panel;
@@ -255,14 +257,24 @@ abstract class MediaWindow {
 
     /** A button that lets the user pick a person and calls {@code add} if the person is not linked yet. */
     protected final Button addPersonButton(String text, String pickerTitle, Consumer<Person> add) {
+        return pickButton(text, pickerTitle, () -> { }, p -> {
+            if (!current().shows(p.getId())) {
+                add.accept(p);
+            }
+        });
+    }
+
+    /**
+     * A button that lets the user pick a person.
+     *
+     * @param before called on the click, before the list opens
+     */
+    protected final Button pickButton(String text, String pickerTitle, Runnable before, Consumer<Person> add) {
         Button button = new Button(text);
         button.setOnAction(e -> {
+            before.run();
             var bounds = button.localToScreen(button.getBoundsInLocal());
-            PersonPicker.show(button, bounds.getMinX(), bounds.getMaxY(), pickerTitle, persons.get(), p -> {
-                if (!current().shows(p.getId())) {
-                    add.accept(p);
-                }
-            });
+            PersonPicker.show(button, bounds.getMinX(), bounds.getMaxY(), pickerTitle, persons.get(), add);
         });
         return button;
     }

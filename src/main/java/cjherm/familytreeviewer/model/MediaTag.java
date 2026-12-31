@@ -1,14 +1,19 @@
 package cjherm.familytreeviewer.model;
 
+import java.util.List;
+import java.util.stream.LongStream;
+import java.util.stream.Stream;
+
 /**
- * Link of a person to an image, optionally at a spot in the image.
+ * Link of a person to a medium: optionally at a spot in an image, or at moments of a recording or film.
  *
  * @param personId GEDCOM identifier of the person, e.g. {@code @I3@}
  * @param x        horizontal position relative to the image width (0 = left, 1 = right),
  *                 or {@code null} if no spot is marked
  * @param y        vertical position relative to the image height (0 = top, 1 = bottom), or {@code null}
+ * @param times    moments at which the person appears in audio or video, in milliseconds from the start; sorted
  */
-public record MediaTag(String personId, Double x, Double y) {
+public record MediaTag(String personId, Double x, Double y, List<Long> times) {
 
     public MediaTag {
         if ((x == null) != (y == null)) {
@@ -18,6 +23,20 @@ public record MediaTag(String personId, Double x, Double y) {
             x = clamp(x);
             y = clamp(y);
         }
+        times = times.stream().map(t -> Math.max(0, t)).distinct().sorted().toList();
+    }
+
+    /** Link without moments. */
+    public MediaTag(String personId, Double x, Double y) {
+        this(personId, x, y, List.of());
+    }
+
+    public MediaTag withTime(long time) {
+        return new MediaTag(personId, x, y, Stream.concat(times.stream(), LongStream.of(time).boxed()).toList());
+    }
+
+    public MediaTag withoutTime(long time) {
+        return new MediaTag(personId, x, y, times.stream().filter(t -> t != time).toList());
     }
 
     /** Link without a marked spot. */

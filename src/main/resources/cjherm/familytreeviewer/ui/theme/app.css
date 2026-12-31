@@ -170,6 +170,24 @@
     -fx-border-width: 1 0 0 0;
 }
 
+/* who appears when, below the time slider (PersonTimeline) */
+.timeline-person {
+    -fx-background-color: -ww-leather;
+    -fx-background-radius: 3;
+    -fx-text-fill: -ww-on-leather;
+    -fx-font-size: 12px;
+    -fx-padding: 1 7 1 7;
+}
+.timeline-person:hover {
+    -fx-underline: true;
+}
+.timeline-arrow {
+    -fx-fill: -ww-leather;
+}
+.timeline-line {
+    -fx-stroke: -ww-leather;
+}
+
 .media-area-symbol {
     -fx-text-fill: -ww-muted;
     -fx-font-size: 96px;

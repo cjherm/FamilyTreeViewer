@@ -39,6 +39,7 @@ with its photos, recordings and films in a folder next to it.
 | **Person pages** | Life events, education, occupations, family, notes, portrait and current age. |
 | **Photos** | Mark on a photo who is in it; cut a passport-style portrait from any photo. |
 | **Audio and video** | Play recordings and films in the app and link the persons who appear in them. |
+| **Recordings and films** | Mark who appears when; the names below the time slider jump to their moment. |
 | **Media details** | Note down for every photo, recording and film when and where it was made, and a description. |
 | **Media files** | Copied into the chronicle's `Media\Photos`, `Videos` and `Audio` folders, or left where they are. Moved or renamed files are found again by their content. |
 | **Chronicle Preferences** | Settings that travel with the chronicle: name days, the name day calendar and how media files are kept. |

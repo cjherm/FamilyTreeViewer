@@ -66,6 +66,8 @@
     <text key="undo.imageTitle">Bildtitel ändern</text>
     <text key="undo.linkWithMedia">„{0}“ mit {1} verknüpfen</text>
     <text key="undo.removeLink">Verknüpfung „{0}“ entfernen</text>
+    <text key="undo.mediaTime">Stelle von „{0}“ festlegen</text>
+    <text key="undo.removeMediaTime">Stelle von „{0}“ entfernen</text>
     <text key="undo.turnImage">Bild drehen</text>
     <text key="undo.mediaTitle">Titel ändern</text>
     <text key="undo.mediaDetails">Datum, Ort oder Beschreibung ändern</text>
@@ -912,7 +914,7 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
 
     <!-- Media player -->
     <text key="player.volume">Lautstärke</text>
-    <text key="player.hint">Hier werden alle Personen verknüpft, die in der Aufnahme vorkommen – ohne Zeitpunkt.</text>
+    <text key="player.hint">An einer Stelle anhalten und hinzufügen, wer dort vorkommt. Ein Klick auf einen Namen unter dem Zeitregler springt dorthin.</text>
     <text key="player.title">{0} – {1}</text>
     <text key="player.position">{0} {1} von {2}</text>
     <text key="player.removeButton">{0} entfernen</text>
@@ -921,7 +923,10 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="player.removeHeader">{0} aus der Chronik entfernen?</text>
     <text key="player.removeText">Die Datei und alle Verknüpfungen mit Personen werden aus der Chronik entfernt. Das lässt sich mit „Rückgängig“ wiederherstellen.</text>
     <text key="player.playPause">Abspielen / Pause</text>
-    <text key="player.addPerson">Person hinzufügen</text>
+    <text key="player.addPerson">Person ohne Stelle hinzufügen</text>
+    <text key="player.addAtTime">Person bei {0} hinzufügen</text>
+    <text key="player.markTooltip">{0} bei {1}\nKlicken, um dorthin zu springen · Rechtsklick zum Ändern</text>
+    <text key="player.moveMark">Auf {0} setzen (aktuelle Stelle)</text>
     <text key="player.whoAppears">Wer kommt vor?</text>
     <text key="player.openExternal">Mit Standardprogramm öffnen</text>
     <text key="player.unsupportedFormat">Dieses Format kann die App nicht selbst abspielen.</text>

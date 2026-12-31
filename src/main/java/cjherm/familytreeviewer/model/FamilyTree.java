@@ -969,7 +969,7 @@ public final class FamilyTree {
                 Person person = persons.get(ids.get(tag.personId()));
                 if (person != null && !(old.contains(person) && stored.shows(person.getId()))) {
                     // the same photo may be turned differently here
-                    stored = stored.withTag(new MediaTag(person.getId(), tag.x(), tag.y())
+                    stored = stored.withTag(new MediaTag(person.getId(), tag.x(), tag.y(), tag.times())
                             .turned(stored.quarterTurns() - item.quarterTurns()));
                 }
             }

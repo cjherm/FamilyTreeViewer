@@ -30,6 +30,10 @@ public sealed interface EditDescription {
         REMOVE_TAG,
         /** A link removed from audio or video. */
         REMOVE_LINK,
+        /** A moment at which a person appears in audio or video added or moved. */
+        TIME,
+        /** Such a moment removed; the person stays linked. */
+        REMOVE_TIME,
         SET_PORTRAIT,
         REMOVE_PORTRAIT,
         /** Missing media files found again ({@code count}). */

@@ -31,9 +31,12 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 /**
  * Reads and writes {@code chronik.xml}: family tree, media with persons, and portraits.
@@ -54,7 +57,7 @@ import java.util.Locale;
  *       <tag person="@I2@"/>                          <!-- linked, without a spot -->
  *     </image>
  *     <media file="C:\Videos\Fest.mp4" title="Goldene Hochzeit">   <!-- since version 3: audio/video -->
- *       <tag person="@I1@"/>                          <!-- appears in it (never with a spot) -->
+ *       <tag person="@I1@" times="12.5 83"/>          <!-- appears in it (never with a spot), at these seconds -->
  *     </media>
  *   </images>
  *   <portraits>                                       <!-- since format version 2 -->
@@ -65,7 +68,8 @@ import java.util.Locale;
  * An image shown turned has {@code turns="1"} to {@code "3"} (times 90° clockwise, since program version 0.6.0). The
  * spots of tags and portraits in the file always belong to the image as it is in its file, not turned: programs that
  * do not know {@code turns} still find them. Also since 0.6.0, a medium can have the attributes {@code date} (as in
- * GEDCOM) and {@code place}, and a description in the element {@code <note>}.
+ * GEDCOM) and {@code place}, and a description in the element {@code <note>}; the tags of audio and video can have
+ * {@code times}.
  * <p>
  * The family tree is stored as a mirror of the GEDCOM lines, so that data the program itself
  * does not evaluate is kept as well. A medium's {@code file} is relative to the chronicle's folder, or absolute for a
@@ -138,7 +142,8 @@ public final class ChronicleXml {
                 boolean spot = image.getTagName().equals("image");
                 Double x = spot ? parseCoordinate(tag.getAttribute("x")) : null;
                 Double y = spot ? parseCoordinate(tag.getAttribute("y")) : null;
-                tags.add(x != null && y != null ? new MediaTag(person, x, y) : MediaTag.withoutPosition(person));
+                tags.add(x != null && y != null ? new MediaTag(person, x, y)
+                        : new MediaTag(person, null, null, spot ? List.of() : parseTimes(tag.getAttribute("times"))));
             }
             String title = image.getAttribute("title");
             String fingerprint = image.getAttribute("fingerprint");
@@ -218,6 +223,10 @@ public final class ChronicleXml {
                     if (tag.isPositioned() && image.isImage()) {
                         t.setAttribute("x", format(tag.x()));
                         t.setAttribute("y", format(tag.y()));
+                    }
+                    if (!tag.times().isEmpty() && !image.isImage()) {
+                        t.setAttribute("times", tag.times().stream().map(ChronicleXml::seconds)
+                                .collect(Collectors.joining(" ")));
                     }
                     element.appendChild(t);
                 }
@@ -344,6 +353,17 @@ public final class ChronicleXml {
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /** Milliseconds as seconds, e.g. {@code 12.5}. */
+    private static String seconds(long millis) {
+        return BigDecimal.valueOf(millis, 3).stripTrailingZeros().toPlainString();
+    }
+
+    /** Seconds separated by spaces → milliseconds; anything else is skipped. */
+    private static List<Long> parseTimes(String value) {
+        return Arrays.stream(value.trim().split("\\s+")).filter(t -> t.matches("\\d{1,9}(\\.\\d{1,9})?"))
+                .map(t -> new BigDecimal(t).movePointRight(3).longValue()).toList();
     }
 
     private static int parseTurns(String value) {
