@@ -10,6 +10,7 @@ import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -103,6 +104,7 @@ class ImageTagWindow extends MediaWindow {
         loadingNotice.setMouseTransparent(true);
         imageArea.getChildren().addAll(canvas, unreadable, loadingNotice);
         Styles.style(imageArea, "media-area");
+        Help.on(imageArea, "image-tags");
         imageArea.setMinSize(300, 200);
         imageArea.widthProperty().addListener((obs, o, n) -> relayout());
         imageArea.heightProperty().addListener((obs, o, n) -> relayout());
@@ -114,7 +116,7 @@ class ImageTagWindow extends MediaWindow {
                 Texts.get("imageWindow.removeHeader"), Texts.get("imageWindow.removeText"), () -> { }));
 
         BorderPane center = new BorderPane(imageArea);
-        center.setTop(topBar(removeButton, turnLeft, turnRight));
+        center.setTop(topBar("image-window", removeButton, turnLeft, turnRight));
         BorderPane root = new BorderPane(center);
         root.setRight(sidePanel(Texts.get("imageWindow.titlePrompt"), Texts.get("imageWindow.persons"),
                 addWithoutPosition, Texts.get("imageWindow.hint")));

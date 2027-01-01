@@ -11,6 +11,7 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.media.MediaActions;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -114,6 +115,9 @@ public class MapPane extends BorderPane {
         disabled.setPadding(new Insets(24));
         Styles.style(frame, "map-frame");
         Styles.style(this, "map-page");
+        Help.on(this, "map-page");
+        Help.on(bottom, "map-status");
+        Help.on(disabled, "settings-online");
         setCenter(frame);
         setBottom(bottom);
         fitPending = true; // on first showing, fit all birthplaces
@@ -293,6 +297,7 @@ public class MapPane extends BorderPane {
         Tooltip.install(frame, new Tooltip(group.place() + "\n" + names));
         VBox node = new VBox(frame, arrow);
         Styles.style(node, "map-pin");
+        Help.on(node, "map-markers");
         node.setAlignment(Pos.TOP_CENTER);
         node.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         return new MapView.Marker(node, group.point().latitude(), group.point().longitude());

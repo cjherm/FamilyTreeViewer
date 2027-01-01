@@ -684,6 +684,17 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="main.redo">Wiederholen ({0})</text>
     <text key="main.bookmarkUnsaved">Zuerst die Chronik speichern, dann lässt sich das Lesezeichen setzen</text>
     <text key="main.redoWhat">Wiederholen: {0} ({1})</text>
+    <!-- Manual -->
+    <text key="manual.title">Handbuch</text>
+    <text key="manual.pointer">Hilfezeiger</text>
+    <text key="manual.pointerTooltip">Hilfe: hier klicken, dann auf das, was erklärt werden soll.\nF1 öffnet das Handbuch zu diesem Fenster.</text>
+    <text key="manual.pointerHint">Auf das klicken, was erklärt werden soll. Esc beendet die Hilfe.</text>
+    <text key="manual.search">Handbuch durchsuchen…</text>
+    <text key="manual.back">Zurück</text>
+    <text key="manual.nothingFound">Nichts gefunden.</text>
+    <text key="manual.part.quickStart">Schnellstart</text>
+    <text key="manual.part.guide">Anleitung</text>
+    <text key="manual.part.reference">Nachschlagen</text>
 
     <!-- Events -->
     <text key="event.birth">Geburt</text>

@@ -40,6 +40,7 @@ final class SmallSettings {
             boolean available = FileAssociation.isAvailable();
             fileAssociation.setSelected(AppSettings.isFileAssociationEnabled());
             fileAssociation.setDisable(!available);
+            grid.help("settings-windows");
             grid.section(Texts.get("settings.windows"));
             grid.wide(fileAssociation);
             grid.hint(available
@@ -77,6 +78,7 @@ final class SmallSettings {
 
         @Override
         public void addTo(SettingsGrid grid) {
+            grid.help("settings-editing");
             grid.section(Texts.get("settings.editing"));
             grid.row(Texts.get("settings.maxUndo"), maxUndoSteps);
         }
@@ -109,6 +111,7 @@ final class SmallSettings {
             logRow.setAlignment(Pos.CENTER_LEFT);
             detailedLogging.setSelected(AppSettings.isDetailedLogging());
 
+            grid.help("settings-logs");
             grid.section(Texts.get("settings.logs"));
             grid.row(Texts.get("settings.maxLogFiles"), logRow);
             grid.wide(detailedLogging);

@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui.main;
 
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.help.Help;
 import javafx.css.PseudoClass;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
@@ -80,6 +81,7 @@ final class PagesPane extends Region {
         getChildren().addAll(leftBookmarks, rightBookmarks, cover, stitch, left, right);
         getChildren().addAll(corners);
         ribbon.setManaged(false);
+        Help.on(ribbon, "ribbon");
         ribbon.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.PRIMARY && ribbonAvailable && !ribbonClicked) {
                 ribbonClicked = true;

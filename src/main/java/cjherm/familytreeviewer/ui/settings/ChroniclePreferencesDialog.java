@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.model.NameDays;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.format.NameDayCalendars;
+import cjherm.familytreeviewer.ui.help.Help;
 import javafx.event.ActionEvent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -52,7 +53,7 @@ public final class ChroniclePreferencesDialog {
         dialog.initOwner(owner);
         dialog.setTitle(Texts.get("chroniclePreferences.title"));
         dialog.setHeaderText(null);
-        Dialogs.bookHeader(dialog);
+        Dialogs.bookHeader(dialog, Help.button("chronicle-preferences"));
 
         CheckBox nameDays = new CheckBox(Texts.get("settings.useNameDays"));
         nameDays.setSelected(current.nameDays());
@@ -66,6 +67,7 @@ public final class ChroniclePreferencesDialog {
 
         SettingsGrid grid = new SettingsGrid();
         grid.hint(Texts.get("chroniclePreferences.hint"));
+        grid.help("preferences-name-days");
         grid.section(Texts.get("calendar.nameDays"));
         grid.wide(nameDays);
         grid.row(Texts.get("settings.nameDayCalendar"), new HBox(8, calendar, addCalendar));
@@ -77,6 +79,7 @@ public final class ChroniclePreferencesDialog {
         copy.setToggleGroup(storage);
         link.setToggleGroup(storage);
         (current.media() == MediaStorage.LINK ? link : copy).setSelected(true);
+        grid.help("preferences-media");
         grid.section(Texts.get("chroniclePreferences.media"));
         grid.wide(copy);
         grid.wide(link);

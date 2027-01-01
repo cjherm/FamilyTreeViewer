@@ -14,6 +14,7 @@ import cjherm.familytreeviewer.ui.common.ErrorText;
 import cjherm.familytreeviewer.ui.common.ProgressDialog;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.person.PersonSearchField;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -116,7 +117,7 @@ public final class PdfExportDialog {
         dialog.initOwner(owner);
         dialog.setTitle(Texts.get("pdf.title"));
         dialog.setHeaderText(Texts.get("pdf.header"));
-        Dialogs.bookHeader(dialog);
+        Dialogs.bookHeader(dialog, Help.button("export-pdf"));
         ButtonType export = Dialogs.button(Texts.get("export.button"), ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(export, Dialogs.cancelButton());
         dialog.getDialogPane().setContent(content);

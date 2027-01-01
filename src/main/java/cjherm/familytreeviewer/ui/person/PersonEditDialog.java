@@ -19,6 +19,7 @@ import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.common.SuggestionField;
 import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.person.PortraitView;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
@@ -244,6 +245,9 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.add(sex, 1, row++);
         grid.add(label(Texts.get("event.birth")), 0, row);
         grid.add(EditFields.dateCell(birthDate, original.birthDate()), 1, row);
+        Help.onRows(grid, 0, row, "edit-names");
+        Help.on(portraitHolder, "edit-portrait"); // lies in the same rows
+        int events = row;
         grid.add(birthPlace, 2, row++, 2, 1);
         row = baptism.addTo(grid, row, Texts.get("event.baptism"));
         row = firstCommunion.addTo(grid, row, Texts.get("event.firstCommunion"));
@@ -253,7 +257,10 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         grid.add(EditFields.dateCell(deathDate, original.deathDate()), 1, row);
         grid.add(deathPlace, 2, row++, 2, 1);
         grid.add(Styles.hint(Texts.get("personEdit.dateHint")), 1, row++, 3, 1);
+        Help.onRows(grid, events, row, "edit-events");
+        int relatives = row;
         row = family.addTo(grid, row);
+        Help.onRows(grid, relatives, row, "edit-family");
         // each partnership in a grid of its own with the same columns, so it can be hidden as a whole when its
         // partner is removed in the dialog
         Map<PartnershipFields, GridPane> partnershipGrids = new HashMap<>();
@@ -265,6 +272,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                     new ColumnConstraints(PortraitView.width(PORTRAIT_HEIGHT)));
             partnership.addTo(sub, 0);
             partnershipGrids.put(partnership, sub);
+            Help.on(sub, "edit-partnership");
             grid.add(sub, 0, row++, 4, 1);
         }
         family.setOnLinksChanged(() -> partnershipGrids.forEach((partnership, sub) -> {
@@ -272,11 +280,14 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
             sub.setVisible(shown);
             sub.setManaged(shown);
         }));
+        int activities = row;
         row = education.addTo(grid, row, Texts.get("personView.education"), Texts.get("personEdit.addEducation"),
                 Texts.get("personEdit.educationHint"));
         row = occupations.addTo(grid, row, Texts.get("personView.occupation"), Texts.get("personEdit.addOccupation"),
                 Texts.get("personEdit.occupationHint"));
+        Help.onRows(grid, activities, row, "edit-activities");
         if (nameDay != null) {
+            int nameDayRow = row;
             grid.add(label(Texts.get("personView.nameDay")), 0, row);
             grid.add(nameDay, 1, row++, 3, 1);
             nameDayError.setWrapText(true);
@@ -287,13 +298,17 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 nameDayError.setManaged(false);
             });
             grid.add(nameDayError, 1, row++, 3, 1);
+            Help.onRows(grid, nameDayRow, row, "edit-name-day");
         }
+        int mediaRow = row;
         grid.add(label(Texts.get("page.media")), 0, row);
         grid.add(newMedia, 1, row++, 3, 1);
         Label notesLabel = label(Texts.get("personView.notes"));
         GridPane.setValignment(notesLabel, VPos.TOP);
         grid.add(notesLabel, 0, row);
         grid.add(notes, 1, row, 3, 1);
+        Help.onRows(grid, mediaRow, row, "edit-media");
+        Help.onRows(grid, row, row + 1, "edit-notes");
 
         ScrollPane scroll = new ScrollPane(grid);
         scroll.setFitToWidth(true);
@@ -322,7 +337,8 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
 
         // undo/redo of this dialog's changes, top right in the header next to the name (user's wish)
         history = new FormHistory<>(getDialogPane(), this::state, this::restore);
-        Dialogs.bookHeader(this, history.undoButton(), history.redoButton());
+        Dialogs.bookHeader(this, Help.button("edit-person"), Help.on(history.undoButton(), "edit-undo"),
+                Help.on(history.redoButton(), "edit-undo"));
     }
 
     /**

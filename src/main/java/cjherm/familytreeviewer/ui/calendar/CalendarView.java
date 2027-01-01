@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.media.MediaActions;
 import cjherm.familytreeviewer.ui.person.NameDayField;
 import cjherm.familytreeviewer.ui.person.PersonSelectionDialog;
@@ -109,7 +110,9 @@ public class CalendarView extends BorderPane {
         HBox monthRow = new HBox(10, previous, monthLabel, next, today, countLabel);
         monthRow.setAlignment(Pos.CENTER_LEFT);
         Styles.style(monthRow, "page-header");
-        FlowPane filters = new FlowPane(18, 8, birthdays, deathDays, nameDays, deceased, choose, selectionLabel);
+        FlowPane filters = new FlowPane(18, 8, birthdays, deathDays, nameDays, deceased,
+                Help.on(choose, "calendar-persons"), Help.on(selectionLabel, "calendar-persons"));
+        Help.on(filters, "calendar-filters");
         filters.setAlignment(Pos.CENTER_LEFT);
         filters.setPadding(new Insets(14, 0, 0, 0));
         // weekdays above the framed grid of days
@@ -135,6 +138,7 @@ public class CalendarView extends BorderPane {
         scroll.setFitToWidth(true);
         Styles.style(scroll, "calendar-scroll");
         Styles.style(this, "calendar-view");
+        Help.on(this, "calendar-page");
 
         setTop(top);
         setCenter(scroll);

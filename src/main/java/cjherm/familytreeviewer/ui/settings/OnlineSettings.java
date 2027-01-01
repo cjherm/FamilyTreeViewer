@@ -51,13 +51,16 @@ final class OnlineSettings implements SettingsSection {
         checkUpdates.disableProperty().bind(offline.or(Bindings.createBooleanBinding(() -> !updates)));
         checkUpdates.setOnAction(e -> checkForUpdates.run());
 
+        grid.help("settings-online");
         grid.section(Texts.get("settings.online"));
         grid.wide(onlineAllowed);
         grid.wide(onlineMap);
         grid.wide(placeSearch);
         HBox updateRow = new HBox(12, autoUpdateCheck, checkUpdates);
+        grid.help("updates");
         updateRow.setAlignment(Pos.CENTER_LEFT);
         grid.wide(updateRow);
+        grid.help("settings-online");
         if (!updates) {
             grid.hint(Texts.get("settings.updatesUnavailable"));
         }

@@ -9,6 +9,7 @@ import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.common.Theme;
 import cjherm.familytreeviewer.ui.common.ChronicleFileChooser;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.settings.SettingsDialog;
 import cjherm.familytreeviewer.windows.Restart;
 import javafx.application.Platform;
@@ -23,6 +24,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -119,6 +121,10 @@ public class StartWindow {
 
         Hyperlink about = new Hyperlink(Texts.get("about.menu"));
         about.setOnAction(e -> AboutDialog.show(stage));
+        Hyperlink manual = new Hyperlink(Texts.get("manual.title"));
+        manual.setOnAction(e -> Help.showManual(stage));
+        HBox links = new HBox(14, manual, about);
+        links.setAlignment(Pos.CENTER);
 
         VBox root = new VBox(12);
         Image logo = AppIcon.logo();
@@ -131,7 +137,7 @@ public class StartWindow {
         }
         Node ornament = BookParts.ornament();
         root.getChildren().addAll(title, version, ornament, continueButton, openButton, newButton, sampleButton,
-                settingsButton, exitButton, autoOpen, about);
+                settingsButton, exitButton, autoOpen, links);
         root.setAlignment(Pos.CENTER);
         root.setPadding(new Insets(30, 34, 24, 34));
         VBox.setMargin(title, new Insets(6, 0, -10, 0));
@@ -150,6 +156,7 @@ public class StartWindow {
 
         stage.setTitle("FamilyTreeViewer");
         stage.setScene(new Scene(cover, 380, onOpenSample == null ? 600 : 648));
+        Help.addKey(stage.getScene(), "start-window");
         stage.setResizable(false);
         stage.show();
     }

@@ -11,6 +11,7 @@ import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.MediaFormat;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
@@ -120,6 +121,7 @@ public class GalleryView extends BorderPane {
         missingBar = new HBox(10, symbol, missingText, gap, search);
         missingBar.setAlignment(Pos.CENTER_LEFT);
         Styles.style(missingBar, "media-missing-bar");
+        Help.on(missingBar, "media-missing");
         missingBar.managedProperty().bind(missingBar.visibleProperty());
         missingBar.setVisible(false);
 
@@ -131,6 +133,7 @@ public class GalleryView extends BorderPane {
         Button addButton = new Button(Texts.get("media.add"), BookParts.icon(BookParts.PLUS));
         Styles.style(addButton, "primary-button");
         addButton.setMinWidth(Region.USE_PREF_SIZE);
+        Help.on(addButton, "media-add");
         addButton.setOnAction(e -> handleJump(addMedia.apply(getScene().getWindow())));
 
         Label show = new Label(Texts.get("gallery.show"));
@@ -150,6 +153,7 @@ public class GalleryView extends BorderPane {
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
         Styles.style(this, "gallery");
+        Help.on(this, "media-page");
         setTop(new VBox(header, BookParts.ornament(), missingBar));
         setCenter(scroll);
         refresh();
@@ -212,7 +216,7 @@ public class GalleryView extends BorderPane {
                 e.consume();
                 missing.find(getScene().getWindow(), image);
             });
-            photo.getChildren().add(warning);
+            photo.getChildren().add(Help.on(warning, "media-missing"));
         } else if (image.isImage()) {
             // e.g. Windows has no decoder for the format: the symbol instead of an empty card; the first child is the picture
             Pictures.onError(cache.thumbnail(image, THUMB_HEIGHT), () -> photo.getChildren()
@@ -245,6 +249,7 @@ public class GalleryView extends BorderPane {
         VBox.setMargin(title, new Insets(10, 0, 0, 0));
         tile.setCursor(Cursor.HAND);
         Styles.style(tile, "media-card");
+        Help.on(tile, "media-card");
         String details = MediaFormat.shortDetails(image);
         Tooltip tooltip = new Tooltip(lost ? Texts.get("missingMedia.badgeTooltip")
                 : details == null ? tagNames(image) : details + "\n\n" + tagNames(image));

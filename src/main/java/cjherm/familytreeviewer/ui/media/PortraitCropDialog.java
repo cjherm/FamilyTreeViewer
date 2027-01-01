@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.model.Portrait;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.person.PortraitView;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -75,7 +76,7 @@ final class PortraitCropDialog extends Dialog<Portrait> {
         initOwner(owner);
         setTitle(Texts.get("portraitCrop.title"));
         setHeaderText(Texts.get("portraitCrop.header", personName));
-        Dialogs.bookHeader(this);
+        Dialogs.bookHeader(this, Help.button("portrait-crop"));
 
         ImageView view = new ImageView(image);
         view.setFitWidth(w * scale);

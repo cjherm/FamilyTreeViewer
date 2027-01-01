@@ -10,6 +10,7 @@ import cjherm.familytreeviewer.ui.common.RelativeActions;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.LifeText;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.person.MediaSection;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -109,6 +110,7 @@ public class PersonView extends BorderPane {
         this.family = new FamilySections(parts);
 
         Styles.style(this, "person-view");
+        Help.on(this, "person-page");
         Styles.style(content, "person-view-content");
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
@@ -126,7 +128,8 @@ public class PersonView extends BorderPane {
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        setTop(navBar(spacer, addButton, editButton, deleteButton));
+        setTop(navBar(spacer, Help.on(addButton, "person-add"), Help.on(editButton, "person-edit"),
+                Help.on(deleteButton, "person-delete")));
 
         showEmpty();
     }
@@ -196,7 +199,7 @@ public class PersonView extends BorderPane {
                 title.getChildren().add(Styles.label(PersonFormat.birthday(days, person.isDeceased()), Styles.BIRTHDAY)));
         Node portrait = BookParts.medallion(images.portrait(person, PORTRAIT_HEIGHT), PortraitView.width(PORTRAIT_HEIGHT),
                 PORTRAIT_HEIGHT, true);
-        HBox header = new HBox(26, portrait, title);
+        HBox header = new HBox(26, Help.on(portrait, "person-portrait"), title);
         header.setAlignment(Pos.CENTER_LEFT);
         items.add(header);
         String story = lifeText.getAsBoolean() ? LifeText.of(person) : "";
@@ -204,7 +207,7 @@ public class PersonView extends BorderPane {
             Label text = Styles.label(story, "life-text");
             text.setWrapText(true);
             text.setMinHeight(Region.USE_PREF_SIZE);
-            items.add(text);
+            items.add(Help.on(text, "life-text"));
         }
 
         // which sections and rows are shown: see PersonRows
@@ -225,7 +228,7 @@ public class PersonView extends BorderPane {
         }
         Node mediaContent = media.content(person); // always the last section, if there are media
         if (mediaContent != null) {
-            items.add(section(Texts.get("page.media"), mediaContent));
+            items.add(Help.on(section(Texts.get("page.media"), mediaContent), "person-media"));
         }
 
         content.getChildren().setAll(items);

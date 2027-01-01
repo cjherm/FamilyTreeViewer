@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.config.AppSettings;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.update.UpdateFlow;
 import cjherm.familytreeviewer.update.Updater;
 import javafx.application.Platform;
@@ -32,7 +33,7 @@ public class SettingsDialog extends Dialog<Boolean> {
         initOwner(owner);
         setTitle(Texts.get("settings.title"));
         setHeaderText(null);
-        Dialogs.bookHeader(this);
+        Dialogs.bookHeader(this, Help.button("settings"));
 
         Supplier<Window> window = () -> getDialogPane().getScene().getWindow();
         general = new GeneralSettings(window, owner);

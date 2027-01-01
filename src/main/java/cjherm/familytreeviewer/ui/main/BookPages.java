@@ -12,6 +12,7 @@ import cjherm.familytreeviewer.ui.calendar.CalendarView;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.common.Toast;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.map.MapPane;
 import cjherm.familytreeviewer.ui.media.GalleryView;
 import cjherm.familytreeviewer.ui.media.MediaActions;
@@ -108,6 +109,7 @@ final class BookPages {
         ToggleButton button = side.personBookmark;
         Styles.style(button, "bookmark");
         Styles.style(button, "bookmark-ribbon");
+        Help.on(button, "ribbon");
         button.setFocusTraversable(false);
         button.setMaxWidth(Double.MAX_VALUE);
         VBox.setMargin(button, new Insets(10, 0, 0, 0)); // set apart from the pages
@@ -167,6 +169,7 @@ final class BookPages {
         ToggleGroup group = new ToggleGroup();
         VBox box = new VBox(4);
         Styles.style(box, "bookmarks");
+        Help.on(box, "bookmarks");
         for (Page p : Page.values()) {
             ToggleButton button = new BookmarkButton(p.title, side.left);
             button.setToggleGroup(group);

@@ -686,6 +686,17 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="main.redo">Redo ({0})</text>
     <text key="main.bookmarkUnsaved">Save the chronicle first, then the bookmark can be set</text>
     <text key="main.redoWhat">Redo: {0} ({1})</text>
+    <!-- Manual -->
+    <text key="manual.title">Manual</text>
+    <text key="manual.pointer">Help pointer</text>
+    <text key="manual.pointerTooltip">Help: click here, then click on what you want to know more about.\nF1 opens the manual for this window.</text>
+    <text key="manual.pointerHint">Click on what you want to know more about. Esc ends this.</text>
+    <text key="manual.search">Search the manual…</text>
+    <text key="manual.back">Back</text>
+    <text key="manual.nothingFound">Nothing found.</text>
+    <text key="manual.part.quickStart">Quick start</text>
+    <text key="manual.part.guide">Guide</text>
+    <text key="manual.part.reference">Reference</text>
 
     <!-- Events -->
     <text key="event.birth">Birth</text>

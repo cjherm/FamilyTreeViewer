@@ -11,6 +11,7 @@ import cjherm.familytreeviewer.ui.common.ErrorText;
 import cjherm.familytreeviewer.ui.common.ProgressDialog;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.MediaFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import javafx.geometry.Insets;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
@@ -62,7 +63,7 @@ public final class GedcomExportDialog {
         dialog.initOwner(owner);
         dialog.setTitle(Texts.get("export.title"));
         dialog.setHeaderText(Texts.get("export.header"));
-        Dialogs.bookHeader(dialog);
+        Dialogs.bookHeader(dialog, Help.button("export-gedcom"));
         ButtonType export = new ButtonType(Texts.get("export.button"), ButtonBar.ButtonData.OK_DONE);
         dialog.getDialogPane().getButtonTypes().addAll(export, Dialogs.cancelButton());
         dialog.getDialogPane().setContent(content);

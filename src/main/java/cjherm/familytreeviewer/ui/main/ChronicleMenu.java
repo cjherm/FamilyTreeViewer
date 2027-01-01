@@ -19,7 +19,7 @@ final class ChronicleMenu {
     record Actions(Runnable newFile, Runnable open, Runnable save, Runnable saveAs, Runnable importChronicle,
                    Runnable restoreBackup, BooleanSupplier hasBackups, Runnable export,
                    Runnable exportPdf, BooleanSupplier hasPersons,
-                   Runnable addMedia, Runnable onThisDay, Runnable chroniclePreferences, Runnable settings, Runnable about,
+                   Runnable addMedia, Runnable onThisDay, Runnable chroniclePreferences, Runnable settings, Runnable manual, Runnable about,
                    Runnable exit) {
     }
 
@@ -55,6 +55,7 @@ final class ChronicleMenu {
                 new SeparatorMenuItem(),
                 item("menu.chroniclePreferences", null, actions.chroniclePreferences()),
                 item("menu.settings", null, actions.settings()),
+                item("manual.title", null, actions.manual()),
                 item("about.menu", null, actions.about()),
                 new SeparatorMenuItem(),
                 item("start.exit", null, actions.exit()));

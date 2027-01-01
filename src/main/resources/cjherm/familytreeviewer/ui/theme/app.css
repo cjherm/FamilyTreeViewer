@@ -1711,3 +1711,118 @@
     -fx-background-color: -ww-leather;
     -fx-text-fill: -ww-brass;
 }
+
+/* === Manual and question mark pointer ===================================================================== */
+.help-button,
+.paper-window .button.help-button {
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-weight: bold;
+}
+.book-window .toolbar .button.help-button {
+    -fx-text-fill: -ww-brass;
+    -fx-font-family: "Cormorant Garamond";
+    -fx-font-weight: bold;
+    -fx-font-size: 22px;
+}
+/* nearly invisible: fully transparent places would let the mouse through to the window below */
+.help-sheet {
+    -fx-background-color: rgba(0, 0, 0, 0.01);
+}
+.help-frame {
+    -fx-background-color: rgba(212, 176, 106, 0.22);
+    -fx-background-radius: 6;
+    -fx-border-color: -ww-brass-dark;
+    -fx-border-width: 2.5;
+    -fx-border-radius: 6;
+}
+.help-cursor {
+    -fx-fill: -ww-paper-card;
+    -fx-stroke: -ww-ink;
+    -fx-stroke-width: 1.2;
+}
+.help-cursor.sign {
+    -fx-font-family: "Alegreya Sans";
+    -fx-font-weight: bold;
+    -fx-font-size: 25px;
+    -fx-fill: -ww-danger;
+    -fx-stroke: -ww-paper-card;
+    -fx-stroke-width: 0.6;
+}
+.manual {
+    -fx-background-color: -ww-paper;
+}
+.manual .toggle-button:selected {
+    -fx-background-color: -ww-leather-dark, -ww-leather;
+    -fx-text-fill: -ww-on-leather;
+}
+.manual .manual-chapter {
+    -fx-padding: 6 30 40 22;
+}
+.manual .manual-section {
+    -fx-padding: 8 12 10 12;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 3;
+}
+/* the entry that was asked for */
+.manual .manual-section.found {
+    -fx-background-color: -ww-paper-card;
+    -fx-border-color: -ww-brass;
+}
+/* larger than in the rest of the program: made for reading */
+.manual .manual-words {
+    -fx-font-size: 17px;
+    -fx-fill: -ww-text;
+}
+.manual .manual-words.strong {
+    -fx-font-weight: bold;
+}
+/* what is written on the screen like this */
+.manual .manual-words.on-screen {
+    -fx-font-weight: bold;
+    -fx-fill: -ww-link;
+}
+.manual .hyperlink.manual-link {
+    -fx-font-size: 17px;
+    -fx-padding: 0;
+    -fx-border-width: 0;
+}
+.manual .manual-text {
+    -fx-line-spacing: 3px;
+}
+.manual .manual-step {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ww-brass-dark;
+    -fx-min-width: 22px;
+}
+.manual .manual-bullet {
+    -fx-font-family: "Segoe UI"; /* the bullet of Alegreya Sans is tiny */
+    -fx-font-size: 17px;
+    -fx-text-fill: -ww-brass-dark;
+}
+.manual .manual-tip {
+    -fx-background-color: -ww-halo;
+    -fx-background-radius: 6;
+    -fx-padding: 10 14 10 14;
+}
+.manual .hyperlink.manual-contents-chapter,
+.manual .hyperlink.manual-contents {
+    -fx-font-size: 16px;
+    -fx-underline: false;
+    -fx-text-fill: -ww-text;
+    -fx-padding: 3 6 3 6;
+}
+.manual .hyperlink.manual-contents {
+    -fx-font-size: 15px;
+    -fx-text-fill: -ww-muted;
+    -fx-padding: 2 6 2 20;
+}
+.manual .hyperlink.manual-contents-chapter:hover,
+.manual .hyperlink.manual-contents:hover {
+    -fx-text-fill: -ww-link;
+    -fx-underline: true;
+}
+.manual .hyperlink.current {
+    -fx-font-weight: bold;
+    -fx-text-fill: -ww-link;
+}

@@ -16,6 +16,7 @@ import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.MediaTiles;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
@@ -116,6 +117,7 @@ class MediaPlayerWindow extends MediaWindow {
         this.document = document;
 
         Styles.style(mediaArea, "media-area");
+        Help.on(mediaArea, "player-moments");
         mediaArea.setMinSize(300, 200);
 
         Button add = addPersonButton(Texts.get("player.addPerson"), Texts.get("player.whoAppears"),
@@ -134,7 +136,8 @@ class MediaPlayerWindow extends MediaWindow {
         });
 
         BorderPane center = new BorderPane(mediaArea);
-        center.setTop(topBar(removeButton, turnLeft, turnRight, external));
+        center.setTop(topBar("player-window", removeButton, turnLeft, turnRight,
+                Help.on(external, "player-external")));
         ScrollPane timelineScroll = new ScrollPane(timeline);
         timelineScroll.setFitToWidth(true);
         timelineScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -144,6 +147,7 @@ class MediaPlayerWindow extends MediaWindow {
         timelineScroll.visibleProperty().bind(timeline.prefHeightProperty().greaterThan(0));
         timelineScroll.managedProperty().bind(timelineScroll.visibleProperty());
         Styles.style(timelineScroll, "media-scroll");
+        Help.on(timelineScroll, "player-timeline");
         // once the slider has its new place
         timeSlider.widthProperty().addListener((obs, old, width) -> Platform.runLater(timeline::rebuild));
         timeline.widthProperty().addListener((obs, old, width) -> Platform.runLater(timeline::rebuild));
@@ -189,6 +193,7 @@ class MediaPlayerWindow extends MediaWindow {
         controls.getChildren().setAll(playButton, timeSlider, timeLabel, new Label(Texts.get("player.volume")),
                 volumeSlider);
         controls.setAlignment(Pos.CENTER_LEFT);
+        Help.on(controls, "player-controls");
         controls.setPadding(new Insets(8, 12, 8, 12));
         return controls;
     }

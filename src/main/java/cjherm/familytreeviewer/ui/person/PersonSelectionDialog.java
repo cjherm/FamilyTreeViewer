@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import javafx.application.Platform;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -96,7 +97,7 @@ public class PersonSelectionDialog extends Dialog<PersonSelectionDialog.Selectio
         initOwner(owner);
         setTitle(title);
         setHeaderText(header);
-        Dialogs.bookHeader(this);
+        Dialogs.bookHeader(this, Help.button(summary == null ? "calendar-persons" : "import-persons"));
         for (Person person : persons) {
             if (status != null && status.apply(person) == ImportComparison.Status.PRESENT) {
                 fixed.add(person);

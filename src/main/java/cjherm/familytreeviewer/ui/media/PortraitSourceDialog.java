@@ -5,6 +5,7 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.help.Help;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
@@ -68,7 +69,7 @@ final class PortraitSourceDialog extends Dialog<PortraitSourceDialog.Choice> {
         initOwner(owner);
         setTitle(Texts.get("portraitSource.title"));
         setHeaderText(Texts.get("portraitSource.header", personName));
-        Dialogs.bookHeader(this);
+        Dialogs.bookHeader(this, Help.button("portrait-choose"));
         setResizable(true);
 
         VBox content = new VBox(10);

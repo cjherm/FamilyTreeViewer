@@ -1,6 +1,7 @@
 package cjherm.familytreeviewer.ui.settings;
 
 import cjherm.familytreeviewer.ui.common.Styles;
+import cjherm.familytreeviewer.ui.help.Help;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -14,6 +15,8 @@ final class SettingsGrid {
 
     private final GridPane grid = new GridPane();
     private int row;
+    /** Entry of the manual for the rows being added. */
+    private String entry;
 
     SettingsGrid() {
         grid.setHgap(12);
@@ -33,9 +36,18 @@ final class SettingsGrid {
         wide(Styles.label(title, "dialog-section"));
     }
 
+    /** The entry of the manual that explains the rows added from now on. */
+    void help(String entry) {
+        this.entry = entry;
+    }
+
+    private Node explained(Node node) {
+        return entry == null ? node : Help.on(node, entry);
+    }
+
     /** A row over both columns. */
     void wide(Node node) {
-        grid.add(node, 0, row++, 2, 1);
+        grid.add(explained(node), 0, row++, 2, 1);
     }
 
     void hint(String text) {
@@ -43,8 +55,8 @@ final class SettingsGrid {
     }
 
     void row(String label, Node value) {
-        grid.add(new Label(label), 0, row);
-        grid.add(value, 1, row++);
+        grid.add(explained(new Label(label)), 0, row);
+        grid.add(explained(value), 1, row++);
     }
 
     /** An editable number field. */

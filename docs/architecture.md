@@ -15,7 +15,7 @@ All code lives under `cjherm.familytreeviewer`. From the bottom up:
 |---|---|---|
 | Core | `problem`, `gedcom`, `model`, `chronicle` | each other, the JDK – **no JavaFX, no texts, no UI, no app** |
 | Services | `log`, `background`, `texts`, `config` (settings, version), `net`, `map`, `update`, `windows` (file association, title bar colour, restart, documents folder, opening files) | the core and the services listed before them; `net`, `map`, `update` **no texts, no UI** |
-| UI | `ui.common`, `ui.format`, `ui.person`, `ui.media`, `ui.tree`, `ui.calendar`, `ui.map`, `ui.export`, `ui.update`, `ui.settings`, `ui.main` | everything below |
+| UI | `ui.common`, `ui.help`, `ui.format`, `ui.person`, `ui.media`, `ui.tree`, `ui.calendar`, `ui.map`, `ui.export`, `ui.update`, `ui.settings`, `ui.main` | everything below |
 | App | `app` (entry point) | everything; nothing uses it |
 
 `LayersTest` checks the rules, including: **no package cycles** (no two packages depend on each other, also not
@@ -91,6 +91,12 @@ file and moves it atomically over the target. Before the first overwrite of an e
 they are the chronicle at the start of the last sessions); the menu and a failed opening offer to restore one
 (`ui.main.BackupFlow`). GEDCOM is only exported (`GedcomExport`, GEDCOM 5.5.1,
 optionally with the media in a folder).
+
+**Manual.** The text lies in `manual/<language>/*.md` (a small subset of Markdown, read by `ui.help.Manual`;
+English is used where a language has none). Buttons are named by their text key, e.g. `{common.apply}`. Every
+entry has an ID; `Help.on(node, "entry-id")` ties a control to its entry, and `Help.button("entry-id")` adds the "?"
+button with the question mark pointer and F1 to a window. `ManualTest` checks that all entries, links and keys exist.
+A new control of its own kind needs an entry.
 
 **PDF export.** `ui.export.PdfExportDialog` makes a PDF of a person or a calendar with Apache PDFBox. `PersonSheet`
 holds the text of a person (same sections and rows as the person page, both from `ui.person.PersonRows`),

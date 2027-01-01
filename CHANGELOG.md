@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added a manual with a question mark pointer.
+  - The "?" button next to the search turns the mouse pointer into a question mark: a click on anything opens its entry in the manual and triggers nothing else. Larger windows have the button too.
+  - F1 opens the manual for the current window; "Manual" is also in the Chronicle menu and in the start window.
+  - The manual has a list of contents and a search and stays open next to the program. So far it holds the reference part, in English.
 - Fixed that files were not opened in their default program.
   - "Open PDF" after the PDF export did nothing with Acrobat Reader; files and folders are now handed to Windows by their path, like a double-click in Explorer.
 - Updated the screenshots in the README.

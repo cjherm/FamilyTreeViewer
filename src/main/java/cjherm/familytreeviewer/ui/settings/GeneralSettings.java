@@ -69,6 +69,7 @@ final class GeneralSettings implements SettingsSection {
         addLanguage.setMinWidth(Region.USE_PREF_SIZE);
         removeLanguage.setMinWidth(Region.USE_PREF_SIZE);
 
+        grid.help("settings-general");
         grid.section(Texts.get("settings.general"));
         grid.wide(openLastFile);
         grid.hint(Texts.get("settings.autoOpenHint"));
@@ -76,8 +77,10 @@ final class GeneralSettings implements SettingsSection {
         grid.hint(Texts.get("settings.onThisDayHint"));
         grid.wide(lifeText);
         grid.hint(Texts.get("settings.lifeTextHint"));
+        grid.help("settings-language");
         grid.row(Texts.get("settings.language"), new HBox(8, language, addLanguage, removeLanguage));
         grid.hint(Texts.get("settings.languageHint"));
+        grid.help("updates");
         grid.row(Texts.get("settings.version"), new Label(UpdateFlow.currentVersion()));
     }
 

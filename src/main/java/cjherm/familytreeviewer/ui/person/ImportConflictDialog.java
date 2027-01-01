@@ -8,6 +8,7 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
 import javafx.geometry.Insets;
@@ -62,7 +63,7 @@ public final class ImportConflictDialog extends Dialog<ImportConflictDialog.Deci
         initOwner(owner);
         setTitle(Texts.get("importChronicle.title"));
         setHeaderText(Texts.get("importConflict.header"));
-        Dialogs.bookHeader(this);
+        Dialogs.bookHeader(this, Help.button("import-conflicts"));
         setResizable(true);
 
         Label intro = new Label(Texts.get("importConflict.text"));

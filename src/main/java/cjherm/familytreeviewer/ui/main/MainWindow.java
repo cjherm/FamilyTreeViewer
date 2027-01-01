@@ -16,6 +16,7 @@ import cjherm.familytreeviewer.ui.common.Toast;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.export.GedcomExportDialog;
 import cjherm.familytreeviewer.ui.export.PdfExportDialog;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.media.MediaActions;
 import cjherm.familytreeviewer.ui.person.PersonListPane;
 import cjherm.familytreeviewer.ui.person.PersonSearchField;
@@ -144,7 +145,8 @@ public class MainWindow {
                 () -> file.getFormat() == ChronicleDocument.Format.CHRONICLE && Backups.exist(file.getFile()),
                 () -> GedcomExportDialog.show(stage, file), this::exportPdf,
                 () -> !tree.getPersons().isEmpty(), images::addMedia, onThisDay::show,
-                this::openChroniclePreferences, this::openSettings, () -> AboutDialog.show(stage), this::exit));
+                this::openChroniclePreferences, this::openSettings, () -> Help.showManual(stage),
+                () -> AboutDialog.show(stage), this::exit));
     }
 
     public void show() {
@@ -155,7 +157,8 @@ public class MainWindow {
     public void show(String bookmarkedId) {
         tree.setMaxUndoSteps(AppSettings.getMaxUndoSteps());
         PersonSearchField search = new PersonSearchField(personList::getPersons, personList::select);
-        HBox toolbar = new HBox(10, menu.button(), search.withIcon(), undoButtons.undo, undoButtons.redo);
+        HBox toolbar = new HBox(10, Help.on(menu.button(), "chronicle-menu"), Help.on(search.withIcon(), "person-search"),
+                Help.button("main-window"), Help.on(undoButtons.undo, "undo-redo"), Help.on(undoButtons.redo, "undo-redo"));
         toolbar.setAlignment(Pos.CENTER);
         Styles.style(toolbar, "toolbar"); // leather strip above the desk
         pagesPane = pages.create();

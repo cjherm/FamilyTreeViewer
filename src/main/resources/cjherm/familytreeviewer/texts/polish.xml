@@ -707,6 +707,17 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="main.redo">Ponów ({0})</text>
     <text key="main.bookmarkUnsaved">Najpierw zapisz kronikę, potem można włożyć zakładkę</text>
     <text key="main.redoWhat">Ponów: {0} ({1})</text>
+    <!-- Manual -->
+    <text key="manual.title">Podręcznik</text>
+    <text key="manual.pointer">Wskaźnik pomocy</text>
+    <text key="manual.pointerTooltip">Pomoc: kliknąć tutaj, a potem element, który ma zostać objaśniony.\nF1 otwiera podręcznik dla tego okna.</text>
+    <text key="manual.pointerHint">Kliknąć element, który ma zostać objaśniony. Esc kończy pomoc.</text>
+    <text key="manual.search">Szukaj w podręczniku…</text>
+    <text key="manual.back">Wstecz</text>
+    <text key="manual.nothingFound">Nic nie znaleziono.</text>
+    <text key="manual.part.quickStart">Szybki start</text>
+    <text key="manual.part.guide">Przewodnik</text>
+    <text key="manual.part.reference">Leksykon</text>
 
     <!-- Events -->
     <text key="event.birth">Urodzenie</text>

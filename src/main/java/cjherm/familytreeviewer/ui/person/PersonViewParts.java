@@ -8,6 +8,7 @@ import cjherm.familytreeviewer.ui.common.Browser;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;
@@ -59,12 +60,12 @@ final class PersonViewParts {
     }
 
     static Label conflictLabel(String text) {
-        return Styles.label(text, Styles.CONFLICT);
+        return Help.on(Styles.label(text, Styles.CONFLICT), "conflicts");
     }
 
     /** Person as a red link (the entry is part of a conflict). */
     Node conflictPersonLink(Person person) {
-        return Styles.style(personLink(person), Styles.CONFLICT);
+        return Help.on(Styles.style(personLink(person), Styles.CONFLICT), "conflicts");
     }
 
     /** Red link "⚠ Conflict: …" that jumps to the contradicting entry. */
@@ -72,6 +73,7 @@ final class PersonViewParts {
         Hyperlink link = new Hyperlink(Texts.get("personView.conflict", detail));
         link.setPadding(Insets.EMPTY);
         Styles.style(link, Styles.CONFLICT);
+        Help.on(link, "conflicts");
         link.setTooltip(new Tooltip(Texts.get("personView.jumpTo", PersonFormat.nameWithLifespan(other))));
         link.setOnAction(e -> navigator.accept(other));
         return link;
@@ -91,6 +93,7 @@ final class PersonViewParts {
         }
         String date = GedcomDateFormatter.format(event.date());
         Hyperlink place = Styles.style(new Hyperlink(event.place()), "place-link");
+        Help.on(place, "person-places");
         place.setWrapText(true);
         place.setOnAction(e -> {
             onShowPlace.accept(what, event);

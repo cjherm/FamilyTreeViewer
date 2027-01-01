@@ -10,6 +10,7 @@ import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.RelativeActions;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.media.MediaActions;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -203,6 +204,7 @@ public class FamilyTreeView extends BorderPane {
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox zoomBar = Styles.style(new HBox(4, zoomOut, zoomLabel, zoomIn, auto, fit), "zoom-bar");
         zoomBar.setAlignment(Pos.CENTER);
+        Help.on(zoomBar, "tree-zoom");
         HBox header = new HBox(8, BookParts.pageTitle(Texts.get("page.tree")), spacer, zoomBar);
         if (!embedded) {
             header.getChildren().add(showInMain);
@@ -255,6 +257,7 @@ public class FamilyTreeView extends BorderPane {
         scroll.widthProperty().addListener(o -> zoomLater());
         scroll.heightProperty().addListener(o -> zoomLater());
 
+        Help.on(this, "tree-page");
         setTop(top);
         setCenter(new StackPane(scroll, fadeLayer));
         addEventHandler(KeyEvent.KEY_PRESSED, e -> {
@@ -707,6 +710,7 @@ public class FamilyTreeView extends BorderPane {
         String kind = more.older() ? "older" : "younger";
         Label label = Styles.label(Texts.get("tree.more." + kind, more.count()), "family-tree-more");
         label.setTooltip(new Tooltip(Texts.count("tree.moreTooltip." + kind, more.count())));
+        Help.on(label, "tree-more-siblings");
         label.setPrefWidth(CARD_WIDTH);
         label.setAlignment(Pos.CENTER);
         label.relocate(more.cardX(), more.cardY() + CARD_HEIGHT + 4);
@@ -752,6 +756,7 @@ public class FamilyTreeView extends BorderPane {
         card.setPrefSize(CARD_WIDTH, CARD_HEIGHT);
         card.setMaxSize(CARD_WIDTH, CARD_HEIGHT);
         card.relocate(x, y);
+        Help.on(card, "tree-card");
         card.setUserData(person.getId()); // finds the card again after a click (glide)
 
         ContextMenu menu = new ContextMenu();
@@ -791,6 +796,7 @@ public class FamilyTreeView extends BorderPane {
         Label label = Styles.label("+ " + role, "family-tree-placeholder");
         StackPane card = Styles.style(new StackPane(label), "family-tree-card");
         Styles.style(card, "missing");
+        Help.on(card, "tree-missing-parent");
         card.setMinSize(CARD_WIDTH, CARD_HEIGHT);
         card.setPrefSize(CARD_WIDTH, CARD_HEIGHT);
         card.setMaxSize(CARD_WIDTH, CARD_HEIGHT);

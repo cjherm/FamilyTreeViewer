@@ -11,6 +11,7 @@ import cjherm.familytreeviewer.ui.common.Dialogs;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.OnThisDayText;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.media.MediaActions;
 import cjherm.familytreeviewer.ui.person.NameDayField;
 import cjherm.familytreeviewer.ui.person.PortraitView;
@@ -93,7 +94,7 @@ final class OnThisDayWindow {
         dialog.initModality(Modality.NONE); // the book stays usable
         dialog.setTitle(Texts.get("onThisDay.title"));
         dialog.setHeaderText(Texts.get("onThisDay.header", NameDayField.longText(MonthDay.from(today))));
-        Dialogs.bookHeader(dialog);
+        Dialogs.bookHeader(dialog, Help.button("on-this-day"));
 
         VBox list = new VBox(8);
         list.setPadding(new Insets(2, 12, 2, 2));

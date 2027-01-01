@@ -17,6 +17,7 @@ import cjherm.familytreeviewer.ui.common.PlaceField;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.GedcomDateFormatter;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.person.EditFields;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
 import javafx.geometry.Insets;
@@ -200,9 +201,10 @@ abstract class MediaWindow {
     /**
      * The strip above the medium: {@code actions} on the left, the waste bin on the right.
      *
+     * @param windowEntry  entry of the manual about this window
      * @param removeButton shown as a waste bin; its text becomes the tooltip
      */
-    protected static Node topBar(Button removeButton, Node... actions) {
+    protected static Node topBar(String windowEntry, Button removeButton, Node... actions) {
         removeButton.setGraphic(BookParts.icon(BookParts.TRASH));
         removeButton.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         Tooltip tooltip = new Tooltip();
@@ -211,7 +213,7 @@ abstract class MediaWindow {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox bar = new HBox(6, actions);
-        bar.getChildren().addAll(spacer, removeButton);
+        bar.getChildren().addAll(spacer, Help.button(windowEntry), Help.on(removeButton, "media-remove"));
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 24, 0, 24));
         return Styles.style(bar, "media-top-bar");
@@ -251,15 +253,18 @@ abstract class MediaWindow {
 
         Label hintLabel = Styles.hint(hint);
         hintLabel.setMinHeight(Region.USE_PREF_SIZE); // the list of persons gives way
+        Label heading = Styles.label(personsHeading, "dialog-section");
         VBox panel = new VBox(10,
                 Styles.label(Texts.get("media.titleLabel"), Styles.SECONDARY), titleField, fileInfo,
                 field("personEdit.date", dateCell), field("media.placeLabel", placeBox),
                 field("media.noteLabel", noteArea),
                 new Separator(),
-                Styles.label(personsHeading, "dialog-section"), scroll, addButton,
+                heading, scroll, addButton,
                 new Separator(), hintLabel);
         panel.setPadding(new Insets(18, 20, 14, 20));
         panel.setPrefWidth(290);
+        Help.on(panel, "media-details");
+        List.of(heading, scroll, addButton).forEach(node -> Help.on(node, "media-persons"));
         return panel;
     }
 
@@ -360,6 +365,8 @@ abstract class MediaWindow {
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 14, 10, 14));
         Styles.style(bar, "media-bar");
+        Help.on(bar, "media-apply");
+        List.of(previousButton, positionLabel, nextButton).forEach(node -> Help.on(node, "media-paging"));
         return bar;
     }
 
@@ -391,7 +398,7 @@ abstract class MediaWindow {
         button.setTooltip(new Tooltip(text));
         button.setAccessibleText(text);
         button.setOnAction(e -> turn.run());
-        return button;
+        return Help.on(button, "media-turn");
     }
 
     /** Shows the current medium after it was turned. */

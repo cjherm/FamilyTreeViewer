@@ -6,6 +6,7 @@ import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import cjherm.familytreeviewer.ui.help.Help;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -82,6 +83,7 @@ public final class PersonListPane extends VBox {
         countLabel.setMaxWidth(Double.MAX_VALUE);
         getChildren().addAll(header, BookParts.ornament(), list, countLabel);
         Styles.style(this, "register");
+        Help.on(this, "list-page");
         VBox.setVgrow(list, Priority.ALWAYS);
         reload();
     }
