@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Mentioned the manual in the README.
+  - The feature list has a line about the manual, the "?" button and F1.
 - Added a manual with a question mark pointer.
   - The "?" button next to the search turns the mouse pointer into a question mark: a click on anything opens its entry in the manual and triggers nothing else. Larger windows have the button too.
   - F1 opens the manual for the current window; "Manual" is also in the Chronicle menu and in the start window.
