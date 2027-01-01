@@ -1,5 +1,6 @@
 package cjherm.familytreeviewer.ui.common;
 
+import cjherm.familytreeviewer.windows.ShellOpen;
 import javafx.application.HostServices;
 
 /** Opens addresses in the default browser and files with the default program. */
@@ -16,9 +17,11 @@ public final class Browser {
         hostServices = services;
     }
 
-    /** Opens a file with the Windows default program. */
+    /** Opens a file with the Windows default program, or a folder in Explorer. */
     public static void openFile(java.nio.file.Path file) {
-        open(file.toUri().toString());
+        if (!ShellOpen.open(file)) {
+            open(file.toUri().toString());
+        }
     }
 
     public static void open(String url) {

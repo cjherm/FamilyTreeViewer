@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Fixed that files were not opened in their default program.
+  - "Open PDF" after the PDF export did nothing with Acrobat Reader; files and folders are now handed to Windows by their path, like a double-click in Explorer.
 - Updated the screenshots in the README.
   - The main window with the text about the life and the new media window; the feature list mentions both.
 
