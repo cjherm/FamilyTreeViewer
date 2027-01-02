@@ -496,6 +496,54 @@ class ImportComparisonTest {
     }
 
     @Test
+    void missingDetailsOfAPhotoAlreadyHereAreCompleted() throws Exception {
+        FamilyTree own = tree(FAMILY);
+        List<MediaTag> tags = List.of(new MediaTag("@I1@", 0.1, 0.1));
+        own.editMedia(EditDescription.Media.added(2), d -> {
+            d.addMediaItem(new MediaItem("own.jpg", "Own", tags, 5L, "same")
+                    .withDetails(new MediaDetails(null, "Ulm", null)));
+            d.addMediaItem(new MediaItem("nobody.jpg", null, List.of(), 6L, "nobody"));
+        });
+        ChronicleData data = new ChronicleData();
+        Coordinates ulm = new Coordinates(48.4, 9.98);
+        data.addMediaItem(new MediaItem("copy.jpg", "Copy", tags, 5L, "same")
+                .withDetails(new MediaDetails("1946", "Ulm", "In the garden", ulm)));
+        data.addMediaItem(new MediaItem("empty.jpg", null, List.of(), 6L, "nobody")
+                .withDetails(new MediaDetails("1950", null, null)));
+        ImportComparison comparison = ImportComparison.of(own, records(FAMILY), data);
+        assertEquals(Status.PARTIAL, status(comparison, "@I1@"));
+        assertEquals(Status.PRESENT, status(comparison, "@I2@"));
+
+        Map<String, String> same = Map.of("copy.jpg", "own.jpg", "empty.jpg", "nobody.jpg");
+        ImportSelection selection = comparison.select(null, Set.of());
+        own.importChronicle("Other", selection, selection.data().getMediaItems().stream().collect(Collectors.toMap(
+                MediaItem::file, i -> own.getChronicleData().getMediaItem(same.get(i.file())))));
+        MediaItem completed = own.getChronicleData().getMediaItem("own.jpg");
+        assertEquals("Own", completed.title());
+        assertEquals(tags, completed.tags());
+        assertEquals(new MediaDetails("1946", "Ulm", "In the garden", ulm), completed.details());
+        assertEquals("1950", own.getChronicleData().getMediaItem("nobody.jpg").details().date());
+        assertEquals(2, own.getChronicleData().getMediaItems().size());
+        assertEquals(Status.PRESENT, status(ImportComparison.of(own, records(FAMILY), data), "@I1@"), "imported again");
+        own.undo();
+        assertNull(own.getChronicleData().getMediaItem("own.jpg").details().date());
+    }
+
+    @Test
+    void ownDetailsOfAPhotoStay() throws Exception {
+        FamilyTree own = tree(FAMILY);
+        List<MediaTag> tags = List.of(new MediaTag("@I1@", 0.1, 0.1));
+        MediaDetails mine = new MediaDetails("1947", "Berlin", null);
+        own.editMedia(EditDescription.Media.added(1), d ->
+                d.addMediaItem(new MediaItem("own.jpg", "Own", tags, 5L, "same").withDetails(mine)));
+        ChronicleData data = new ChronicleData();
+        data.addMediaItem(new MediaItem("copy.jpg", "Copy", tags, 5L, "same")
+                .withDetails(new MediaDetails("1946", "Ulm", null, new Coordinates(48.4, 9.98))));
+        assertEquals(Status.PRESENT, status(ImportComparison.of(own, records(FAMILY), data), "@I1@"));
+        assertEquals(mine, mine.completedBy(data.getMediaItem("copy.jpg").details()));
+    }
+
+    @Test
     void tagsFromAPhotoTurnedDifferentlyAreConverted() throws Exception {
         FamilyTree own = tree(FAMILY);
         own.editMedia(EditDescription.Media.added(1), d ->

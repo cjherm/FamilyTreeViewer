@@ -256,6 +256,7 @@ Tick the persons to import. {personSelection.relatives} takes the relatives of t
 - {importChronicle.status.partial}: the missing details are added.
 - {importChronicle.status.conflict}: some details differ. The program asks which are right.
 Links to persons who are not chosen are left out.
+Photos and recordings that are already here are not added twice. If their date, place or description is missing here, it is taken over; what you entered stays.
 
 ## Contradictions {#import-conflicts}
 For each difference choose {importConflict.own}, {importConflict.imported}, another value, or none. The buttons for all take one side for the whole person.

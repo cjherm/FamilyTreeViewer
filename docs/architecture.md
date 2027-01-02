@@ -77,6 +77,9 @@ Reading accepts all versions; saving always writes version 5. The element names 
 A medium can have the attributes `date` (as in GEDCOM) and `place` and a description in the element `<note>`;
 the `<tag>` of audio and video can have `times` (seconds separated by spaces, in films with the spot:
 `12.5@0.4213,0.3102`) at which the person appears.
+A medium with a place can have the optional attributes `latitude` and `longitude` (found by the map's place search,
+`MediaDetails.point`); older program versions ignore them.
+
 An image or video shown turned has the optional attribute `turns="1"` to `"3"` (times 90° clockwise); its file is never changed.
 In `ChronicleData` the spots of tags and portraits belong to the image as shown (turned), in the XML to the image as
 it is in its file, so program versions without `turns` still find them. `ChronicleXml` converts.

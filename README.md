@@ -45,7 +45,7 @@ with its photos, recordings and films in a folder next to it.
 | **Chronicle Preferences** | Settings that travel with the chronicle: name days, the name day calendar and how media files are kept. |
 | **Calendar** | Birthdays, death days and name days per month. |
 | **On this day** | What happened on today's day in earlier years (birthdays, weddings, baptisms, …) appears once a day when a chronicle opens. |
-| **Map** | Birthplaces of the whole family on OpenStreetMap. |
+| **Map** | Birthplaces of the whole family and the places of photos, recordings and films on OpenStreetMap. |
 | **Safe editing** | Undo and redo, recovery of unsaved changes after a crash, and backups of the last three sessions (Chronicle → Restore backup). |
 | **GEDCOM** | Open `.ged` files (also by double-click) and export to GEDCOM 5.5.1, with media if you like. |
 | **PDF** | Print a person page, or a birthday calendar on one A4 page, for a whole year or part of it (Chronicle → Export as PDF). |

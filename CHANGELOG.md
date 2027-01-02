@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Completed the details of media when importing a chronicle.
+  - If a photo, recording or film is already here, a missing date, place or description is taken over from the other chronicle; details entered here are never replaced.
 - Showed media on the map.
   - Photos, recordings and films with a place appear there as a small picture with their number, next to the persons born there; a click opens them.
   - Their places are looked up like the birthplaces, once, and the coordinates are kept in the chronicle.

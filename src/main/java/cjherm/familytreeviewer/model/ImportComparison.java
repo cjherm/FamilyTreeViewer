@@ -590,12 +590,18 @@ public final class ImportComparison {
         return data.getMediaItems().stream().anyMatch(item -> isNewFor(item, person));
     }
 
-    /** Whether the medium gives the person here a tag or a portrait that is missing. */
+    /** Whether the medium is already here, but without a date, place or description that the other chronicle has. */
+    private boolean completesMedium(MediaItem item) {
+        MediaItem here = sameMedium(item);
+        return here != null && here.details().lacks(item.details());
+    }
+
+    /** Whether the medium gives the person here a tag or a portrait that is missing, or its details are more complete. */
     private boolean isNewFor(MediaItem item, Person person) {
         String id = matches.get(person).getId();
         MediaItem here = sameMedium(item);
         Portrait portrait = data.getPortrait(person.getId());
-        return item.shows(person.getId()) && (here == null || !here.shows(id))
+        return item.shows(person.getId()) && (here == null || !here.shows(id) || completesMedium(item))
                 || portrait != null && portrait.file().equals(item.file())
                 && own.getChronicleData().getPortrait(id) == null;
     }
@@ -606,7 +612,8 @@ public final class ImportComparison {
         List<Portrait> portraits = data.getPortraits().stream().filter(p -> byId.containsKey(p.personId())).toList();
         Map<String, List<Portrait>> portraitsByFile = portraits.stream().collect(Collectors.groupingBy(Portrait::file));
         for (MediaItem item : data.getMediaItems()) {
-            boolean wanted = everything && item.tags().isEmpty() && sameMedium(item) == null
+            boolean wanted = everything && item.tags().isEmpty()
+                    && (sameMedium(item) == null || completesMedium(item))
                     || Stream.concat(item.tags().stream().map(MediaTag::personId),
                                     portraitsByFile.getOrDefault(item.file(), List.of()).stream().map(Portrait::personId))
                             .map(byId::get).filter(Objects::nonNull)

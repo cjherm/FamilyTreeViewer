@@ -32,6 +32,19 @@ public record MediaDetails(String date, String place, String note, Coordinates p
         return Objects.equals(changed.place, place) ? changed.withPoint(point) : changed;
     }
 
+    /** Whether the other details have a date, place or description that is missing here. */
+    boolean lacks(MediaDetails other) {
+        return date == null && other.date != null || place == null && other.place != null
+                || note == null && other.note != null;
+    }
+
+    /** These details; what is missing is taken from the other ones. */
+    MediaDetails completedBy(MediaDetails other) {
+        return new MediaDetails(date == null ? other.date : date, place == null ? other.place : place,
+                note == null ? other.note : note,
+                point == null && (place == null || place.equals(other.place)) ? other.point : point);
+    }
+
     public MediaDetails withPoint(Coordinates newPoint) {
         return new MediaDetails(date, place, note, newPoint);
     }
