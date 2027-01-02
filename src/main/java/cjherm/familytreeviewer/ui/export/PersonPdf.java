@@ -26,6 +26,8 @@ final class PersonPdf {
 
     private static final double NAME_SIZE = 28;
     private static final double SUBTITLE_SIZE = 12;
+    private static final double LIFE_TEXT_SIZE = 12;
+    private static final double LIFE_TEXT_LEADING = 17;
     private static final double TITLE_SIZE = 17;
     private static final double TEXT_SIZE = 11;
     private static final double LEADING = 15;
@@ -46,6 +48,7 @@ final class PersonPdf {
             PersonPdf pdf = new PersonPdf(canvas);
             pdf.newPage();
             pdf.head(sheet, portrait);
+            pdf.lifeText(sheet.lifeText());
             for (PersonSheet.Section section : sheet.sections()) {
                 pdf.section(section);
             }
@@ -82,6 +85,21 @@ final class PersonPdf {
         }
         y = Math.max(y, portrait == null ? 0 : top + PORTRAIT_HEIGHT) + 12;
         canvas.line(MARGIN, y, RIGHT, y, 1.2, PdfCanvas.GREEN);
+    }
+
+    /** The text about the life over the whole width, below the head. */
+    private void lifeText(String text) throws IOException {
+        if (text.isEmpty()) {
+            return;
+        }
+        y += 14;
+        for (String line : canvas.wrap(text, Font.TEXT, LIFE_TEXT_SIZE, RIGHT - MARGIN)) {
+            if (y + LIFE_TEXT_LEADING > BOTTOM) {
+                newPage();
+            }
+            canvas.text(line, Font.TEXT, LIFE_TEXT_SIZE, PdfCanvas.INK, MARGIN, y + LIFE_TEXT_SIZE);
+            y += LIFE_TEXT_LEADING;
+        }
     }
 
     private void section(PersonSheet.Section section) throws IOException {

@@ -444,7 +444,7 @@ public class MainWindow {
     private void exportPdf() {
         PdfExportDialog.show(stage, file, personList.getPersons(), personList.getSelected(),
                 pages.isOpen(Page.CALENDAR) && !pages.isOpen(Page.PERSON), pages.calendarFilter(),
-                ChroniclePreferencesFlow.of(tree).nameDays());
+                ChroniclePreferencesFlow.of(tree).nameDays(), AppSettings.isLifeText());
     }
 
     /** The Chronicle Preferences of this chronicle; a change is one undo step. */

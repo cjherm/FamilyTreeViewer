@@ -378,7 +378,7 @@
     <!-- PDF export (person or calendar) -->
     <text key="pdf.title">Export as PDF</text>
     <text key="pdf.header">What should the PDF show?</text>
-    <text key="pdf.personHint">The details from the person page with the portrait, without photos and other media.</text>
+    <text key="pdf.personHint">The details from the person page with the portrait and the text about the life, without photos and other media.</text>
     <text key="pdf.calendarHint">Everything on one A4 page. As on the calendar page: {0}.</text>
     <text key="pdf.withoutDeceased">without deceased persons</text>
     <text key="pdf.year">Whole year</text>

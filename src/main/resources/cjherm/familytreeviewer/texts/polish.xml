@@ -387,7 +387,7 @@
     <!-- PDF export (person or calendar) -->
     <text key="pdf.title">Eksport do PDF</text>
     <text key="pdf.header">Co ma zawierać plik PDF?</text>
-    <text key="pdf.personHint">Dane ze strony osoby z portretem, bez zdjęć i innych multimediów.</text>
+    <text key="pdf.personHint">Dane ze strony osoby z portretem i tekstem o życiu, bez zdjęć i innych multimediów.</text>
     <text key="pdf.calendarHint">Wszystko na jednej stronie A4. Tak jak na stronie kalendarza: {0}.</text>
     <text key="pdf.withoutDeceased">bez zmarłych</text>
     <text key="pdf.year">Cały rok</text>

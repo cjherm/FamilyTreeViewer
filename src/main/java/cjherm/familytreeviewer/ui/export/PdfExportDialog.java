@@ -72,9 +72,10 @@ public final class PdfExportDialog {
      * @param calendarFirst whether the calendar is preselected instead of the person
      * @param filter        what the calendar page shows
      * @param nameDays      whether name days are switched on in the Chronicle Preferences
+     * @param lifeText      whether the text about the life is switched on in the settings
      */
     public static void show(Window owner, ChronicleDocument file, List<Person> persons, Person selected,
-                            boolean calendarFirst, CalendarFilter filter, boolean nameDays) {
+                            boolean calendarFirst, CalendarFilter filter, boolean nameDays, boolean lifeText) {
         LocalDate today = LocalDate.now();
         ObjectProperty<Person> person = new SimpleObjectProperty<>(selected != null ? selected : persons.get(0));
 
@@ -124,7 +125,7 @@ public final class PdfExportDialog {
         if (dialog.showAndWait().orElse(null) != export) {
             return;
         }
-        Job job = personChoice.isSelected() ? personJob(file, person.get(), nameDays, today)
+        Job job = personChoice.isSelected() ? personJob(file, person.get(), nameDays, lifeText, today)
                 : calendarJob(file, persons, filter, period.getValue(), year.getValue());
         save(owner, file, job);
     }
@@ -193,8 +194,9 @@ public final class PdfExportDialog {
         return Texts.get("pdf.calendarHint", String.join(", ", parts));
     }
 
-    private static Job personJob(ChronicleDocument file, Person person, boolean nameDays, LocalDate today) {
-        PersonSheet sheet = PersonSheet.of(person, nameDays, today);
+    private static Job personJob(ChronicleDocument file, Person person, boolean nameDays, boolean lifeText,
+                                 LocalDate today) {
+        PersonSheet sheet = PersonSheet.of(person, nameDays, lifeText, today);
         Portrait portrait = file.getData().getPortrait(person.getId());
         MediaItem photo = portrait == null ? null : file.getData().getMediaItem(portrait.file());
         Path path = photo == null ? null : file.resolveMedia(photo);

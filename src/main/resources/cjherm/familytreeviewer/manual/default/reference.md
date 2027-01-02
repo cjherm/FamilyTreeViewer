@@ -260,7 +260,7 @@ Your chronicle is not changed. Do not use the export as a backup, because it doe
 
 # Export as PDF {#export-pdf}
 Creates a file for printing or sending.
-- **Person**: the details of the person page with the portrait, without photos.
+- **Person**: the details of the person page with the portrait and the [text about the life](#life-text), without photos.
 - **Calendar**: a whole year or a part of it on one A4 page. It shows the same persons and days as the [calendar page](#calendar-page), so set that up first.
 
 # Settings {#settings}

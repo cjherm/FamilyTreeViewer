@@ -5,6 +5,7 @@ import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.Family;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
+import cjherm.familytreeviewer.ui.format.LifeText;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.person.NameDayField;
 import cjherm.familytreeviewer.ui.person.PersonRows;
@@ -18,8 +19,9 @@ import java.util.List;
  * text. Left out are the media, the birthday hint and the notes about contradictions, which are help for editing.
  *
  * @param subtitle birth name, years and age in one line; empty if nothing is known
+ * @param lifeText text about the life; empty if it is switched off or nothing is known
  */
-record PersonSheet(String name, String subtitle, List<Section> sections) {
+record PersonSheet(String name, String subtitle, String lifeText, List<Section> sections) {
 
     record Section(String title, List<Row> rows) {
     }
@@ -39,8 +41,11 @@ record PersonSheet(String name, String subtitle, List<Section> sections) {
         }
     }
 
-    /** @param nameDays whether name days are switched on in the Chronicle Preferences */
-    static PersonSheet of(Person person, boolean nameDays, LocalDate today) {
+    /**
+     * @param nameDays whether name days are switched on in the Chronicle Preferences
+     * @param lifeText whether the text about the life is switched on in the settings
+     */
+    static PersonSheet of(Person person, boolean nameDays, boolean lifeText, LocalDate today) {
         List<Section> sections = new ArrayList<>();
         for (PersonRows.Section section : PersonRows.sections(person, nameDays)) {
             sections.add(switch (section) {
@@ -56,7 +61,8 @@ record PersonSheet(String name, String subtitle, List<Section> sections) {
                 case NOTES -> new Section(Texts.get("personView.notes"), notes(person));
             });
         }
-        return new PersonSheet(PersonFormat.fullName(person), PersonFormat.subtitle(person, today), sections);
+        return new PersonSheet(PersonFormat.fullName(person), PersonFormat.subtitle(person, today),
+                lifeText ? LifeText.shown(person) : "", sections);
     }
 
     private static List<Row> personalData(Person person, boolean nameDays) {

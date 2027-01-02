@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added the text about the life to the PDF of a person.
+  - It stands below the name and the portrait, as on the person page, in the person's own wording if there is one.
+  - Left out while the text is switched off in the settings.
 - Made the text about the life selectable and editable.
   - It can be marked with the mouse and copied with Ctrl+C or the context menu.
   - The edit dialog has the field "About the life": a changed text is stored as the person's own and no longer follows the data; "Use the automatic text" or an empty field brings the automatic one back.

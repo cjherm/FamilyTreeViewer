@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.model.Anniversary;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.ui.calendar.CalendarFilter;
+import cjherm.familytreeviewer.ui.format.LifeText;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -42,18 +43,19 @@ class PdfExportTest {
     }
 
     private static PersonSheet sheet(PersonSheet.Row... rows) {
-        return new PersonSheet("Łucja Größe", "geb. Żółć, 1923–2008",
+        return new PersonSheet("Łucja Größe", "geb. Żółć, 1923–2008", "",
                 List.of(new PersonSheet.Section("Notizen", List.of(rows))));
     }
 
     @Test
     void everyPersonShowsTheRowsOfThePersonPage() throws IOException {
         for (Person person : all) {
-            PersonSheet sheet = PersonSheet.of(person, true, TODAY);
+            PersonSheet sheet = PersonSheet.of(person, true, true, TODAY);
             String text = text("person-" + person.getId().replace("@", ""),
                     PersonPdf.create(sheet, null, TODAY), 1).replaceAll("\\s+", " ");
             assertTrue(text.contains(sheet.name()), text);
             assertTrue(text.contains("Stand: 23.12.2026"), text);
+            assertTrue(text.contains(sheet.lifeText()), sheet.lifeText());
             for (PersonSheet.Section section : sheet.sections()) {
                 assertTrue(text.contains(section.title()), section.title());
                 for (PersonSheet.Row row : section.rows()) {
@@ -85,6 +87,18 @@ class PdfExportTest {
         String text = text("long", PersonPdf.create(sheet(new PersonSheet.Row(null, note.toString())), null, TODAY), 4);
         assertTrue(text.contains("Wort1 ") && text.contains("Wort900") && text.contains("ENDE"));
         assertTrue(text.contains("1 / 4") && text.contains("4 / 4"));
+    }
+
+    @Test
+    void theLifeTextCanBeSwitchedOffAndContinuesOnFurtherPages() throws IOException {
+        Person person = TestData.sampleTree().getPersons().stream()
+                .filter(p -> !LifeText.of(p).isEmpty()).findFirst().orElseThrow();
+        assertEquals(LifeText.of(person), PersonSheet.of(person, true, true, TODAY).lifeText());
+        assertEquals("", PersonSheet.of(person, true, false, TODAY).lifeText());
+
+        String own = "Zeile\n".repeat(60) + "ENDE";
+        String text = text("life", PersonPdf.create(new PersonSheet("Eva", "", own, List.of()), null, TODAY), 2);
+        assertTrue(text.contains("ENDE"));
     }
 
     @Test
