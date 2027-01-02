@@ -483,6 +483,8 @@
     <text key="gallery.show">Zeigen:</text>
     <text key="gallery.empty">Noch keine Medien in dieser Chronik.</text>
     <text key="gallery.emptyType">Keine Medien dieser Art in der Chronik.</text>
+    <text key="gallery.searchPrompt">Medien suchen…</text>
+    <text key="gallery.nothingFound">Keine Medien gefunden.</text>
     <text key="gallery.clickToTag">Klicken, um Personen zu markieren</text>
     <text key="gallery.clickToLink">Klicken, um Personen zu verknüpfen</text>
     <text key="media.add">Medien hinzufügen</text>

@@ -112,7 +112,8 @@ public final class NameDays {
         return entries.stream().filter(e -> normalize(e.name()).equals(n)).map(Entry::day).toList();
     }
 
-    static String normalize(String text) {
+    /** Lower case without accents, for comparing and searching. */
+    public static String normalize(String text) {
         String lower = text.toLowerCase(Locale.ROOT).replace('ł', 'l');
         return Normalizer.normalize(lower, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
     }

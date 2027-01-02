@@ -1080,6 +1080,12 @@
 }
 
 /* --- Media overview as a photo album (GalleryView) ------------------------- */
+.gallery .register-search {
+    -fx-pref-width: 230px;
+}
+.gallery .search-icon {
+    -fx-fill: -ww-brass-dark;
+}
 .media-count {
     -fx-text-fill: -ww-muted;
 }

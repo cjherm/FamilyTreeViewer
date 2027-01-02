@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Added a search to the media page.
+  - It finds photos, recordings and films by title, file name, date, place, description and the names of the persons; upper case and accents do not matter.
+  - With several words, all of them must occur; it works together with the choice of the kind.
+  - Opening a medium pages through the found ones only.
 - Added the text about the life to the PDF of a person.
   - It stands below the name and the portrait, as on the person page, in the person's own wording if there is one.
   - Left out while the text is switched off in the settings.

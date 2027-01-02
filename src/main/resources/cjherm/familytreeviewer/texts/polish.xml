@@ -495,6 +495,8 @@
     <text key="gallery.show">Pokaż:</text>
     <text key="gallery.empty">W tej kronice nie ma jeszcze multimediów.</text>
     <text key="gallery.emptyType">W kronice nie ma multimediów tego rodzaju.</text>
+    <text key="gallery.searchPrompt">Szukaj multimediów…</text>
+    <text key="gallery.nothingFound">Nie znaleziono multimediów.</text>
     <text key="gallery.clickToTag">Kliknij, aby oznaczyć osoby</text>
     <text key="gallery.clickToLink">Kliknij, aby powiązać osoby</text>
     <text key="media.add">Dodaj multimedia</text>

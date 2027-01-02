@@ -151,6 +151,9 @@ All persons of the chronicle in alphabetical order. Click a person to show them.
 # Media page {#media-page}
 All photos, recordings and films of the chronicle. {gallery.show} limits the page to one kind.
 
+## Search media {#media-search}
+Finds media by title, file name, date, place, description and the names of the persons. With several words, all of them must occur, for example "Anna 1946". **Esc** clears the search.
+
 ## Add media {#media-add}
 Choose one or more files. A file that is already in the chronicle is not added twice. Whether files are copied is set in [Chronicle Preferences](#preferences-media).
 

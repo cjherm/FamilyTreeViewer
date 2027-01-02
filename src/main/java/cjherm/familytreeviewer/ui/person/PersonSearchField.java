@@ -86,7 +86,7 @@ public final class PersonSearchField extends TextField {
     }
 
     /** Any text field with the magnifier on the left inside it (the field needs room for it, see app.css). */
-    static Node withSearchIcon(TextField field) {
+    public static Node withSearchIcon(TextField field) {
         SVGPath magnifier = Styles.style(new SVGPath(), "search-icon");
         magnifier.setContent(SEARCH_ICON);
         magnifier.setScaleX(0.75);

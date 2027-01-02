@@ -12,6 +12,8 @@ import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.MediaFormat;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.help.Help;
+import cjherm.familytreeviewer.ui.person.PersonSearchField;
+import javafx.animation.PauseTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.Rectangle2D;
@@ -21,9 +23,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
@@ -33,6 +38,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Polygon;
 import javafx.stage.Window;
+import javafx.util.Duration;
 
 import java.util.List;
 import java.util.Locale;
@@ -43,7 +49,7 @@ import java.util.function.Function;
 
 /**
  * Overview of all media of the chronicle (images, audio, video), including those without
- * persons. A filter by type sits on top. A click opens the medium. Right page of the main
+ * persons. A search field and a filter by type sit on top. A click opens the medium. Right page of the main
  * window (bookmark "Media").
  */
 public class GalleryView extends BorderPane {
@@ -91,6 +97,9 @@ public class GalleryView extends BorderPane {
     private final FlowPane tiles = new FlowPane(22, 22);
     private final Label countLabel = new Label();
     private final ComboBox<String> typeFilter = new ComboBox<>();
+    private final TextField searchField = new TextField();
+    /** The cards are rebuilt when typing pauses, not at every letter. */
+    private final PauseTransition typing = new PauseTransition(Duration.millis(200));
     private final Consumer<Person> jumpTo;
     private final Missing missing;
     private final Label missingText = new Label();
@@ -113,12 +122,12 @@ public class GalleryView extends BorderPane {
         // "3 files could not be found" with a search in a folder, only while files are missing
         Label symbol = Styles.label("!", "media-missing-symbol");
         missingText.setWrapText(true);
-        Button search = new Button(Texts.get("missingMedia.searchFolder"));
-        search.setMinWidth(Region.USE_PREF_SIZE);
-        search.setOnAction(e -> missing.searchFolder(getScene().getWindow()));
+        Button searchFolder = new Button(Texts.get("missingMedia.searchFolder"));
+        searchFolder.setMinWidth(Region.USE_PREF_SIZE);
+        searchFolder.setOnAction(e -> missing.searchFolder(getScene().getWindow()));
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        missingBar = new HBox(10, symbol, missingText, gap, search);
+        missingBar = new HBox(10, symbol, missingText, gap, searchFolder);
         missingBar.setAlignment(Pos.CENTER_LEFT);
         Styles.style(missingBar, "media-missing-bar");
         Help.on(missingBar, "media-missing");
@@ -130,19 +139,43 @@ public class GalleryView extends BorderPane {
         typeFilter.setValue(all);
         typeFilter.setOnAction(e -> refresh());
 
+        searchField.setPromptText(Texts.get("gallery.searchPrompt"));
+        Styles.style(searchField, "register-search");
+        typing.setOnFinished(e -> render());
+        searchField.textProperty().addListener((obs, old, text) -> typing.playFromStart());
+        searchField.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (e.getCode() == KeyCode.ESCAPE && !searchField.getText().isEmpty()) {
+                searchField.clear();
+                e.consume();
+            }
+        });
+        Node search = Help.on(PersonSearchField.withSearchIcon(searchField), "media-search");
+
         Button addButton = new Button(Texts.get("media.add"), BookParts.icon(BookParts.PLUS));
         Styles.style(addButton, "primary-button");
         addButton.setMinWidth(Region.USE_PREF_SIZE);
         Help.on(addButton, "media-add");
-        addButton.setOnAction(e -> handleJump(addMedia.apply(getScene().getWindow())));
+        addButton.setOnAction(e -> {
+            int before = tree.getChronicleData().getMediaItems().size();
+            Person person = addMedia.apply(getScene().getWindow());
+            if (tree.getChronicleData().getMediaItems().size() > before) {
+                searchField.clear(); // so the new media are to be seen
+            }
+            handleJump(person);
+        });
 
         Label show = new Label(Texts.get("gallery.show"));
         show.setMinWidth(Region.USE_PREF_SIZE);
         Label title = BookParts.pageTitle(Texts.get("page.media"));
         title.setMinWidth(Region.USE_PREF_SIZE);
-        HBox header = new HBox(14, title, addButton, show, typeFilter, Styles.style(countLabel, "media-count"));
+        Region space = new Region();
+        HBox.setHgrow(space, Priority.ALWAYS);
+        HBox header = new HBox(14, title, addButton, space, search);
         header.setAlignment(Pos.CENTER_LEFT);
         HBox.setMargin(addButton, new Insets(0, 4, 0, 6));
+        HBox filters = new HBox(14, show, typeFilter, Styles.style(countLabel, "media-count"));
+        filters.setAlignment(Pos.CENTER_LEFT);
+        filters.setPadding(new Insets(10, 0, 0, 0));
         Styles.style(header, "page-header");
 
         // room around the cards for the photo corners and the shadow
@@ -154,7 +187,7 @@ public class GalleryView extends BorderPane {
 
         Styles.style(this, "gallery");
         Help.on(this, "media-page");
-        setTop(new VBox(header, BookParts.ornament(), missingBar));
+        setTop(new VBox(header, BookParts.ornament(), filters, missingBar));
         setCenter(scroll);
         refresh();
     }
@@ -172,13 +205,16 @@ public class GalleryView extends BorderPane {
         missingText.setText(Texts.count("missingMedia.notFound", missingCount));
         missingBar.setVisible(missingCount > 0);
         String filter = typeFilter.getValue();
+        MediaFilter wanted = new MediaFilter(tree, searchField.getText());
         List<MediaItem> images = tree.getChronicleData().getMediaItems().stream()
                 .filter(i -> all.equals(filter) || MediaTiles.typeName(i.type()).equals(filter))
+                .filter(wanted::matches)
                 .toList();
         countLabel.setText(Texts.count("count.mediaFiles", images.size()));
         tiles.getChildren().clear();
         if (images.isEmpty()) {
-            tiles.getChildren().add(Styles.placeholder(all.equals(filter)
+            tiles.getChildren().add(Styles.placeholder(!wanted.isEmpty()
+                    ? Texts.get("gallery.nothingFound") : all.equals(filter)
                     ? Texts.get("gallery.empty") : Texts.get("gallery.emptyType")));
         }
         for (int i = 0; i < images.size(); i++) {
