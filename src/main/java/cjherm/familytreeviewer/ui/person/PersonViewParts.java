@@ -150,6 +150,8 @@ final class PersonViewParts {
 
     static int addRow(GridPane grid, int row, String label, Node value) {
         Label key = Styles.label(Texts.get("common.label", label), "row-label");
+        key.setWrapText(true); // e.g. "Divorce / separation"
+        key.setMinHeight(Region.USE_PREF_SIZE);
         grid.addRow(row, key, value);
         GridPane.setValignment(key, VPos.TOP);
         return row + 1;

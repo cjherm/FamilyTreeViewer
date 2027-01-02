@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.model.PlaceSuggestions;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
+import javafx.geometry.VPos;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
@@ -73,7 +74,10 @@ final class PartnershipFields {
     int addEventsTo(GridPane grid, int row) {
         row = engagement.addTo(grid, row, Texts.get("event.engagement"));
         row = marriage.addTo(grid, row, Texts.get("event.marriage"));
-        grid.add(label(Texts.get("event.divorce")), 0, row);
+        Label divorceLabel = label(Texts.get("event.divorce"));
+        divorceLabel.setWrapText(true); // longer than the column
+        GridPane.setValignment(divorceLabel, VPos.TOP);
+        grid.add(divorceLabel, 0, row, 1, 2);
         grid.add(divorced, 1, row++);
         grid.add(divorce.dateCell(), 1, row);
         grid.add(divorce.place, 2, row++, 2, 1);

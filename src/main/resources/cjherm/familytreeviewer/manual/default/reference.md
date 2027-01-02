@@ -118,8 +118,8 @@ Type a name to add a parent, partner, child, brother or sister.
 - **✕** removes only the link. The person stays in the chronicle.
 - Tick "Has no children" or "Has no siblings" only if that is certain. If some are recorded, the program asks whether to delete or keep them.
 
-## Engagement, marriage, divorce {#edit-partnership}
-There is one block for each partnership. The details belong to both partners, so they also appear on the partner's page.
+## Engagement, marriage, divorce or separation {#edit-partnership}
+Tick {event.divorced} also for a couple that separated without having been married. There is one block for each partnership. The details belong to both partners, so they also appear on the partner's page.
 
 ## Education and occupation {#edit-activities}
 Several entries are possible. The period takes the same forms as a [date](#dates), for example "from 1990 to 1998".

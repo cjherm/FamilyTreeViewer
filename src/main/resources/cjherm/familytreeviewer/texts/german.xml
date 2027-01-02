@@ -709,8 +709,8 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="event.death">Tod</text>
     <text key="event.engagement">Verlobung</text>
     <text key="event.marriage">Heirat</text>
-    <text key="event.divorce">Scheidung</text>
-    <text key="event.divorced">geschieden</text>
+    <text key="event.divorce">Scheidung / Trennung</text>
+    <text key="event.divorced">geschieden / getrennt</text>
 
     <!-- Person view -->
     <text key="person.bornAs">geb. {0}</text>

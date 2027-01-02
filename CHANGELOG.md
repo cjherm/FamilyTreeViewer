@@ -7,6 +7,8 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Renamed "divorced" to "divorced / separated".
+  - Couples who were not married can separate too; the field is the same as before, on the person page, in the edit dialog, in the PDF and on the map.
 - Added a search to the media page.
   - It finds photos, recordings and films by title, file name, date, place, description and the names of the persons; upper case and accents do not matter.
   - With several words, all of them must occur; it works together with the choice of the kind.

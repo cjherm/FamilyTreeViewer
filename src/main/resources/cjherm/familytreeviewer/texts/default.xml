@@ -711,8 +711,8 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="event.death">Death</text>
     <text key="event.engagement">Engagement</text>
     <text key="event.marriage">Marriage</text>
-    <text key="event.divorce">Divorce</text>
-    <text key="event.divorced">divorced</text>
+    <text key="event.divorce">Divorce / separation</text>
+    <text key="event.divorced">divorced / separated</text>
 
     <!-- Person view -->
     <text key="person.bornAs">née {0}</text>

@@ -732,8 +732,8 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="event.death">Śmierć</text>
     <text key="event.engagement">Zaręczyny</text>
     <text key="event.marriage">Ślub</text>
-    <text key="event.divorce">Rozwód</text>
-    <text key="event.divorced">rozwiedzeni</text>
+    <text key="event.divorce">Rozwód / rozstanie</text>
+    <text key="event.divorced">po rozwodzie / rozstaniu</text>
 
     <!-- Person view -->
     <text key="person.bornAs">z d. {0}</text>
