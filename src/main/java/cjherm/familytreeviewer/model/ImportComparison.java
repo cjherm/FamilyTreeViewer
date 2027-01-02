@@ -102,7 +102,7 @@ public final class ImportComparison {
     private static final Set<String> MEMBER_TAGS = Set.of("HUSB", "WIFE", "CHIL", "NCHI");
     /** Compared one by one, or belonging to the families. */
     private static final Set<String> PERSON_TAGS = Set.of("SEX", "FAMS", "FAMC", "NCHI", Person.NAME_DAY_TAG,
-            Person.NO_SIBLINGS_TAG, Activity.EDUCATION_TAG, Activity.OCCUPATION_TAG, "NOTE");
+            Person.NO_SIBLINGS_TAG, Person.LIFE_TEXT_TAG, Activity.EDUCATION_TAG, Activity.OCCUPATION_TAG, "NOTE");
 
     private final FamilyTree own;
     private final FamilyTree other;
@@ -378,6 +378,10 @@ public final class ImportComparison {
         }
         if (theirs.hasNoSiblingsFlag() && !mine.hasNoSiblingsFlag() && mine.getSiblings().isEmpty()) {
             found.add(new Possible(put(a, a, null, b.child(Person.NO_SIBLINGS_TAG).orElseThrow()), null));
+        }
+        if (theirs.getLifeText() != null && mine.getLifeText() == null) { // an own text here stays
+            GedcomNode here = a.child(Person.LIFE_TEXT_TAG).orElse(null);
+            found.add(new Possible(put(a, a, here, b.child(Person.LIFE_TEXT_TAG).orElseThrow()), null));
         }
         others(found, a, a, b, c -> PERSON_TAGS.contains(c.getTag()) || done.contains(c));
         return found;

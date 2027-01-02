@@ -154,6 +154,8 @@
     <text key="place.showOnMap">Auf Karte zeigen</text>
     <text key="place.openInBrowser">Im Browser öffnen ({0})</text>
     <text key="place.copy">Ort kopieren</text>
+    <text key="selectableText.copy">Kopieren</text>
+    <text key="selectableText.selectAll">Alles markieren</text>
     <text key="place.inPrefix">in</text>
     <text key="place.dateInPrefix">{0} in</text>
     <text key="place.in">in {0}</text>
@@ -358,6 +360,7 @@
     <text key="export.lost.portraits">Porträt-Ausschnitte</text>
     <text key="export.lost.nameDays">Namenstage</text>
     <text key="export.lost.noSiblings">Die Angabe „Keine Geschwister“</text>
+    <text key="export.lost.lifeText">Der Text über das Leben, falls er angepasst wurde</text>
     <text key="export.lost.preferences">Chronik-Präferenzen</text>
     <text key="export.withMedia">Bilder, Audio und Videos mitexportieren</text>
     <text key="export.noMedia">Diese Chronik enthält keine Medien.</text>
@@ -869,6 +872,11 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="personEdit.period">Zeitraum</text>
     <text key="personEdit.removeEntry">Eintrag entfernen</text>
     <text key="personEdit.notePrompt">Leere Notizen werden gelöscht.</text>
+    <text key="personEdit.lifeText">Über das Leben</text>
+    <text key="personEdit.lifeTextAutomatic">Dieser Text entsteht aus den eingetragenen Daten und ändert sich mit ihnen. Er kann hier angepasst werden.</text>
+    <text key="personEdit.lifeTextOwn">Dies ist ein eigener Text. Er ändert sich nicht mehr mit den eingetragenen Daten.</text>
+    <text key="personEdit.lifeTextReset">Automatischen Text verwenden</text>
+    <text key="personEdit.lifeTextPrompt">Für einen automatischen Text ist noch zu wenig eingetragen. Ein eigener Text ist möglich.</text>
 
     <!-- Family tree -->
     <text key="tree.more.older">+ {0} ältere</text>

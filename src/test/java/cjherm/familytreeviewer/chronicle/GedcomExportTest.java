@@ -61,6 +61,7 @@ class GedcomExportTest {
                 1 NAME Anna /Muster/
                 1 _NAMEDAY 26 JUL
                 1 _NOSIBLINGS Y
+                1 _FTV_LIFETEXT Ein eigener Text.
                 1 _FREMD bleibt
                 0 TRLR
                 """);
@@ -88,6 +89,7 @@ class GedcomExportTest {
         GedcomNode person = out.stream().filter(r -> r.getTag().equals("INDI")).findFirst().orElseThrow();
         assertTrue(person.child("_NAMEDAY").isEmpty());
         assertTrue(person.child("_NOSIBLINGS").isEmpty());
+        assertTrue(person.child("_FTV_LIFETEXT").isEmpty());
         assertEquals("bleibt", person.childValue("_FREMD"), "data of other programs is kept");
         assertEquals("TRLR", out.get(out.size() - 1).getTag());
 

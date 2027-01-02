@@ -78,7 +78,7 @@ The bin removes the person from the chronicle, from all families, and from the p
 Click the portrait to open the photo it comes from. Right-click it for {portrait.changeCrop} and {portrait.remove}. Without a portrait, choose one in [Edit person](#edit-portrait) or right-click a photo of the person and choose {portrait.use}.
 
 ## Short text about the life {#life-text}
-Up to five sentences the program writes from the recorded data. The text changes by itself when the data change and cannot be edited. It can be switched off in [Settings](#settings-general).
+Up to five sentences the program writes from the recorded data. The text changes by itself when the data change. To word it differently, [edit the person](#edit-life-text). To copy it, mark a part with the mouse and press **Ctrl+C**, or right-click it. It can be switched off in [Settings](#settings-general).
 
 ## Places {#person-places}
 Click a place to see it on the map. Right-click it to open it in the browser or to copy it.
@@ -126,6 +126,9 @@ Several entries are possible. The period takes the same forms as a [date](#dates
 
 ## Name day {#edit-name-day}
 Enter day and month, for example 29.06. Double-click the field for a small calendar, or use {nameDay.fromList} to look the name up. Shown only if name days are switched on in [Chronicle Preferences](#preferences-name-days).
+
+## Text about the life {#edit-life-text}
+The text shown at the top of the person page. Until you change it, the program makes it from the recorded data. Your own text stays as it is, even when the data change; {personEdit.lifeTextReset} or an empty field brings the automatic one back. Shown only if the text is switched on in [Settings](#settings-general).
 
 ## Media {#edit-media}
 Adds photos, recordings and films and links them with this person. New photos can be marked after applying.

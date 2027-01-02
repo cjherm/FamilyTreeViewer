@@ -137,6 +137,8 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
     private final CheckBox noChildren = new CheckBox(Texts.get("conflict.flag.children"));
     private final CheckBox noSiblings = new CheckBox(Texts.get("conflict.flag.siblings"));
     private final NotesField notes;
+    /** {@code null} while the text about the life is switched off in the settings. */
+    private final LifeTextField lifeText;
     private final PersonData original;
     private final String personId;
 
@@ -148,9 +150,12 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
      * @param allPersons all persons of the chronicle: their surnames are suggested for surname and birth surname,
      *                   the persons themselves for family members
      * @param places     places to suggest
+     * @param withLifeText whether the text about the life is shown on the person page; otherwise the field is left
+     *                   out and a stored text stays
      */
     public PersonEditDialog(Window owner, Person person, int imageCount, PortraitSupport portraits,
-                            NameDays.Calendar nameDays, Collection<Person> allPersons, PlaceSuggestions places) {
+                            NameDays.Calendar nameDays, Collection<Person> allPersons, PlaceSuggestions places,
+                            boolean withLifeText) {
         education = new ActivityList(List.of(Texts.get("personEdit.educationTypes").split(",")),
                 Texts.get("personEdit.educationType"), Texts.get("personEdit.institution"), places);
         occupations = new ActivityList(List.of(),
@@ -211,6 +216,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         noSiblings.setSelected(data.noSiblings());
 
         notes = new NotesField(data.notes());
+        lifeText = withLifeText ? new LifeTextField(person) : null;
         newMedia = new NewMediaField(imageCount, () -> getDialogPane().getScene().getWindow());
 
         birthDate.setPromptText(Texts.get("personEdit.date"));
@@ -300,6 +306,15 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
             grid.add(nameDayError, 1, row++, 3, 1);
             Help.onRows(grid, nameDayRow, row, "edit-name-day");
         }
+        if (lifeText != null) {
+            Label lifeTextLabel = label(Texts.get("personEdit.lifeText"));
+            lifeTextLabel.setWrapText(true);
+            GridPane.setValignment(lifeTextLabel, VPos.TOP);
+            grid.add(lifeTextLabel, 0, row);
+            grid.add(lifeText, 1, row, 3, 1);
+            Help.onRows(grid, row, row + 1, "edit-life-text");
+            row++;
+        }
         int mediaRow = row;
         grid.add(label(Texts.get("page.media")), 0, row);
         grid.add(newMedia, 1, row++, 3, 1);
@@ -377,6 +392,9 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         family.saveDraft(draft, "family");
         newMedia.saveDraft(draft, "media");
         notes.saveDraft(draft, "notes");
+        if (lifeText != null) {
+            lifeText.saveDraft(draft, "lifeText");
+        }
         // a portrait from a new image is left out: the copied image is only kept when applying
         if (portraitChange != null && portraitChange.newImage() == null) {
             draft.put("portraitChanged", true);
@@ -426,6 +444,9 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         family.loadDraft(draft, "family");
         newMedia.loadDraft(draft, "media");
         notes.loadDraft(draft, "notes");
+        if (lifeText != null) {
+            lifeText.loadDraft(draft, "lifeText");
+        }
         if (draft.flag("portraitChanged")) {
             try {
                 portraitChange = draft.get("portraitFile") == null ? new PortraitChange(null, null)
@@ -446,7 +467,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                          EventFields.State confirmation, boolean deceased, String deathDate,
                          PlaceField.State deathPlace, List<PartnershipFields.State> partnerships, Object education,
                          Object occupations, String nameDay, boolean noChildren, boolean noSiblings, Object family,
-                         List<File> media, Object notes, PortraitChange portrait) {
+                         List<File> media, Object notes, String lifeText, PortraitChange portrait) {
     }
 
     private State state() {
@@ -456,7 +477,7 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 partnerships.stream().map(PartnershipFields::state).toList(), education.state(),
                 occupations.state(), nameDay == null ? null : nameDay.textField().getText(),
                 noChildren.isSelected(), noSiblings.isSelected(), family.state(), newMedia.files(),
-                notes.state(), portraitChange);
+                notes.state(), lifeText == null ? null : lifeText.state(), portraitChange);
     }
 
     private void restore(State state) {
@@ -485,6 +506,9 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
         family.restore(state.family());
         newMedia.restore(state.media());
         notes.restore(state.notes());
+        if (lifeText != null) {
+            lifeText.restore(state.lifeText());
+        }
         portraitChange = state.portrait();
         updatePortrait();
     }
@@ -523,7 +547,8 @@ public class PersonEditDialog extends Dialog<PersonEditDialog.Result> {
                 confirmation.value(),
                 partnerships.stream().map(PartnershipFields::value).toList(),
                 education.values(),
-                null).withOccupations(occupations.values());
+                null,
+                lifeText != null ? lifeText.value() : original.lifeText()).withOccupations(occupations.values());
     }
 
     private static ColumnConstraints grow() {

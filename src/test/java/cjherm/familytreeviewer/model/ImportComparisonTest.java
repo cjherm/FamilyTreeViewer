@@ -163,6 +163,19 @@ class ImportComparisonTest {
     }
 
     @Test
+    void anOwnLifeTextIsAddedButNeverReplaced() throws Exception {
+        String withText = FAMILY.replace("1 OCCU Joiner", "1 OCCU Joiner\n1 _FTV_LIFETEXT He built ships.");
+        FamilyTree own = tree(FAMILY);
+        importAll(own, compare(own, withText));
+        assertEquals("He built ships.", own.getPerson("@I1@").getLifeText());
+
+        ImportComparison other = compare(own, withText.replace("ships", "houses"));
+        assertEquals(Status.PRESENT, status(other, "@I1@"));
+        importAll(own, other);
+        assertEquals("He built ships.", own.getPerson("@I1@").getLifeText());
+    }
+
+    @Test
     void importingAgainAddsNothing() throws Exception {
         FamilyTree own = tree(FAMILY);
         String other = FAMILY.replace("1 OCCU Joiner", """

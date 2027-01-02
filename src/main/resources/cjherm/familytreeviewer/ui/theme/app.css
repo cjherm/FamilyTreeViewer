@@ -785,7 +785,13 @@
 .life-text {
     -fx-font-family: "Cormorant Garamond Medium";
     -fx-font-size: 20px;
-    -fx-text-fill: -ww-ink;
+    -fx-fill: -ww-ink;
+}
+/* the marked part of a SelectableText, behind the letters */
+.text-selection {
+    -fx-fill: -ww-brass;
+    -fx-stroke: null;
+    -fx-opacity: 0.45;
 }
 .person-section {
     -fx-border-color: -ww-rule-light transparent transparent transparent;

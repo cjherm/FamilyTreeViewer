@@ -7,6 +7,7 @@ import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.BookParts;
 import cjherm.familytreeviewer.ui.common.RelativeActions;
+import cjherm.familytreeviewer.ui.common.SelectableText;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.LifeText;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
@@ -93,7 +94,7 @@ public class PersonView extends BorderPane {
      * @param relatives adding relatives ("+") and deleting the person
      * @param images    portrait on top and images for the media section
      * @param nameDays  whether name days are switched on in the settings (asked on every display)
-     * @param lifeText  whether the generated text about the life is shown (asked on every display)
+     * @param lifeText  whether the text about the life is shown (asked on every display)
      */
     private final RelativeActions relatives;
     private BooleanSupplier hasPersons = () -> true;
@@ -202,10 +203,9 @@ public class PersonView extends BorderPane {
         HBox header = new HBox(26, Help.on(portrait, "person-portrait"), title);
         header.setAlignment(Pos.CENTER_LEFT);
         items.add(header);
-        String story = lifeText.getAsBoolean() ? LifeText.of(person) : "";
+        String story = lifeText.getAsBoolean() ? LifeText.shown(person) : "";
         if (!story.isEmpty()) {
-            Label text = Styles.label(story, "life-text");
-            text.setWrapText(true);
+            SelectableText text = new SelectableText(story, "life-text");
             text.setMinHeight(Region.USE_PREF_SIZE);
             items.add(Help.on(text, "life-text"));
         }

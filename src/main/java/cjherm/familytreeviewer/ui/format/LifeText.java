@@ -85,6 +85,11 @@ public final class LifeText {
         return new LifeText(person).text();
     }
 
+    /** The text to show: the one written by the user, otherwise the one made from the data ({@link #of}). */
+    public static String shown(Person person) {
+        return person.getLifeText() != null ? person.getLifeText() : of(person);
+    }
+
     private String text() {
         Map<Topic, String> sentences = new EnumMap<>(Topic.class);
         for (Topic topic : Topic.values()) {

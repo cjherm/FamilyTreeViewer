@@ -39,11 +39,14 @@ public final class Person {
     private List<Note> notes;
     private boolean noChildren;
     private boolean noSiblings;
+    private String lifeText;
 
     /** GEDCOM tag for "no siblings" (there is no standard tag, hence an own one). */
     public static final String NO_SIBLINGS_TAG = "_NOSIBLINGS";
     /** Own field for the name day, e.g. {@code 1 _NAMEDAY 29 JUN}. */
     public static final String NAME_DAY_TAG = "_NAMEDAY";
+    /** Own field for the text about the life written by the user; missing while the text is made from the data. */
+    public static final String LIFE_TEXT_TAG = "_FTV_LIFETEXT";
     /** Baptism: {@code BAPM} (default for new entries) or {@code CHR} from other programs. */
     static final String BAPTISM_TAG = "BAPM";
     static final String CHRISTENING_TAG = "CHR";
@@ -100,6 +103,8 @@ public final class Person {
         // GEDCOM standard: number of children (NCHI) = 0
         this.noChildren = "0".equals(node.childValue("NCHI"));
         this.noSiblings = node.child(NO_SIBLINGS_TAG).isPresent();
+        String life = node.childValue(LIFE_TEXT_TAG);
+        this.lifeText = life == null || life.isBlank() ? null : life.trim();
     }
 
     GedcomNode getNode() {
@@ -171,6 +176,11 @@ public final class Person {
     /** The name day chosen by the user, or {@code null}. */
     public MonthDay getNameDay() {
         return nameDay;
+    }
+
+    /** The text about the life written by the user, or {@code null} while it is made from the data. */
+    public String getLifeText() {
+        return lifeText;
     }
 
     /** First job title, or {@code null}. */

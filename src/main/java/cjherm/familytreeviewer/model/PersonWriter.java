@@ -72,6 +72,14 @@ final class PersonWriter {
             node.child(Person.NO_SIBLINGS_TAG).ifPresent(node::removeChild);
         }
 
+        if (data.lifeText() != null) {
+            if (data.lifeText().isBlank()) {
+                node.child(Person.LIFE_TEXT_TAG).ifPresent(node::removeChild);
+            } else {
+                node.setChildValue(Person.LIFE_TEXT_TAG, data.lifeText().trim());
+            }
+        }
+
         if (data.education() != null) {
             writeActivities(node, Activity.EDUCATION_TAG, data.education());
         }

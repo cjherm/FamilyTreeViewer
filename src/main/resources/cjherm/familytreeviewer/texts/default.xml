@@ -155,6 +155,8 @@
     <text key="place.showOnMap">Show on map</text>
     <text key="place.openInBrowser">Open in browser ({0})</text>
     <text key="place.copy">Copy place</text>
+    <text key="selectableText.copy">Copy</text>
+    <text key="selectableText.selectAll">Select all</text>
     <text key="place.inPrefix">in</text>
     <text key="place.dateInPrefix">{0} in</text>
     <text key="place.in">in {0}</text>
@@ -360,6 +362,7 @@
     <text key="export.lost.portraits">Portrait crops</text>
     <text key="export.lost.nameDays">Name days</text>
     <text key="export.lost.noSiblings">The "No siblings" flag</text>
+    <text key="export.lost.lifeText">The text about the life, if you changed it</text>
     <text key="export.lost.preferences">Chronicle Preferences</text>
     <text key="export.withMedia">Also export images, audio and videos</text>
     <text key="export.noMedia">This chronicle does not contain any media.</text>
@@ -871,6 +874,11 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="personEdit.period">Period</text>
     <text key="personEdit.removeEntry">Remove entry</text>
     <text key="personEdit.notePrompt">Empty notes are deleted.</text>
+    <text key="personEdit.lifeText">About the life</text>
+    <text key="personEdit.lifeTextAutomatic">This text is made from the recorded data and changes with them. You can change it here.</text>
+    <text key="personEdit.lifeTextOwn">This is your own text. It no longer changes with the recorded data.</text>
+    <text key="personEdit.lifeTextReset">Use the automatic text</text>
+    <text key="personEdit.lifeTextPrompt">Nothing recorded yet to make a text from. You can write your own.</text>
 
     <!-- Family tree -->
     <text key="tree.more.older">+ {0} older</text>

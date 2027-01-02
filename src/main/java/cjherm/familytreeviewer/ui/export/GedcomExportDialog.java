@@ -48,7 +48,8 @@ public final class GedcomExportDialog {
             lost.getChildren().add(bullet("export.lost.media"));
         }
         lost.getChildren().addAll(bullet("export.lost.spots"), bullet("export.lost.portraits"),
-                bullet("export.lost.nameDays"), bullet("export.lost.noSiblings"), bullet("export.lost.preferences"));
+                bullet("export.lost.nameDays"), bullet("export.lost.noSiblings"),
+                bullet("export.lost.lifeText"), bullet("export.lost.preferences"));
         CheckBox withMedia = new CheckBox(Texts.get("export.withMedia"));
         withMedia.setDisable(mediaCount == 0);
         Label mediaHint = Styles.hint(mediaCount == 0

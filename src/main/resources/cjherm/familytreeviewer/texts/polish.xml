@@ -159,6 +159,8 @@
     <text key="place.showOnMap">Pokaż na mapie</text>
     <text key="place.openInBrowser">Otwórz w przeglądarce ({0})</text>
     <text key="place.copy">Kopiuj miejsce</text>
+    <text key="selectableText.copy">Kopiuj</text>
+    <text key="selectableText.selectAll">Zaznacz wszystko</text>
     <text key="place.inPrefix">w</text>
     <text key="place.dateInPrefix">{0} w</text>
     <text key="place.in">w {0}</text>
@@ -369,6 +371,7 @@
     <text key="export.lost.portraits">Wycinki portretów</text>
     <text key="export.lost.nameDays">Imieniny</text>
     <text key="export.lost.noSiblings">Informacja „Nie ma rodzeństwa”</text>
+    <text key="export.lost.lifeText">Tekst o życiu, jeśli został zmieniony</text>
     <text key="export.lost.preferences">Preferencje kroniki</text>
     <text key="export.withMedia">Eksportuj także zdjęcia, audio i wideo</text>
     <text key="export.noMedia">Ta kronika nie zawiera multimediów.</text>
@@ -898,6 +901,11 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="personEdit.period">Okres</text>
     <text key="personEdit.removeEntry">Usuń wpis</text>
     <text key="personEdit.notePrompt">Puste notatki zostaną usunięte.</text>
+    <text key="personEdit.lifeText">O życiu</text>
+    <text key="personEdit.lifeTextAutomatic">Ten tekst powstaje z wpisanych danych i zmienia się razem z nimi. Można go tutaj zmienić.</text>
+    <text key="personEdit.lifeTextOwn">To jest własny tekst. Nie zmienia się już razem z wpisanymi danymi.</text>
+    <text key="personEdit.lifeTextReset">Użyj tekstu automatycznego</text>
+    <text key="personEdit.lifeTextPrompt">Wpisano jeszcze za mało danych na tekst automatyczny. Można napisać własny.</text>
 
     <!-- Family tree -->
     <text key="tree.more.older">+ {0} starsze</text>

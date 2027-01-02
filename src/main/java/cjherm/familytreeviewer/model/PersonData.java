@@ -24,6 +24,8 @@ import java.util.List;
  *                       leave the existing ones unchanged
  * @param occupations    occupations (empty ones are not saved), or {@code null}: then
  *                       {@code occupation} applies to the first occupation
+ * @param lifeText       text about the life written by the user, empty for the one made from the
+ *                       data, or {@code null} to leave it unchanged
  */
 public record PersonData(
         String givenName,
@@ -45,7 +47,8 @@ public record PersonData(
         Event confirmation,
         List<Partnership> partnerships,
         List<Activity> education,
-        List<Activity> occupations) {
+        List<Activity> occupations,
+        String lifeText) {
 
     /**
      * Events of a partnership (GEDCOM family); they apply to both partners.
@@ -70,6 +73,17 @@ public record PersonData(
         partnerships = List.copyOf(partnerships);
         education = education == null ? null : List.copyOf(education);
         occupations = occupations == null ? null : List.copyOf(occupations);
+    }
+
+    /** Leaves the text about the life unchanged. */
+    public PersonData(String givenName, String surname, Sex sex, String birthDate, String birthPlace,
+                      boolean deceased, String deathDate, String deathPlace, String occupation,
+                      List<String> notes, boolean noChildren, boolean noSiblings, MonthDay nameDay,
+                      String birthSurname, Event baptism, Event firstCommunion, Event confirmation,
+                      List<Partnership> partnerships, List<Activity> education, List<Activity> occupations) {
+        this(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace, occupation,
+                notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion, confirmation,
+                partnerships, education, occupations, null);
     }
 
     /**
@@ -115,7 +129,8 @@ public record PersonData(
                 plain(person.getConfirmation()),
                 person.getSpouseFamilies().stream().map(Partnership::of).toList(),
                 person.getEducation(),
-                person.getOccupations());
+                person.getOccupations(),
+                person.getLifeText() == null ? "" : person.getLifeText());
     }
 
     /** Date and place only (without coordinates), {@code null} if both are missing. */
@@ -126,43 +141,43 @@ public record PersonData(
     public PersonData withNoChildren(boolean value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, value, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
-                confirmation, partnerships, education, occupations);
+                confirmation, partnerships, education, occupations, lifeText);
     }
 
     public PersonData withNoSiblings(boolean value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, value, nameDay, birthSurname, baptism, firstCommunion,
-                confirmation, partnerships, education, occupations);
+                confirmation, partnerships, education, occupations, lifeText);
     }
 
     public PersonData withNameDay(MonthDay value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, value, birthSurname, baptism, firstCommunion,
-                confirmation, partnerships, education, occupations);
+                confirmation, partnerships, education, occupations, lifeText);
     }
 
     PersonData withBirthSurname(String value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, value, baptism, firstCommunion,
-                confirmation, partnerships, education, occupations);
+                confirmation, partnerships, education, occupations, lifeText);
     }
 
     PersonData withChurchEvents(Event baptism, Event firstCommunion, Event confirmation) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
-                confirmation, partnerships, education, occupations);
+                confirmation, partnerships, education, occupations, lifeText);
     }
 
     PersonData withPartnerships(List<Partnership> value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
-                confirmation, value, education, occupations);
+                confirmation, value, education, occupations, lifeText);
     }
 
     PersonData withEducation(List<Activity> value) {
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
-                confirmation, partnerships, value, occupations);
+                confirmation, partnerships, value, occupations, lifeText);
     }
 
     public PersonData withOccupations(List<Activity> value) {
@@ -170,6 +185,13 @@ public record PersonData(
                 .findFirst().orElse(null);
         return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
                 first, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
-                confirmation, partnerships, education, value);
+                confirmation, partnerships, education, value, lifeText);
+    }
+
+    /** @param value the user's own text, or empty for the one made from the data */
+    public PersonData withLifeText(String value) {
+        return new PersonData(givenName, surname, sex, birthDate, birthPlace, deceased, deathDate, deathPlace,
+                occupation, notes, noChildren, noSiblings, nameDay, birthSurname, baptism, firstCommunion,
+                confirmation, partnerships, education, occupations, value);
     }
 }

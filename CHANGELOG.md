@@ -7,6 +7,10 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Made the text about the life selectable and editable.
+  - It can be marked with the mouse and copied with Ctrl+C or the context menu.
+  - The edit dialog has the field "About the life": a changed text is stored as the person's own and no longer follows the data; "Use the automatic text" or an empty field brings the automatic one back.
+  - The import adds such a text only where there is none yet; the GEDCOM export leaves it out and says so.
 - Mentioned the manual in the README.
   - The feature list has a line about the manual, the "?" button and F1.
 - Added a manual with a question mark pointer.
