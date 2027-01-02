@@ -1003,6 +1003,8 @@ Kopia zapasowa może zastąpić plik. Plik, którego nie udało się otworzyć, 
     <text key="media.next">Następne ▶</text>
     <text key="media.titleLabel">Tytuł</text>
     <text key="media.datePrompt">np. 1946 lub ok. 1950</text>
+    <text key="media.dateSuggestion">Wykonano: {0} – użyj tej daty</text>
+    <text key="media.dateSuggestionTooltip">Ta data jest zapisana w pliku. W przypadku zeskanowanego zdjęcia może to być dzień skanowania.</text>
     <text key="media.placeLabel">Miejsce</text>
     <text key="media.noteLabel">Opis</text>
     <text key="media.notePrompt">Co przedstawia, skąd pochodzi</text>

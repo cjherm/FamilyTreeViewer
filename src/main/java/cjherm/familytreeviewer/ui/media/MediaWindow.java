@@ -1,9 +1,12 @@
 package cjherm.familytreeviewer.ui.media;
 
+import cjherm.familytreeviewer.background.Background;
+import cjherm.familytreeviewer.chronicle.PhotoDate;
 import cjherm.familytreeviewer.log.Log;
 import cjherm.familytreeviewer.model.EditDescription.MediaChange;
 import cjherm.familytreeviewer.model.EditDescription;
 import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.GedcomDate;
 import cjherm.familytreeviewer.model.MediaDetails;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaTag;
@@ -20,6 +23,7 @@ import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.help.Help;
 import cjherm.familytreeviewer.ui.person.EditFields;
 import cjherm.familytreeviewer.ui.person.PersonPicker;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -43,6 +47,9 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -80,6 +87,10 @@ abstract class MediaWindow {
     private final Runnable onChanged;
     private final TextField titleField = new TextField();
     private final TextField dateField = new TextField();
+    /** Offers the day the photo was taken according to its file, while no date is entered. */
+    private final Hyperlink dateSuggestion = new Hyperlink();
+    /** What {@link #dateSuggestion} offers (GEDCOM format), or {@code null}. */
+    private String suggestedDate;
     /** Holds {@link #placeField}, which is a new one for every medium. */
     private final VBox placeBox = new VBox();
     private PlaceField placeField = new PlaceField(null, PlaceSuggestions.NONE);
@@ -166,6 +177,7 @@ abstract class MediaWindow {
     }
 
     private void showFields(MediaItem item) {
+        suggestedDate = null;
         titleField.setText(item == null || item.title() == null ? "" : item.title());
         MediaDetails details = item == null ? MediaDetails.NONE : item.details();
         dateField.setText(GedcomDateFormatter.format(details.date()));
@@ -174,6 +186,37 @@ abstract class MediaWindow {
         placeField = new PlaceField(details.place(), PlaceSuggestions.of(tree));
         placeField.onTyped(this::updateApply);
         placeBox.getChildren().setAll(placeField);
+        updateSuggestion();
+    }
+
+    /**
+     * Reads in the background when the current photo was taken and offers that day below the date field, as long as
+     * the field is empty. It is never filled in by itself: for a scan it may be the day of the scan.
+     */
+    protected final void suggestDate(Path file) {
+        MediaItem item = current();
+        if (item.details().date() != null) {
+            return;
+        }
+        Background.run("Photo date", "media", "Reading the date of a photo failed", () -> {
+            if (!Files.isRegularFile(file)) {
+                return;
+            }
+            String date = PhotoDate.of(file, LocalDate.now()).map(GedcomDate::format).orElse(null);
+            Platform.runLater(() -> {
+                if (date != null && current() != null && current().file().equals(item.file())) {
+                    suggestedDate = date;
+                    dateSuggestion.setText(Texts.get("media.dateSuggestion", GedcomDateFormatter.format(date)));
+                    updateSuggestion();
+                }
+            });
+        });
+    }
+
+    private void updateSuggestion() {
+        boolean shown = suggestedDate != null && dateField.getText().isBlank();
+        dateSuggestion.setVisible(shown);
+        dateSuggestion.setManaged(shown);
     }
 
     /** Date, place and description as typed. */
@@ -230,7 +273,19 @@ abstract class MediaWindow {
         titleField.textProperty().addListener((obs, old, text) -> updateApply());
         dateField.setPromptText(Texts.get("media.datePrompt"));
         dateField.setTooltip(new Tooltip(Texts.get("personEdit.dateHint")));
-        dateField.textProperty().addListener((obs, old, text) -> updateApply());
+        dateField.textProperty().addListener((obs, old, text) -> {
+            updateApply();
+            updateSuggestion();
+        });
+        dateSuggestion.setPadding(Insets.EMPTY);
+        dateSuggestion.setWrapText(true);
+        dateSuggestion.setMinHeight(Region.USE_PREF_SIZE);
+        dateSuggestion.setTooltip(new Tooltip(Texts.get("media.dateSuggestionTooltip")));
+        dateSuggestion.setOnAction(e -> {
+            dateField.setText(GedcomDateFormatter.format(suggestedDate));
+            commitFields();
+            Log.info("media", "Date of the photo taken over from the file");
+        });
         VBox dateCell = EditFields.dateCell(dateField,
                 () -> current() == null ? null : current().details().date());
         noteArea.setPromptText(Texts.get("media.notePrompt"));
@@ -256,7 +311,7 @@ abstract class MediaWindow {
         Label heading = Styles.label(personsHeading, "dialog-section");
         VBox panel = new VBox(10,
                 Styles.label(Texts.get("media.titleLabel"), Styles.SECONDARY), titleField, fileInfo,
-                field("personEdit.date", dateCell), field("media.placeLabel", placeBox),
+                field("personEdit.date", new VBox(2, dateCell, Help.on(dateSuggestion, "media-photo-date"))), field("media.placeLabel", placeBox),
                 field("media.noteLabel", noteArea),
                 new Separator(),
                 heading, scroll, addButton,

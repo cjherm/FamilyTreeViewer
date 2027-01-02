@@ -976,6 +976,8 @@ A backup can replace the file. The file that could not be opened is kept in the 
     <text key="media.next">Next ▶</text>
     <text key="media.titleLabel">Title</text>
     <text key="media.datePrompt">e.g. 1946 or about 1950</text>
+    <text key="media.dateSuggestion">Photo taken: {0} – use this date</text>
+    <text key="media.dateSuggestionTooltip">This date is stored in the file. For a scanned photo it may be the day of the scan.</text>
     <text key="media.placeLabel">Place</text>
     <text key="media.noteLabel">Description</text>
     <text key="media.notePrompt">What it shows, where it comes from</text>

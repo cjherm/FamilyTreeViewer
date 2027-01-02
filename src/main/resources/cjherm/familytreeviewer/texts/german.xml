@@ -974,6 +974,8 @@ Eine Sicherung kann die Datei ersetzen. Die Datei, die sich nicht öffnen ließ,
     <text key="media.next">Nächstes ▶</text>
     <text key="media.titleLabel">Titel</text>
     <text key="media.datePrompt">z. B. 1946 oder ca. 1950</text>
+    <text key="media.dateSuggestion">Aufgenommen: {0} – Datum übernehmen</text>
+    <text key="media.dateSuggestionTooltip">Dieses Datum steht in der Datei. Bei einem eingescannten Foto kann es der Tag des Scannens sein.</text>
     <text key="media.placeLabel">Ort</text>
     <text key="media.noteLabel">Beschreibung</text>
     <text key="media.notePrompt">Was zu sehen ist, woher es stammt</text>

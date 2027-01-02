@@ -187,6 +187,7 @@ class ImageTagWindow extends MediaWindow {
             }
         });
         showFrame(Texts.get("imageWindow.position", media.index() + 1, media.size()));
+        suggestDate(cache.file(current));
         refresh();
         Platform.runLater(this::relayout);
     }

@@ -174,6 +174,9 @@ Click a face and choose the person. If someone is not recorded yet, add them on 
 ## Title, date, place, description {#media-details}
 All fields are optional. The [date](#dates) may be incomplete, and known places are suggested. The name of the file does not change.
 
+## Date from the file {#media-photo-date}
+Digital cameras and phones store the day a photo was taken in the file. While the date is empty, the program offers that day below the field; click it to use it. For a scanned photo it may be the day of the scan, so it is never filled in by itself.
+
 ## Persons {#media-persons}
 Everyone linked with this photo or recording. Click a name to go to that person, **✕** removes the link. {imageWindow.linkWithoutSpot} links someone without marking a place, for example the photographer.
 

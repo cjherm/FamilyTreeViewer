@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Suggested the date a photo was taken.
+  - While a photo has no date, its window offers the day the camera stored in the file (JPG, PNG, WebP, TIFF and most camera RAW formats); a click takes it over.
+  - It is never filled in by itself, because for a scan it may be the day of the scan.
 - Renamed "divorced" to "divorced / separated".
   - Couples who were not married can separate too; the field is the same as before, on the person page, in the edit dialog, in the PDF and on the map.
 - Added a search to the media page.
