@@ -5,10 +5,13 @@ import cjherm.familytreeviewer.map.Geocoder;
 import cjherm.familytreeviewer.model.Coordinates;
 import cjherm.familytreeviewer.model.Event;
 import cjherm.familytreeviewer.model.FamilyTree;
+import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.Person;
 import cjherm.familytreeviewer.net.Http;
 import cjherm.familytreeviewer.texts.Texts;
 import cjherm.familytreeviewer.ui.common.BookParts;
+import cjherm.familytreeviewer.ui.common.MediaTiles;
+import cjherm.familytreeviewer.ui.common.Pictures;
 import cjherm.familytreeviewer.ui.common.Styles;
 import cjherm.familytreeviewer.ui.format.PersonFormat;
 import cjherm.familytreeviewer.ui.help.Help;
@@ -17,8 +20,11 @@ import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -29,6 +35,7 @@ import javafx.scene.shape.Polygon;
 import javafx.scene.shape.Rectangle;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -44,6 +51,7 @@ import java.util.stream.Collectors;
  * (bookmark "Map"). Each
  * marker consists of the portraits of the persons born there and an arrow pointing at the place;
  * the person selected in the main window is highlighted, clicking a portrait selects the person.
+ * Media with a place are there too: a small picture with their number, a click opens them.
  * Another place clicked in the person view (e.g. marriage) is shown in addition.
  * <p>
  * Places without coordinates are looked up via {@link Geocoder} (one request per second); the
@@ -63,9 +71,11 @@ public class MapPane extends BorderPane {
     /** At most this many portraits per marker, then "+n". */
     private static final int MAX_PORTRAITS = 3;
     private static final int MAX_TOOLTIP_NAMES = 15;
+    /** Width of a medium in a marker. */
+    private static final double MAX_PICTURE_WIDTH = 62;
 
-    /** Persons born at the same place. */
-    private record Group(String place, Coordinates point, List<Person> persons) {
+    /** Persons born at the same place, and the media from there. */
+    private record Group(String place, Coordinates point, List<Person> persons, List<MediaItem> media) {
     }
 
     private final MapView map = new MapView();
@@ -87,6 +97,8 @@ public class MapPane extends BorderPane {
     /** Coordinates found in this session (until they are stored in the chronicle). */
     private final Map<String, Coordinates> found = new HashMap<>();
     private final Set<String> notFound = new HashSet<>();
+    /** Places of the events in the chronicle whose coordinates are known. */
+    private Map<String, Coordinates> known = Map.of();
     private boolean offline;
     /** Places without coordinates that are not looked up, because the place search is switched off. */
     private int withoutCoordinates;
@@ -200,6 +212,7 @@ public class MapPane extends BorderPane {
         if (getCenter() != frame) {
             setCenter(frame);
         }
+        known = knownPlaces();
         Map<String, Group> groups = new LinkedHashMap<>();
         Set<String> missing = new LinkedHashSet<>();
         for (Person p : tree.getPersons()) {
@@ -214,8 +227,18 @@ public class MapPane extends BorderPane {
                 }
                 continue;
             }
-            String key = point.latitude() + "," + point.longitude();
-            groups.computeIfAbsent(key, k -> new Group(place, point, new ArrayList<>())).persons().add(p);
+            group(groups, place, point).persons().add(p);
+        }
+        int mediaShown = 0;
+        for (MediaItem item : tree.getChronicleData().getMediaItems()) {
+            String place = item.details().place();
+            Coordinates point = coordinates(item);
+            if (point != null) {
+                group(groups, place, point).media().add(item);
+                mediaShown++;
+            } else if (place != null && !notFound.contains(place)) {
+                missing.add(place);
+            }
         }
         String focusPlace = focusEvent == null ? null : place(focusEvent);
         if (focusPlace != null && coordinates(focusEvent) == null && !notFound.contains(focusPlace)) {
@@ -238,21 +261,71 @@ public class MapPane extends BorderPane {
         }
         Coordinates focusPoint = focusEvent == null ? null : coordinates(focusEvent);
         if (focusPoint != null) {
-            markers.add(marker(new Group(Texts.get("map.focusPlace", focusPlace, focusWhat), focusPoint, List.of(person)),
+            markers.add(marker(new Group(Texts.get("map.focusPlace", focusPlace, focusWhat), focusPoint, List.of(person),
+                    List.of()),
                     true));
         }
         map.setMarkers(markers);
         int shown = groups.values().stream().mapToInt(g -> g.persons().size()).sum();
         boolean searchAllowed = Http.Feature.PLACE_SEARCH.allowed();
         withoutCoordinates = searchAllowed ? 0 : missing.size();
-        updateStatus(shown);
+        updateStatus(shown, mediaShown);
 
         if (searchAllowed && !missing.isEmpty() && searchDone == searchTotal && !offline) {
             search(new ArrayList<>(missing));
         }
     }
 
-    /** Portraits of the persons (at most three, then "+n") with a frame, the arrow below. */
+    private static Group group(Map<String, Group> groups, String place, Coordinates point) {
+        return groups.computeIfAbsent(point.latitude() + "," + point.longitude(),
+                k -> new Group(place, point, new ArrayList<>(), new ArrayList<>()));
+    }
+
+    /** The first medium as a small picture, with the number if there are more; a click opens them all. */
+    private Node mediaCard(Group group) {
+        List<MediaItem> media = List.copyOf(group.media());
+        MediaItem first = media.stream().filter(MediaItem::isImage).findFirst().orElse(media.get(0));
+        StackPane card = new StackPane();
+        Node symbol = MediaTiles.tile(first, PORTRAIT_HEIGHT, PORTRAIT_HEIGHT, false);
+        if (first.isImage()) {
+            Image thumbnail = images.thumbnail(first, 2 * PORTRAIT_HEIGHT);
+            ImageView view = new ImageView(thumbnail);
+            view.setPreserveRatio(true);
+            view.setFitHeight(PORTRAIT_HEIGHT);
+            view.setFitWidth(MAX_PICTURE_WIDTH);
+            // the marker stands centred above its place, so its size must not change when the picture is there
+            StackPane area = new StackPane(view);
+            area.setMinSize(MAX_PICTURE_WIDTH, PORTRAIT_HEIGHT);
+            area.setMaxSize(MAX_PICTURE_WIDTH, PORTRAIT_HEIGHT);
+            card.getChildren().add(area);
+            Pictures.onError(thumbnail, () -> area.getChildren().setAll(symbol)); // e.g. the file is missing
+        } else {
+            card.getChildren().add(symbol);
+        }
+        Styles.style(card, "map-marker-media");
+        HBox box = new HBox(card);
+        if (media.size() > 1) {
+            Label number = Styles.style(new Label("×\u2009" + media.size()), "map-marker-more");
+            number.setMaxHeight(Double.MAX_VALUE);
+            box.getChildren().add(number);
+        }
+        box.setCursor(Cursor.HAND);
+        String titles = media.stream().limit(MAX_TOOLTIP_NAMES).map(MediaTiles::title)
+                .collect(Collectors.joining("\n"));
+        if (media.size() > MAX_TOOLTIP_NAMES) {
+            titles += "\n" + Texts.get("map.andMore", media.size() - MAX_TOOLTIP_NAMES);
+        }
+        Tooltip.install(box, new Tooltip(Texts.get("map.mediaTooltip", media.get(0).details().place(), titles)));
+        box.setOnMouseClicked(e -> {
+            if (e.getButton() == MouseButton.PRIMARY && e.isStillSincePress()) {
+                images.open(media, media.indexOf(first));
+                e.consume();
+            }
+        });
+        return Help.on(box, "map-media");
+    }
+
+    /** Portraits of the persons (at most three, then "+n") and the media with a frame, the arrow below. */
     private MapView.Marker marker(Group group, boolean selected) {
         HBox portraits = new HBox(4);
         List<Person> persons = group.persons();
@@ -281,6 +354,9 @@ public class MapPane extends BorderPane {
             more.setMaxHeight(Double.MAX_VALUE);
             portraits.getChildren().add(more);
         }
+        if (!group.media().isEmpty()) {
+            portraits.getChildren().add(mediaCard(group));
+        }
         StackPane frame = new StackPane(portraits);
         Styles.style(frame, "map-marker");
         Polygon arrow = new Polygon(0, 0, 16, 0, 8, 10);
@@ -294,7 +370,7 @@ public class MapPane extends BorderPane {
         if (persons.size() > MAX_TOOLTIP_NAMES) {
             names += "\n" + Texts.get("map.andMore", persons.size() - MAX_TOOLTIP_NAMES);
         }
-        Tooltip.install(frame, new Tooltip(group.place() + "\n" + names));
+        Tooltip.install(frame, new Tooltip(names.isEmpty() ? group.place() : group.place() + "\n" + names));
         VBox node = new VBox(frame, arrow);
         Styles.style(node, "map-pin");
         Help.on(node, "map-markers");
@@ -311,13 +387,19 @@ public class MapPane extends BorderPane {
                 all.add(new MapView.Marker(null, point.latitude(), point.longitude()));
             }
         }
+        for (MediaItem item : tree.getChronicleData().getMediaItems()) {
+            Coordinates point = coordinates(item);
+            if (point != null) {
+                all.add(new MapView.Marker(null, point.latitude(), point.longitude()));
+            }
+        }
         if (!all.isEmpty()) {
             map.fit(all, PLACE_ZOOM);
             fitPending = false;
         }
     }
 
-    private void updateStatus(int shown) {
+    private void updateStatus(int shown, int mediaShown) {
         List<String> parts = new ArrayList<>();
         if (focusEvent != null) {
             parts.add(Texts.get("map.focusStatus", focusWhat, PersonFormat.fullName(person), focusEvent.place()));
@@ -327,6 +409,9 @@ public class MapPane extends BorderPane {
                     : Texts.get("map.birthplaceOf", PersonFormat.fullName(person), place));
         }
         parts.add(Texts.count("map.personsShown", shown));
+        if (mediaShown > 0) {
+            parts.add(Texts.count("map.mediaShown", mediaShown));
+        }
         if (searchDone < searchTotal) {
             parts.add(Texts.get("map.searching", searchDone, searchTotal));
         }
@@ -400,6 +485,35 @@ public class MapPane extends BorderPane {
 
     private static String place(Event event) {
         return event == null || event.place() == null || event.place().isBlank() ? null : event.place().trim();
+    }
+
+    /** Places of all events whose coordinates are in the chronicle: a medium with the same place needs no search. */
+    private Map<String, Coordinates> knownPlaces() {
+        Map<String, Coordinates> places = new HashMap<>();
+        for (Person p : tree.getPersons()) {
+            List<Event> events = new ArrayList<>(Arrays.asList(p.getBirth(), p.getBaptism(), p.getFirstCommunion(),
+                    p.getConfirmation(), p.getDeath()));
+            p.getSpouseFamilies().forEach(f ->
+                    events.addAll(Arrays.asList(f.getEngagement(), f.getMarriage(), f.getDivorce())));
+            for (Event event : events) {
+                if (place(event) != null && event.hasCoordinates()) {
+                    places.putIfAbsent(place(event), new Coordinates(event.latitude(), event.longitude()));
+                }
+            }
+        }
+        return places;
+    }
+
+    /** Where the medium was taken: as the events at the same place, so they share a marker; {@code null} if not known. */
+    private Coordinates coordinates(MediaItem item) {
+        String place = item.details().place();
+        if (place == null) {
+            return null;
+        }
+        if (known.containsKey(place)) {
+            return known.get(place);
+        }
+        return item.details().point() != null ? item.details().point() : found.get(place);
     }
 
     /** Coordinates from the chronicle, otherwise those found in this session. */

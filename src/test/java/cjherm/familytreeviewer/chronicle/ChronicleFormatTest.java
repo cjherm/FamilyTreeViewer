@@ -4,6 +4,7 @@ import cjherm.familytreeviewer.TestData;
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.gedcom.GedcomWriter;
 import cjherm.familytreeviewer.model.ChronicleData;
+import cjherm.familytreeviewer.model.Coordinates;
 import cjherm.familytreeviewer.model.MediaDetails;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaMoment;
@@ -114,6 +115,8 @@ class ChronicleFormatTest {
                 .turned(1).withDetails(details));
         data.addMediaItem(new MediaItem("b.mp3", null, List.of()).withDetails(new MediaDetails(null, null, "\u0001Song")));
         data.addMediaItem(new MediaItem("c.jpg", null, List.of()));
+        data.addMediaItem(new MediaItem("d.jpg", null, List.of())
+                .withDetails(new MediaDetails(null, "Lima", null, new Coordinates(-12.04637, -77.04279))));
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         ChronicleXml.write(null, data, out);
         ChronicleData read = ChronicleXml.read(new ByteArrayInputStream(out.toByteArray())).data();
@@ -121,6 +124,7 @@ class ChronicleFormatTest {
         assertEquals(data.getMediaItem("a.jpg"), read.getMediaItem("a.jpg"));
         assertEquals("Song", read.getMediaItem("b.mp3").details().note());
         assertTrue(read.getMediaItem("c.jpg").details().isEmpty());
+        assertEquals(data.getMediaItem("d.jpg"), read.getMediaItem("d.jpg"));
     }
 
     @Test

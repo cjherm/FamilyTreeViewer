@@ -239,10 +239,13 @@ Tick {calendar.birthdays}, {calendar.deathDays} and {calendar.nameDays} as you l
 Limits the calendar to some persons. Tick them one by one, or click a person and use {personSelection.relatives} to take their ancestors, descendants or the whole branch. The choice is remembered for this chronicle.
 
 # Map page {#map-page}
-Shows where the persons were born. Drag to move the map, turn the wheel or double-click to zoom. The map comes from OpenStreetMap and needs the internet.
+Shows where the persons were born and where photos, recordings and films were made. Drag to move the map, turn the wheel or double-click to zoom. The map comes from OpenStreetMap and needs the internet.
 
 ## Portraits on the map {#map-markers}
 Each place shows up to three persons; a number tells how many more there are. Click a portrait to show the person.
+
+## Media on the map {#map-media}
+Media appear at the place entered in their [window](#media-details), as a small picture with their number. Click it to open all media from there.
 
 ## Line below the map {#map-status}
 Tells how many persons are shown and which places were not found. Places without coordinates are looked up by name once and then kept in the chronicle. If a place is not found, check its spelling and add the country in [Edit person](#edit-events).

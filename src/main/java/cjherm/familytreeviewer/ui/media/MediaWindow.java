@@ -221,8 +221,8 @@ abstract class MediaWindow {
 
     /** Date, place and description as typed. */
     private MediaDetails typedDetails() {
-        return new MediaDetails(EditFields.date(dateField, current().details().date()), placeField.getValue(),
-                noteArea.getText());
+        return current().details().changedTo(EditFields.date(dateField, current().details().date()),
+                placeField.getValue(), noteArea.getText());
     }
 
     /** Whether something is typed that is not taken over yet. */

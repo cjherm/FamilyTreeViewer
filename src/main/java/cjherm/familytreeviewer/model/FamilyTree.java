@@ -1434,11 +1434,11 @@ public final class FamilyTree {
     }
 
     /**
-     * Adds coordinates to all events (of persons and families) whose place is exactly one of
+     * Adds coordinates to all events (of persons and families) and media whose place is exactly one of
      * the places and that have none yet ({@code PLAC → MAP → LATI/LONG}, GEDCOM 5.5.1).
      * One undo step for all places together.
      *
-     * @return {@code false} if no event was affected
+     * @return {@code false} if no event and no medium was affected
      */
     public boolean setPlaceCoordinates(Map<String, Coordinates> places) {
         Map<String, Coordinates> wanted = new HashMap<>();
@@ -1459,8 +1459,15 @@ public final class FamilyTree {
                 }
             }
         }
-        if (step.nodesUnchanged()) {
+        List<MediaItem> located = chronicleData.getMediaItems().stream()
+                .filter(i -> i.details().point() == null && wanted.containsKey(i.details().place())).toList();
+        if (step.nodesUnchanged() && located.isEmpty()) {
             return false;
+        }
+        if (!located.isEmpty()) {
+            step.touchData();
+            located.forEach(i -> chronicleData.replaceMediaItem(
+                    i.withDetails(i.details().withPoint(wanted.get(i.details().place())))));
         }
         List<Person> affected = persons.values().stream().filter(p -> step.touches(p.getNode())).toList();
         reload(persons.values().stream().toList());

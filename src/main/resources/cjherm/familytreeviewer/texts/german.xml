@@ -497,12 +497,15 @@
     <text key="map.attributionTooltip">Kartendaten: OpenStreetMap, Lizenz ODbL</text>
     <text key="map.focusPlace">{0} ({1})</text>
     <text key="map.portraitTooltip">{0}\nGeburtsort: {1}</text>
+    <text key="map.mediaTooltip">Medien aus {0} (Klick öffnet sie):\n{1}</text>
     <text key="map.andMore">… und {0} weitere</text>
     <text key="map.focusStatus">{0} von {1}: {2}</text>
     <text key="map.noBirthplace">Für {0} ist kein Geburtsort eingetragen.</text>
     <text key="map.birthplaceOf">Geburtsort von {0}: {1}</text>
     <text key="map.personsShown.one">{0} Person auf der Karte</text>
     <text key="map.personsShown.other">{0} Personen auf der Karte</text>
+    <text key="map.mediaShown.one">{0} Medium</text>
+    <text key="map.mediaShown.other">{0} Medien</text>
     <text key="map.searching">Suche Orte… {0} von {1}</text>
     <text key="map.offline">Kartendienst nicht erreichbar</text>
     <text key="map.notFoundCount.one">{0} Ort nicht gefunden</text>

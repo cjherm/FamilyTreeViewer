@@ -2,6 +2,7 @@ package cjherm.familytreeviewer.chronicle;
 
 import cjherm.familytreeviewer.gedcom.GedcomNode;
 import cjherm.familytreeviewer.model.ChronicleData;
+import cjherm.familytreeviewer.model.Coordinates;
 import cjherm.familytreeviewer.model.MediaDetails;
 import cjherm.familytreeviewer.model.MediaItem;
 import cjherm.familytreeviewer.model.MediaMoment;
@@ -267,7 +268,18 @@ public final class ChronicleXml {
     private static MediaDetails readDetails(Element medium) {
         List<Element> notes = children(medium, "note");
         return new MediaDetails(medium.getAttribute("date"), medium.getAttribute("place"),
-                notes.isEmpty() ? null : notes.get(0).getTextContent());
+                notes.isEmpty() ? null : notes.get(0).getTextContent(), readPoint(medium));
+    }
+
+    /** Where the place is on the map, {@code null} if it is missing or not readable. */
+    private static Coordinates readPoint(Element medium) {
+        try {
+            return !medium.hasAttribute("latitude") ? null : new Coordinates(
+                    Double.parseDouble(medium.getAttribute("latitude")),
+                    Double.parseDouble(medium.getAttribute("longitude")));
+        } catch (NumberFormatException e) {
+            return null; // it is looked up again
+        }
     }
 
     private static void writeDetails(Document doc, Element medium, MediaDetails details) {
@@ -276,6 +288,10 @@ public final class ChronicleXml {
         }
         if (details.place() != null) {
             medium.setAttribute("place", xmlSafe(details.place()));
+            if (details.point() != null) {
+                medium.setAttribute("latitude", String.format(Locale.ROOT, "%.5f", details.point().latitude()));
+                medium.setAttribute("longitude", String.format(Locale.ROOT, "%.5f", details.point().longitude()));
+            }
         }
         if (details.note() != null) {
             Element note = doc.createElement("note");

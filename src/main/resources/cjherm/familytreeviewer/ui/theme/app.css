@@ -1260,6 +1260,12 @@
     -fx-border-radius: 4;
     -fx-padding: 1;
 }
+/* media from a place: a photo with a white edge instead of a portrait */
+.map-marker-media {
+    -fx-background-color: -ww-paper-card;
+    -fx-background-radius: 2;
+    -fx-padding: 2;
+}
 .map-marker-more {
     -fx-text-fill: -ww-on-leather;
     -fx-font-family: "Alegreya Sans";

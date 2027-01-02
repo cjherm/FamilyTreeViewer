@@ -7,6 +7,9 @@ released version as its release notes, which the program shows when it offers th
 
 ## Unreleased
 
+- Showed media on the map.
+  - Photos, recordings and films with a place appear there as a small picture with their number, next to the persons born there; a click opens them.
+  - Their places are looked up like the birthplaces, once, and the coordinates are kept in the chronicle.
 - Suggested the date a photo was taken.
   - While a photo has no date, its window offers the day the camera stored in the file (JPG, PNG, WebP, TIFF and most camera RAW formats); a click takes it over.
   - It is never filled in by itself, because for a scan it may be the day of the scan.

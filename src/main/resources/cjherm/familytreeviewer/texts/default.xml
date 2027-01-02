@@ -499,12 +499,15 @@
     <text key="map.attributionTooltip">Map data: OpenStreetMap, licence ODbL</text>
     <text key="map.focusPlace">{0} ({1})</text>
     <text key="map.portraitTooltip">{0}\nPlace of birth: {1}</text>
+    <text key="map.mediaTooltip">Media from {0} (click to open):\n{1}</text>
     <text key="map.andMore">… and {0} more</text>
     <text key="map.focusStatus">{0} of {1}: {2}</text>
     <text key="map.noBirthplace">No place of birth is recorded for {0}.</text>
     <text key="map.birthplaceOf">Place of birth of {0}: {1}</text>
     <text key="map.personsShown.one">{0} person on the map</text>
     <text key="map.personsShown.other">{0} persons on the map</text>
+    <text key="map.mediaShown.one">{0} medium</text>
+    <text key="map.mediaShown.other">{0} media</text>
     <text key="map.searching">Searching places… {0} of {1}</text>
     <text key="map.offline">Map service not reachable</text>
     <text key="map.notFoundCount.one">{0} place not found</text>

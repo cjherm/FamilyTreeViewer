@@ -509,6 +509,7 @@
     <text key="map.attributionTooltip">Dane mapy: OpenStreetMap, licencja ODbL</text>
     <text key="map.focusPlace">{0} ({1})</text>
     <text key="map.portraitTooltip">{0}\nMiejsce urodzenia: {1}</text>
+    <text key="map.mediaTooltip">Multimedia – {0} (kliknij, aby otworzyć):\n{1}</text>
     <text key="map.andMore">… i {0} więcej</text>
     <text key="map.focusStatus">{0} z {1}: {2}</text>
     <text key="map.noBirthplace">Dla {0} nie zapisano miejsca urodzenia.</text>
@@ -516,6 +517,9 @@
     <text key="map.personsShown.one">{0} osoba na mapie</text>
     <text key="map.personsShown.few">{0} osoby na mapie</text>
     <text key="map.personsShown.other">{0} osób na mapie</text>
+    <text key="map.mediaShown.one">multimedia: {0}</text>
+    <text key="map.mediaShown.few">multimedia: {0}</text>
+    <text key="map.mediaShown.other">multimedia: {0}</text>
     <text key="map.searching">Wyszukiwanie miejsc… {0} z {1}</text>
     <text key="map.offline">Serwis map jest niedostępny</text>
     <text key="map.notFoundCount.one">Nie znaleziono {0} miejsca</text>
